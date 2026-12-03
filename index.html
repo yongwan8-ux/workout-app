@@ -3075,6 +3075,7 @@ function planRunType(t){
   if (t === '템포런' || t === 'LT 역치') return '템포';
   if (t === '빌드업') return '품질훈련';
   if (t === '회복런') return '회복주';
+  if (t === 'MAF') return 'MAF';            /* MAF 는 이제 러닝 구분에도 있다(2026-12-03) */
   return '이지런';
 }
 /* ═════════ 🔋 훈련 추이 · 피로도 엔진 ═════════

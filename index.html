@@ -6996,8 +6996,8 @@ function homeInjuryHtml(){
   if (!act.length)
     return '<div class="card"><div class="injnoline">' +
       '<span>🩹 부상 없음</span>' +
-      '<span style="color:#66748a;font-size:11px;font-weight:500">' + (all.length ? '완치 ' + all.length + '곳' : '') + '</span>' +
-      '<button class="chip" style="margin-left:auto" data-act="inj-go">＋ 기록 추가</button></div></div>';
+      '<span style="color:#66748a;font-size:11px;font-weight:500;margin-left:auto">' + (all.length ? '완치 ' + all.length + '곳' : '특이사항 없음') + '</span>' +
+      '</div></div>';
   var h = '<div class="card"><div class="listhead">🩹 부상 · 통증 <em>진행 중 ' + act.length + '곳</em></div>';
   for (var i = 0; i < act.length; i++){
     var it = act[i], ev = injLastEvent(it);
@@ -7010,8 +7010,7 @@ function homeInjuryHtml(){
           : '<div class="injlast empty">경과 기록 없음</div>') +
       '</div>';
   }
-  h += '<div class="frow" style="margin-top:10px"><button class="btn-ghost2" data-act="inj-go">경과 추가 · 관리 →</button></div></div>';
-  return h;
+  return h + '</div>';
 }
 function addInjury(){
   var d = state.injDraft || blankInjDraft();

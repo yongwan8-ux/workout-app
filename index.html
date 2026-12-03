@@ -5149,12 +5149,12 @@ function setBitsText(sets){
   for (i = 0; i < sets.length; i++){
     var w = num(sets[i].w), r = num(sets[i].r);
     if (!(w > 0) && !(r > 0)) continue;
-    out.push((w > 0 ? fmtW(w) + 'kg' : '맨몸') + (r > 0 ? ' × ' + fmtW(r) + '회' : ''));
+    out.push(w > 0 ? (fmtW(w) + 'kg×' + fmtW(r)) : ('맴몸×' + fmtW(r)));
   }
   return out.join(' · ');
 }
 function weekRowsHtml(from){
-  var h = '', i, max = 0, days = [], today = todayStr(), sel = selectedCalDate();
+  var h = '', i, max = 0, days = [], today = todayStr();
   for (i=0;i<7;i++){
     var d = addDays(from, i), rs = runsOn(d), ws = workoutsOn(d), km = 0, j;
     for (j=0;j<rs.length;j++) km += num(rs[j].distanceKm);
@@ -5169,7 +5169,7 @@ function weekRowsHtml(from){
     }
     var xr = (x.rs.length === 0 && isRestLog(x.d));
     if (xr) subs.push('😴 휴식');
-    h += '<div class="wk2' + (x.d === sel ? ' sel' : '') + '" data-act="stat-sel" data-date="' + x.d + '" role="button" tabindex="0" aria-pressed="' + (x.d === sel) + '">' +
+    h += '<div class="wk2">' +
       '<div class="wk-h"><span class="wkd' + (x.d === today ? ' today' : '') + '">' + DOW_KR[i] + '</span>' +
         '<span class="wkn">' + mdKr(x.d) + '</span>' +
         '<span class="wkm' + (x.km > 0 ? ' run' : (xr ? ' rest' : '')) + '">' + (x.km > 0 ? fmtKm(x.km) + ' km' : (xr ? '😴' : '—')) + '</span>' +
@@ -5242,7 +5242,8 @@ function dayRunLineHtml(r){
 function dayGymHtml(d, ws){
   if (!ws.length) return '';
   var h = '<div class="ddsec dd-gym"><div class="ddh"><b>🏋️ 웨이트</b><em>' +
-    ws.map(function(w){ return dayLabel(w.day); }).join(' · ') + '</em></div>', volAll = 0, doneAll = 0, totAll = 0, anyFull = false;
+    (ws.length === 1 ? dayTitle(ws[0].day) : ws.map(function(w){ return dayLabel(w.day); }).join(' · ')) +
+    '</em></div>', volAll = 0, doneAll = 0, totAll = 0, anyFull = false;
   for (var i=0;i<ws.length;i++){
     var w = ws[i], day = dayById(w.day), exs = w.ex || [], lines = '', vol = 0, q;
     doneAll += num(w.done); totAll += num(w.total);
@@ -5267,14 +5268,14 @@ function dayGymHtml(d, ws){
         vol += num(ent.vol);
         lines += '<div class="ddline"><span class="ddn">' + esc(day.ex[q].n) + '</span><span class="ddv">' +
           (num(ent.sets) > 0 ? num(ent.sets) + '세트 · ' : '') +
-          (num(ent.w) > 0 ? fmtW(ent.w) + 'kg × ' + fmtW(ent.r) + '회' : (num(ent.r) > 0 ? fmtW(ent.r) + '회' : '—')) +
+          (num(ent.w) > 0 ? fmtW(ent.w) + 'kg×' + fmtW(ent.r) : (num(ent.r) > 0 ? fmtW(ent.r) + '회' : '—')) +
           '</span></div>';
       }
     }
     volAll += vol;
     h += '<div class="ddgym">' +
-      '<div class="ddg-t"><b>' + dayTitle(w.day) + '</b><span>' + w.done + '/' + w.total + '세트' +
-        (vol > 0 ? ' · 볼륨 ' + fmtNum(vol) + 'kg' : '') + '</span></div>' +
+      (ws.length > 1 ? '<div class="ddg-t"><b>' + dayTitle(w.day) + '</b><span>' + w.done + '/' + w.total + '세트' +
+        (vol > 0 ? ' · 볼륨 ' + fmtNum(vol) + 'kg' : '') + '</span></div>' : '') +
       (lines || '<div class="ddline"><span class="ddn">세트 기록이 남아 있지 않아요</span><span class="ddv">' + w.done + '/' + w.total + '세트</span></div>') +
       (num(w.skip) > 0 ? '<div class="ddnote">건너뛴 세트 ' + num(w.skip) + '개</div>' : '') +
       '</div>';
@@ -5431,8 +5432,8 @@ function viewStats(pre){
       (restN > 0 ? ' · 😴 휴식 ' + restN + '일' : '') +
       (offN > 0 ? ' · 🏖️ 휴무 ' + offN + '일' : '') + '</div>' +
     '</div>';
-  /* 달력 바로 아래에 선택한 날짜(기본 오늘) 기록을 항상 보여 준다 */
-  h += dayDetailHtml(selectedCalDate());
+  /* 달력 바로 아래에 선택한 날짜(기본 오늘) 기록 — 월간 캘린더에서만 */
+  if (st.mode === 'month') h += dayDetailHtml(selectedCalDate());
   h += yearSummaryHtml();
   h += bwCardHtml();
   h += prCardHtml(0);

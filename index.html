@@ -7618,7 +7618,8 @@ function viewHome(){
   h += raceCardHtml();
   h += todayCardHtml();
   h += planCardHtml();
-  h += '<div class="card" id="homeTipCard">' + recoveryTipCardHtml(recoveryTip(t)) + '</div>';
+  /* 🧘 '오늘의 훈련 참고' 카드는 홈에서 뺐다 — 🗓️ 오늘 추천 카드가 같은 피로·수면 판정을
+     이미 한 줄로 보여주므로 중복. 같은 내용은 🧘 회복 탭(recTipCard)에 그대로 남긴다. */
   h += weightRecoHtml();
   h += homeInjuryHtml();
   h += homeShoeHtml();
@@ -7641,8 +7642,7 @@ function viewHome(){
     '</div>' +
     '<div class="note" style="padding:9px 2px 0">근력 시간은 세트 체크 기록으로 계산한 참고값이에요(세트당 45초 + 휴식).</div>' +
     '</div>';
-  /* '🧘 오늘의 훈련 참고' — 수면·안정시 심박·피로 신호로 오늘 강도를 정하는 카드.
-     오늘 추천 바로 아래에 두고, 같은 내용을 🧘 회복 탭에도 그대로 둔다 */
+  /* 🏆 개인 최고 기록 — 최근 PR 4개만 */
   h += prCardHtml(4);
   $('#main').innerHTML = h;
 }

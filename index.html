@@ -1653,7 +1653,9 @@ function normalize(raw){
                    skip: Math.max(0, Math.round(num(w.skip))),
                    warm: !!w.warm, ex: nex });
       }
-      if (arr.length) st.history[String(hk).slice(0,10)] = { workouts: arr, min: Math.max(0, Math.round(num(raw.history[hk].min))) };
+      if (arr.length) st.history[String(hk).slice(0,10)] = {
+        workouts: arr, min: Math.max(0, Math.round(num(raw.history[hk].min))),
+        imported: !!raw.history[hk].imported   /* 복원·가져온 날은 체크가 없어도 보존 */ };
     }
   }
   if (raw.runTab === 'calc') st.runTab = 'pace';

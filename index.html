@@ -510,8 +510,6 @@ body.v-run main,body.v-stats main{padding-bottom:calc(28px + env(safe-area-inset
 .gr-d.dn{color:#e9bc57}
 .gr-d.nu{color:#a78bfa}
 .gnote{font-size:10.5px;color:#7c8a9d;line-height:1.55;padding:1px 2px 2px}
-.wk2[data-act]{cursor:pointer}
-.wk2.sel{background:rgba(55,207,131,.07);border-radius:9px;box-shadow:0 0 0 1px rgba(55,207,131,.35) inset;padding-left:5px;padding-right:5px}
 
 .pacebig{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;padding:2px 1px 10px}
 .pacebig b{font-size:33px;font-weight:800;letter-spacing:-1.8px;line-height:1;font-variant-numeric:tabular-nums;color:var(--accent)}
@@ -5151,7 +5149,7 @@ function setBitsText(sets){
   for (i = 0; i < sets.length; i++){
     var w = num(sets[i].w), r = num(sets[i].r);
     if (!(w > 0) && !(r > 0)) continue;
-    out.push(w > 0 ? (fmtW(w) + 'kg×' + fmtW(r)) : ('맴몸×' + fmtW(r)));
+    out.push(w > 0 ? (fmtW(w) + 'kg×' + fmtW(r)) : ('맨몸×' + fmtW(r)));
   }
   return out.join(' · ');
 }

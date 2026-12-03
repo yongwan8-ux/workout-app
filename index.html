@@ -167,6 +167,14 @@ main{padding:12px 12px calc(176px + env(safe-area-inset-bottom))}
   border:1px dashed rgba(255,255,255,.16);background:transparent;color:#8b98ab;font-size:11px;font-weight:700;
 }
 .addset.on{border-style:solid;border-color:rgba(233,188,87,.4);background:rgba(233,188,87,.08);color:#e9bc57}
+/* 종목 건너뛰기 — 오늘 못 하는 종목은 접어 두고 다음으로 */
+.skipbtn{flex:0 0 auto;border:1px solid rgba(255,255,255,.12);background:#0c1016;color:#8b98ab;font-size:9.5px;font-weight:800;padding:6px 7px;border-radius:9px;line-height:1.15;white-space:nowrap}
+.skipbtn.on{border-color:rgba(233,188,87,.42);background:rgba(233,188,87,.1);color:#e9bc57}
+.skbadge{font-style:normal;font-size:9px;font-weight:800;color:#e9bc57;background:rgba(233,188,87,.12);border:1px solid rgba(233,188,87,.3);border-radius:99px;padding:1px 5px;margin-left:2px;white-space:nowrap}
+.card.ex.skip{border-style:dashed;border-color:rgba(255,255,255,.1);background:#0b0f15}
+.card.ex.skip .name{color:#8a97a9}
+.card.ex.skip .sets,.card.ex.skip .liftrow,.card.ex.skip .restper,.card.ex.skip .restrow,.card.ex.skip .fp{opacity:.35}
+.card.ex.skip .sets{pointer-events:none}
 .alt{font-size:10px;color:#77859a;margin-top:7px;line-height:1.4}
 .tip{display:flex;gap:5px;align-items:flex-start;margin-top:8px;padding:6px 8px;border-radius:9px;background:rgba(55,207,131,.07);border:1px solid rgba(55,207,131,.12);font-size:10.5px;line-height:1.45;color:#8fd8b2}
 .tip i{font-style:normal;flex:0 0 auto;opacity:.95}
@@ -1318,7 +1326,7 @@ function setArrays(ds, i, n){
   return ds;
 }
 function blankDay(d, prev){
-  var o = { warm:false, sets:[], w:[], r:[], rest:[], usedRest:[], sw:[], sr:[] };
+  var o = { warm:false, sets:[], w:[], r:[], rest:[], usedRest:[], sw:[], sr:[], skip:[] };
   for (var i=0;i<d.ex.length;i++){
     var n = d.ex[i].sets || 3, arr = [], ur = [];
     /* 4세트로 하던 종목은 다음 날도 4세트 칸을 그대로 둔다 (체크·입력은 새로) */
@@ -1332,12 +1340,20 @@ function blankDay(d, prev){
     o.usedRest.push(ur);
     o.sw.push([]);
     o.sr.push([]);
+    o.skip.push(false);          /* 오늘 못 하는 종목은 건너뛰기 */
   }
   return o;
 }
 function totalSetsOf(ds){
   var n = 0;
   for (var i=0;i<ds.sets.length;i++) n += ds.sets[i].length;
+  return n;
+}
+/* 오늘 건너뛰기로 정리한 세트 수 — 진행도에서는 완료로 셀다 */
+function countSkipSets(ds){
+  var n = 0;
+  if (!ds || !ds.skip) return 0;
+  for (var i=0;i<ds.skip.length;i++) if (ds.skip[i]) n += (ds.sets[i] || []).length;
   return n;
 }
 function allDone(arr){
@@ -1466,6 +1482,7 @@ function normalize(raw){
       if (src.usedRest && src.usedRest[i] && src.usedRest[i].length){
         for (var uq=0;uq<dst.usedRest[i].length;uq++) dst.usedRest[i][uq] = Math.max(0, Math.round(num(src.usedRest[i][uq])));
       }
+      if (src.skip && src.skip[i] !== undefined) dst.skip[i] = !!src.skip[i];
     }
   }
 
@@ -1506,6 +1523,7 @@ function normalize(raw){
         arr.push({ day: Math.min(4, Math.max(1, Math.round(num(w.day)) || 1)),
                    done: Math.max(0, Math.round(num(w.done))),
                    total: Math.max(0, Math.round(num(w.total))),
+                   skip: Math.max(0, Math.round(num(w.skip))),
                    warm: !!w.warm });
       }
       if (arr.length) st.history[String(hk).slice(0,10)] = { workouts: arr, min: Math.max(0, Math.round(num(raw.history[hk].min))) };
@@ -1986,10 +2004,13 @@ function renderHeader(){
     end.textContent = '목표 초과!';
   }
 
-  var ds = curDay(), total = totalSetsOf(ds), done = countDone(ds);
-  var pct = total ? Math.round(done / total * 100) : 0;
+  var ds = curDay(), total = totalSetsOf(ds), done = countDone(ds), skipN = countSkipSets(ds);
+  /* 건너뛴 세트는 오늘 정리된 것으로 쳐서 진행도가 끝까지 찬다 */
+  var pct = total ? Math.round((done + skipN) / total * 100) : 0;
   $('#fill').style.width = pct + '%';
-  $('#progText').textContent = done + ' / ' + total + ' 세트 · ' + pct + '%';
+  $('#progText').textContent = skipN
+    ? (done + '완료 · ' + skipN + '건너뜀 / ' + total + '세트 · ' + pct + '%')
+    : (done + ' / ' + total + ' 세트 · ' + pct + '%');
 
   var btn = $('#btnTimer');
   if (!t.started){ btn.textContent = '▶ 운동 시작'; btn.className = 'pill'; }
@@ -2113,20 +2134,25 @@ function viewDay(pre){
              ' aria-label="' + (s+1) + '세트 반복 횟수" value="' + esc(rVal) + '"><em>회</em></label>' +
          '</div></div>';
     }
-    var fin = allDone(st) ? ' fin' : '';
-    h += '<div class="card ex' + fin + '" data-ex="' + i + '">' +
+    var skipped = !!(ds.skip && ds.skip[i]);
+    var fin = !skipped && allDone(st) ? ' fin' : '';
+    h += '<div class="card ex' + fin + (skipped ? ' skip' : '') + '" data-ex="' + i + '">' +
          '<div class="card-head">' +
            '<button class="thumb" data-act="art" data-ex="' + i + '" aria-label="' + esc(x.n) + ' 자세 크게 보기">' +
              svgArt(x.art, 'thumbsvg') + '<span class="tn">' + (i+1) + '</span>' +
            '</button>' +
            '<div class="names"><div class="name">' + esc(x.n) + '</div>' +
-             '<div class="meta">' + esc(x.type) + ' · 휴식 <em>' + restLabel(ds.rest[i]) + '</em></div></div>' +
-           (x.bw ? '<span class="bwtag">맨몸</span>' : '') +
+             '<div class="meta">' + esc(x.type) + ' · 휴식 <em>' + restLabel(ds.rest[i]) + '</em>' +
+               (skipped ? ' <b class="skbadge">건너뜀</b>' : '') + '</div></div>' +
+           (x.bw && !skipped ? '<span class="bwtag">맨몸</span>' : '') +
+           '<button class="skipbtn' + (skipped ? ' on' : '') + '" data-act="skip-ex" data-ex="' + i + '" aria-pressed="' + (skipped ? 'true' : 'false') + '">' +
+             (skipped ? '↩ 되돌리기' : '⏭ 건너뛰기') + '</button>' +
          '</div>' +
          '<div class="sets' + (st.length > 3 ? ' four' : '') + '">' + sets + '</div>' +
+         (skipped ? '' :
          '<button class="addset' + (st.length > 3 ? ' on' : '') + '" data-act="sets" data-ex="' + i + '" data-n="' + (st.length > 3 ? 3 : 4) + '">' +
            (st.length > 3 ? '4세트 기록 중 · 3세트로 줄이기' : '＋ 4세트 추가') +
-         '</button>' +
+         '</button>') +
          liftLineHtml(d.id, i, x) +
          restPerSetHtml(d.id, i) +
          '<div class="fp">' + formRows(x.form) + '</div>' +
@@ -2278,7 +2304,7 @@ function updateSets(){
   var cards = document.querySelectorAll('.card.ex');
   for (var c=0;c<cards.length;c++){
     var idx = +cards[c].getAttribute('data-ex'), a = ds.sets[idx];
-    var fin = allDone(a);
+    var fin = !(ds.skip && ds.skip[idx]) && allDone(a);
     if (fin) cards[c].classList.add('fin'); else cards[c].classList.remove('fin');
   }
   var wc = document.querySelector('.card.warm');
@@ -2365,6 +2391,25 @@ function toggleSet(exi, si){
   updateSets(); renderHeader(); save(); refreshLiftRow(exi);
 }
 
+/* 종목 건너뛰기 — 오늘 그 기구를 못 쓰거나 할 상황이 아닐 때. 휴식 타이머는 시작하지 않는다. */
+function toggleSkip(exi){
+  var ds = curDay();
+  if (!ds.sets || !ds.sets[exi]) return;
+  if (!ds.skip) ds.skip = [];
+  var on = !ds.skip[exi];
+  ds.skip[exi] = on;
+  if (on){
+    /* 건너뛴 종목은 볼륨·PR 에서 빠지도록 체크를 지운다 (적어 둔 무게·횟수는 남겨 둠) */
+    for (var s = 0; s < ds.sets[exi].length; s++){
+      ds.sets[exi][s] = false;
+      if (ds.usedRest[exi]) ds.usedRest[exi][s] = 0;
+    }
+    /* 이 종목의 휴식이 돌고 있었다면 멈춘다 — 다음 종목으로 넘어가는 중이니까 */
+    if (state.rest.endAt && state.rest.ex === exi) clearRest();
+  }
+  save(); render();
+}
+
 /* 세트 수 바꾸기 — 3세트 ↔ 4세트 (대표 종목 한 세트 더) */
 function setSetCount(exi, n){
   var ds = curDay();
@@ -2422,6 +2467,7 @@ function handleAct(el){
   if (act === 'closeart'){ closeArt(); return; }
   if (act === 'set'){ toggleSet(+el.getAttribute('data-ex'), +el.getAttribute('data-si')); return; }
   if (act === 'sets'){ setSetCount(+el.getAttribute('data-ex'), +el.getAttribute('data-n')); return; }
+  if (act === 'skip-ex'){ toggleSkip(+el.getAttribute('data-ex')); return; }
   if (act === 'rest'){
     var sec = +el.getAttribute('data-sec'), exi = +el.getAttribute('data-ex');
     curDay().rest[exi] = sec;
@@ -3712,8 +3758,8 @@ function daySummary(){
   for (var k=0;k<DAYS.length;k++){
     var d = DAYS[k], ds = state.days[d.id];
     if (!ds) continue;
-    var done = countDone(ds), total = totalSetsOf(ds);
-    if (done > 0 || ds.warm) list.push({ day: d.id, done: done, total: total, warm: !!ds.warm });
+    var done = countDone(ds), total = totalSetsOf(ds), skipN = countSkipSets(ds);
+    if (done > 0 || ds.warm || skipN > 0) list.push({ day: d.id, done: done, total: total, skip: skipN, warm: !!ds.warm });
   }
   return list;
 }
@@ -5666,6 +5712,7 @@ function syncFollowInputs(i){
 }
 /* 오늘 이 종목에서 체크한 세트의 최고 세트·볼륨 */
 function exerciseToday(ds, i){
+  if (ds.skip && ds.skip[i]) return { sets: 0, vol: 0, w: 0, r: 0, top: null };   /* 건너뛴 종목은 기록 없음 */
   var arr = (ds.sets && ds.sets[i]) || [], sets = 0, vol = 0, top = null;
   for (var s = 0; s < arr.length; s++){
     if (!arr[s]) continue;
@@ -7732,11 +7779,13 @@ function mergeImport(raw){
             found = true;
             if (+w.done > +dst.workouts[q].done) dst.workouts[q].done = +w.done;
             if (+w.total > +dst.workouts[q].total) dst.workouts[q].total = +w.total;
+            if (+w.skip > +dst.workouts[q].skip) dst.workouts[q].skip = +w.skip;
           }
         }
         if (!found){
           dst.workouts.push({ day: Math.min(4, Math.max(1, Math.round(num(w.day)) || 1)),
-            done: Math.max(0, num(w.done)), total: Math.max(0, num(w.total)), warm: !!w.warm });
+            done: Math.max(0, num(w.done)), total: Math.max(0, num(w.total)),
+            skip: Math.max(0, Math.round(num(w.skip))), warm: !!w.warm });
           histAdd++;
         }
       }
@@ -7877,8 +7926,8 @@ function mergeImport(raw){
 /* ── 홈 대시보드 ── */
 function todayCardHtml(){
   var t = todayStr(), rs = runsOn(t), km = sumKm(rs), sec = sumSec(rs);
-  var ws = workoutsOn(t), done = 0, total = 0, i;
-  for (i = 0; i < ws.length; i++){ done += ws[i].done; total += ws[i].total; }
+  var ws = workoutsOn(t), done = 0, total = 0, skipN = 0, i;
+  for (i = 0; i < ws.length; i++){ done += ws[i].done; total += ws[i].total; skipN += Math.max(0, Math.round(num(ws[i].skip))); }
   var rec = state.recovery[t], rl = [];
   if (rec && num(rec.sleep) > 0) rl.push('수면 ' + fmtSleep(rec.sleep));
   if (rec && num(rec.rhr) > 0) rl.push('안정시 ' + num(rec.rhr) + 'bpm');
@@ -7890,7 +7939,7 @@ function todayCardHtml(){
       '<div class="tile"><span>러닝</span><b>' + fmtKm(km) + '<em>km</em></b><i>' +
         (rs.length ? rs.length + '회 · ' + fmtClock(sec) : (l.type === '휴식' ? '😴 휴식' : '아직 없음')) + '</i></div>' +
       '<div class="tile"><span>근력</span><b>' + (total ? (done + '<em>/' + total + '세트</em>') : '—') + '</b><i>' +
-        (ws.length ? dayBadges(ws) : '아직 없음') + '</i></div>' +
+        (ws.length ? dayBadges(ws) + (skipN ? ' · 건너뜀 ' + skipN : '') : '아직 없음') + '</i></div>' +
       '<div class="tile"><span>회복</span><b>' + (rec ? '기록' : '—') + '</b><i>' +
         (rl.length ? rl.join(' · ') : '수면·심박 적기') + '</i></div>' +
       '<div class="tile"><span>RPE</span><b>' + (num(l.rpe) > 0 ? num(l.rpe) : '—') + '</b><i>' +
@@ -8120,14 +8169,14 @@ function planCardHtml(){
 function weightReco(){
   var t = todayStr();
   /* 오늘 이미 한 세트가 있으면 그 Day 를 우선 */
-  var tw = workoutsOn(t), td = 0, tdone = 0, ttotal = 0;
+  var tw = workoutsOn(t), td = 0, tdone = 0, ttotal = 0, tskip = 0;
   for (var i = 0; i < tw.length; i++){
     var w = tw[i];
     if (w.day < 1 || w.day > 3 || w.done <= 0) continue;
-    if (w.done > tdone){ td = w.day; tdone = w.done; ttotal = w.total; }
+    if (w.done > tdone){ td = w.day; tdone = w.done; ttotal = w.total; tskip = Math.max(0, Math.round(num(w.skip))); }
   }
   /* 오늘 이전 가장 최근 웨이트(마라톤 보강은 순환 밖) */
-  var lastDate = '', lastDay = 0, lastDone = 0, lastTotal = 0;
+  var lastDate = '', lastDay = 0, lastDone = 0, lastTotal = 0, lastSkip = 0;
   var d = addDays(t, -1), guard = 0;
   while (guard++ < 40 && !lastDay){
     var arr = workoutsOn(d), best = null;
@@ -8136,7 +8185,8 @@ function weightReco(){
       if (a.day < 1 || a.day > 3 || a.done <= 0) continue;
       if (!best || a.done > best.done) best = a;
     }
-    if (best){ lastDate = d; lastDay = best.day; lastDone = best.done; lastTotal = best.total; }
+    if (best){ lastDate = d; lastDay = best.day; lastDone = best.done; lastTotal = best.total;
+               lastSkip = Math.max(0, Math.round(num(best.skip))); }
     d = addDays(d, -1);
   }
   var day = td || (lastDay ? (lastDay % 3) + 1 : 1);
@@ -8152,14 +8202,15 @@ function weightReco(){
   }
   var dd = dayById(day);
   var ago = (lastDate === addDays(t, -1)) ? '어제' : mdKr(lastDate);
-  var lastFull = lastDay > 0 && lastTotal > 0 && lastDone >= lastTotal;
-  var todayFull = td > 0 && ttotal > 0 && tdone >= ttotal;
+  /* 건너뛴 종목도 정리된 것으로 쳐서 그 날을 끝낸 것으로 본다 */
+  var lastFull = lastDay > 0 && lastTotal > 0 && (lastDone + lastSkip) >= lastTotal;
+  var todayFull = td > 0 && ttotal > 0 && (tdone + tskip) >= ttotal;
   var head, sub;
   if (td){
     head = '오늘 ' + dayById(td).label + (todayFull ? ' 완료' : ' 진행 중');
     sub = todayFull
-      ? tdone + ' / ' + ttotal + '세트 완료 ✓ · 다음은 Day ' + ((td % 3) + 1)
-      : tdone + ' / ' + ttotal + '세트 진행 중 · 이어서 하세요';
+      ? tdone + ' / ' + ttotal + '세트 완료 ✓' + (tskip ? ' (건너뜀 ' + tskip + ')' : '') + ' · 다음은 Day ' + ((td % 3) + 1)
+      : tdone + ' / ' + ttotal + '세트 진행 중' + (tskip ? ' · 건너뜀 ' + tskip : '') + ' · 이어서 하세요';
   } else if (lastDay){
     head = ago + ' ' + dayById(lastDay).label + (lastFull ? ' 완료' : ' ' + lastDone + '/' + lastTotal + '세트');
     sub = swapped

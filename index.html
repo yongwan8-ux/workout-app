@@ -9431,7 +9431,6 @@ function viewHome(){
   h += growthCardHtml();
   /* 🧘 '오늘의 훈련 참고' 카드는 홈·회복 모두에서 뺐다 — 🗓️ 오늘 추천 카드가 같은
      피로·수면 판정을 이미 한 줄(#fatLine)로 보여준다. 계산(calcTodayFatigue)은 그대로 쓴다. */
-  h += homeInjuryHtml();
   h += homeShoeHtml();
   h += '<div class="card"><div class="listhead">🎯 이번 주 목표 <em>' + mdKr(w.a) + ' ~ ' + mdKr(w.b) + '</em></div>' +
     gaugeHtml('러닝', w.km, gkm, 'km', '', '목표 ' + fmtKm(gkm) + 'km') +
@@ -9454,6 +9453,7 @@ function viewHome(){
     '</div>';
   /* 🏆 개인 최고 기록 — 최근 PR 4개만 */
   h += prCardHtml(4);
+  h += homeInjuryHtml();
   $('#main').innerHTML = h;
 }
 

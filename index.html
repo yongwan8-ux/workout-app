@@ -4313,7 +4313,7 @@ function garminErrMsg(e){
   if (c === 'NO_KEY') return '가민 Personal API 키를 먼저 저장해 주세요.';
   if (c === 'KEY') return '가민이 키를 거부했어요(401). 키가 만료됐는지 확인하고 새로 만들어 주세요.';
   if (c === 'TOKEN') return '가민 로그인 토큰이 만료됐어요. 다시 동기화해 주세요.';
-  if (c === 'TOKEN_PARSE') return '동기화 서버 응답을 알아보지 못했어요. 프록시 주소에 프록시 코드가 올라갔는지 확인해 주세요.';
+  if (c === 'TOKEN_PARSE' || c === 'BAD_JSON') return '동기화 서버 응답을 알아보지 못했어요. 프록시 주소에 프록시 코드가 올라갔는지 확인해 주세요.';
   if (/^TOKEN_HTTP_/.test(c)) return '가민 토큰 발급에 실패했어요(' + c.replace('TOKEN_HTTP_', '') + ').';
   if (/^HTTP_/.test(c)) return '가민 서버가 응답하지 않아요(' + c.replace('HTTP_', '') + '). 잠시 뒤 다시 시도해 주세요.';
   if (c === 'NO_FETCH') return '이 화면에서는 직접 동기화를 쓸 수 없어요.';
@@ -4335,14 +4335,13 @@ function garminSync(){
   garminBusy = true;
   var end = todayStr(), start = addDays(end, -(garminRange() - 1));
   var q = '?startDate=' + start + '&endDate=' + end;
-  var fails = 0;
+  var fails = 0, lastErr = null;
   function grab(url, parse){
     return garminGet(url)
       .then(function(r){ return parse(garminJson(r)); })
       .catch(function(e){
         if (garminFatal(e)) throw e;
-        if (String(e && e.message || '') === 'BAD_JSON') throw new Error('TOKEN_PARSE');
-        fails++;
+        lastErr = e; fails++;                /* 한 항목이 비어도 나머지는 그대로 가져온다 */
         return [];
       });
   }
@@ -4353,6 +4352,7 @@ function garminSync(){
     .then(function(b){ rhrs = b; return grab('/sleep-service/sleep/dailySleepSummariesByDate' + q, garminSleepRows); })
     .then(function(c){
       sleeps = c;
+      if (fails >= 3) throw (lastErr || new Error('BAD_JSON'));   /* 셋 다 실패하면 성공으로 보이지 않게 */
       var res = garminApply(acts, rhrs, sleeps);
       res.fails = fails;
       res.from = start; res.to = end;

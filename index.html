@@ -4431,7 +4431,6 @@ function viewLog(pre){
   var h = (pre || '') + backupBannerHtml();
   h += '<div class="rhead"><h2>🏃 러닝 일지</h2><div class="sum">이번 주 ' + fmtKm(s.km) + ' km · ' + s.count + '회<br>' +
        (s.hr > 0 ? '평균 심박 ' + s.hr + ' bpm' : '심박 기록 없음') + '</div></div>';
-  h += garminCardHtml();
   h += '<div class="card">' + recentHtml() + '</div>';
   h += '<div class="card" id="runFormCard">' + formHtml() + '</div>';
   h += '<div class="card">' +
@@ -5479,6 +5478,7 @@ function viewStats(pre){
   h += yearSummaryHtml();
   h += bwCardHtml();
   h += prCardHtml(0);
+  h += garminCardHtml();
   h += backupHtml();
   $('#main').innerHTML = h;
 }

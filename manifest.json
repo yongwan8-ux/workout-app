@@ -1,0 +1,19 @@
+{
+  "name": "아침 러닝 + 저녁 웨이트 · 3분할 1시간 컷",
+  "short_name": "러닝+웨이트",
+  "description": "2027 동아마라톤 준비 러닝 일지와 3분할 웨이트(3분 휴식 타이머)를 한 화면에 모은 개인 운동 앱",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#0b0d12",
+  "theme_color": "#0b0d12",
+  "lang": "ko",
+  "dir": "ltr",
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

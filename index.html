@@ -935,6 +935,21 @@ body.v-detail main{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
 .gminbar .gminmsg{flex:1;min-width:0;font-size:10px;color:#8b98ab;font-weight:600;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
 .gminbar.bad .gminmsg{color:#ff8f8f}
 .gstat.bad{color:#ff8f8f}
+/* 🫀 HRV — 가민에서 받은 어젯밤·주간 평균·기저선·상태 */
+.hrvbox{margin-top:8px;padding:8px 10px;border:1px solid rgba(122,162,255,.26);background:rgba(122,162,255,.06);border-radius:11px}
+.hrvh{display:flex;align-items:center;gap:6px;font-size:10px;font-weight:800;color:#9db9ff}
+.hrvh em{font-style:normal;font-size:8.5px;color:#7c8a9d;font-weight:700}
+.hrvbadge{margin-left:auto;font-size:9px;font-weight:800;letter-spacing:.35px;padding:2px 7px;border-radius:99px;border:1px solid rgba(120,170,255,.3);color:#c3d6f2;background:rgba(90,150,255,.12)}
+.hrvbadge.good{border-color:rgba(62,224,143,.4);color:#3ee08f;background:rgba(62,224,143,.1)}
+.hrvbadge.warn{border-color:rgba(255,201,92,.4);color:#ffd98a;background:rgba(255,201,92,.1)}
+.hrvbadge.bad{border-color:rgba(255,110,110,.42);color:#ffb1b1;background:rgba(255,110,110,.12)}
+.hrvn{display:flex;gap:6px;margin-top:6px}
+.hrvn div{flex:1;min-width:0}
+.hrvn span{display:block;font-size:8.5px;color:#7c8a9d;font-weight:700}
+.hrvn b{display:block;font-size:15px;font-weight:800;color:#e7edf7;font-variant-numeric:tabular-nums;letter-spacing:-.3px}
+.hrvn b i{font-style:normal;font-size:9px;color:#7c8a9d;margin-left:1px;font-weight:700;letter-spacing:0}
+.hrvn b.rng{font-size:13px;color:#c3d6f2}
+.hrve{padding:5px 0 0;font-size:10px;color:#8b98ab}
 
 </style>
 </head>
@@ -2435,6 +2450,14 @@ function handleAct(el){
     gsSet(GK_RANGE, String(grn === 7 || grn === 30 ? grn : 14));
     render(); return;
   }
+  if (act === 'garmin-auto'){
+    var wasOn = garminAutoOn();
+    gsSet(GK_AUTO, wasOn ? '0' : '1');
+    if (wasOn) gsDel(GK_AUTOTS);          /* 다시 켜면 다음에 열 때 바로 한 번 */
+    flashMsg = wasOn ? '앱을 열 때 자동 동기화를 껐어요.' : '이제 앱을 열 때 1시간에 한 번 가민 기록을 조용히 맞춰요.';
+    flashBad = false;
+    render(); return;
+  }
   if (act === 'garmin-keyeye'){
     var gin = $('#garminKey');
     if (gin){
@@ -3113,6 +3136,7 @@ function fatAdapt(ds){
   if (fa > 2) return { good: false, notes: notes };
   if (rh > 0 && base.rhr > 0 && rh >= base.rhr + 4) return { good: false, notes: notes };
   var rpe = fatRecentRpe(ds);
+  if (normHrvStatus(r && r.hrvStatus) === 'BALANCED') notes.push('HRV 균형');
   if (rpe > 0 && rpe <= 6) notes.push('최근 RPE ' + (Math.round(rpe * 10) / 10));
   if (fatMafBetter()) notes.push('MAF 페이스 개선');
   if (rh > 0 && base.rhr > 0 && rh <= base.rhr) notes.push('안정시 심박 안정');
@@ -3157,7 +3181,12 @@ function calcTodayFatigue(ds){
   if (so >= 4) add(1, 'rec', '근육통 ' + so + '/5');
   if (rh > 0 && base.rhr > 0 && rh >= base.rhr + 5) add(4, 'rec', '안정시 심박 +' + Math.round(rh - base.rhr));
   else if (rh > 0 && base.rhr > 0 && rh >= base.rhr + 4) add(1, 'rec', '안정시 심박 +' + Math.round(rh - base.rhr));
-  if (hv > 0 && base.hrv > 0 && hv <= base.hrv * 0.85) add(1, 'rec', 'HRV 저하');
+  /* HRV — 가민 상태(LOW·POOR)나 기저선 아래면 회복 신호, BALANCED 는 정상(신호 없음) */
+  var hs = normHrvStatus(r && r.hrvStatus), hlo = num(r && r.hrvLow);
+  if (hs === 'LOW' || hs === 'POOR') add(2, 'rec', 'HRV 저하 (' + hs + ')');
+  else if (hv > 0 && hlo > 0 && hv < hlo) add(2, 'rec', 'HRV 저하 (기저선 아래)');
+  else if (hs === 'UNBALANCED') add(1, 'rec', 'HRV 불균형');
+  else if (hv > 0 && base.hrv > 0 && hv <= base.hrv * 0.85) add(1, 'rec', 'HRV 저하');
 
   var inj = injActive(), injN = inj.length;
   for (i = 0; i < inj.length; i++){
@@ -4010,7 +4039,9 @@ function viewLog(pre){
 var GARMIN_PROXY_DEFAULT = 'https://garmin-proxy.yongwan8.workers.dev';
 var GK_PROXY = 'garminProxyUrl', GK_KEY = 'garminPersonalApiKey',
     GK_TOKEN = 'garminAccessToken', GK_EXP = 'garminTokenExp',
-    GK_RANGE = 'garminRange', GK_LAST = 'garminLastSync', GK_MSG = 'garminLastMsg';
+    GK_RANGE = 'garminRange', GK_LAST = 'garminLastSync', GK_MSG = 'garminLastMsg',
+    GK_AUTO = 'garminAutoSync', GK_AUTOTS = 'garminLastAutoSyncTs';
+var GARMIN_AUTO_MS = 3600 * 1000;      /* 앱을 열 때 자동 동기화는 1시간에 한 번 */
 var garminRoute = '';          /* '' 모름 · 'api' 미니앱 백엔드 · 'proxy' Cloudflare 프록시 */
 var garminBusy = false;
 
@@ -4025,6 +4056,18 @@ function garminKey(){ return String(gsGet(GK_KEY) || '').trim(); }
 function garminRange(){
   var n = Math.round(num(gsGet(GK_RANGE)));
   return (n === 7 || n === 30) ? n : 14;
+}
+/* 앱을 열 때 자동 동기화 — 기본 켜짐, 끄면 '0' */
+function garminAutoOn(){ return String(gsGet(GK_AUTO) || '1') !== '0'; }
+function garminAutoLastTs(){
+  return Math.max(num(gsGet(GK_AUTOTS)), num(gsGet(GK_LAST)));
+}
+/* 키가 있고, 자동이 켜져 있고, 마지막 동기화(자동·수동)에서 1시간이 지났을 때만 */
+function garminAutoDue(now){
+  if (!garminKey() || !garminAutoOn()) return false;
+  now = num(now) || Date.now();
+  var last = garminAutoLastTs();
+  return !(last > 0) || (now - last >= GARMIN_AUTO_MS);
 }
 function garminLastSyncText(){
   var at = num(gsGet(GK_LAST));
@@ -4270,9 +4313,68 @@ function garminSleepRows(json){
   return out;
 }
 
+/* ── HRV (심박 변이도) — /hrv-service/hrv/daily/{start}/{end} ──
+   응답: { hrvSummaries:[{ calendarDate, lastNightAvg, weeklyAvg, status, baseline:{balancedLow,balancedUpper} }] }
+   최상위 배열로 오는 경우도 받아 준다. */
+function garminHrvStatus(v){
+  if (v && typeof v === 'object') v = (v.status != null ? v.status : (v.hrvStatus != null ? v.hrvStatus : v.quality));
+  var s = String(v == null ? '' : v).toUpperCase().replace(/[^A-Z_]/g, '');
+  return s ? s.slice(0, 12) : '';
+}
+function garminHrvRows(json){
+  var list = garminList(json, ['hrvSummaries', 'hrvSummary', 'data', 'summaries', 'items']);
+  var out = [];
+  for (var i = 0; i < list.length; i++){
+    var s = list[i];
+    if (!s || typeof s !== 'object') continue;
+    var d = String(s.calendarDate || s.date || s.summaryDate || s.calendar_date || '').slice(0, 10);
+    if (!isYMD(d)) continue;
+    var base = (s.baseline && typeof s.baseline === 'object') ? s.baseline : {};
+    var hrv = Math.round(num(s.lastNightAvg != null ? s.lastNightAvg : s.hrv));
+    var weekly = Math.round(num(s.weeklyAvg != null ? s.weeklyAvg : s.hrvWeekly));
+    var status = garminHrvStatus(s.status != null ? s.status : s.hrvStatus);
+    var low = Math.round(num(base.balancedLow != null ? base.balancedLow :
+                (s.hrvLow != null ? s.hrvLow : base.lowUpper)));
+    var high = Math.round(num(base.balancedUpper != null ? base.balancedUpper :
+                 (s.hrvHigh != null ? s.hrvHigh : base.highLower)));
+    if (!(hrv > 0) && !(weekly > 0) && !status) continue;
+    out.push({ date: d, hrv: hrv, hrvWeekly: weekly, hrvStatus: status, hrvLow: low, hrvHigh: high });
+  }
+  return out;
+}
+/* 가민 HRV API는 한 번에 28일까지만 준다 — 30일 범위는 28일 + 나머지로 나눠 부른다 */
+function garminDateChunks(start, end, maxDays){
+  var out = [], a = start, guard = 0, n = Math.max(1, Math.round(num(maxDays)) || 28);
+  while (a <= end && guard++ < 60){
+    var b = addDays(a, n - 1);
+    if (b > end) b = end;
+    out.push([a, b]);
+    a = addDays(b, 1);
+  }
+  return out;
+}
+function garminHrvFetch(start, end){
+  var chunks = garminDateChunks(start, end, 28), rows = [], fails = 0, lastErr = null;
+  var p = Promise.resolve();
+  for (var i = 0; i < chunks.length; i++){
+    (function(ch){
+      p = p.then(function(){
+        return garminGet('/hrv-service/hrv/daily/' + ch[0] + '/' + ch[1])
+          .then(function(r){ rows = rows.concat(garminHrvRows(garminJson(r))); })
+          .catch(function(e){
+            if (garminFatal(e)) throw e;
+            lastErr = e; fails++;            /* HRV가 비어도 나머지는 그대로 가져온다 */
+          });
+      });
+    })(chunks[i]);
+  }
+  return p.then(function(){ return { rows: rows, fails: fails, err: lastErr }; });
+}
+
 /* 가져온 값을 기록에 합친다 — 수동으로 적은 피로도·메모는 건드리지 않는다 */
-function garminApply(acts, rhrs, sleeps){
-  var added = 0, dup = 0, rn = 0, sn = 0, i, cands = [];
+function garminApply(acts, rhrs, sleeps, hrvs){
+  var added = 0, dup = 0, rn = 0, sn = 0, hn = 0, i, cands = [];
+  hrvs = hrvs || [];
   for (i = 0; i < acts.length; i++){
     var c = garminActivityToRun(acts[i]);
     if (c) cands.push(c);
@@ -4301,7 +4403,19 @@ function garminApply(acts, rhrs, sleeps){
       sn++;
     }
   }
-  return { added: added, dup: dup, rhr: rn, sleep: sn };
+  for (i = 0; i < hrvs.length; i++){
+    var hs = hrvs[i], ho = state.recovery[hs.date] || blankRec(), changed = false;
+    if (hs.hrv > 0 && num(ho.hrv) !== hs.hrv){ ho.hrv = hs.hrv; changed = true; }
+    if (hs.hrvWeekly > 0 && num(ho.hrvWeekly) !== hs.hrvWeekly){ ho.hrvWeekly = hs.hrvWeekly; changed = true; }
+    if (hs.hrvStatus && String(ho.hrvStatus || '') !== hs.hrvStatus){ ho.hrvStatus = hs.hrvStatus; changed = true; }
+    if (hs.hrvLow > 0 && num(ho.hrvLow) !== hs.hrvLow){ ho.hrvLow = hs.hrvLow; changed = true; }
+    if (hs.hrvHigh > 0 && num(ho.hrvHigh) !== hs.hrvHigh){ ho.hrvHigh = hs.hrvHigh; changed = true; }
+    if (changed){
+      state.recovery[hs.date] = normRec(ho);
+      hn++;
+    }
+  }
+  return { added: added, dup: dup, rhr: rn, sleep: sn, hrv: hn };
 }
 function garminFatal(e){
   var c = String(e && e.message || e || '');
@@ -4322,18 +4436,21 @@ function garminErrMsg(e){
 function garminSummaryText(res){
   var s = '러닝 ' + res.added + '회 추가';
   if (res.dup) s += '(중복 ' + res.dup + '회 건너뜀)';
-  s += ' · 안정시 심박 ' + res.rhr + '일 · 수면 ' + res.sleep + '일';
+  s += ' · 안정시 심박 ' + res.rhr + '일 · 수면 ' + res.sleep + '일 · HRV ' + (res.hrv || 0) + '일';
   if (res.fails) s += ' · 일부 항목 실패';
   return s;
 }
 
-/* 기간(7/14/30일) 동안 활동·일일 요약·수면을 한 번에 가져온다 */
-function garminSync(){
+/* 기간(7/14/30일) 동안 활동·일일 요약·수면·HRV를 한 번에 가져온다.
+   garminSync({ days:7, silent:true }) — 앱을 열 때 조용히 도는 자동 동기화 */
+function garminSync(opts){
+  opts = opts || {};
   if (garminBusy) return Promise.resolve(null);
   if (typeof fetch !== 'function') return Promise.reject(new Error('NO_FETCH'));
   if (!garminKey()) return Promise.reject(new Error('NO_KEY'));
   garminBusy = true;
-  var end = todayStr(), start = addDays(end, -(garminRange() - 1));
+  var days = (opts.days === 7 || opts.days === 14 || opts.days === 30) ? opts.days : garminRange();
+  var end = todayStr(), start = addDays(end, -(days - 1));
   var q = '?startDate=' + start + '&endDate=' + end;
   var fails = 0, lastErr = null;
   function grab(url, parse){
@@ -4345,16 +4462,18 @@ function garminSync(){
         return [];
       });
   }
-  var acts = [], rhrs = [], sleeps = [];
+  var acts = [], rhrs = [], sleeps = [], hrvs = [], hrvFails = 0;
   return grab('/activitylist-service/activities/search/activities' + q + '&start=0&limit=30',
               function(j){ return garminList(j, ['activityList', 'activities', 'data']); })
     .then(function(a){ acts = a; return grab('/usersummary-service/v2/dailysummaries' + q, garminRhrRows); })
     .then(function(b){ rhrs = b; return grab('/sleep-service/sleep/dailySleepSummariesByDate' + q, garminSleepRows); })
-    .then(function(c){
-      sleeps = c;
-      if (fails >= 3) throw (lastErr || new Error('BAD_JSON'));   /* 셋 다 실패하면 성공으로 보이지 않게 */
-      var res = garminApply(acts, rhrs, sleeps);
-      res.fails = fails;
+    .then(function(c){ sleeps = c; return garminHrvFetch(start, end); })
+    .then(function(h){
+      hrvs = (h && h.rows) || []; hrvFails = (h && h.fails) || 0;
+      if (fails >= 3) throw (lastErr || new Error('BAD_JSON'));   /* 핵심 셋 다 실패하면 성공으로 보이지 않게 */
+      var res = garminApply(acts, rhrs, sleeps, hrvs);
+      res.fails = fails + hrvFails;
+      res.hrvFails = hrvFails;
       res.from = start; res.to = end;
       return res;
     })
@@ -4370,6 +4489,36 @@ function garminSync(){
     });
 }
 
+/* 조용한 자동 동기화 — 화면을 막지 않고, 새 값이 있으면 지금 보던 화면만 다시 그린다. */
+function garminStatusRefresh(){
+  var m = garminMsg();
+  var st = $('#garminStatus');
+  if (st){
+    st.textContent = garminStatusText();
+    st.className = 'note gstat' + (m.bad ? ' bad' : '');
+  }
+  var mm = $('#garminMiniMsg');
+  if (mm){
+    var at = garminLastSyncText();
+    mm.textContent = m.text ? (m.text + (at ? ' · ' + at : '')) : (at ? '최근 ' + at : '최근 기록 가져오기');
+    if (mm.parentNode) mm.parentNode.className = 'gminbar' + (m.bad ? ' bad' : '');
+  }
+}
+function garminAutoSyncRun(){
+  if (!garminAutoDue()) return;
+  gsSet(GK_AUTOTS, String(Date.now()));
+  garminSync({ days: 7, silent: true }).then(function(res){
+    if (!res) return;
+    var changed = (res.added + res.rhr + res.sleep + res.hrv) > 0;
+    var ae = document.activeElement;
+    var typing = !!(ae && /^(INPUT|TEXTAREA|SELECT)$/.test(String(ae.tagName || '')));
+    if (changed && !typing) render();      /* 새 기록이 왔을 때만 — 입력 중이면 방해하지 않는다 */
+    else garminStatusRefresh();
+  }, function(){
+    garminStatusRefresh();                 /* 자동 동기화 실패는 알림 없이 상태 줄만 */
+  });
+}
+
 function garminStatusText(){
   var m = garminMsg(), at = garminLastSyncText();
   if (!m.text) return garminKey() ? '아직 동기화한 적 없어요.' : '키를 저장하면 바로 동기화할 수 있어요.';
@@ -4378,7 +4527,7 @@ function garminStatusText(){
 function garminCardHtml(){
   var key = garminKey(), rng = garminRange(), m = garminMsg();
   var h = '<div class="card" id="garminCard">';
-  h += '<div class="listhead">⌚ 가민 커넥트 직접 동기화 <em>러닝 · 수면 · 안정시 심박</em></div>';
+  h += '<div class="listhead">⌚ 가민 커넥트 직접 동기화 <em>러닝 · 수면 · 안정시 심박 · HRV</em></div>';
   h += '<div class="note" style="padding:0 2px 8px">가민 커넥트 웹 → 설정 → <b>Personal API Key</b> 에서 만든 키를 붙여 넣으면 최근 기록을 한 번에 가져와요. 키는 이 기기 브라우저에만 저장되고, 앱을 다른 사람과 공유하면 키도 보일 수 있어요.</div>';
   h += '<label class="field solo" style="margin-top:2px"><span>프록시 주소</span><b><input class="dinput" id="garminProxy" data-garmin="proxy" inputmode="url" autocomplete="off" spellcheck="false" placeholder="' + esc(GARMIN_PROXY_DEFAULT) + '" value="' + esc(gsGet(GK_PROXY) || '') + '" style="text-align:left"></b></label>';
   h += '<label class="field solo" style="margin-top:7px"><span>Personal API 키<i class="fhint' + (key ? '' : ' off') + '">' + (key ? '저장됨' : '비어 있음') + '</i></span><b class="keyrow">' +
@@ -4393,6 +4542,10 @@ function garminCardHtml(){
        '<button class="pill" data-act="garmin-sync" style="flex:1;height:44px;font-size:13.5px">🔄 지금 동기화</button>' +
        (key ? '<button class="btn-ghost2" data-act="garmin-clear" style="flex:0 0 84px;height:44px">키 삭제</button>' : '') +
        '</div>';
+  h += '<div class="frow" style="margin-top:8px;align-items:center">' +
+       '<button class="chip' + (garminAutoOn() ? ' on' : '') + '" data-act="garmin-auto" style="height:30px;font-size:10.5px">' +
+       (garminAutoOn() ? '✅' : '⬜') + ' 앱 열 때 자동 동기화 (1시간)</button>' +
+       '<em class="fhint off">최근 7일 조용히 맞춤</em></div>';
   h += '<div class="note gstat' + (m.bad ? ' bad' : '') + '" id="garminStatus" style="padding:8px 2px 0">' + esc(garminStatusText()) + '</div>';
   h += '<details class="imphow"><summary>❓ 가민 Personal API 키 만드는 법</summary><div class="howto">' +
        '<div>1) 폰이나 PC 브라우저에서 <b>connect.garmin.com</b> 에 로그인해요.</div>' +
@@ -5467,20 +5620,29 @@ function prCardHtml(limit){
 }
 
 /* ── 회복 기록 ── */
-function blankRec(){ return { sleep:'', rhr:'', hrv:'', fatigue:0, sore:0, note:'' }; }
+function blankRec(){ return { sleep:'', rhr:'', hrv:'', hrvWeekly:'', hrvStatus:'', hrvLow:'', hrvHigh:'', fatigue:0, sore:0, note:'' }; }
+function normHrvStatus(v){
+  var s = String(v == null ? '' : v).toUpperCase().replace(/[^A-Z_]/g, '');
+  return s ? s.slice(0, 12) : '';
+}
 function normRec(r){
   r = r || {};
   return {
     sleep: Math.round(Math.max(0, Math.min(24, num(r.sleep))) * 60) / 60,   /* 분 단위까지 보존 */
     rhr: Math.round(Math.max(0, Math.min(220, num(r.rhr)))),
     hrv: Math.round(Math.max(0, Math.min(300, num(r.hrv)))),
+    hrvWeekly: Math.round(Math.max(0, Math.min(300, num(r.hrvWeekly)))),
+    hrvStatus: normHrvStatus(r.hrvStatus),
+    hrvLow: Math.round(Math.max(0, Math.min(300, num(r.hrvLow)))),
+    hrvHigh: Math.round(Math.max(0, Math.min(300, num(r.hrvHigh)))),
     fatigue: Math.round(Math.max(0, Math.min(5, num(r.fatigue)))),
     sore: Math.round(Math.max(0, Math.min(5, num(r.sore)))),
     note: String(r.note == null ? '' : r.note).slice(0, 60)
   };
 }
 function recHas(r){
-  return !!(r && (num(r.sleep) > 0 || num(r.rhr) > 0 || num(r.hrv) > 0 || num(r.fatigue) > 0 || num(r.sore) > 0));
+  return !!(r && (num(r.sleep) > 0 || num(r.rhr) > 0 || num(r.hrv) > 0 || num(r.hrvWeekly) > 0 ||
+    normHrvStatus(r.hrvStatus) || num(r.fatigue) > 0 || num(r.sore) > 0));
 }
 /* 수면 시간 — 저장은 소수 시간(r.sleep), 입력·표시는 시간·분으로 나눠서 */
 function sleepTotalMin(v){ return Math.round(Math.max(0, Math.min(24, num(v))) * 60); }
@@ -5613,6 +5775,42 @@ function refreshRecoveryDerived(){
   if (te) te.innerHTML = recoveryTipCardHtml(recoveryTip(d));
   var tr = $('#recTrendCard');
   if (tr) tr.innerHTML = recTrendHtml(d);
+  var hb = $('#hrvBoxWrap');
+  if (hb) hb.innerHTML = hrvInfoHtml(state.recovery[d] || blankRec());
+}
+/* 가민에서 받은 HRV — 어젯밤·주간 평균·상태·기저선 */
+function hrvBadgeCls(st){
+  st = String(st || '').toUpperCase();
+  if (st === 'BALANCED') return 'good';
+  if (st === 'LOW' || st === 'POOR') return 'bad';
+  if (st === 'UNBALANCED' || st === 'HIGH') return 'warn';
+  return '';
+}
+function hrvStatusKo(st){
+  st = String(st || '').toUpperCase();
+  if (st === 'BALANCED') return '기저선 안에서 균형';
+  if (st === 'LOW') return '기저선보다 낮음';
+  if (st === 'POOR') return '기저선보다 많이 낮음';
+  if (st === 'UNBALANCED') return '기저선을 벗어남';
+  if (st === 'HIGH') return '기저선보다 높음';
+  return '';
+}
+function hrvInfoHtml(r){
+  r = r || {};
+  var hv = num(r.hrv), wk = num(r.hrvWeekly), st = String(r.hrvStatus || '').toUpperCase();
+  var low = num(r.hrvLow), high = num(r.hrvHigh);
+  if (!(hv > 0) && !(wk > 0) && !st) return '';
+  var h = '<div class="hrvbox" id="hrvBox"><div class="hrvh"><span>💓 HRV</span><em>가민</em>';
+  if (st) h += '<b class="hrvbadge ' + hrvBadgeCls(st) + '">' + esc(st) + '</b>';
+  h += '</div><div class="hrvn">' +
+    '<div><span>어젯밤</span><b>' + (hv > 0 ? hv : '—') + '<i>ms</i></b></div>' +
+    '<div><span>주간 평균</span><b>' + (wk > 0 ? wk : '—') + '<i>ms</i></b></div>' +
+    (low > 0 && high > 0 ? '<div><span>기저선</span><b class="rng">' + low + '–' + high + '<i>ms</i></b></div>' : '') +
+    '</div>';
+  var ko = hrvStatusKo(st);
+  if (ko) h += '<div class="note hrve">' + esc(ko) + '</div>';
+  if (st === 'LOW' || st === 'POOR') h += '<div class="note hrve">오늘은 회복을 우선하고 고강도는 미뤄 보세요.</div>';
+  return h + '</div>';
 }
 function viewRecovery(){
   var d = isYMD(state.recDate) ? state.recDate : todayStr();
@@ -5632,12 +5830,13 @@ function viewRecovery(){
       recField('rhr', '안정시 심박', 'bpm', r.rhr, 'numeric', '52') +
     '</div>' +
     '<div class="two" style="margin-top:7px">' +
-      recField('hrv', 'HRV (선택)', 'ms', r.hrv, 'numeric', '65') +
+      recField('hrv', 'HRV', 'ms', r.hrv, 'numeric', '65') +
       '<label class="field"><span>메모 (선택)</span><b><input class="dinput" data-rec="note" autocomplete="off" placeholder="잠들기 어려움" value="' + esc(r.note) + '" style="border:0;background:transparent;padding:0;font-size:12.5px;text-align:right"></b></label>' +
     '</div>' +
+    '<div id="hrvBoxWrap">' + hrvInfoHtml(r) + '</div>' +
     '<div class="frow" style="margin-top:10px;align-items:center"><span class="flbl">피로도</span>' + recScaleBtns('fatigue', r.fatigue, 5) + '<em class="fhint off">1~5</em></div>' +
     '<div class="frow" style="margin-top:7px;align-items:center"><span class="flbl">근육통</span>' + recScaleBtns('sore', r.sore, 5) + '<em class="fhint off">1~5</em></div>' +
-    '<div class="note" style="padding:9px 2px 0">워치에 나온 수면·안정시 심박을 옮겨 적으면 돼요. 적는 즉시 저장됩니다.</div>' +
+    '<div class="note" style="padding:9px 2px 0">워치에 나온 수면·안정시 심박·HRV를 옮겨 적으면 돼요. 가민 동기화를 켜 두면 HRV·주간 평균·기저선 상태까지 자동으로 채워집니다.</div>' +
     '</div>';
   h += '<div class="card" id="injCard">' + injuriesCardHtml() + '</div>';
   h += '<div class="card" id="recTipCard">' + recoveryTipCardHtml(tip) + '</div>';
@@ -8301,6 +8500,7 @@ document.addEventListener('input', function(ev){
       }
       ro[rcv] = el.value;
       state.recovery[rd2] = ro;
+      if (rcv === 'hrv') refreshRecoveryDerived();
       saveSoon();
       return;
     }
@@ -8509,8 +8709,9 @@ function tick(){
 
 render();
 wxSync(false);               /* 홈 상단 날씨 · 미세먼지 — 10분 지났으면 새로 (실패해도 조용히 캐시 표시) */
+garminAutoSyncRun();         /* ⌚ 앱을 열 때 가민 기록을 조용히 맞춤 (키가 있고 1시간 지났을 때만) */
 document.addEventListener('visibilitychange', function(){
-  if (document.visibilityState === 'visible') wxSync(false);
+  if (document.visibilityState === 'visible'){ wxSync(false); garminAutoSyncRun(); }
 });
 keepAwake();                 /* 앱을 열면 바로 화면 꺼짐 방지(지원 기기) */
 setInterval(tick, 250);

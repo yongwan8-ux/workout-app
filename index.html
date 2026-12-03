@@ -9427,10 +9427,10 @@ function viewHome(){
   h += offBandHtml();
   h += raceCardHtml();
   h += planCardHtml();
+  h += weightRecoHtml();
   h += growthCardHtml();
   /* 🧘 '오늘의 훈련 참고' 카드는 홈·회복 모두에서 뺐다 — 🗓️ 오늘 추천 카드가 같은
      피로·수면 판정을 이미 한 줄(#fatLine)로 보여준다. 계산(calcTodayFatigue)은 그대로 쓴다. */
-  h += weightRecoHtml();
   h += homeInjuryHtml();
   h += homeShoeHtml();
   h += '<div class="card"><div class="listhead">🎯 이번 주 목표 <em>' + mdKr(w.a) + ' ~ ' + mdKr(w.b) + '</em></div>' +

@@ -1,6 +1,6 @@
 /* 운동 앱 오프라인 캐시 — 헬스장처럼 신호가 약한 곳에서도 화면과 기록이 열리게 한다.
    앱을 새로 올릴 때는 CACHE 이름의 v 숫자를 올리면 예전 캐시가 지워진다. */
-var CACHE = 'workout-app-v2';
+var CACHE = 'workout-app-v3';
 var ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', function (e) {
@@ -19,7 +19,9 @@ self.addEventListener('fetch', function (e) {
   var req = e.request;
   if (req.method !== 'GET') return;
   var url = new URL(req.url);
-  if (url.origin !== self.location.origin) return;   /* Open-Meteo 등 외부 호출은 그대로 통과 */
+  /* 외부 호스트(garmin-proxy.workers.dev · open-meteo.com) 호출은 손대지 않고 그대로 통과
+     — 가민 동기화·날씨가 서비스워커 캐시에 가로막히지 않게 */
+  if (url.origin !== self.location.origin) return;
 
   if (req.mode === 'navigate') {
     /* 화면은 네트워크 우선 — 새 버전이 바로 보이고, 실패하면 캐시로 연다 */

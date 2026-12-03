@@ -926,6 +926,16 @@ body.v-detail main{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
 .hshoe .shoebar{height:5px;margin-top:4px}
 .hshoe-note{font-size:9.5px;color:#7c8a9d;margin-top:4px;font-variant-numeric:tabular-nums}
 
+/* ⌚ 가민 커넥트 직접 동기화 */
+.field>b.keyrow{display:flex;align-items:center;gap:6px}
+.field>b.keyrow .dinput{flex:1;min-width:0;text-align:left}
+.kbt{flex:0 0 34px;height:34px;border-radius:9px;border:1px solid var(--line);background:#141a23;color:#93a0b3;font-size:14px;line-height:1}
+.gminbar{display:flex;align-items:center;gap:8px;margin-bottom:9px;padding:7px 9px;border:1px solid rgba(122,162,255,.28);background:rgba(122,162,255,.07);border-radius:11px}
+.gminbar .gminbtn{flex:0 0 auto;height:33px;padding:0 11px;border-radius:9px;border:1px solid rgba(122,162,255,.42);background:rgba(122,162,255,.15);color:#c7d8ff;font-size:11.5px;font-weight:800;letter-spacing:-.3px}
+.gminbar .gminmsg{flex:1;min-width:0;font-size:10px;color:#8b98ab;font-weight:600;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.gminbar.bad .gminmsg{color:#ff8f8f}
+.gstat.bad{color:#ff8f8f}
+
 </style>
 </head>
 <body>
@@ -2394,6 +2404,54 @@ function handleAct(el){
     save(); render(); return;
   }
   if (act === 'run-more'){ state.runAll = true; render(); return; }
+  /* ── ⌚ 가민 커넥트 직접 동기화 ── */
+  if (act === 'garmin-sync'){
+    if (!garminKey()){
+      flashMsg = '가민 Personal API 키를 🏃 러닝 → 📝 일지에 먼저 저장해 주세요.';
+      flashBad = true;
+      save(); render(); return;
+    }
+    if (garminBusy) return;
+    var gst = $('#garminStatus');
+    if (gst){ gst.textContent = '동기화 중…'; gst.className = 'note gstat'; }
+    var gmm = $('#garminMiniMsg');
+    if (gmm) gmm.textContent = '동기화 중…';
+    el.disabled = true;
+    el.textContent = '⏳ 동기화 중…';
+    garminSync().then(function(res){
+      if (!res) return;
+      flashMsg = '가민에서 ' + garminSummaryText(res) + ' 가져왔어요';
+      flashBad = false;
+      save(); render();
+    }, function(e){
+      flashMsg = garminErrMsg(e);
+      flashBad = true;
+      save(); render();
+    });
+    return;
+  }
+  if (act === 'garmin-range'){
+    var grn = Math.round(num(el.getAttribute('data-n')));
+    gsSet(GK_RANGE, String(grn === 7 || grn === 30 ? grn : 14));
+    render(); return;
+  }
+  if (act === 'garmin-keyeye'){
+    var gin = $('#garminKey');
+    if (gin){
+      gin.type = (gin.type === 'password') ? 'text' : 'password';
+      el.textContent = (gin.type === 'password') ? '👁' : '🙈';
+    }
+    return;
+  }
+  if (act === 'garmin-clear'){
+    if (!armedTap(el)){ armTap(el); return; }
+    disarmTap(true);
+    gsDel(GK_KEY); gsDel(GK_TOKEN); gsDel(GK_EXP); gsDel(GK_MSG); gsDel(GK_LAST);
+    garminRoute = '';
+    flashMsg = '저장한 가민 키를 지웠어요.';
+    flashBad = false;
+    save(); render(); return;
+  }
   if (act === 'stat-mode'){ state.stat.mode = (el.getAttribute('data-mode') === 'month') ? 'month' : 'week'; state.stat.sel = ''; save(); render(); return; }
   if (act === 'stat-prev' || act === 'stat-next'){
     var dir = (act === 'stat-next') ? 1 : -1;
@@ -3501,6 +3559,9 @@ function cleanRun(r){
     note: String(r.note == null ? '' : r.note).slice(0, 120),
     shoeId: String(r.shoeId == null ? '' : r.shoeId).slice(0, 40),
     source: SRC_LABEL[String(r.source || '')] ? String(r.source) : 'manual',
+    garminId: String(r.garminId == null ? '' : r.garminId).slice(0, 24),
+    cadence: Math.max(0, Math.round(num(r.cadence))),
+    elevGain: Math.round(num(r.elevGain)),
     splits: normSplits(r.splits),
     best: normBest(r.best),
     ts: Math.round(num(r.ts))
@@ -3934,9 +3995,422 @@ function viewLog(pre){
       '</div></details>' +
     previewImportHtml() +
     '</div>';
+  h += garminCardHtml();
   h += '<div class="card">' + recentHtml() + '</div>';
   h += shoesCardHtml();
   $('#main').innerHTML = h;
+}
+
+/* ───────── ⌚ 가민 커넥트 직접 동기화 ─────────
+   가민 커넥트 Personal API 키를 이 브라우저(localStorage)에만 저장하고,
+   24시간짜리 토큰으로 바꿔 러닝 활동·일일 요약(안정시 심박)·수면을 가져온다.
+   - 미니앱: 페이지 → api/garmin(미니앱 백엔드) → personal.connectapi.garmin.com
+   - 깃허브 페이지·폰 파일: 페이지 → Cloudflare 프록시(garmin-proxy) → 가민 (CORS)
+   API 키는 HTML·저장소에 절대 넣지 않는다. */
+var GARMIN_PROXY_DEFAULT = 'https://garmin-proxy.yongwan8.workers.dev';
+var GK_PROXY = 'garminProxyUrl', GK_KEY = 'garminPersonalApiKey',
+    GK_TOKEN = 'garminAccessToken', GK_EXP = 'garminTokenExp',
+    GK_RANGE = 'garminRange', GK_LAST = 'garminLastSync', GK_MSG = 'garminLastMsg';
+var garminRoute = '';          /* '' 모름 · 'api' 미니앱 백엔드 · 'proxy' Cloudflare 프록시 */
+var garminBusy = false;
+
+function gsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
+function gsSet(k, v){ try { localStorage.setItem(k, v); } catch(e){} }
+function gsDel(k){ try { localStorage.removeItem(k); } catch(e){} }
+function garminProxyUrl(){
+  var v = String(gsGet(GK_PROXY) || '').trim().replace(/\/+$/, '');
+  return v || GARMIN_PROXY_DEFAULT;
+}
+function garminKey(){ return String(gsGet(GK_KEY) || '').trim(); }
+function garminRange(){
+  var n = Math.round(num(gsGet(GK_RANGE)));
+  return (n === 7 || n === 30) ? n : 14;
+}
+function garminLastSyncText(){
+  var at = num(gsGet(GK_LAST));
+  if (!(at > 0)) return '';
+  var d = new Date(at);
+  if (isNaN(d.getTime())) return '';
+  return pad(d.getMonth() + 1) + '/' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+}
+function garminMsg(){
+  var m = String(gsGet(GK_MSG) || '');
+  return { bad: m.charAt(0) === '!', text: m.replace(/^!/, '') };
+}
+function garminStoreMsg(text, bad){
+  gsSet(GK_MSG, (bad ? '!' : '') + String(text || ''));
+  gsSet(GK_LAST, String(Date.now()));
+}
+
+/* 토큰 응답 — 가민은 보통 JWT 문자열 하나를 그대로 주지만, JSON 으로 오는 경우도 받아 준다.
+   'Hello World!' 처럼 프록시 기본 응답이 오면 null 을 돌려 걸러 낸다. */
+function garminJwtExp(tok){
+  var p = String(tok || '').split('.');
+  if (p.length < 2) return 0;
+  try {
+    var b = p[1].replace(/-/g, '+').replace(/_/g, '/');
+    while (b.length % 4) b += '=';
+    if (typeof atob !== 'function') return 0;
+    var j = JSON.parse(atob(b));
+    var exp = num(j && j.exp);
+    return exp > 0 ? exp * 1000 : 0;
+  } catch(e){ return 0; }
+}
+function garminParseToken(body){
+  var t = String(body == null ? '' : body).trim();
+  if (!t) return null;
+  var exp = 0;
+  if (t.charAt(0) === '{' || t.charAt(0) === '"'){
+    var j = null;
+    try { j = JSON.parse(t); } catch(e){ j = null; }
+    if (typeof j === 'string') t = j;
+    else if (j && typeof j === 'object'){
+      var box = (j.data && typeof j.data === 'object') ? j.data : j;
+      var tok = box.access_token || box.accessToken || box.token || box.jwt || box.id_token || '';
+      var e2 = num(box.expires_in != null ? box.expires_in : box.expiresIn);
+      if (e2 > 0) exp = Date.now() + e2 * 1000;
+      if (!tok) return null;
+      t = String(tok);
+    }
+  }
+  t = t.replace(/^"+|"+$/g, '').replace(/^Bearer\s+/i, '').trim();
+  if (!t || /\s/.test(t) || t.length < 24) return null;
+  if (!exp) exp = garminJwtExp(t) || (Date.now() + 23 * 3600 * 1000);
+  return { token: t, exp: exp };
+}
+
+/* 한 번의 요청 — 미니앱 백엔드가 있으면 그쪽으로, 없으면 프록시로 보낸다 */
+function garminSend(url, init){
+  return fetch(url, init).then(function(res){
+    if (!res) throw new Error('NO_RES');
+    var read = (typeof res.text === 'function') ? res.text() : Promise.resolve('');
+    return Promise.resolve(read).then(function(txt){
+      var status = num(res.status);
+      if (!status) status = (res.ok === false) ? 500 : 200;
+      var flag = '';
+      try { if (res.headers && typeof res.headers.get === 'function') flag = res.headers.get('X-Garmin-Proxy') || ''; } catch(e){}
+      return { status: status, text: String(txt == null ? '' : txt), backend: flag === '1' };
+    });
+  });
+}
+function garminHttp(path, opt){
+  opt = opt || {};
+  if (typeof fetch !== 'function') return Promise.reject(new Error('NO_FETCH'));
+  var headers = opt.headers || {};
+  function withTimeout(init){
+    if (typeof AbortController === 'function'){
+      try {
+        var ac = new AbortController();
+        init.signal = ac.signal;
+        setTimeout(function(){ try { ac.abort(); } catch(e){} }, 20000);
+      } catch(e){}
+    }
+    return init;
+  }
+  function viaApi(){
+    var payload = { path: path, method: opt.method || 'GET' };
+    if (headers.Authorization) payload.authorization = headers.Authorization;
+    if (headers.Accept) payload.accept = headers.Accept;
+    return garminSend('api/garmin', withTimeout({ method: 'POST',
+      headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }));
+  }
+  function viaProxy(){
+    var init = withTimeout({ method: opt.method || 'GET', headers: {} }), k;
+    for (k in headers) if (Object.prototype.hasOwnProperty.call(headers, k)) init.headers[k] = headers[k];
+    return garminSend(garminProxyUrl() + path, init).then(function(r){
+      garminRoute = 'proxy';
+      return r;
+    });
+  }
+  if (garminRoute === 'api') return viaApi();
+  if (garminRoute === 'proxy') return viaProxy();
+  return viaApi().then(function(r){
+    if (r && r.backend){ garminRoute = 'api'; return r; }
+    return viaProxy();
+  }, function(){ return viaProxy(); });
+}
+
+function garminToken(force){
+  var key = garminKey();
+  if (!key) return Promise.reject(new Error('NO_KEY'));
+  var tok = String(gsGet(GK_TOKEN) || ''), exp = num(gsGet(GK_EXP));
+  if (!force && tok && exp > Date.now() + 60000) return Promise.resolve(tok);
+  return garminHttp('/personalapitoken-service/personal-api/personal-api-key/token', {
+    method: 'POST',
+    headers: { 'Authorization': 'ApiKey ' + key, 'Accept': '*/*' }
+  }).then(function(r){
+    if (r.status === 401 || r.status === 403) throw new Error('KEY');
+    if (r.status < 200 || r.status >= 300) throw new Error('TOKEN_HTTP_' + r.status);
+    var p = garminParseToken(r.text);
+    if (!p) throw new Error('TOKEN_PARSE');
+    gsSet(GK_TOKEN, p.token);
+    gsSet(GK_EXP, String(p.exp));
+    return p.token;
+  });
+}
+function garminGet(path){
+  return garminToken(false).then(function(tok){
+    return garminHttp(path, { method: 'GET', headers: { 'Authorization': 'Bearer ' + tok, 'Accept': 'application/json' } });
+  }).then(function(r){
+    if (r.status !== 401) return r;
+    gsDel(GK_TOKEN); gsDel(GK_EXP);                       /* 토큰 만료 → 한 번만 새로 받아 재시도 */
+    return garminToken(true).then(function(tok2){
+      return garminHttp(path, { method: 'GET', headers: { 'Authorization': 'Bearer ' + tok2, 'Accept': 'application/json' } });
+    });
+  }).then(function(r){
+    if (r.status === 401 || r.status === 403) throw new Error('TOKEN');
+    if (r.status < 200 || r.status >= 300) throw new Error('HTTP_' + r.status);
+    return r;
+  });
+}
+function garminJson(r){
+  try { return JSON.parse(r.text); } catch(e){ throw new Error('BAD_JSON'); }
+}
+
+/* ── 응답 해석 (가민 응답 모양이 조금씩 달라도 받아 준다) ── */
+function garminList(v, keys){
+  if (Object.prototype.toString.call(v) === '[object Array]') return v;
+  if (v && typeof v === 'object'){
+    for (var i = 0; i < keys.length; i++){
+      if (Object.prototype.toString.call(v[keys[i]]) === '[object Array]') return v[keys[i]];
+    }
+  }
+  return [];
+}
+function garminIsRun(a){
+  if (!a || typeof a !== 'object') return false;
+  var k = String(a.typeKey || (a.activityType && a.activityType.typeKey) || '');
+  if (k) return /running/i.test(k);
+  var n = String(a.activityName || '');
+  return /running|\brun\b|러닝/i.test(n);
+}
+function garminRunType(a, km){
+  var k = String(a.typeKey || (a.activityType && a.activityType.typeKey) || '').toLowerCase();
+  if (k === 'track_running') return '트랙';
+  if (km >= 15) return '롱런';
+  return '이지런';
+}
+function garminActivityToRun(a){
+  if (!garminIsRun(a)) return null;
+  var date = String(a.startTimeLocal || a.startTimeGmt || '').slice(0, 10);
+  if (!isYMD(date)) return null;
+  var dur = Math.round(num(a.duration != null ? a.duration : a.movingDuration));
+  var km = Math.round(num(a.distance) / 10) / 100;          /* m → km (소수 2자리) */
+  if (!(km > 0) || !(dur > 0)) return null;
+  var ts = 0, st = String(a.startTimeLocal || '').replace(' ', 'T');
+  if (st){ var t0 = Date.parse(st); if (t0 > 0) ts = t0; }
+  if (!ts) ts = Date.parse(date + 'T06:00:00') || 0;
+  return {
+    id: 'g' + String(a.activityId != null ? a.activityId : date.replace(/-/g, '') + '' + Math.round(km * 100)),
+    garminId: a.activityId != null ? String(a.activityId) : '',
+    date: date,
+    type: garminRunType(a, km),
+    distanceKm: km,
+    durSec: dur,
+    paceSec: Math.round(dur / km),
+    avgHr: Math.round(num(a.averageHR)),
+    maxHr: Math.round(num(a.maxHR)),
+    cadence: Math.round(num(a.averageRunningCadenceInStepsPerMinute)),
+    elevGain: Math.round(num(a.elevationGain)),
+    note: String(a.activityName || '').slice(0, 60),
+    source: 'garmin',
+    ts: ts
+  };
+}
+/* 같은 기록인지 — 가민 활동 ID, 또는 같은 날 같은 거리(±0.05km)·시간(±15초) */
+function garminIsDup(list, c){
+  for (var i = 0; i < list.length; i++){
+    var r = list[i];
+    if (!r) continue;
+    if (c.garminId && String(r.garminId || '') === c.garminId) return true;
+    if (r.date === c.date &&
+        Math.abs(num(r.distanceKm) - c.distanceKm) <= 0.05 &&
+        Math.abs(num(r.durSec) - c.durSec) <= 15) return true;
+  }
+  return false;
+}
+function garminRhrRows(json){
+  var list = garminList(json, ['data', 'dailySummaries', 'summaries', 'userSummaries', 'items']);
+  var out = [];
+  for (var i = 0; i < list.length; i++){
+    var s = list[i];
+    if (!s || typeof s !== 'object') continue;
+    var d = String(s.calendarDate || s.date || s.summaryDate || s.calendar_date || '').slice(0, 10);
+    if (!isYMD(d)) continue;
+    var hr = (s.heartRate && typeof s.heartRate === 'object') ? s.heartRate : {};
+    var v = num(hr.restingValue != null ? hr.restingValue : hr.restingHeartRate);
+    if (!(v > 0)) v = num(s.restingHeartRate != null ? s.restingHeartRate : s.restingHr);
+    if (v > 0 && v <= 200) out.push({ date: d, rhr: Math.round(v) });
+  }
+  return out;
+}
+function garminSleepSeconds(n){
+  if (!n || typeof n !== 'object') return 0;
+  var dto = (n.dailySleepDTO && typeof n.dailySleepDTO === 'object') ? n.dailySleepDTO : {};
+  var c = [dto.sleepTimeSeconds, n.sleepTimeSeconds, n.totalSleepSeconds, n.sleepTimeInSeconds,
+           dto.totalSleepSeconds, n.totalSleepTimeSeconds];
+  for (var i = 0; i < c.length; i++){ var v = num(c[i]); if (v > 0) return v; }
+  return 0;
+}
+function garminSleepRows(json){
+  var list = garminList(json, ['data', 'dailySleepDTOs', 'sleepSummaries', 'items']);
+  var out = [];
+  for (var i = 0; i < list.length; i++){
+    var n = list[i];
+    if (!n || typeof n !== 'object') continue;
+    var dto = (n.dailySleepDTO && typeof n.dailySleepDTO === 'object') ? n.dailySleepDTO : {};
+    var d = String(n.calendarDate || dto.calendarDate || n.date || '').slice(0, 10);
+    if (!isYMD(d)) continue;
+    var sec = garminSleepSeconds(n);
+    if (!(sec > 0)) continue;
+    var hours = Math.round(sec / 60) / 60;                    /* 분 단위로 반올림해 저장 */
+    if (hours > 24) hours = 24;
+    if (hours > 0) out.push({ date: d, sleep: hours });
+  }
+  return out;
+}
+
+/* 가져온 값을 기록에 합친다 — 수동으로 적은 피로도·메모는 건드리지 않는다 */
+function garminApply(acts, rhrs, sleeps){
+  var added = 0, dup = 0, rn = 0, sn = 0, i, cands = [];
+  for (i = 0; i < acts.length; i++){
+    var c = garminActivityToRun(acts[i]);
+    if (c) cands.push(c);
+  }
+  cands.sort(function(a, b){ return (a.ts || 0) - (b.ts || 0); });
+  for (i = 0; i < cands.length; i++){
+    if (garminIsDup(state.runs, cands[i])){ dup++; continue; }
+    var run = cleanRun(cands[i]);
+    if (!run) continue;
+    state.runs.push(run);
+    added++;
+  }
+  for (i = 0; i < rhrs.length; i++){
+    var rr = rhrs[i], ro = state.recovery[rr.date] || blankRec();
+    if (num(ro.rhr) !== rr.rhr){
+      ro.rhr = rr.rhr;
+      state.recovery[rr.date] = normRec(ro);
+      rn++;
+    }
+  }
+  for (i = 0; i < sleeps.length; i++){
+    var ss = sleeps[i], so = state.recovery[ss.date] || blankRec();
+    if (Math.abs(num(so.sleep) - ss.sleep) > 0.001){
+      so.sleep = ss.sleep;
+      state.recovery[ss.date] = normRec(so);
+      sn++;
+    }
+  }
+  return { added: added, dup: dup, rhr: rn, sleep: sn };
+}
+function garminFatal(e){
+  var c = String(e && e.message || e || '');
+  return c === 'NO_KEY' || c === 'KEY' || c === 'TOKEN' || c === 'TOKEN_PARSE' ||
+         c === 'NO_FETCH' || /^TOKEN_HTTP_/.test(c);
+}
+function garminErrMsg(e){
+  var c = String(e && e.message || e || '');
+  if (c === 'NO_KEY') return '가민 Personal API 키를 먼저 저장해 주세요.';
+  if (c === 'KEY') return '가민이 키를 거부했어요(401). 키가 만료됐는지 확인하고 새로 만들어 주세요.';
+  if (c === 'TOKEN') return '가민 로그인 토큰이 만료됐어요. 다시 동기화해 주세요.';
+  if (c === 'TOKEN_PARSE') return '동기화 서버 응답을 알아보지 못했어요. 프록시 주소에 프록시 코드가 올라갔는지 확인해 주세요.';
+  if (/^TOKEN_HTTP_/.test(c)) return '가민 토큰 발급에 실패했어요(' + c.replace('TOKEN_HTTP_', '') + ').';
+  if (/^HTTP_/.test(c)) return '가민 서버가 응답하지 않아요(' + c.replace('HTTP_', '') + '). 잠시 뒤 다시 시도해 주세요.';
+  if (c === 'NO_FETCH') return '이 화면에서는 직접 동기화를 쓸 수 없어요.';
+  return '동기화하지 못했어요 — 인터넷 연결과 프록시 주소를 확인해 주세요.';
+}
+function garminSummaryText(res){
+  var s = '러닝 ' + res.added + '회 추가';
+  if (res.dup) s += '(중복 ' + res.dup + '회 건너뜀)';
+  s += ' · 안정시 심박 ' + res.rhr + '일 · 수면 ' + res.sleep + '일';
+  if (res.fails) s += ' · 일부 항목 실패';
+  return s;
+}
+
+/* 기간(7/14/30일) 동안 활동·일일 요약·수면을 한 번에 가져온다 */
+function garminSync(){
+  if (garminBusy) return Promise.resolve(null);
+  if (typeof fetch !== 'function') return Promise.reject(new Error('NO_FETCH'));
+  if (!garminKey()) return Promise.reject(new Error('NO_KEY'));
+  garminBusy = true;
+  var end = todayStr(), start = addDays(end, -(garminRange() - 1));
+  var q = '?startDate=' + start + '&endDate=' + end;
+  var fails = 0;
+  function grab(url, parse){
+    return garminGet(url)
+      .then(function(r){ return parse(garminJson(r)); })
+      .catch(function(e){
+        if (garminFatal(e)) throw e;
+        if (String(e && e.message || '') === 'BAD_JSON') throw new Error('TOKEN_PARSE');
+        fails++;
+        return [];
+      });
+  }
+  var acts = [], rhrs = [], sleeps = [];
+  return grab('/activitylist-service/activities/search/activities' + q + '&start=0&limit=30',
+              function(j){ return garminList(j, ['activityList', 'activities', 'data']); })
+    .then(function(a){ acts = a; return grab('/usersummary-service/v2/dailysummaries' + q, garminRhrRows); })
+    .then(function(b){ rhrs = b; return grab('/sleep-service/sleep/dailySleepSummariesByDate' + q, garminSleepRows); })
+    .then(function(c){
+      sleeps = c;
+      var res = garminApply(acts, rhrs, sleeps);
+      res.fails = fails;
+      res.from = start; res.to = end;
+      return res;
+    })
+    .then(function(res){
+      garminBusy = false;
+      garminStoreMsg(garminSummaryText(res), false);
+      save();
+      return res;
+    }, function(err){
+      garminBusy = false;
+      garminStoreMsg(garminErrMsg(err), true);
+      throw err;
+    });
+}
+
+function garminStatusText(){
+  var m = garminMsg(), at = garminLastSyncText();
+  if (!m.text) return garminKey() ? '아직 동기화한 적 없어요.' : '키를 저장하면 바로 동기화할 수 있어요.';
+  return (at ? '마지막 동기화 ' + at + ' · ' : '') + m.text;
+}
+function garminCardHtml(){
+  var key = garminKey(), rng = garminRange(), m = garminMsg();
+  var h = '<div class="card" id="garminCard">';
+  h += '<div class="listhead">⌚ 가민 커넥트 직접 동기화 <em>러닝 · 수면 · 안정시 심박</em></div>';
+  h += '<div class="note" style="padding:0 2px 8px">가민 커넥트 웹 → 설정 → <b>Personal API Key</b> 에서 만든 키를 붙여 넣으면 최근 기록을 한 번에 가져와요. 키는 이 기기 브라우저에만 저장되고, 앱을 다른 사람과 공유하면 키도 보일 수 있어요.</div>';
+  h += '<label class="field solo" style="margin-top:2px"><span>프록시 주소</span><b><input class="dinput" id="garminProxy" data-garmin="proxy" inputmode="url" autocomplete="off" spellcheck="false" placeholder="' + esc(GARMIN_PROXY_DEFAULT) + '" value="' + esc(gsGet(GK_PROXY) || '') + '" style="text-align:left"></b></label>';
+  h += '<label class="field solo" style="margin-top:7px"><span>Personal API 키<i class="fhint' + (key ? '' : ' off') + '">' + (key ? '저장됨' : '비어 있음') + '</i></span><b class="keyrow">' +
+       '<input class="dinput" id="garminKey" data-garmin="key" type="password" autocomplete="off" spellcheck="false" placeholder="가민 커넥트에서 만든 키" value="' + esc(key) + '">' +
+       '<button class="kbt" data-act="garmin-keyeye" aria-label="키 보기">👁</button></b></label>';
+  h += '<div class="frow" style="margin-top:9px"><span class="flbl">기간</span><div class="presets">';
+  var R = [7, 14, 30];
+  for (var i = 0; i < R.length; i++)
+    h += '<button class="' + (R[i] === rng ? 'on' : '') + '" data-act="garmin-range" data-n="' + R[i] + '">' + R[i] + '일</button>';
+  h += '</div></div>';
+  h += '<div class="frow" style="margin-top:9px">' +
+       '<button class="pill" data-act="garmin-sync" style="flex:1;height:44px;font-size:13.5px">🔄 지금 동기화</button>' +
+       (key ? '<button class="btn-ghost2" data-act="garmin-clear" style="flex:0 0 84px;height:44px">키 삭제</button>' : '') +
+       '</div>';
+  h += '<div class="note gstat' + (m.bad ? ' bad' : '') + '" id="garminStatus" style="padding:8px 2px 0">' + esc(garminStatusText()) + '</div>';
+  h += '<details class="imphow"><summary>❓ 가민 Personal API 키 만드는 법</summary><div class="howto">' +
+       '<div>1) 폰이나 PC 브라우저에서 <b>connect.garmin.com</b> 에 로그인해요.</div>' +
+       '<div>2) 프로필 → <b>설정</b> → <b>Personal API Key</b> 로 들어가요.</div>' +
+       '<div>3) <b>Create Key</b> → 약관 동의 → 만료 기간(30일·90일·180일·1년)을 고르고 <b>Create</b>.</div>' +
+       '<div>4) 키는 <b>한 번만</b> 보여 줘요. 복사해서 위 칸에 붙여 넣으세요. 잃어버리면 지우고 새로 만들어야 해요.</div>' +
+       '</div></details>';
+  h += '</div>';
+  return h;
+}
+/* 홈·회복에서 한 번에 누르는 동기화 줄 (키를 저장했을 때만) */
+function garminMiniHtml(){
+  if (!garminKey()) return '';
+  var m = garminMsg(), at = garminLastSyncText();
+  var txt = m.text ? (m.text + (at ? ' · ' + at : '')) : (at ? '최근 ' + at : '최근 기록 가져오기');
+  return '<div class="gminbar' + (m.bad ? ' bad' : '') + '">' +
+    '<button class="gminbtn" data-act="garmin-sync">⌚ 가민 동기화</button>' +
+    '<span class="gminmsg" id="garminMiniMsg">' + esc(txt) + '</span></div>';
 }
 
 /* ── 🎯 페이스 · 심박 — VDOT/존 → 목표 기록 구간 → 400m 트랙 계산기 ── */
@@ -5146,6 +5620,7 @@ function viewRecovery(){
   var tip = recoveryTip(d);
   var h = backupBannerHtml();
   h += flashHtml();
+  h += garminMiniHtml();
   h += '<div class="rhead"><h2>🧘 회복</h2><div class="sum">' + mdKr(d) + ' (' + dowKr(d) + ')<br>' +
     (injActive().length ? '부상 ' + injActive().length + '곳 관리 중' : '수면·심박·피로 기록') + '</div></div>';
   h += '<div class="card">' +
@@ -7613,6 +8088,7 @@ function viewHome(){
   h += '<div class="rhead"><h2>🏠 홈</h2><div class="sum">' + mdKr(t) + ' (' + dowKr(t) + ')<br>' +
     (w.count ? '이번 주 ' + w.count + '회 달렸어요' : '이번 주 기록을 채워 보세요') + '</div></div>';
   h += wxBarHtml();
+  h += garminMiniHtml();
   h += soberBarHtml();
   h += offBandHtml();
   h += raceCardHtml();
@@ -7773,6 +8249,19 @@ document.addEventListener('input', function(ev){
     return;
   }
   if (el && el.getAttribute){
+    var gd = el.getAttribute('data-garmin');
+    if (gd){
+      var gvv = String(el.value == null ? '' : el.value);
+      if (gd === 'key'){
+        gsSet(GK_KEY, gvv.trim());
+        gsDel(GK_TOKEN); gsDel(GK_EXP); gsDel(GK_MSG);      /* 키가 바뀌면 토큰·결과 다시 */
+      } else if (gd === 'proxy'){
+        gsSet(GK_PROXY, gvv.trim());
+        gsDel(GK_TOKEN); gsDel(GK_EXP);
+        garminRoute = '';
+      }
+      return;
+    }
     var lg = el.getAttribute('data-log');
     if (lg){
       var ld = (state.rfn && isYMD(state.rfn.date)) ? state.rfn.date : (state.logDate || todayStr());
@@ -7947,6 +8436,7 @@ document.addEventListener('change', function(ev){
     return;
   }
   if (el && el.getAttribute){
+    if (el.getAttribute('data-garmin') !== null){ save(); render(); return; }
     if (el.getAttribute('data-goal') !== null){ save(); render(); return; }
     if (el.getAttribute('data-split') !== null){ setRunSplits(el.getAttribute('data-split'), el.value); return; }
     var rc = el.getAttribute('data-rec');

@@ -684,6 +684,35 @@ body.v-home main,body.v-recovery main{padding-bottom:calc(28px + env(safe-area-i
 .rsum b{display:block;font-size:14px;font-weight:800;letter-spacing:-.4px;font-variant-numeric:tabular-nums}
 .rsum i{display:block;font-style:normal;font-size:8.5px;color:#66748a;margin-top:1px}
 
+/* ⚖️ 인바디 — 체중 · 골격근량 · 체지방률 */
+.inbnow{display:flex;align-items:flex-end;gap:9px;padding:3px 1px 2px;min-height:30px}
+.inbnow>b{font-size:25px;font-weight:800;letter-spacing:-1.2px;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.inbnow>b i{font-style:normal;font-size:10px;font-weight:700;color:#8b98ab;margin-left:3px;letter-spacing:0}
+.inbnow>em{font-style:normal;font-size:10px;color:#7c8a9d;margin-left:auto;text-align:right;line-height:1.45}
+.inbrsum i.good{color:var(--accent)}
+.inbrsum i.hi{color:var(--amber)}
+.inbbars{display:flex;align-items:flex-end;gap:4px;height:54px;margin:9px 1px 1px}
+.inbbars .ib{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px}
+.inbbars .ib i{display:block;width:100%;border-radius:4px 4px 2px 2px;background:linear-gradient(180deg,rgba(141,223,224,.8),rgba(141,223,224,.26));min-height:3px}
+.inbbars .ib.on i{background:linear-gradient(180deg,var(--accent),rgba(55,207,131,.3))}
+.inbbars .ib span{font-size:8px;color:#66748a;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.inbbars .ib.on span{color:#8a97a9}
+.inbhint{font-size:9.5px;line-height:1.5;color:#66748a;padding:6px 1px 2px}
+.inbacts{display:flex;gap:4px;flex:0 0 auto}
+.inbact{height:26px;padding:0 8px;border-radius:8px;border:1px solid var(--line);background:#0c1016;color:#8b98ab;font-size:10px;font-weight:700;white-space:nowrap}
+.inbact.armed,.inbact.del.armed{border-color:rgba(255,110,110,.5);background:rgba(255,110,110,.16);color:#ffb1b1}
+.inbact.del{color:#ff9d9d;border-color:rgba(255,110,110,.26)}
+/* 체중 대비 중량 · 단백질 */
+.bwgrid{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:8px}
+.bwgrid>div{background:#121821;border:1px solid var(--line);border-radius:10px;padding:6px 8px;min-width:0}
+.bwgrid span{display:block;font-size:9px;color:#7c8a9d;font-weight:700;letter-spacing:-.2px}
+.bwgrid b{display:block;font-size:15px;font-weight:800;letter-spacing:-.5px;font-variant-numeric:tabular-nums;margin-top:1px}
+.bwgrid i{display:block;font-style:normal;font-size:8.5px;color:#66748a;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bwpro{display:flex;align-items:center;gap:9px;margin-top:9px;padding:8px 10px;background:rgba(55,207,131,.07);border:1px solid rgba(55,207,131,.22);border-radius:11px}
+.bwpro>b{font-size:17px;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums;letter-spacing:-.5px;white-space:nowrap}
+.bwpro>span{font-size:9.5px;color:#8b98ab;line-height:1.45}
+.liftrow .bwpct{color:#8dd;border:1px solid rgba(141,223,224,.3);background:rgba(141,223,224,.1);border-radius:99px;padding:1px 6px;font-size:9.5px;font-weight:800;white-space:nowrap}
+
 /* 랩 비교 */
 .lap-hint{font-size:9.5px;color:#66748a;margin-top:5px;line-height:1.5}
 
@@ -1385,6 +1414,7 @@ function fresh(){
     race: { name: '', date: '', goalSec: 0 },
     shoes: [], shoeDraft: null,
     logs: {}, recovery: {}, lifts: {}, injuries: [], injDraft: blankInjDraft(),
+    inbody: {}, inbDate: todayStr(),
     backup: { at: 0, sig: 0 },
     settings: { backupDays: 7 },
     c2: { goal: 42195, gh: '3', gm: '15', gs: '00', lapDist: 400, lapTxt: '' },
@@ -1621,6 +1651,14 @@ function normalize(raw){
       if (nij) st.injuries.push(nij);
     }
   }
+  /* ⚖️ 인바디 — 날짜별 체중·골격근량·체지방률·기초대사량 (옛 백업에는 없어도 그대로 동작) */
+  if (raw.inbody && typeof raw.inbody === 'object'){
+    for (var ibk in raw.inbody){
+      if (!raw.inbody.hasOwnProperty(ibk) || !isYMD(ibk)) continue;
+      var nib = normInb(raw.inbody[ibk]);
+      if (inbHas(nib)) st.inbody[String(ibk).slice(0,10)] = nib;
+    }
+  }
   if (raw.lifts && typeof raw.lifts === 'object'){
     for (var zk in raw.lifts){
       if (!raw.lifts.hasOwnProperty(zk) || !/^\d-\d+$/.test(zk)) continue;
@@ -1706,6 +1744,7 @@ function normalize(raw){
   st.detailFrom = (raw.detailFrom === 'stats') ? 'stats' : 'log';
   st.logDate = isYMD(raw.logDate) ? String(raw.logDate).slice(0,10) : st.logDate;
   st.recDate = isYMD(raw.recDate) ? String(raw.recDate).slice(0,10) : st.recDate;
+  st.inbDate = isYMD(raw.inbDate) ? String(raw.inbDate).slice(0,10) : st.inbDate;
   return st;
 }
 
@@ -2170,6 +2209,7 @@ function viewDay(pre){
          '</div>';
   }
 
+  h += bwCardHtml();
   h += '<div class="ctrl">' +
        '<button class="btn-ghost2" data-act="reset-day">이 날 기록 초기화</button>' +
        '<button class="btn-ghost2" data-act="reset-timer">타이머 초기화</button>' +
@@ -2897,6 +2937,43 @@ function handleAct(el){
     state.logs[lkey2] = lobj2; save(); render(); return;
   }
   if (act === 'rec-today'){ state.recDate = todayStr(); save(); render(); return; }
+  /* ── ⚖️ 인바디 ── */
+  if (act === 'inb-today'){ state.inbDate = todayStr(); save(); render(); return; }
+  if (act === 'inb-save'){
+    var ibsd = isYMD(state.inbDate) ? state.inbDate : todayStr();
+    var ibso = normInb(state.inbody[ibsd] || blankInb());
+    if (!inbHas(ibso)){
+      flashMsg = '체중·골격근량·체지방률 중 하나는 적어 주세요.';
+      flashBad = true; save(); render(); return;
+    }
+    state.inbody[ibsd] = ibso;
+    var ibparts = [];
+    if (num(ibso.w) > 0) ibparts.push('체중 ' + fmtW(ibso.w) + 'kg');
+    if (num(ibso.smm) > 0) ibparts.push('골격근 ' + fmtW(ibso.smm) + 'kg');
+    if (num(ibso.fat) > 0) ibparts.push('체지방 ' + fmtW(ibso.fat) + '%');
+    flashMsg = '인바디를 저장했어요 · ' + mdKr(ibsd) + ' ' + ibparts.join(' · ');
+    flashBad = false;
+    save(); render(); return;
+  }
+  if (act === 'inb-edit'){
+    var ibed = el.getAttribute('data-date');
+    if (!isYMD(ibed) || !state.inbody[ibed]) return;
+    state.inbDate = ibed; save(); render();
+    var ibc = document.getElementById('inbCard');
+    if (ibc && ibc.scrollIntoView){ try { ibc.scrollIntoView({ block: 'start' }); } catch(e){} }
+    return;
+  }
+  if (act === 'inb-del'){
+    var ibdd = el.getAttribute('data-date');
+    if (!isYMD(ibdd) || !state.inbody[ibdd]) return;
+    if (!armedTap(el)){ armTap(el); return; }
+    disarmTap(true);
+    delete state.inbody[ibdd];
+    if (state.inbDate === ibdd) state.inbDate = todayStr();
+    flashMsg = '인바디 기록을 지웠어요 · ' + mdKr(ibdd);
+    flashBad = false;
+    save(); render(); return;
+  }
   if (act === 'rec-set'){
     var rkey = el.getAttribute('data-key'), rn = +el.getAttribute('data-n'), rdk = state.recDate || todayStr();
     var robj = state.recovery[rdk] || blankRec();
@@ -3335,6 +3412,10 @@ function calcTodayFatigue(ds){
   else if (hs === 'UNBALANCED') add(1, 'rec', 'HRV 불균형');
   else if (hv > 0 && base.hrv > 0 && hv <= base.hrv * 0.85) add(1, 'rec', 'HRV 저하');
 
+  /* ⚖️ 인바디 — 7일 안에 체중이 1.5% 넘게 빠지면 영양·회복 신호(가볍게) */
+  var inbRp = inbRapid(ds);
+  if (inbRp) add(2, 'rec', '체중 -' + fmtW(inbRp.pct) + '% (' + inbRp.days + '일)');
+
   var inj = injActive(), injN = inj.length;
   for (i = 0; i < inj.length; i++){
     var ist = String(inj[i].status || '주의'), ipart = fatInjName(inj[i]);
@@ -3360,7 +3441,7 @@ function calcTodayFatigue(ds){
            score: score, recScore: recScore, trendScore: trendScore, signals: texts,
            km7: km7, km28: km28, weekAvg: wk, acwr: acwr, trendPct: trendPct, streak: streak,
            yHard: yHard, legDay: leg, adapted: adapted, adaptNotes: adapt.notes,
-           basis: !!(km28 > 0 || recHas(r) || injN > 0 || yHard || leg || streak > 0) };
+           basis: !!(km28 > 0 || recHas(r) || injN > 0 || yHard || leg || streak > 0 || inbDates().length > 0) };
 }
 /* 오늘 훈련 칩을 직접 고른 날 — 그 선택은 존중하고 거리만 피로도로 조절한다 */
 function planPickOf(ds){
@@ -4161,6 +4242,7 @@ function viewLog(pre){
   h += '<div class="rhead"><h2>🏃 러닝 일지</h2><div class="sum">이번 주 ' + fmtKm(s.km) + ' km · ' + s.count + '회<br>' +
        (s.hr > 0 ? '평균 심박 ' + s.hr + ' bpm' : '심박 기록 없음') + '</div></div>';
   h += '<div class="card" id="runFormCard">' + formHtml() + '</div>';
+  h += inbRunCardHtml();
   h += '<div class="card">' +
     '<div class="listhead">📥 러닝 기록 가져오기 <em>GPX · TCX · CSV</em></div>' +
     '<button class="filebtn" data-act="run-file">＋ 파일 선택 (가민 · 삼성헬스 · 스트라바 내보내기)</button>' +
@@ -5059,6 +5141,7 @@ function viewStats(pre){
     '</div>';
   if (st.sel) h += dayDetailHtml(st.sel);
   h += yearSummaryHtml();
+  h += bwCardHtml();
   h += prCardHtml(0);
   h += backupHtml();
   $('#main').innerHTML = h;
@@ -5176,7 +5259,7 @@ function importText(txt, mode){
   catch(e){ flashMsg = 'JSON으로 읽지 못했어요. 백업 파일 내용을 그대로 붙여넣어 주세요.'; flashBad = true; render(); return false; }
   var raw = (o && o.state) ? o.state : o;
   if (!raw || typeof raw !== 'object'){ flashMsg = '백업 내용을 찾지 못했어요.'; flashBad = true; render(); return false; }
-  if (!raw.days && !raw.runs && !raw.history && !raw.shoes && !raw.race){ flashMsg = '운동 기록이 들어 있지 않아요.'; flashBad = true; render(); return false; }
+  if (!raw.days && !raw.runs && !raw.history && !raw.shoes && !raw.race && !raw.inbody){ flashMsg = '운동 기록이 들어 있지 않아요.'; flashBad = true; render(); return false; }
   mode = (mode === 'overwrite') ? 'overwrite' : 'merge';
   if (mode === 'merge'){ backupText = ''; backupPasteOpen = false; return mergeImport(raw); }
   var view = state.view, rtv = runTabVal(), mode2 = state.stat && state.stat.mode;
@@ -5925,6 +6008,12 @@ function liftLineHtml(di, i, x){
     h += '<span class="lp">이전 기록 없음</span>';
   }
   if (tg.vol > 0) h += '<span class="vol">오늘 볼륨 ' + fmtNum(tg.vol) + 'kg</span>';
+  /* ⚖️ 주요 복합 종목은 체중 대비 몇 %인지 — 체중(인바디)이 있을 때만 */
+  var bwr = bwRef();
+  if (bwr && bwMainIdx(x.n) > -1){
+    var bwW = w > 0 ? w : ((rec.pr && num(rec.pr.w) > 0) ? num(rec.pr.w) : 0);
+    if (bwW > 0) h += '<span class="bwpct">체중 ' + Math.round(bwW / bwr.w * 100) + '%</span>';
+  }
   if (w > 0 && before && e1rm(w, r) > num(before.e) + 0.01){
     h += '<span class="prbadge new">🎉 신기록 ' + prText({ kind:'w', w:w, r:r }) + '</span>';
   } else if (rec.pr){
@@ -6052,9 +6141,12 @@ function recoveryTip(d){
   }
   var level = f.level, tip;
   if (level <= 0){
-    tip = f.adapted
-      ? '회복이 좋고 최근 훈련 반응도 좋아요. 훈련량이 늘고 있어도 계획한 대로(100%) 진행해도 괜찮아요.'
-      : '컨디션 표시가 좋아요. 계획한 훈련(품질훈련·인터벌)을 그대로 해도 괜찮아요.';
+    if (!recHas(r) && inbDates().length)
+      tip = '체중(인바디)은 기록돼 있어요. 수면·안정시 심박·피로도까지 적으면 오늘 강도를 더 정확히 정할 수 있어요.';
+    else
+      tip = f.adapted
+        ? '회복이 좋고 최근 훈련 반응도 좋아요. 훈련량이 늘고 있어도 계획한 대로(100%) 진행해도 괜찮아요.'
+        : '컨디션 표시가 좋아요. 계획한 훈련(품질훈련·인터벌)을 그대로 해도 괜찮아요.';
   } else if (level === 1){
     tip = '가벼운 이지런이나 평소의 80% 정도로 조절해 보세요. 몸이 무거우면 회복주로 바꿔도 좋아요.';
   } else if (level === 2){
@@ -6187,6 +6279,240 @@ function hrvInfoHtml(r){
   if (st === 'LOW' || st === 'POOR') h += '<div class="note hrve">오늘은 회복을 우선하고 고강도는 미뤄 보세요.</div>';
   return h + '</div>';
 }
+/* ── ⚖️ 인바디 — 체중·골격근량·체지방률·기초대사량 (날짜별 저장) ── */
+var INB_LIM = { w:300, smm:100, fat:70, bmr:5000 };
+var INB_UNIT = { w:'kg', smm:'kg', fat:'%', bmr:'kcal' };
+function blankInb(){ return { w:'', smm:'', fat:'', bmr:'' }; }
+function normInb(o){
+  o = o || {};
+  var out = blankInb();
+  for (var k in INB_LIM)
+    if (INB_LIM.hasOwnProperty(k)) out[k] = Math.round(Math.max(0, Math.min(INB_LIM[k], num(o[k]))) * 10) / 10;
+  out.bmr = Math.round(out.bmr);
+  return out;
+}
+function inbHas(o){
+  return !!(o && (num(o.w) > 0 || num(o.smm) > 0 || num(o.fat) > 0 || num(o.bmr) > 0));
+}
+function inbOf(d){ return (state.inbody && state.inbody[d]) || blankInb(); }
+function inbDates(){
+  var out = [], k, ib = state.inbody || {};
+  for (k in ib)
+    if (ib.hasOwnProperty(k) && isYMD(k) && inbHas(ib[k])) out.push(k);
+  out.sort();
+  return out;
+}
+/* 그 날짜(포함)까지의 최근 측정과 그 앞 측정 */
+function inbAt(ds){
+  ds = isYMD(ds) ? ds : todayStr();
+  var list = inbDates(), cur = '', prev = '';
+  for (var i = 0; i < list.length; i++) if (list[i] <= ds){ prev = cur; cur = list[i]; }
+  return { date: cur, prevDate: prev };
+}
+/* 최근 두 번의 측정에서 7일 안에 체중이 1.5% 넘게 빠졌는지 — 급감이면 회복·영양 신호 */
+function inbRapid(ds){
+  var p = inbAt(ds);
+  if (!p.date || !p.prevDate) return null;
+  var cur = state.inbody[p.date], prev = state.inbody[p.prevDate];
+  var days = ymdDiff(p.prevDate, p.date), pw = num(prev.w), cw = num(cur.w);
+  if (!(days > 0 && days <= 7 && pw > 0 && cw > 0 && cw < pw)) return null;
+  var drop = (pw - cw) / pw * 100;
+  if (drop < 1.5) return null;
+  return { date: p.date, prevDate: p.prevDate, days: days, from: pw, to: cw,
+           kg: Math.round((pw - cw) * 10) / 10, pct: Math.round(drop * 10) / 10 };
+}
+/* 체지방률이 8% 아래면 감량보다 회복·영양을 먼저 보라는 안내 */
+function inbLowFat(ds){
+  var p = inbAt(ds);
+  if (!p.date) return null;
+  var fat = num(state.inbody[p.date].fat);
+  return (fat > 0 && fat < 8) ? { date: p.date, fat: fat } : null;
+}
+function inbNoticeHtml(ds){
+  var rp = inbRapid(ds), lf = inbLowFat(ds), h = '';
+  if (rp) h += '<div class="tipbox warn" id="inbRapid">⚠️ <b>체중 급감 · 에너지/수분 보충 필요</b> — ' + rp.days +
+    '일 사이 -' + fmtW(rp.pct) + '% (' + fmtW(rp.kg) + 'kg). 훈련 강도를 잠시 낮추고 수분·탄수·단백질을 챙기세요.</div>';
+  if (lf) h += '<div class="tipbox warn" id="inbLowFat">체지방률 <b>' + fmtW(lf.fat) + '%</b> — 매우 낮은 편이에요. 에너지 가용성과 회복을 먼저 살피고 감량은 잠시 멈추는 게 좋아요.</div>';
+  return h;
+}
+function inbTxt(k, v){
+  var n = num(v);
+  if (!(n > 0)) return '';
+  return (k === 'bmr') ? String(Math.round(n)) : fmtW(n);
+}
+function inbField(key, label, unit, val, mode, ph){
+  return '<label class="field"><span>' + esc(label) + '</span><b>' +
+    '<input class="ninput" data-inb="' + key + '" inputmode="' + mode + '" autocomplete="off" placeholder="' + esc(ph || '') +
+    '" value="' + esc(inbTxt(key, val)) + '"><em>' + esc(unit) + '</em></b></label>';
+}
+function inbTrendHtml(ds){
+  var p = inbAt(ds), list = inbDates();
+  var h = '<div class="listhead" style="margin-top:12px">최근 측정 추이 <em>체중 · 골격근량 · 체지방률</em></div>';
+  if (!list.length){
+    return h + '<div class="note" style="padding:2px 2px 0">아직 인바디 기록이 없어요. 위에 오늘 측정값을 적어 두면 체중·골격근량·체지방률 변화를 여기서 볼 수 있어요.</div>';
+  }
+  if (!p.date){
+    return h + '<div class="note" style="padding:2px 2px 0">측정 기록은 ' + mdKr(list[0]) + '부터 있어요. 측정일을 그 날 이후로 바꾸면 추이를 볼 수 있어요.</div>';
+  }
+  var c = state.inbody[p.date], pv = p.prevDate ? state.inbody[p.prevDate] : null;
+  h += '<div class="inbnow"><b>' + (num(c.w) > 0 ? fmtW(c.w) : '—') + '<i>kg</i></b><em>' +
+    mdKr(p.date) + ' ' + dowKr(p.date) + ' 측정<br>골격근 ' + (num(c.smm) > 0 ? fmtW(c.smm) + 'kg' : '—') +
+    ' · 체지방 ' + (num(c.fat) > 0 ? fmtW(c.fat) + '%' : '—') + '</em></div>';
+  function dlt(k, goodUp){
+    var cv = num(c[k]), ov = pv ? num(pv[k]) : 0;
+    if (!(cv > 0) || !(ov > 0)) return { txt:'—', cls:'' };
+    var dd = Math.round((cv - ov) * 10) / 10;
+    if (Math.abs(dd) < 0.05) return { txt:'—', cls:'' };
+    var up = dd > 0, good = goodUp ? up : !up;
+    return { txt: (up ? '↑' : '↓') + fmtW(Math.abs(dd)) + INB_UNIT[k], cls: good ? 'good' : 'hi' };
+  }
+  function box(k, label, goodUp){
+    var dd = dlt(k, goodUp), v = num(c[k]);
+    return '<div><span>' + label + '</span><b>' + (v > 0 ? fmtW(v) + INB_UNIT[k] : '—') + '</b>' +
+      '<i class="' + dd.cls + '">' + dd.txt + ' 이전 측정</i></div>';
+  }
+  h += '<div class="rsum inbrsum">' + box('w', '체중', false) + box('smm', '골격근량', true) + box('fat', '체지방률', false) + '</div>';
+  /* 체중 미니 막대 — 날짜별 체중 높이 */
+  var bs = list.slice(-8), vals = [], i, x;
+  for (i = 0; i < bs.length; i++){ x = num(state.inbody[bs[i]].w); if (x > 0) vals.push(x); }
+  if (vals.length >= 2){
+    var mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals), span = Math.max(1, mx - mn);
+    h += '<div class="inbbars">';
+    for (i = 0; i < bs.length; i++){
+      var v = num(state.inbody[bs[i]].w);
+      var px = v > 0 ? Math.round(10 + 30 * (v - mn) / span) : 3;
+      h += '<div class="ib' + (bs[i] === p.date ? ' on' : '') + '"><i style="height:' + px + 'px"></i><span>' + mdKr(bs[i]) + '</span></div>';
+    }
+    h += '</div><div class="inbhint">막대는 최근 ' + bs.length + '회 체중 변화 · 최저 ' + fmtW(mn) + 'kg ~ 최고 ' + fmtW(mx) + 'kg</div>';
+  }
+  /* 측정 기록 — 최근 5회, 수정 / 두 번 탭 삭제 */
+  h += '<div class="listhead" style="margin-top:11px">측정 기록 <em>최근 ' + Math.min(5, list.length) + '회</em></div>';
+  for (i = list.length - 1; i >= Math.max(0, list.length - 5); i--){
+    x = list[i]; var o = state.inbody[x], sub = [];
+    if (num(o.smm) > 0) sub.push('골격근 ' + fmtW(o.smm) + 'kg');
+    if (num(o.fat) > 0) sub.push('체지방 ' + fmtW(o.fat) + '%');
+    if (num(o.bmr) > 0) sub.push('기초대사량 ' + fmtNum(o.bmr) + 'kcal');
+    h += '<div class="lrow" id="inbRow-' + x + '"><span class="lx">' + mdKr(x) + ' ' + dowKr(x) +
+      (sub.length ? '<i>' + esc(sub.join(' · ')) + '</i>' : '') + '</span>' +
+      '<span class="lr">' + (num(o.w) > 0 ? fmtW(o.w) + 'kg' : '—') + '</span>' +
+      '<span class="inbacts">' +
+        '<button class="inbact" data-act="inb-edit" data-date="' + x + '">수정</button>' +
+        '<button class="inbact del" data-act="inb-del" data-date="' + x + '">삭제</button>' +
+      '</span></div>';
+  }
+  if (list.length > 5) h += '<div class="inbhint">최근 5회만 보여요 · 더 예전 기록도 백업에는 그대로 들어가요.</div>';
+  return h;
+}
+function refreshInbDerived(){
+  var d = isYMD(state.inbDate) ? state.inbDate : todayStr();
+  var tw = $('#inbTrendWrap');
+  if (tw) tw.innerHTML = inbTrendHtml(d);
+  var nt = $('#inbNoticeWrap');
+  if (nt) nt.innerHTML = inbNoticeHtml(d);
+}
+function inbCardHtml(){
+  var d = isYMD(state.inbDate) ? state.inbDate : todayStr();
+  var io = inbOf(d);
+  var h = '<div class="card" id="inbCard"><div class="listhead">⚖️ 인바디 <em>체중 · 골격근량 · 체지방률</em></div>' +
+    '<div class="frow"><span class="flbl">측정일</span>' +
+      '<input type="date" class="dinput" id="inbDate" data-inb="date" value="' + esc(d) + '" max="' + addDays(todayStr(), 1) + '">' +
+      '<button class="chip' + (d === todayStr() ? ' on' : '') + '" data-act="inb-today">오늘</button></div>' +
+    '<div class="two" style="margin-top:9px">' +
+      inbField('w', '체중', 'kg', io.w, 'decimal', '68.5') +
+      inbField('fat', '체지방률', '%', io.fat, 'decimal', '18.2') +
+    '</div>' +
+    '<div class="two" style="margin-top:7px">' +
+      inbField('smm', '골격근량', 'kg', io.smm, 'decimal', '33.1') +
+      inbField('bmr', '기초대사량 (선택)', 'kcal', io.bmr, 'numeric', '1580') +
+    '</div>' +
+    '<div class="frow" style="margin-top:8px;align-items:stretch">' +
+      '<button class="btn-ghost2" style="flex:1" data-act="inb-save">' + (inbHas(io) ? '수정 저장' : '저장') + '</button>' +
+    '</div>' +
+    '<div class="note" style="padding:8px 2px 0">인바디 결과지의 숫자를 그대로 옮겨 적으면 돼요. 같은 날짜에 다시 저장하면 그 날 기록을 덮어씁니다.</div>' +
+    '<div id="inbNoticeWrap">' + inbNoticeHtml(d) + '</div>' +
+    '<div id="inbTrendWrap">' + inbTrendHtml(d) + '</div>' +
+    '</div>';
+  return h;
+}
+/* ── ⚖️ 체중 대비 중량 · 하루 단백질 — 헬스·통계 공통 ── */
+var BW_MAIN = [
+  { re:/^바벨 벤치프레스$/, name:'벤치프레스' },
+  { re:/^바벨 스쿼트$/,      name:'스쿼트' },
+  { re:/스티프 레그 데드리프트/, name:'데드리프트' },
+  { re:/힙 쓰러스트/,        name:'힙 쓰러스트' }
+];
+function bwMainIdx(n){
+  for (var i = 0; i < BW_MAIN.length; i++) if (BW_MAIN[i].re.test(String(n || ''))) return i;
+  return -1;
+}
+/* 가장 최근 인바디 체중 (없으면 null) */
+function bwRef(){
+  var p = inbAt(todayStr());
+  if (!p.date) return null;
+  var w = num(state.inbody[p.date].w);
+  if (!(w > 0)) return null;
+  return { date: p.date, w: w, proLo: Math.round(w * 1.6), proHi: Math.round(w * 2.0) };
+}
+/* 주요 복합 종목의 최고 중량과 체중 비율 */
+function bwLiftRows(){
+  var rows = [], di, i, x, rec, mi;
+  for (di = 1; di <= 3; di++){
+    var d = dayById(di);
+    for (i = 0; i < d.ex.length; i++){
+      x = d.ex[i]; mi = bwMainIdx(x.n);
+      if (mi < 0) continue;
+      rec = state.lifts[liftKey(di, i)];
+      rows.push({ mi: mi, name: BW_MAIN[mi].name, ex: x.n,
+                  w: (rec && rec.pr) ? num(rec.pr.w) : 0,
+                  date: (rec && rec.pr) ? rec.pr.date : '' });
+    }
+  }
+  rows.sort(function(a, b){ return a.mi - b.mi; });
+  return rows;
+}
+function bwCardHtml(){
+  var r = bwRef();
+  var h = '<div class="card" id="bwCard"><div class="listhead">⚖️ 체중 대비 중량 <em>주요 복합 종목</em></div>';
+  if (!r){
+    return h + '<div class="note" style="padding:2px 2px 0">🧘 회복 탭의 <b>⚖️ 인바디</b>에 체중을 적으면 벤치프레스·스쿼트·데드리프트가 체중의 몇 %인지, 하루 단백질 목표가 몇 g인지 여기서 보여 드려요.</div>' +
+      '<button class="btn-ghost2" style="width:100%;margin-top:8px" data-act="go-rec">⚖️ 인바디 적으러 가기</button></div>';
+  }
+  h += '<div class="inbnow"><b>' + fmtW(r.w) + '<i>kg</i></b><em>최근 인바디 ' + mdKr(r.date) + '<br>무게 ÷ 체중 = 비율</em></div>';
+  var rows = bwLiftRows(), any = false;
+  h += '<div class="bwgrid">';
+  for (var i = 0; i < rows.length; i++){
+    var pc = rows[i].w > 0 ? Math.round(rows[i].w / r.w * 100) : 0;
+    if (pc > 0) any = true;
+    h += '<div><span>' + esc(rows[i].name) + '</span><b>' + (pc > 0 ? pc + '%' : '—') + '</b><i>' +
+      (rows[i].w > 0 ? fmtW(rows[i].w) + 'kg · ' + mdKr(rows[i].date) : '기록 없음') + '</i></div>';
+  }
+  h += '</div>';
+  h += '<div class="bwpro"><b>' + r.proLo + '~' + r.proHi + 'g</b><span>하루 권장 단백질 (체중 × 1.6~2.0)<br>끼니 30~40g씩 3~4번 나눠서</span></div>';
+  h += '<div class="note" style="padding:8px 2px 0">' +
+    (any ? '비율은 종목별 최고 기록(PR) 무게 기준이에요. ' : '무게를 적고 세트를 체크하면 종목별 비율이 채워져요. ') +
+    '체중은 🧘 회복 → ⚖️ 인바디에서 고칠 수 있어요.</div></div>';
+  return h;
+}
+/* ── ⚖️ 러닝 — 체중에 따른 마라톤 에너지·영양 참고 ── */
+function inbRunCardHtml(){
+  var p = inbAt(todayStr());
+  var h = '<div class="card" id="inbRunCard"><div class="listhead">⚖️ 체중 · 마라톤 에너지 참고</div>';
+  var w = p.date ? num(state.inbody[p.date].w) : 0;
+  if (!(w > 0)){
+    return h + '<div class="note" style="padding:2px 2px 0">🧘 회복 탭의 <b>⚖️ 인바디</b>에 체중을 적으면 마라톤 예상 에너지와 단백질·탄수 보충 참고를 여기서 보여 드려요.</div>' +
+      '<button class="btn-ghost2" style="width:100%;margin-top:8px" data-act="go-rec">⚖️ 인바디 적으러 가기</button></div>';
+  }
+  var kcal = Math.round(w * 42.195 / 10) * 10;
+  var proLo = Math.round(w * 1.6), proHi = Math.round(w * 2.0), rp = inbRapid(todayStr());
+  h += '<div class="note" style="padding:1px 2px 5px">최근 체중 <b>' + fmtW(w) + 'kg</b> (' + mdKr(p.date) + ' 인바디) 기준이에요.</div>';
+  h += '<div class="lrow"><span class="lx">풀코스 42.195km 예상 에너지<i>대략 체중 × 거리 (1kcal/kg/km)</i></span><span class="lr">약 ' + fmtNum(kcal) + 'kcal</span></div>';
+  h += '<div class="lrow"><span class="lx">하루 단백질<i>체중 × 1.6~2.0g · 근손실·회복</i></span><span class="lr">' + proLo + '~' + proHi + 'g</span></div>';
+  h += '<div class="lrow"><span class="lx">장거리 탄수 보충<i>1시간 넘는 러닝은 시간당 30~60g</i></span><span class="lr">30~60g/h</span></div>';
+  h += '<div class="lrow"><span class="lx">체중 1kg 변화의 페이스 영향<i>개인차가 커요 · 급격한 감량은 회복이 먼저</i></span><span class="lr">풀코스 1~2분</span></div>';
+  if (rp) h += '<div class="tipbox warn" style="margin-top:8px">⚠️ <b>체중 급감</b> — 최근 ' + rp.days + '일 사이 -' + fmtW(rp.pct) + '%. 에너지·수분 보충이 필요해요. 이번 주는 감량보다 회복에 두세요.</div>';
+  h += '<div class="note" style="padding:8px 2px 0">※ 참고용 추정치예요. 대회 전 감량은 2주 전에 멈추고, 탄수 로딩은 대회 2~3일 전부터 하는 편이 안전해요.</div>';
+  return h + '</div>';
+}
 function viewRecovery(){
   var d = isYMD(state.recDate) ? state.recDate : todayStr();
   var r = state.recovery[d] || blankRec();
@@ -6213,6 +6539,7 @@ function viewRecovery(){
     '<div class="frow" style="margin-top:7px;align-items:center"><span class="flbl">근육통</span>' + recScaleBtns('sore', r.sore, 5) + '<em class="fhint off">1~5</em></div>' +
     '<div class="note" style="padding:9px 2px 0">워치에 나온 수면·안정시 심박·HRV를 옮겨 적으면 돼요. 가민 동기화를 켜 두면 HRV·주간 평균·기저선 상태까지 자동으로 채워집니다.</div>' +
     '</div>';
+  h += inbCardHtml();
   h += '<div class="card" id="injCard">' + injuriesCardHtml() + '</div>';
   h += '<div class="card" id="recTipCard">' + recoveryTipCardHtml(tip) + '</div>';
   h += '<div class="card" id="recTrendCard">' + recTrendHtml(d) + '</div>';
@@ -7873,6 +8200,7 @@ function lapResHtml(){
 var bannerOff = false;
 function recordCount(){
   var n = state.runs.length + Object.keys(state.history).length + Object.keys(state.recovery).length, k;
+  n += Object.keys(state.inbody || {}).length;
   n += (state.injuries ? state.injuries.length : 0);
   n += (state.shoes ? state.shoes.length : 0);
   if (raceSet()) n++;
@@ -7903,7 +8231,7 @@ function backupBannerHtml(){
     '<button class="x" data-act="banner-off" aria-label="닫기">✕</button></div>';
 }
 function mergeImport(raw){
-  var add = 0, dup = 0, histAdd = 0, liftAdd = 0, recAdd = 0, logAdd = 0, injAdd = 0, i, k, q;
+  var add = 0, dup = 0, histAdd = 0, liftAdd = 0, recAdd = 0, logAdd = 0, injAdd = 0, inbAdd = 0, i, k, q;
   if (raw.runs && raw.runs.length){
     for (i = 0; i < raw.runs.length && i < 4000; i++){
       var nr = cleanRun(raw.runs[i]);
@@ -7952,6 +8280,14 @@ function mergeImport(raw){
       if (raw.logs.hasOwnProperty(k) && isYMD(k) && !state.logs[k]){
         var nlog = normLog(raw.logs[k]);
         if (logHas(nlog)){ state.logs[k] = nlog; logAdd++; }
+      }
+  }
+  /* ⚖️ 인바디 — 그 날짜 기록이 없을 때만 더한다 */
+  if (raw.inbody && typeof raw.inbody === 'object'){
+    for (k in raw.inbody)
+      if (raw.inbody.hasOwnProperty(k) && isYMD(k) && !state.inbody[k]){
+        var nib = normInb(raw.inbody[k]);
+        if (inbHas(nib)){ state.inbody[k] = nib; inbAdd++; }
       }
   }
   if (raw.injuries && raw.injuries.length){
@@ -8063,6 +8399,7 @@ function mergeImport(raw){
   flashMsg = '백업을 병합했어요 · 러닝 +' + add + '건' + (dup ? ' (중복 ' + dup + '건 건너뜀)' : '') +
     ' · 근력 +' + histAdd + '일' + (liftAdd ? ' · 종목기록 +' + liftAdd : '') +
     (recAdd ? ' · 회복 +' + recAdd : '') + (logAdd ? ' · 일지 +' + logAdd : '') +
+    (inbAdd ? ' · 인바디 +' + inbAdd : '') +
     (injAdd ? ' · 부상 +' + injAdd : '') + (shoeAdd ? ' · 신발 +' + shoeAdd : '') +
     (raceAdd ? ' · 목표 대회' : '');
   flashBad = false;
@@ -8867,6 +9204,23 @@ document.addEventListener('input', function(ev){
       saveSoon();
       return;
     }
+    var ibi = el.getAttribute('data-inb');
+    if (ibi){
+      var ibd = isYMD(state.inbDate) ? state.inbDate : todayStr();
+      if (ibi === 'date'){ state.inbDate = isYMD(el.value) ? el.value : todayStr(); save(); render(); return; }
+      var ibo = state.inbody[ibd] || blankInb();
+      var ibraw = String(el.value == null ? '' : el.value).replace(/[^0-9.]/g, '');
+      var ibdot = ibraw.indexOf('.');
+      if (ibdot > -1) ibraw = ibraw.slice(0, ibdot + 1) + ibraw.slice(ibdot + 1).replace(/\./g, '');
+      ibraw = ibraw.slice(0, 6);
+      if (el.value !== ibraw) el.value = ibraw;
+      ibo[ibi] = ibraw;
+      var ibn = normInb(ibo);
+      if (inbHas(ibn)) state.inbody[ibd] = ibn; else delete state.inbody[ibd];
+      refreshInbDerived();
+      saveSoon();
+      return;
+    }
     var rcv = el.getAttribute('data-rec');
     if (rcv){
       var rd2 = state.recDate || todayStr();
@@ -9031,6 +9385,9 @@ document.addEventListener('change', function(ev){
     /* 수면 시간·분은 입력 중에 이미 저장·갱신했으니 blur 때 화면을 다시 그리지 않음(포커스 유지) */
     if (rc === 'sleepH' || rc === 'sleepM'){ save(); return; }
     if (rc && rc !== 'date'){ save(); render(); return; }
+    var ibr = el.getAttribute('data-inb');
+    /* 인바디 칸은 입력 중에 이미 저장·추이 갱신했으니 blur 때는 저장만 (다음 칸으로 넘어갈 때 포커스 유지) */
+    if (ibr && ibr !== 'date'){ save(); return; }
     var rf2 = el.getAttribute('data-rf');
     if (rf2 === 'date'){
       /* 날짜를 바꾸면 같은 날 일지(RPE·컨디션·계획)도 그 날짜 것으로 바뀝니다 */

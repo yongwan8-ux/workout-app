@@ -397,6 +397,8 @@ body.v-run main,body.v-stats main{padding-bottom:calc(28px + env(safe-area-inset
 .wkd.today{color:var(--accent)}
 .wkn{flex:0 0 34px;font-size:10px;color:#66748a;font-variant-numeric:tabular-nums;letter-spacing:-.2px}
 .wkm{margin-left:auto;font-size:11.5px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.2px}
+.wkm.run{color:#37cf83}
+.wkm.rest{color:#5cc8ff}
 .wkday{display:flex;gap:2px;flex:0 0 auto}
 .dbadge{font-size:8.5px;font-weight:800;padding:1px 4px;border-radius:4px;background:#1a212a;color:#9fb0c4;line-height:1.5}
 .dbadge.full{background:rgba(55,207,131,.2);color:var(--accent)}
@@ -413,14 +415,103 @@ body.v-run main,body.v-stats main{padding-bottom:calc(28px + env(safe-area-inset
 .cday.out{background:transparent;opacity:.28}
 .cday .d{font-size:10.5px;font-weight:700;color:#a7b4c5;font-variant-numeric:tabular-nums}
 .cday .k{font-size:9.5px;font-weight:800;color:var(--accent);margin-top:2px;font-variant-numeric:tabular-nums;letter-spacing:-.3px}
-.cday .w{font-size:7.5px;color:#8b98ab;margin-top:1px;letter-spacing:-.4px;white-space:nowrap}
+.cday .w{font-size:7.5px;color:#e9bc57;margin-top:1px;letter-spacing:-.4px;white-space:nowrap}
 .cday.has{background:rgba(55,207,131,.08);border-color:rgba(55,207,131,.22)}
 .cday.rest{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.13)}
 .cday.rest .d{color:#b6c2d1}
-.cday.rest .r{font-size:8.5px;line-height:1.2;color:#a7b4c5;margin-top:1px;letter-spacing:-.2px}
-.cday.rest.sel{border-color:rgba(255,255,255,.5);background:rgba(255,255,255,.09)}
-.cday.sel{border-color:rgba(55,207,131,.75);background:rgba(55,207,131,.16)}
+.cday.rest .r{font-size:8.5px;line-height:1.2;color:#5cc8ff;margin-top:1px;letter-spacing:-.2px}
+.cday.rest.sel{border-color:rgba(92,200,255,.7);background:rgba(92,200,255,.12)}
+.cday.sel{border-color:rgba(55,207,131,.8);background:rgba(55,207,131,.17);box-shadow:0 0 0 1px rgba(55,207,131,.35) inset}
+.cday.sel .d{color:#eafff5;font-weight:800}
 .cday.today .d{color:var(--accent)}
+.cday[role="button"]{cursor:pointer}
+/* ── 날짜별 카테고리 색 — 러닝 초록 · 헬스 노랑 · 회복 하늘 · 인바디 보라 ── */
+.cday .k{color:#37cf83}
+.cday .dots{display:flex;justify-content:center;gap:2px;margin-top:2px;line-height:0}
+.cday .dots i{width:4px;height:4px;border-radius:50%;display:inline-block}
+.cday .dots .dr{background:#37cf83}
+.cday .dots .dg{background:#e9bc57}
+.cday .dots .dc{background:#5cc8ff}
+.cday .dots .di{background:#a78bfa}
+.callegend{display:flex;justify-content:center;flex-wrap:wrap;gap:9px;margin:8px 0 1px;font-size:9.5px;font-weight:700;color:#8b98ab}
+.callegend span{display:inline-flex;align-items:center;gap:3px}
+.callegend i{width:5px;height:5px;border-radius:50%;display:inline-block}
+.callegend .cl-run i{background:#37cf83}
+.callegend .cl-gym i{background:#e9bc57}
+.callegend .cl-rec i{background:#5cc8ff}
+.callegend .cl-inb i{background:#a78bfa}
+.calhint{font-size:9.5px;color:#718095;text-align:center;margin:5px 0 0}
+
+/* ── 📅 선택한 날짜 기록 — 달력 아래 상세 ── */
+.daydetail .ddsum{display:flex;flex-wrap:wrap;gap:4px;margin:-1px 0 3px}
+.ddsum span{font-size:10px;font-weight:800;padding:2px 7px;border-radius:99px;line-height:1.5;border:1px solid transparent;color:#8b98ab;background:rgba(255,255,255,.04)}
+.ddsum .on-run{color:#37cf83;background:rgba(55,207,131,.12);border-color:rgba(55,207,131,.3)}
+.ddsum .on-gym{color:#e9bc57;background:rgba(233,188,87,.12);border-color:rgba(233,188,87,.3)}
+.ddsum .on-rec{color:#5cc8ff;background:rgba(92,200,255,.12);border-color:rgba(92,200,255,.3)}
+.ddsum .on-inb{color:#a78bfa;background:rgba(167,139,250,.13);border-color:rgba(167,139,250,.32)}
+.ddsum .on-off{color:#e9c979;background:rgba(233,188,87,.1);border-color:rgba(233,188,87,.26)}
+.ddsec{border-radius:12px;background:#0b0f15;border:1px solid rgba(255,255,255,.06);border-left:3px solid #2a3441;padding:9px 10px 8px;margin-top:8px}
+.ddsec.dd-run{border-left-color:#37cf83}
+.ddsec.dd-gym{border-left-color:#e9bc57}
+.ddsec.dd-rec{border-left-color:#5cc8ff}
+.ddsec.dd-inb{border-left-color:#a78bfa}
+.ddh{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;font-size:12.5px;font-weight:800;margin-bottom:5px;letter-spacing:-.2px}
+.ddh em{font-style:normal;font-size:10px;font-weight:600;color:#7c8a9d;letter-spacing:0}
+.dd-run .ddh b{color:#37cf83}
+.dd-gym .ddh b{color:#e9bc57}
+.dd-rec .ddh b{color:#5cc8ff}
+.dd-inb .ddh b{color:#a78bfa}
+.ddrun{border-top:1px dashed rgba(255,255,255,.06);padding:6px 0 2px}
+.ddrun:first-of-type{border-top:0;padding-top:1px}
+.ddr1{display:flex;align-items:center;gap:6px}
+.ddkm{font-size:14px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.3px}
+.ddkm i{font-style:normal;font-size:9px;color:#8b98ab;font-weight:600;margin-left:1px}
+.ddpace{font-size:11px;font-weight:700;color:#9db9ff;font-variant-numeric:tabular-nums}
+.ddr1 .ract{margin-left:auto}
+.ddr2{font-size:10px;color:#7c8a9d;margin-top:3px;line-height:1.45;font-variant-numeric:tabular-nums}
+.ddr2 .src{margin-left:2px}
+.ddr3{font-size:10.5px;color:#8a97a9;margin-top:2px;line-height:1.45}
+.ddgym{border-top:1px dashed rgba(255,255,255,.06);padding-top:5px;margin-top:5px}
+.ddgym:first-of-type{border-top:0;padding-top:0;margin-top:0}
+.ddg-t{display:flex;justify-content:space-between;gap:8px;font-size:11px;margin-bottom:2px}
+.ddg-t b{font-weight:800;color:#f0dfae}
+.ddg-t span{color:#8b98ab;font-variant-numeric:tabular-nums}
+.ddline{display:flex;align-items:baseline;gap:8px;padding:2px 0;font-size:11.5px}
+.ddn{flex:1;min-width:0;color:#cdd8e5;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ddv{flex:0 0 auto;color:#a7b4c5;font-size:10.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ddline.skip .ddn{color:#7c8a9d;text-decoration:line-through}
+.ddline.skip .ddv{color:#e9bc57;font-weight:800}
+.ddnote{font-size:10px;color:#e9bc57;margin-top:3px}
+.ddtot{margin-top:6px;padding-top:5px;border-top:1px solid rgba(255,255,255,.07);font-size:10.5px;color:#8b98ab}
+.ddtot b{color:#f0dfae;font-size:11.5px;font-variant-numeric:tabular-nums}
+.ddgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:2px}
+.ddgrid>div{background:#0f141b;border:1px solid rgba(255,255,255,.05);border-radius:9px;padding:5px 7px;min-width:0}
+.ddgrid span{display:block;font-size:9px;color:#7c8a9d;font-weight:700}
+.ddgrid b{display:block;font-size:13px;font-weight:800;font-variant-numeric:tabular-nums;margin-top:1px;letter-spacing:-.2px}
+.ddgrid b i{font-style:normal;font-size:9px;color:#8b98ab;font-weight:600;margin-left:1px}
+.ddgrid em{display:inline-block;font-style:normal;font-size:9px;font-weight:800;margin-top:2px;color:#8b98ab}
+.ddgrid em.good{color:#37cf83}
+.ddgrid em.bad{color:#ff8f8f}
+.ddgrid em.warn{color:#e9bc57}
+.ddmemo{font-size:10.5px;color:#8a97a9;margin-top:5px;line-height:1.45}
+.ddempty{padding:10px 2px 4px;text-align:center;font-size:11.5px;color:#7c8a9d;line-height:1.7}
+.ddempty b{color:#a7b4c5}
+
+/* ── 📈 성장 추이 — 홈의 작은 변화 그래프 ── */
+.growth .growrow{display:flex;align-items:center;gap:5px;padding:3px 0;border-top:1px dashed rgba(255,255,255,.05)}
+.growth .growrow:first-of-type{border-top:0}
+.gr-l{flex:0 0 62px;font-size:10px;font-weight:800;color:#9fb0c4;white-space:nowrap;letter-spacing:-.3px}
+.gr-v{flex:0 0 62px;font-size:12.5px;font-weight:800;font-variant-numeric:tabular-nums;text-align:right;letter-spacing:-.3px;white-space:nowrap}
+.gr-v em{font-style:normal;font-size:8.5px;color:#8b98ab;font-weight:600;margin-left:1px}
+.gr-sp{flex:1;min-width:22px;display:block}
+.gr-sp .gspark{display:block;width:100%;height:18px}
+.gr-d{flex:0 0 52px;text-align:right;font-style:normal;font-size:9px;font-weight:800;font-variant-numeric:tabular-nums;color:#66748a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gr-d.up{color:#37cf83}
+.gr-d.dn{color:#e9bc57}
+.gr-d.nu{color:#a78bfa}
+.gnote{font-size:10.5px;color:#7c8a9d;line-height:1.55;padding:1px 2px 2px}
+.wk2[data-act]{cursor:pointer}
+.wk2.sel{background:rgba(55,207,131,.07);border-radius:9px;box-shadow:0 0 0 1px rgba(55,207,131,.35) inset;padding-left:5px;padding-right:5px}
 
 .pacebig{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;padding:2px 1px 10px}
 .pacebig b{font-size:33px;font-weight:800;letter-spacing:-1.8px;line-height:1;font-variant-numeric:tabular-nums;color:var(--accent)}
@@ -1555,11 +1646,12 @@ function normalize(raw){
       for (var wi=0; wi<hw.length; wi++){
         var w = hw[wi];
         if (!w || typeof w !== 'object') continue;
+        var nex = cleanHistEx(w.ex);
         arr.push({ day: Math.min(4, Math.max(1, Math.round(num(w.day)) || 1)),
                    done: Math.max(0, Math.round(num(w.done))),
                    total: Math.max(0, Math.round(num(w.total))),
                    skip: Math.max(0, Math.round(num(w.skip))),
-                   warm: !!w.warm });
+                   warm: !!w.warm, ex: nex });
       }
       if (arr.length) st.history[String(hk).slice(0,10)] = { workouts: arr, min: Math.max(0, Math.round(num(raw.history[hk].min))) };
     }
@@ -2585,7 +2677,9 @@ function handleAct(el){
     state.stat.years[yy] = !yearOpen(yy);
     save(); render(); return;
   }
-  if (act === 'run-more'){ state.runAll = true; render(); return; }
+  if (act === 'run-more'){ state.runAll = !state.runAll; render(); return; }
+  if (act === 'inb-more'){ state.inbAll = !state.inbAll; render(); return; }
+  if (act === 'pr-more'){ state.prAll = !state.prAll; render(); return; }
   /* ── ⌚ 가민 커넥트 직접 동기화 ── */
   if (act === 'garmin-sync'){
     if (!garminKey()){
@@ -2655,8 +2749,21 @@ function handleAct(el){
   }
   if (act === 'stat-sel'){
     var sd = el.getAttribute('data-date');
-    state.stat.sel = (state.stat.sel === sd) ? '' : sd;
+    if (!isYMD(sd)) return;
+    state.stat.sel = String(sd).slice(0, 10);   /* 누른 날을 그대로 선택 — 상세가 늘 떠 있음 */
     save(); render(); return;
+  }
+  if (act === 'stat-rec'){
+    var srd = el.getAttribute('data-date');
+    if (!isYMD(srd)) return;
+    state.recDate = String(srd).slice(0, 10);
+    state.view = 'recovery'; save(); render(); window.scrollTo(0, 0); return;
+  }
+  if (act === 'stat-inb'){
+    var sid = el.getAttribute('data-date');
+    if (!isYMD(sid)) return;
+    state.inbDate = String(sid).slice(0, 10);
+    state.view = 'recovery'; save(); render(); window.scrollTo(0, 0); return;
   }
   /* 🏖️ 휴무일 1탭 지정/해제 (통계 캘린더 · 날짜 상세) */
   if (act === 'offday-toggle'){
@@ -3063,7 +3170,6 @@ function handleAct(el){
     if (ic && ic.scrollIntoView){ try { ic.scrollIntoView({ block: 'start' }); } catch(e){} }
     return;
   }
-  if (act === 'c2-lap'){ state.c2.lapDist = num(el.getAttribute('data-m')) || 400; save(); render(); return; }
   if (act === 'run-file'){
     var rf = $('#runFile');
     if (rf && rf.click) rf.click();
@@ -3855,13 +3961,54 @@ function findRun(id){
 }
 
 /* ── 날짜별 자동 기록 ── */
+/* 그날 종목별 세트 기록 — 날짜 상세·달력에서 나중에 다시 보려고 history 에 같이 남긴다.
+   { i: 종목 번호, n: 종목 이름, skip: 건너뜀, sets: [{w,r}…], vol: 볼륨 } */
+function dayExSummary(d, ds){
+  var out = [], i, s;
+  if (!ds) return out;
+  for (i = 0; i < d.ex.length; i++){
+    var st = (ds.sets && ds.sets[i]) || [], skipped = !!(ds.skip && ds.skip[i]), sets = [], vol = 0;
+    for (s = 0; s < st.length; s++){
+      if (skipped || !st[s]) continue;
+      var w = setWOf(ds, i, s), r = setROf(ds, i, s);
+      if (!(w > 0) && !(r > 0)) continue;
+      sets.push({ w: w, r: r });
+      vol += w * r;
+    }
+    if (!skipped && !sets.length) continue;
+    out.push({ i: i, n: d.ex[i].n, skip: skipped, sets: sets, vol: Math.round(vol) });
+  }
+  return out;
+}
+/* 저장된 예전 history(종목 상세 없음)도 읽을 수 있게 모양만 맞춘다 */
+function cleanHistEx(list){
+  var out = [];
+  if (!list || !list.length) return out;
+  for (var i = 0; i < list.length && i < 8; i++){
+    var e = list[i];
+    if (!e || typeof e !== 'object') continue;
+    var sets = [], s;
+    if (e.sets && e.sets.length){
+      for (s = 0; s < e.sets.length && s < 6; s++){
+        var x = e.sets[s] || {};
+        var w = num(x.w), r = num(x.r);
+        if (!(w > 0) && !(r > 0)) continue;
+        sets.push({ w: Math.round(w * 100) / 100, r: Math.round(r * 10) / 10 });
+      }
+    }
+    out.push({ i: Math.max(0, Math.round(num(e.i))), n: String(e.n == null ? '' : e.n).slice(0, 40),
+               skip: !!e.skip, sets: sets, vol: Math.max(0, Math.round(num(e.vol))) });
+  }
+  return out;
+}
 function daySummary(){
   var list = [];
   for (var k=0;k<DAYS.length;k++){
     var d = DAYS[k], ds = state.days[d.id];
     if (!ds) continue;
     var done = countDone(ds), total = totalSetsOf(ds), skipN = countSkipSets(ds);
-    if (done > 0 || ds.warm || skipN > 0) list.push({ day: d.id, done: done, total: total, skip: skipN, warm: !!ds.warm });
+    if (done > 0 || ds.warm || skipN > 0)
+      list.push({ day: d.id, done: done, total: total, skip: skipN, warm: !!ds.warm, ex: dayExSummary(d, ds) });
   }
   return list;
 }
@@ -3914,7 +4061,9 @@ function workoutsOn(d){
   for (var i=0;i<h.workouts.length;i++){
     var w = h.workouts[i];
     out.push({ date: d, day: +w.day || 1, done: +w.done || 0, total: +w.total || 0,
-               warm: !!w.warm, full: (+w.total > 0 && +w.done >= +w.total) });
+               skip: Math.max(0, Math.round(num(w.skip))),
+               warm: !!w.warm, full: (+w.total > 0 && +w.done >= +w.total),
+               ex: (w.ex && w.ex.length) ? w.ex : null });
   }
   return out;
 }
@@ -4222,17 +4371,22 @@ function runRowHtml(r){
       '<button data-act="run-del" data-id="' + esc(r.id) + '" aria-label="삭제">🗑</button>' +
     '</div></div>';
 }
+var RECENT_SHOW = 3;        /* 최근 러닝 기록은 3개만 접어 두고 더보기로 편다 */
+var INB_SHOW = 3;           /* 인바디 측정 기록도 3개만 */
+var PR_SHOW = 3;            /* 근력 개인 최고 기록도 3줄만 */
 function recentHtml(){
   var rs = allRuns(), km = 0, i;
   for (i=0;i<rs.length;i++) km += num(rs[i].distanceKm);
-  var h = '<div class="listhead">최근 기록 <em>' + rs.length + '회 · ' + fmtKm(km) + ' km</em></div>';
+  var h = '<div class="listhead">최근 러닝 기록 <em>' + rs.length + '회 · ' + fmtKm(km) + ' km</em></div>';
   if (!rs.length){
     return h + '<div class="note" style="padding:6px 2px 2px">아직 러닝 기록이 없어요. 위에 오늘 뛴 거리를 적으면 주간·월간 통계에 바로 쌓입니다.</div>';
   }
-  var show = state.runAll ? rs.length : Math.min(rs.length, 12);
+  /* 긴 목록은 최근 3개만 — 나머지는 더보기/접기, 날짜별 기록은 📊 캘린더에서 */
+  var show = state.runAll ? rs.length : Math.min(rs.length, RECENT_SHOW);
   for (i=0;i<show;i++) h += runRowHtml(rs[i]);
-  if (rs.length > 12 && !state.runAll)
-    h += '<button class="btn-ghost2" style="width:100%;margin-top:9px" data-act="run-more">전체 ' + rs.length + '회 보기</button>';
+  if (rs.length > RECENT_SHOW)
+    h += '<button class="btn-ghost2" style="width:100%;margin-top:9px" data-act="run-more">' +
+      (state.runAll ? '접기' : '더보기 · 전체 ' + rs.length + '회') + '</button>';
   return h;
 }
 function viewLog(pre){
@@ -4904,7 +5058,6 @@ function viewCalc(pre){
       '<div id="splitBody">' + splitRowsHtml() + '</div>' +
       '<div class="note" style="padding:9px 2px 0">400m 인터벌은 초록색 <b>400m</b> 줄을 보고 1초 단위로 맞춰 뛰면 돼요. 오른쪽 초는 그 거리에 걸리는 총 초입니다.</div>' +
     '</div>';
-    h += lapCardHtml();
   }
   $('#main').innerHTML = h;
 }
@@ -4943,16 +5096,6 @@ function trackCardHtml(){
     '<div class="note" style="padding:9px 2px 0">1레인 400m · 2레인 407.7m · 3레인 415.3m — 레인을 바꾸면 바퀴 수가 같이 바뀝니다.</div>' +
     '</div>';
 }
-function lapCardHtml(){
-  return '<div class="card">' +
-    '<div class="listhead">🔁 랩별 훈련 결과 비교</div>' +
-    '<div class="presets">' + lapDistChips(num(state.c2.lapDist) || 400) + '</div>' +
-    '<div class="frow" style="margin-top:9px"><span class="flbl">실제 랩</span>' +
-      '<input class="dinput" id="lapTxt" data-c2="lapTxt" inputmode="numeric" autocomplete="off" placeholder="1:36 1:38 1:35" value="' + esc(state.c2.lapTxt || '') + '"></div>' +
-    '<div id="lapRes">' + lapResHtml() + '</div>' +
-    '<div class="note" style="padding:9px 2px 0">위 400m 트랙의 목표 페이스와 비교해요. 랩 타임은 분:초(1:36) 또는 초(96)로 적어도 됩니다.</div>' +
-    '</div>';
-}
 function refreshCalc(skip){
   var p = calcPace(), big = $('#calcBig'), sub = $('#calcBigSub');
   if (big) big.innerHTML = fmtPace(p) + '<em>/km</em>';
@@ -4965,7 +5108,6 @@ function refreshCalc(skip){
   }
   var sp = $('#splitPace'); if (sp) sp.textContent = fmtPace(p) + '/km';
   var sb = $('#splitBody'); if (sb) sb.innerHTML = splitRowsHtml();
-  var lb = $('#lapRes'); if (lb) lb.innerHTML = lapResHtml();
 }
 function viewRun(){
   state.rfn = state.rfn || blankRunForm();
@@ -4976,8 +5118,43 @@ function viewRun(){
 }
 
 /* ── 기록 · 통계 ── */
+/* ── 📅 선택한 날짜 — 달력에서 고른 날, 아직 고르지 않았으면 오늘 ── */
+function selectedCalDate(){
+  var s = (state && state.stat) ? state.stat.sel : '';
+  return isYMD(s) ? String(s).slice(0, 10) : todayStr();
+}
+function dayRecObj(d){ return (state.recovery && state.recovery[d]) || null; }
+function dayRecAny(d){
+  var r = dayRecObj(d);
+  return !!(r && (recHas(r) || String(r.note || '').trim()));
+}
+function dayInbObj(d){
+  var o = state.inbody && state.inbody[d];
+  return inbHas(o) ? o : null;
+}
+function dayTitle(id){
+  var d = dayById(id);
+  return (d ? d.label : ('Day ' + id)) + (d && d.focus ? ' · ' + d.focus : '');
+}
+/* 종목별 기록(state.lifts)에서 그 날짜 기록 — 종목 상세가 없는 예전 기록을 위한 길 */
+function liftEntryOn(dayId, i, d){
+  var rec = state.lifts && state.lifts[liftKey(dayId, i)];
+  if (!rec || !rec.hist) return null;
+  for (var k = 0; k < rec.hist.length; k++) if (rec.hist[k].date === d) return rec.hist[k];
+  return null;
+}
+function setBitsText(sets){
+  var out = [], i;
+  sets = sets || [];
+  for (i = 0; i < sets.length; i++){
+    var w = num(sets[i].w), r = num(sets[i].r);
+    if (!(w > 0) && !(r > 0)) continue;
+    out.push((w > 0 ? fmtW(w) + 'kg' : '맨몸') + (r > 0 ? ' × ' + fmtW(r) + '회' : ''));
+  }
+  return out.join(' · ');
+}
 function weekRowsHtml(from){
-  var h = '', i, max = 0, days = [], today = todayStr();
+  var h = '', i, max = 0, days = [], today = todayStr(), sel = selectedCalDate();
   for (i=0;i<7;i++){
     var d = addDays(from, i), rs = runsOn(d), ws = workoutsOn(d), km = 0, j;
     for (j=0;j<rs.length;j++) km += num(rs[j].distanceKm);
@@ -4992,10 +5169,10 @@ function weekRowsHtml(from){
     }
     var xr = (x.rs.length === 0 && isRestLog(x.d));
     if (xr) subs.push('😴 휴식');
-    h += '<div class="wk2">' +
+    h += '<div class="wk2' + (x.d === sel ? ' sel' : '') + '" data-act="stat-sel" data-date="' + x.d + '" role="button" tabindex="0" aria-pressed="' + (x.d === sel) + '">' +
       '<div class="wk-h"><span class="wkd' + (x.d === today ? ' today' : '') + '">' + DOW_KR[i] + '</span>' +
         '<span class="wkn">' + mdKr(x.d) + '</span>' +
-        '<span class="wkm">' + (x.km > 0 ? fmtKm(x.km) + ' km' : (xr ? '😴' : '—')) + '</span>' +
+        '<span class="wkm' + (x.km > 0 ? ' run' : (xr ? ' rest' : '')) + '">' + (x.km > 0 ? fmtKm(x.km) + ' km' : (xr ? '😴' : '—')) + '</span>' +
         '<span class="wkday">' + dayBadges(x.ws) + '</span></div>' +
       '<div class="wkbar"><i style="width:' + w + '%"></i></div>' +
       (subs.length ? '<div class="wk-sub">' + subs.join(' · ') + '</div>' : '') +
@@ -5003,9 +5180,16 @@ function weekRowsHtml(from){
   }
   return h;
 }
+function calLegendHtml(){
+  return '<div class="callegend">' +
+    '<span class="cl-run"><i></i>러닝</span>' +
+    '<span class="cl-gym"><i></i>헬스</span>' +
+    '<span class="cl-rec"><i></i>회복·수면</span>' +
+    '<span class="cl-inb"><i></i>인바디</span></div>';
+}
 function calendarHtml(from){
   var y = +from.slice(0,4), m = +from.slice(5,7), dim = daysInMonth(y, m);
-  var lead = dowIdx(from), today = todayStr(), h = '<div class="cal">', i;
+  var lead = dowIdx(from), today = todayStr(), sel = selectedCalDate(), h = '<div class="cal">', i;
   for (i=0;i<7;i++) h += '<div class="cw' + (i === 5 ? ' sat' : (i === 6 ? ' sun' : '')) + '">' + DOW_KR[i] + '</div>';
   for (i=0;i<lead;i++) h += '<div class="cday out"></div>';
   for (var d=1; d<=dim; d++){
@@ -5013,48 +5197,155 @@ function calendarHtml(from){
     var rs = runsOn(ds), ws = workoutsOn(ds), km = 0, j;
     for (j=0;j<rs.length;j++) km += num(rs[j].distanceKm);
     var rest = (rs.length === 0 && isRestLog(ds));
-    var offd = isOffDay(ds);
-    var has = (rs.length > 0 || ws.length > 0), wl = '';
+    var offd = isOffDay(ds), recOn = dayRecAny(ds), inbOn = !!dayInbObj(ds);
+    var has = (rs.length > 0 || ws.length > 0), wl = '', dots = '';
     for (j=0;j<ws.length;j++) wl += dayLabel(ws[j].day);
-    h += '<div class="cday' + (has ? ' has' : '') + (rest ? ' rest' : '') + (offd ? ' off' : '') + (ds === state.stat.sel ? ' sel' : '') +
-         (ds === today ? ' today' : '') + '" data-act="stat-sel" data-date="' + ds + '">' +
+    if (rs.length) dots += '<i class="dr"></i>';
+    if (ws.length) dots += '<i class="dg"></i>';
+    if (recOn || rest) dots += '<i class="dc"></i>';
+    if (inbOn) dots += '<i class="di"></i>';
+    h += '<div class="cday' + (has ? ' has' : '') + (rest ? ' rest' : '') + (offd ? ' off' : '') +
+         (ds === sel ? ' sel' : '') + (ds === today ? ' today' : '') +
+         '" data-act="stat-sel" data-date="' + ds + '" role="button" tabindex="0" aria-pressed="' + (ds === sel) + '">' +
          '<div class="d">' + d + '</div>' +
          (offd ? '<div class="o">🏖️휴무</div>' : '') +
          (km > 0 ? '<div class="k">' + fmtKm(km) + '</div>' : '') +
          (rest ? '<div class="r">😴</div>' : '') +
          (wl ? '<div class="w">' + wl + '</div>' : '') +
+         (dots ? '<div class="dots">' + dots + '</div>' : '') +
          '</div>';
   }
   var used = lead + dim, tail = (7 - (used % 7)) % 7;
   for (i=0; i<tail; i++) h += '<div class="cday out"></div>';
   return h + '</div>';
 }
+/* ── 선택한 날짜 상세 — 러닝 · 웨이트 · 회복 · 인바디를 한 카드에 ── */
+function dayRunLineHtml(r){
+  var p = runPace(r), sh = r.shoeId ? shoeById(r.shoeId) : null, bits = [];
+  bits.push(fmtClock(r.durSec));
+  if (num(r.avgHr) > 0) bits.push('평균 ♥' + num(r.avgHr) + (num(r.maxHr) > 0 ? ' · 최대 ♥' + num(r.maxHr) : ''));
+  if (sh) bits.push('👟 ' + esc(sh.name));
+  if (r.splits && r.splits.length) bits.push('스플릿 ' + r.splits.length);
+  return '<div class="ddrun">' +
+    '<div class="ddr1"><span class="tchip tp-' + typeCls(r.type) + '">' + esc(r.type) + '</span>' +
+      '<b class="ddkm">' + fmtKm(r.distanceKm) + '<i>km</i></b>' +
+      '<span class="ddpace">' + fmtPace(p) + '/km</span>' +
+      '<span class="ract">' +
+        '<button data-act="run-open" data-id="' + esc(r.id) + '" data-from="stats" aria-label="러닝 상세">📈</button>' +
+        '<button data-act="run-edit" data-id="' + esc(r.id) + '" aria-label="수정">✎</button>' +
+        '<button data-act="run-del" data-id="' + esc(r.id) + '" aria-label="삭제">🗑</button>' +
+      '</span></div>' +
+    '<div class="ddr2">' + bits.join(' · ') + ' ' + srcBadge(r.source || 'manual') + '</div>' +
+    (r.note ? '<div class="ddr3">' + esc(r.note) + '</div>' : '') +
+  '</div>';
+}
+function dayGymHtml(d, ws){
+  if (!ws.length) return '';
+  var h = '<div class="ddsec dd-gym"><div class="ddh"><b>🏋️ 웨이트</b><em>' +
+    ws.map(function(w){ return dayLabel(w.day); }).join(' · ') + '</em></div>', volAll = 0, doneAll = 0, totAll = 0, anyFull = false;
+  for (var i=0;i<ws.length;i++){
+    var w = ws[i], day = dayById(w.day), exs = w.ex || [], lines = '', vol = 0, q;
+    doneAll += num(w.done); totAll += num(w.total);
+    if (w.full) anyFull = true;
+    if (exs.length){
+      for (q=0;q<exs.length;q++){
+        var e = exs[q];
+        if (e.skip){
+          lines += '<div class="ddline skip"><span class="ddn">' + esc(e.n) + '</span><span class="ddv">건너뜀</span></div>';
+          continue;
+        }
+        vol += num(e.vol);
+        var st = setBitsText(e.sets);
+        lines += '<div class="ddline"><span class="ddn">' + esc(e.n) + '</span><span class="ddv">' +
+          (st || ((e.sets && e.sets.length) ? e.sets.length + '세트' : '—')) + '</span></div>';
+      }
+    } else {
+      /* 종목 상세가 남기 전의 기록 — 종목별 최고/세트 기록에서 되살린다 */
+      for (q=0;q<day.ex.length;q++){
+        var ent = liftEntryOn(day.id, q, d);
+        if (!ent) continue;
+        vol += num(ent.vol);
+        lines += '<div class="ddline"><span class="ddn">' + esc(day.ex[q].n) + '</span><span class="ddv">' +
+          (num(ent.sets) > 0 ? num(ent.sets) + '세트 · ' : '') +
+          (num(ent.w) > 0 ? fmtW(ent.w) + 'kg × ' + fmtW(ent.r) + '회' : (num(ent.r) > 0 ? fmtW(ent.r) + '회' : '—')) +
+          '</span></div>';
+      }
+    }
+    volAll += vol;
+    h += '<div class="ddgym">' +
+      '<div class="ddg-t"><b>' + dayTitle(w.day) + '</b><span>' + w.done + '/' + w.total + '세트' +
+        (vol > 0 ? ' · 볼륨 ' + fmtNum(vol) + 'kg' : '') + '</span></div>' +
+      (lines || '<div class="ddline"><span class="ddn">세트 기록이 남아 있지 않아요</span><span class="ddv">' + w.done + '/' + w.total + '세트</span></div>') +
+      (num(w.skip) > 0 ? '<div class="ddnote">건너뛴 세트 ' + num(w.skip) + '개</div>' : '') +
+      '</div>';
+  }
+  h += '<div class="ddtot">총 볼륨 <b>' + fmtNum(volAll) + 'kg</b> · ' + doneAll + '/' + totAll + '세트' + (anyFull ? ' · 완료' : '') + '</div>';
+  return h + '</div>';
+}
+function dayRecHtml(d, r){
+  var cells = [];
+  if (num(r.sleep) > 0) cells.push('<div><span>수면</span><b>' + fmtSleep(r.sleep) + '</b></div>');
+  if (num(r.rhr) > 0) cells.push('<div><span>안정시 심박</span><b>' + num(r.rhr) + '<i>bpm</i></b></div>');
+  if (num(r.hrv) > 0 || normHrvStatus(r.hrvStatus)){
+    var ko = hrvStatusKo(r.hrvStatus);
+    cells.push('<div><span>HRV</span><b>' + (num(r.hrv) > 0 ? num(r.hrv) + '<i>ms</i>' : '—') + '</b>' +
+      (ko ? '<em class="' + hrvBadgeCls(r.hrvStatus) + '">' + esc(ko) + '</em>' : '') + '</div>');
+  }
+  if (num(r.fatigue) > 0) cells.push('<div><span>피로</span><b>' + num(r.fatigue) + '<i>/5</i></b></div>');
+  if (num(r.sore) > 0) cells.push('<div><span>근육통</span><b>' + num(r.sore) + '<i>/5</i></b></div>');
+  var h = '<div class="ddsec dd-rec"><div class="ddh"><b>🧘 회복</b><em>수면 · 심박 · 컨디션</em></div>';
+  if (cells.length) h += '<div class="ddgrid">' + cells.join('') + '</div>';
+  if (r.note) h += '<div class="ddmemo">' + esc(r.note) + '</div>';
+  return h + '</div>';
+}
+function dayInbHtml(d, o){
+  var cells = [];
+  if (num(o.w) > 0) cells.push('<div><span>체중</span><b>' + fmtW(o.w) + '<i>kg</i></b></div>');
+  if (num(o.smm) > 0) cells.push('<div><span>골격근량</span><b>' + fmtW(o.smm) + '<i>kg</i></b></div>');
+  if (num(o.fat) > 0) cells.push('<div><span>체지방률</span><b>' + fmtW(o.fat) + '<i>%</i></b></div>');
+  if (num(o.bmr) > 0) cells.push('<div><span>기초대사량</span><b>' + fmtNum(o.bmr) + '<i>kcal</i></b></div>');
+  return '<div class="ddsec dd-inb"><div class="ddh"><b>⚖️ 인바디</b><em>체중 · 골격근량 · 체지방률</em></div>' +
+    '<div class="ddgrid">' + cells.join('') + '</div></div>';
+}
 function dayDetailHtml(d){
+  d = isYMD(d) ? String(d).slice(0, 10) : todayStr();
   var rs = runsOn(d), ws = workoutsOn(d), rest = (rs.length === 0 && isRestLog(d));
-  var offd = isOffDay(d);
-  var h = '<div class="card">' +
-    '<div class="listhead">' + mdKr(d) + ' (' + dowKr(d) + ') 기록 <em>' +
-      (rs.length ? rs.length + '회 · ' + fmtKm(rs.reduce(function(a,b){ return a + num(b.distanceKm); }, 0)) + 'km'
-                 : (rest ? '😴 휴식' : '러닝 없음')) +
-      (ws.length ? ' · ' + ws.map(function(w){ return dayLabel(w.day) + (w.full ? ' 완료' : ''); }).join(' ') : '') +
-      (offd ? ' · 🏖️ 휴무' : '') + '</em></div>';
-  var lg = logOf(d), lgParts = [];
+  var offd = isOffDay(d), rec = dayRecObj(d), recOn = dayRecAny(d), ib = dayInbObj(d);
+  var lg = logOf(d), km = 0, i, chips = [];
+  for (i=0;i<rs.length;i++) km += num(rs[i].distanceKm);
+  if (rs.length) chips.push('<span class="on-run">🏃 ' + rs.length + '회 · ' + fmtKm(km) + 'km</span>');
+  if (ws.length) chips.push('<span class="on-gym">🏋️ ' + ws.map(function(w){ return dayLabel(w.day); }).join('·') + '</span>');
+  if (recOn) chips.push('<span class="on-rec">🧘 ' + (rec && num(rec.sleep) > 0 ? fmtSleep(rec.sleep) : '회복') + '</span>');
+  if (ib) chips.push('<span class="on-inb">⚖️ ' + (num(ib.w) > 0 ? fmtW(ib.w) + 'kg' : '인바디') + '</span>');
+  if (rest) chips.push('<span class="on-rec">😴 휴식</span>');
+  if (offd) chips.push('<span class="on-off">🏖️ 휴무</span>');
+  var h = '<div class="card daydetail" id="dayDetail">' +
+    '<div class="listhead">📅 선택한 날짜 기록 <em>' + d + ' (' + dowKr(d) + ')</em></div>';
+  if (chips.length) h += '<div class="ddsum">' + chips.join('') + '</div>';
+  var lgParts = [];
   if (num(lg.rpe) > 0) lgParts.push('<span>RPE <b>' + num(lg.rpe) + '</b>/10</span>');
-  if (lg.type === '휴식' && !rs.length) lgParts.push('<span><b>😴 휴식</b></span>');
-  else if (lg.type && !rs.length) lgParts.push('<span>훈련 <b>' + esc(lg.type) + '</b></span>');
+  if (lg.type) lgParts.push('<span>훈련 <b>' + esc(lg.type) + '</b></span>');
   if (lg.cond) lgParts.push('<span>' + esc(lg.cond) + '</span>');
   if (num(lg.planKm) > 0) lgParts.push('<span>계획 ' + fmtKm(lg.planKm) + 'km' + (num(lg.planMin) > 0 ? ' · ' + num(lg.planMin) + '분' : '') + '</span>');
   if (lgParts.length) h += '<div class="pv">' + lgParts.join('') + '</div>';
   if (rs.length){
-    for (var i=0;i<rs.length;i++) h += runRowHtml(rs[i]);
-  } else {
-    h += '<div class="note" style="padding:4px 2px 2px">' +
-      (rest ? '이 날은 휴식일로 기록됐어요. 러닝 기록은 없어요.' : '이 날은 러닝 기록이 없어요.') + '</div>';
+    h += '<div class="ddsec dd-run"><div class="ddh"><b>🏃 러닝</b><em>' + rs.length + '회 · ' + fmtKm(km) + 'km</em></div>';
+    for (i=0;i<rs.length;i++) h += dayRunLineHtml(rs[i]);
+    h += '</div>';
   }
+  h += dayGymHtml(d, ws);
+  if (recOn) h += dayRecHtml(d, rec);
+  if (ib) h += dayInbHtml(d, ib);
+  if (!rs.length && !ws.length && !recOn && !ib && !rest && !offd)
+    h += '<div class="ddempty"><b>이 날은 기록이 없어요.</b><br>러닝·웨이트·회복·인바디 모두 비어 있어요.</div>';
   h += '<div class="frow" style="margin-top:10px">' +
     '<button class="btn-ghost2" style="flex:1" data-act="stat-addrun" data-date="' + d + '">이 날 러닝 추가</button>' +
     (!rs.length ? '<button class="btn-ghost2" style="flex:0 0 auto;padding:0 10px" data-act="stat-rest" data-date="' + d + '">' +
       (rest ? '😴 휴식 해제' : '😴 휴식으로 기록') + '</button>' : '') +
+    '</div>' +
+    '<div class="frow" style="margin-top:7px">' +
+      '<button class="btn-ghost2" style="flex:1;padding:0 8px" data-act="stat-rec" data-date="' + d + '">🧘 회복 적기</button>' +
+      '<button class="btn-ghost2" style="flex:1;padding:0 8px" data-act="stat-inb" data-date="' + d + '">⚖️ 인바디 적기</button>' +
     '</div>' +
     '<div class="frow" style="margin-top:7px">' +
       '<button class="btn-ghost2" style="flex:1' + (offd ? ';border-color:rgba(233,188,87,.4);color:#e9c979' : '') + '" data-act="offday-toggle" data-date="' + d + '">' +
@@ -5132,6 +5423,7 @@ function viewStats(pre){
   h += '<div class="card">' +
     '<div class="listhead">' + (st.mode === 'month' ? '월간 캘린더' : '요일별 기록') + ' <em>' + title + '</em></div>' +
     (st.mode === 'month' ? calendarHtml(from) : weekRowsHtml(from)) +
+    (st.mode === 'month' ? calLegendHtml() + '<div class="calhint">날짜를 누르면 그날 기록이 아래에 보여요</div>' : '') +
     '<div class="wk-tot">합계 ' + fmtKm(s.km) + ' km · ' + s.count + '회' +
       (s.dur > 0 ? ' · ' + fmtClock(s.dur) : '') +
       (s.avgPace > 0 ? ' · 평균 ' + fmtPace(s.avgPace) + '/km' : '') +
@@ -5139,7 +5431,8 @@ function viewStats(pre){
       (restN > 0 ? ' · 😴 휴식 ' + restN + '일' : '') +
       (offN > 0 ? ' · 🏖️ 휴무 ' + offN + '일' : '') + '</div>' +
     '</div>';
-  if (st.sel) h += dayDetailHtml(st.sel);
+  /* 달력 바로 아래에 선택한 날짜(기본 오늘) 기록을 항상 보여 준다 */
+  h += dayDetailHtml(selectedCalDate());
   h += yearSummaryHtml();
   h += bwCardHtml();
   h += prCardHtml(0);
@@ -6066,11 +6359,12 @@ function prRows(){
 }
 function prCardHtml(limit){
   var rows = prRows();
-  var h = '<div class="card"><div class="listhead">🏆 개인 최고 기록 <em>종목별 PR</em></div>';
+  var h = '<div class="card"><div class="listhead">🏆 개인 최고 기록 <em>근력 · 종목별 PR</em></div>';
   if (!rows.length){
     return h + '<div class="note" style="padding:4px 2px 2px">세트를 체크하고 무게·횟수를 적으면 종목별 최고 기록이 자동으로 잡혀요.</div></div>';
   }
-  var n = (limit > 0) ? Math.min(rows.length, limit) : rows.length;
+  var base = (limit > 0) ? limit : PR_SHOW;
+  var n = state.prAll ? rows.length : Math.min(rows.length, base);
   for (var j = 0; j < n; j++){
     h += '<div class="lrow"><span class="ln">' + dayLabel(rows[j].day) + '</span>' +
       '<span class="lx">' + esc(rows[j].name) + '<i>' + mdKr(rows[j].pr.date) + ' 기록' +
@@ -6078,8 +6372,10 @@ function prCardHtml(limit){
         (rows[j].vol ? ' · 볼륨 ' + fmtNum(rows[j].vol) + 'kg' : '') + '</i></span>' +
       '<span class="lr">' + esc(prText(rows[j].pr)) + '</span></div>';
   }
-  if (limit > 0 && rows.length > n)
-    h += '<button class="btn-ghost2" style="width:100%;margin-top:8px" data-act="go-stats">전체 ' + rows.length + '종목 보기</button>';
+  if (rows.length > n)
+    h += '<button class="btn-ghost2" style="width:100%;margin-top:8px" data-act="pr-more">더보기 · 전체 ' + rows.length + '종목</button>';
+  else if (state.prAll && rows.length > base)
+    h += '<button class="btn-ghost2" style="width:100%;margin-top:8px" data-act="pr-more">접기</button>';
   return h + '</div>';
 }
 
@@ -6131,39 +6427,6 @@ function recBase(d, n){
   }
   if (s.n){ s.sleep /= s.n; s.rhr /= s.n; s.hrv /= s.n; }
   return s;
-}
-function recoveryTip(d){
-  d = isYMD(d) ? d : todayStr();
-  var r = state.recovery[d], f = calcTodayFatigue(d);
-  if (!recHas(r) && !f.basis){
-    return { level:0, label:'기록 없음', signals:[], fatigue:f,
-      tip:'수면·안정시 심박·피로도를 적으면 오늘 강도를 정할 때 참고할 수 있어요.' };
-  }
-  var level = f.level, tip;
-  if (level <= 0){
-    if (!recHas(r) && inbDates().length)
-      tip = '체중(인바디)은 기록돼 있어요. 수면·안정시 심박·피로도까지 적으면 오늘 강도를 더 정확히 정할 수 있어요.';
-    else
-      tip = f.adapted
-        ? '회복이 좋고 최근 훈련 반응도 좋아요. 훈련량이 늘고 있어도 계획한 대로(100%) 진행해도 괜찮아요.'
-        : '컨디션 표시가 좋아요. 계획한 훈련(품질훈련·인터벌)을 그대로 해도 괜찮아요.';
-  } else if (level === 1){
-    tip = '가벼운 이지런이나 평소의 80% 정도로 조절해 보세요. 몸이 무거우면 회복주로 바꿔도 좋아요.';
-  } else if (level === 2){
-    tip = '오늘은 평소의 60% 정도(회복주나 휴식)를 권해요. 품질훈련·인터벌은 하루 미루고 수면부터 챙기세요.';
-  } else {
-    tip = '오늘은 회복주나 휴식을 권해요. 품질훈련·인터벌은 하루 미루고 수면부터 챙기세요. 하루이틀 쉬어도 훈련은 이어집니다.';
-  }
-  return { level: level, label: f.label, tip: tip, signals: f.signals, fatigue: f };
-}
-function recoveryTipCardHtml(tip){
-  var col = tip.level >= 2 ? 'bad' : (tip.level === 1 ? 'warn' : '');
-  var h = '<div class="listhead">🧘 오늘의 훈련 참고 <em>' + esc(tip.label || '') + '</em></div>' +
-    '<div class="tipbox ' + col + '">' + esc(tip.tip) + '</div>';
-  if (tip.signals && tip.signals.length)
-    h += '<div class="note" style="padding:6px 2px 0">체크한 신호: ' + esc(tip.signals.join(' · ')) + '</div>';
-  h += '<div class="note" style="padding:6px 2px 0">※ 건강 상태를 진단하는 기능이 아니라 훈련 강도를 정할 때 보는 <b>참고용</b>이에요. 몸이 안 좋으면 쉬고, 필요하면 의료진과 상담하세요.</div>';
-  return h;
 }
 function recScaleBtns(key, cur, max){
   var h = '<div class="scale">';
@@ -6238,8 +6501,6 @@ function recTrendHtml(d){
 /* 수면·피로도를 적는 즉시 아래 참고 팁·추이 카드만 다시 그림 (입력 포커스 유지) */
 function refreshRecoveryDerived(){
   var d = isYMD(state.recDate) ? state.recDate : todayStr();
-  var te = $('#recTipCard');
-  if (te) te.innerHTML = recoveryTipCardHtml(recoveryTip(d));
   var tr = $('#recTrendCard');
   if (tr) tr.innerHTML = recTrendHtml(d);
   var hb = $('#hrvBoxWrap');
@@ -6388,9 +6649,11 @@ function inbTrendHtml(ds){
     }
     h += '</div><div class="inbhint">막대는 최근 ' + bs.length + '회 체중 변화 · 최저 ' + fmtW(mn) + 'kg ~ 최고 ' + fmtW(mx) + 'kg</div>';
   }
-  /* 측정 기록 — 최근 5회, 수정 / 두 번 탭 삭제 */
-  h += '<div class="listhead" style="margin-top:11px">측정 기록 <em>최근 ' + Math.min(5, list.length) + '회</em></div>';
-  for (i = list.length - 1; i >= Math.max(0, list.length - 5); i--){
+  /* 측정 기록 — 최근 3회만, 더보기로 예전 기록까지 (수정 / 두 번 탭 삭제) */
+  var showN = state.inbAll ? list.length : Math.min(INB_SHOW, list.length);
+  h += '<div class="listhead" style="margin-top:11px">인바디 측정 기록 <em>최근 ' + showN + '회' +
+    (list.length > showN ? ' · 전체 ' + list.length + '회' : '') + '</em></div>';
+  for (i = list.length - 1; i >= list.length - showN; i--){
     x = list[i]; var o = state.inbody[x], sub = [];
     if (num(o.smm) > 0) sub.push('골격근 ' + fmtW(o.smm) + 'kg');
     if (num(o.fat) > 0) sub.push('체지방 ' + fmtW(o.fat) + '%');
@@ -6403,7 +6666,9 @@ function inbTrendHtml(ds){
         '<button class="inbact del" data-act="inb-del" data-date="' + x + '">삭제</button>' +
       '</span></div>';
   }
-  if (list.length > 5) h += '<div class="inbhint">최근 5회만 보여요 · 더 예전 기록도 백업에는 그대로 들어가요.</div>';
+  if (list.length > INB_SHOW)
+    h += '<button class="btn-ghost2" style="width:100%;margin-top:8px" data-act="inb-more">' +
+      (state.inbAll ? '접기' : '더보기 · 전체 ' + list.length + '회') + '</button>';
   return h;
 }
 function refreshInbDerived(){
@@ -6519,7 +6784,6 @@ function inbRunCardHtml(){
 function viewRecovery(){
   var d = isYMD(state.recDate) ? state.recDate : todayStr();
   var r = state.recovery[d] || blankRec();
-  var tip = recoveryTip(d);
   var h = backupBannerHtml();
   h += flashHtml();
   h += '<div class="rhead"><h2>🧘 회복</h2><div class="sum">' + mdKr(d) + ' (' + dowKr(d) + ')<br>' +
@@ -6544,7 +6808,6 @@ function viewRecovery(){
     '</div>';
   h += inbCardHtml();
   h += '<div class="card" id="injCard">' + injuriesCardHtml() + '</div>';
-  h += '<div class="card" id="recTipCard">' + recoveryTipCardHtml(tip) + '</div>';
   h += '<div class="card" id="recTrendCard">' + recTrendHtml(d) + '</div>';
   $('#main').innerHTML = h;
 }
@@ -8155,49 +8418,12 @@ function raceChips(cur){
   }
   return h;
 }
-function lapDistChips(cur){
-  var arr = [200, 400, 800, 1000], h = '';
-  for (var i = 0; i < arr.length; i++)
-    h += '<button class="' + (num(cur) === arr[i] ? 'on' : '') + '" data-act="c2-lap" data-m="' + arr[i] + '">' + arr[i] + 'm</button>';
-  return h;
-}
 function parseLapSec(t){
   var s = String(t == null ? '' : t).trim();
   if (!s) return 0;
   if (s.indexOf(':') > -1) return parseClock(s);
   var v = num(s);
   return (v > 0 && v <= 900) ? Math.round(v) : 0;
-}
-function splitTimes(txt){
-  var parts = String(txt || '').split(/[,\s;]+/), out = [];
-  for (var i = 0; i < parts.length; i++){
-    var s = parseLapSec(parts[i]);
-    if (s > 0) out.push(s);
-  }
-  return out.slice(0, 40);
-}
-function lapResHtml(){
-  var c = state.c2, dist = num(c.lapDist) || 400, pace = calcPace(), plan = pace * dist / 1000;
-  var arr = splitTimes(c.lapTxt);
-  var h = '<div class="lap-hint">목표 페이스 ' + fmtPace(pace) + '/km · ' + dist + 'm 한 바퀴 계획 <b style="color:#bfcad8">' +
-    fmtClock(plan) + '</b>. 실제 랩 타임을 띄어쓰기로 적으면 차이를 계산해요.</div>';
-  if (!arr.length) return h;
-  var sum = 0, sumPlan = 0, best = 0, worst = 0;
-  for (var i = 0; i < arr.length; i++){
-    var t = arr[i], d = t - plan;
-    sum += t; sumPlan += plan;
-    if (!best || t < best) best = t;
-    if (!worst || t > worst) worst = t;
-    h += '<div class="split"><span class="sd">' + (i + 1) + '랩</span>' +
-      '<span class="st">' + fmtClock(t) + '</span>' +
-      '<span class="ss" style="color:' + (d > 0.5 ? '#e9bc57' : '#37cf83') + '">' +
-      (d > 0 ? '+' : '') + Math.round(d) + '초</span></div>';
-  }
-  var diff = sum - sumPlan;
-  h += '<div class="wk-tot">계획 ' + fmtClock(sumPlan) + ' · 실제 ' + fmtClock(sum) + ' · ' +
-    (diff >= 0 ? '느림 +' : '빠름 −') + fmtClock(Math.abs(diff)) +
-    ' · 최고 ' + fmtClock(best) + ' / 최악 ' + fmtClock(worst) + '</div>';
-  return h;
 }
 /* ── 백업 안전장치 ── */
 var bannerOff = false;
@@ -8259,12 +8485,13 @@ function mergeImport(raw){
             if (+w.done > +dst.workouts[q].done) dst.workouts[q].done = +w.done;
             if (+w.total > +dst.workouts[q].total) dst.workouts[q].total = +w.total;
             if (+w.skip > +dst.workouts[q].skip) dst.workouts[q].skip = +w.skip;
+            if ((!dst.workouts[q].ex || !dst.workouts[q].ex.length) && w.ex) dst.workouts[q].ex = cleanHistEx(w.ex);
           }
         }
         if (!found){
           dst.workouts.push({ day: Math.min(4, Math.max(1, Math.round(num(w.day)) || 1)),
             done: Math.max(0, num(w.done)), total: Math.max(0, num(w.total)),
-            skip: Math.max(0, Math.round(num(w.skip))), warm: !!w.warm });
+            skip: Math.max(0, Math.round(num(w.skip))), warm: !!w.warm, ex: cleanHistEx(w.ex) });
           histAdd++;
         }
       }
@@ -8999,6 +9226,114 @@ function wxSync(force){
       refreshWxViews();
     });
 }
+/* ── 📈 성장 추이 — 홈의 작은 변화 그래프(근력·MAF·인바디) ── */
+var GROW_N = 8;
+function growLiftVol(){
+  var by = {}, k, i;
+  for (k in state.lifts){
+    if (!state.lifts.hasOwnProperty(k)) continue;
+    var hist = (state.lifts[k] && state.lifts[k].hist) || [];
+    for (i = 0; i < hist.length; i++){
+      var h = hist[i];
+      if (!isYMD(h.date) || !(num(h.vol) > 0)) continue;
+      by[h.date] = (by[h.date] || 0) + num(h.vol);
+    }
+  }
+  var ds = Object.keys(by).sort().slice(-GROW_N);
+  return { dates: ds, vals: ds.map(function(d){ return Math.round(by[d]); }) };
+}
+/* 같은 MAF 심박에서 뛴 러닝의 페이스 — 빠를수록 좋다 */
+function growMaf(){
+  var top = mafTop(), out = [], i;
+  if (!(top > 0)) return { dates: [], vals: [] };
+  var lo = top - MAF_TEST_HR_DROP;
+  for (i = 0; i < state.runs.length; i++){
+    var r = state.runs[i], hr = num(r.avgHr), p = runPace(r);
+    if (!(hr > 0) || hr < lo || hr > top || !(p > 0)) continue;
+    out.push({ d: r.date, v: Math.round(p) });
+  }
+  out.sort(function(a, b){ return a.d < b.d ? -1 : (a.d > b.d ? 1 : 0); });
+  out = out.slice(-GROW_N);
+  return { dates: out.map(function(x){ return x.d; }), vals: out.map(function(x){ return x.v; }) };
+}
+function growInb(){
+  var ds = inbDates().slice(-GROW_N), o = state.inbody || {};
+  return { dates: ds,
+           w: ds.map(function(d){ return num(o[d].w); }),
+           smm: ds.map(function(d){ return num(o[d].smm); }),
+           fat: ds.map(function(d){ return num(o[d].fat); }) };
+}
+/* 작은 스파크라인 — flip 이면 값이 작을수록 위로(MAF 페이스처럼 빠를수록 좋은 값) */
+function growSpark(vals, color, flip){
+  var v = [], i, n = vals ? vals.length : 0;
+  for (i = 0; i < n; i++) if (vals[i] > 0) v.push(vals[i]);
+  if (v.length < 2) return '';
+  var mn = Math.min.apply(null, v), mx = Math.max.apply(null, v), span = mx - mn;
+  if (!(span > 0)) span = Math.max(1, Math.abs(mx) * 0.02);
+  var pts = [];
+  for (i = 0; i < n; i++){
+    var x = 2 + (i / (n - 1)) * 96, t = (vals[i] - mn) / span;
+    var y = flip ? (3 + t * 17) : (20 - t * 17);
+    if (!(vals[i] > 0)) y = 20;
+    pts.push(x.toFixed(1) + ',' + y.toFixed(1));
+  }
+  return '<svg class="gspark" viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden="true">' +
+    '<polygon points="2,22 ' + pts.join(' ') + ' 98,22" fill="' + color + '" opacity=".12"/>' +
+    '<polyline points="' + pts.join(' ') + '" fill="none" stroke="' + color + '" stroke-width="2" ' +
+      'stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>';
+}
+function growCount(vals){ var n = 0; for (var i = 0; i < (vals || []).length; i++) if (vals[i] > 0) n++; return n; }
+function growRowHtml(icon, label, valHtml, vals, color, opts){
+  opts = opts || {};
+  vals = vals || [];
+  var last = vals.length ? vals[vals.length - 1] : 0, d = null, cls = 'na', dtxt = '기록 없음';
+  if (growCount(vals) < 2) dtxt = vals.length ? '기록 2회부터' : '기록 없음';
+  else {
+    d = last - vals[0];
+    if (opts.seconds){
+      var sec = Math.round(vals[0] - last);           /* +면 빨라짐 */
+      if (Math.abs(sec) < 3){ dtxt = '그대로'; cls = ''; }
+      else if (sec > 0){ dtxt = sec + '초 빠름'; cls = 'up'; }
+      else { dtxt = Math.abs(sec) + '초 느림'; cls = 'dn'; }
+    } else if (opts.pctOf && opts.pctOf > 0){
+      var pc = Math.round(Math.abs(d) / opts.pctOf * 100);
+      dtxt = (d > 0 ? '▲' : (d < 0 ? '▼' : '–')) + pc + '%';
+      cls = opts.neutral ? 'nu' : (Math.abs(d) < 0.5 ? '' : ((d > 0) === !!opts.goodUp ? 'up' : 'dn'));
+    } else {
+      dtxt = (d > 0 ? '▲' : (d < 0 ? '▼' : '–')) + fmtW(Math.abs(d)) + (opts.unit || '');
+      cls = opts.neutral ? 'nu' : (Math.abs(d) < 0.05 ? '' : ((d > 0) === !!opts.goodUp ? 'up' : 'dn'));
+    }
+  }
+  return '<div class="growrow">' +
+    '<span class="gr-l">' + icon + ' ' + esc(label) + '</span>' +
+    '<b class="gr-v">' + valHtml + '</b>' +
+    '<span class="gr-sp">' + growSpark(vals, color, !!opts.flip) + '</span>' +
+    '<i class="gr-d ' + cls + '">' + esc(dtxt) + '</i></div>';
+}
+function growthCardHtml(){
+  var lift = growLiftVol(), maf = growMaf(), inb = growInb();
+  var any = growCount(lift.vals) > 0 || growCount(maf.vals) > 0 ||
+            growCount(inb.w) > 0 || growCount(inb.smm) > 0 || growCount(inb.fat) > 0;
+  var h = '<div class="card growth" id="growthCard"><div class="listhead">📈 성장 추이 <em>최근 ' + GROW_N + '회</em></div>';
+  if (!any)
+    return h + '<div class="gnote">기록이 2회 이상 쌓이면 근력·MAF·인바디 변화를 여기서 작게 보여 줘요.</div></div>';
+  h += growRowHtml('🏋️', '근력 볼륨',
+    lift.vals.length ? fmtNum(lift.vals[lift.vals.length - 1]) + '<em>kg</em>' : '—',
+    lift.vals, '#e9bc57', { goodUp: true, pctOf: lift.vals[0] });
+  h += growRowHtml('❤️', 'MAF 속도',
+    maf.vals.length ? fmtPace(maf.vals[maf.vals.length - 1]) + '<em>/km</em>' : '—',
+    maf.vals, '#37cf83', { seconds: true, flip: true });
+  h += growRowHtml('⚖️', '체중',
+    inb.w.length ? fmtW(inb.w[inb.w.length - 1]) + '<em>kg</em>' : '—',
+    inb.w, '#a78bfa', { neutral: true, unit: 'kg' });
+  h += growRowHtml('💪', '골격근량',
+    inb.smm.length ? fmtW(inb.smm[inb.smm.length - 1]) + '<em>kg</em>' : '—',
+    inb.smm, '#a78bfa', { goodUp: true, unit: 'kg' });
+  h += growRowHtml('🧴', '체지방률',
+    inb.fat.length ? fmtW(inb.fat[inb.fat.length - 1]) + '<em>%</em>' : '—',
+    inb.fat, '#a78bfa', { unit: '%' });
+  return h + '</div>';
+}
 function viewHome(){
   var t = todayStr(), w = weekStats(t), mo = monthRangeOf(t);
   var mrs = runsBetween(mo.a, mo.b), mkm = sumKm(mrs);
@@ -9015,8 +9350,9 @@ function viewHome(){
   h += raceCardHtml();
   h += todayCardHtml();
   h += planCardHtml();
-  /* 🧘 '오늘의 훈련 참고' 카드는 홈에서 뺐다 — 🗓️ 오늘 추천 카드가 같은 피로·수면 판정을
-     이미 한 줄로 보여주므로 중복. 같은 내용은 🧘 회복 탭(recTipCard)에 그대로 남긴다. */
+  h += growthCardHtml();
+  /* 🧘 '오늘의 훈련 참고' 카드는 홈·회복 모두에서 뺐다 — 🗓️ 오늘 추천 카드가 같은
+     피로·수면 판정을 이미 한 줄(#fatLine)로 보여준다. 계산(calcTodayFatigue)은 그대로 쓴다. */
   h += weightRecoHtml();
   h += homeInjuryHtml();
   h += homeShoeHtml();
@@ -9082,6 +9418,8 @@ var state = loadState();
 soundOn = state.sound;
 state.rfn = blankRunForm();
 state.runAll = false;
+state.inbAll = false;
+state.prAll = false;
 state.view = 'home';          /* 앱을 새로 열면 항상 🏠 홈부터 (마지막 탭은 복원하지 않음) */
 if (rollover()) { /* 날짜가 바뀌었으면 전날 기록 보관 후 오늘 체크 새로 시작 */ }
 rampCheck();                  /* 📈 월요일이 바뀌었으면 주간 목표 +10% (같은 주에는 다시 올리지 않음) */
@@ -9259,7 +9597,6 @@ document.addEventListener('input', function(ev){
         var gb = $('#goalBody'); if (gb) gb.innerHTML = goalSplitRowsHtml();
       } else {
         state.c2[c2v] = String(el.value == null ? '' : el.value).slice(0, 80);
-        if (c2v === 'lapTxt'){ var lb = $('#lapRes'); if (lb) lb.innerHTML = lapResHtml(); }
       }
       saveSoon();
       return;

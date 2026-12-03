@@ -9432,24 +9432,22 @@ function viewHome(){
   /* 🧘 '오늘의 훈련 참고' 카드는 홈·회복 모두에서 뺐다 — 🗓️ 오늘 추천 카드가 같은
      피로·수면 판정을 이미 한 줄(#fatLine)로 보여준다. 계산(calcTodayFatigue)은 그대로 쓴다. */
   h += homeShoeHtml();
-  h += '<div class="card"><div class="listhead">🎯 이번 주 목표 <em>' + mdKr(w.a) + ' ~ ' + mdKr(w.b) + '</em></div>' +
+  h += '<div class="card"><div class="listhead">🎯 이번 주 목표 · 운동량 <em>' + mdKr(w.a) + ' ~ ' + mdKr(w.b) + '</em></div>' +
     gaugeHtml('러닝', w.km, gkm, 'km', '', '목표 ' + fmtKm(gkm) + 'km') +
     gaugeHtml('근력', w.strength, gst, '회', 'lift', '목표 ' + gst + '회') +
     volumeGuardHtml() +
-    '<div class="goalrow"><span class="flbl">목표</span>' +
+    '<div class="kpis" style="margin-top:9px">' +
+      kpiHtml('러닝 거리', fmtKm(w.km), 'km', w.count + '회' + (avgPace > 0 ? ' · 평균 ' + fmtPace(avgPace) + '/km' : '')) +
+      kpiHtml('근력 운동', String(w.strength), '회', '완료 ' + w.strengthFull + '회 · 목표 ' + gst + '회') +
+      kpiHtml('운동 시간', String(w.min), '분', '러닝 ' + Math.round(w.dur / 60) + '분 + 근력 ' + strengthMinutes(w.a, w.b) + '분') +
+      kpiHtml('이번 달', fmtKm(mkm), 'km', mrs.length + '회 · ' + fmtMin(mmin)) +
+    '</div>' +
+    '<div class="goalrow" style="margin-top:10px"><span class="flbl">목표</span>' +
       '<label class="field"><span>주간 러닝</span><b><input class="ninput" data-goal="km" inputmode="decimal" autocomplete="off" value="' + esc(fmtW(gkm)) + '"><em>km</em></b></label>' +
       '<label class="field"><span>주간 근력</span><b><input class="ninput" data-goal="strength" inputmode="numeric" autocomplete="off" value="' + esc(String(gst)) + '"><em>회</em></b></label>' +
     '</div>' +
     rampHtml() +
-    '<div class="note" style="padding:8px 2px 0">목표를 바꾸면 바로 저장돼요. 주간은 월요일 시작입니다.</div>' +
-    '</div>';
-  h += '<div class="card"><div class="listhead">📅 이번 주 운동량</div><div class="kpis">' +
-    kpiHtml('러닝 거리', fmtKm(w.km), 'km', w.count + '회' + (avgPace > 0 ? ' · 평균 ' + fmtPace(avgPace) + '/km' : '')) +
-    kpiHtml('근력 운동', String(w.strength), '회', '완료 ' + w.strengthFull + '회 · 목표 ' + gst + '회') +
-    kpiHtml('운동 시간', String(w.min), '분', '러닝 ' + Math.round(w.dur / 60) + '분 + 근력 ' + strengthMinutes(w.a, w.b) + '분') +
-    kpiHtml('이번 달', fmtKm(mkm), 'km', mrs.length + '회 · ' + fmtMin(mmin)) +
-    '</div>' +
-    '<div class="note" style="padding:9px 2px 0">근력 시간은 세트 체크 기록으로 계산한 참고값이에요(세트당 45초 + 휴식).</div>' +
+    '<div class="note" style="padding:8px 2px 0">목표를 바꾸면 바로 저장돼요(월요일 시작 · 근력 시간은 세트당 45초+휴식 참고값).</div>' +
     '</div>';
   /* 🏆 개인 최고 기록 — 최근 PR 4개만 */
   h += prCardHtml(4);

@@ -3935,6 +3935,7 @@ function cleanRun(r){
     garminId: String(r.garminId == null ? '' : r.garminId).slice(0, 24),
     cadence: Math.max(0, Math.round(num(r.cadence))),
     elevGain: Math.round(num(r.elevGain)),
+    calories: Math.max(0, Math.round(num(r.calories))),
     splits: normSplits(r.splits),
     best: normBest(r.best),
     ts: Math.round(num(r.ts))
@@ -4372,12 +4373,17 @@ function runRowHtml(r){
   var spn = (r.splits && r.splits.length) ? (' · 스플릿 ' + r.splits.length) : '';
   var sh = r.shoeId ? shoeById(r.shoeId) : null;
   var shn = sh ? (' · 👟 ' + esc(sh.name)) : '';
+  var metrics = [];
+  if (num(r.cadence) > 0) metrics.push('🦶 ' + Math.round(num(r.cadence)) + ' spm');
+  if (num(r.elevGain) > 0) metrics.push('⛰️ +' + Math.round(num(r.elevGain)) + ' m');
+  if (num(r.calories) > 0) metrics.push('🔥 ' + Math.round(num(r.calories)) + ' kcal');
   return '<div class="runrow">' +
     '<div class="rdate"><b>' + mdKr(r.date) + '</b><span>' + dowKr(r.date) + '</span></div>' +
     '<div class="rbody" data-act="run-open" data-id="' + esc(r.id) + '" style="cursor:pointer">' +
       '<div class="t1"><span class="tchip tp-' + typeCls(r.type) + '">' + esc(r.type) + '</span>' +
         '<span class="rpace">' + fmtPace(p) + '/km</span></div>' +
       '<div class="t2">' + fmtClock(r.durSec) + ' · ' + fmtKm(r.distanceKm) + 'km' + hr + ' ' + srcBadge(r.source) + spn + shn + '</div>' +
+      (metrics.length ? '<div class="t2" style="color:#9eb3c9">' + metrics.join(' · ') + '</div>' : '') +
       (r.note ? '<div class="t2 note2">' + esc(r.note) + '</div>' : '') +
     '</div>' +
     '<div class="ract">' +
@@ -4392,7 +4398,15 @@ var PR_SHOW = 3;            /* 근력 개인 최고 기록도 3줄만 */
 function recentHtml(){
   var rs = allRuns(), km = 0, i;
   for (i=0;i<rs.length;i++) km += num(rs[i].distanceKm);
+  var t = todayStr(), wk0 = weekStartOf(t), wk1 = addDays(wk0, 6);
+  var mo0 = t.slice(0, 7) + '-01', mo1 = t.slice(0, 7) + '-31';
+  var ws = sumStats(wk0, wk1), ms = sumStats(mo0, mo1);
   var h = '<div class="listhead">최근 러닝 기록 <em>' + rs.length + '회 · ' + fmtKm(km) + ' km</em></div>';
+  h += '<div class="dtiles" style="margin:6px 0 8px">' +
+    '<div><span>이번 주</span><b>' + fmtKm(ws.km) + '<em>km</em></b></div>' +
+    '<div><span>이번 달</span><b>' + fmtKm(ms.km) + '<em>km</em></b></div>' +
+    '<div><span>전체 누적</span><b>' + fmtKm(km) + '<em>km</em></b></div>' +
+    '</div>';
   if (!rs.length){
     return h + '<div class="note" style="padding:6px 2px 2px">아직 러닝 기록이 없어요. 위에 오늘 뛴 거리를 적으면 주간·월간 통계에 바로 쌓입니다.</div>';
   }
@@ -4690,6 +4704,7 @@ function garminActivityToRun(a){
     maxHr: Math.round(num(a.maxHR)),
     cadence: Math.round(num(a.averageRunningCadenceInStepsPerMinute)),
     elevGain: Math.round(num(a.elevationGain)),
+    calories: Math.max(0, Math.round(num(a.calories))),
     note: String(a.activityName || '').slice(0, 60),
     source: 'garmin',
     ts: ts
@@ -4712,14 +4727,19 @@ function garminIsDup(list, c){ return !!garminFindRun(list, c); }
    일지에서 직접 고른 종류(typeAuto 0)·직접 적은 메모·스플릿은 그대로 둔다. */
 function garminRetag(ex, c){
   if (!ex || !c || String(ex.source || '') !== 'garmin') return false;
-  if (ex.typeAuto === 0) return false;
-  if (!typeName(c.type) || ex.type === c.type) return false;
-  var old = ex.type;
-  ex.type = c.type;
-  ex.typeAuto = 1;
-  var lg = state.logs ? state.logs[ex.date] : null;
-  if (lg && lg.type === old) lg.type = c.type;         /* 그날 일지도 같은 종류였을 때만 함께 */
-  return true;
+  var changed = false;
+  if (num(c.cadence) > 0 && !num(ex.cadence)){ ex.cadence = Math.round(num(c.cadence)); changed = true; }
+  if (num(c.elevGain) > 0 && !num(ex.elevGain)){ ex.elevGain = Math.round(num(c.elevGain)); changed = true; }
+  if (num(c.calories) > 0 && !num(ex.calories)){ ex.calories = Math.round(num(c.calories)); changed = true; }
+  if (ex.typeAuto !== 0 && typeName(c.type) && ex.type !== c.type){
+    var old = ex.type;
+    ex.type = c.type;
+    ex.typeAuto = 1;
+    var lg = state.logs ? state.logs[ex.date] : null;
+    if (lg && lg.type === old) lg.type = c.type;         /* 그날 일지도 같은 종류였을 때만 함께 */
+    changed = true;
+  }
+  return changed;
 }
 function garminRhrRows(json){
   var list = garminList(json, ['data', 'dailySummaries', 'summaries', 'userSummaries', 'items']);
@@ -8311,6 +8331,11 @@ function viewDetail(pre){
       '<div><span>거리</span><b>' + fmtKm(r.distanceKm) + '<em>km</em></b></div>' +
       '<div><span>시간</span><b>' + fmtClock(r.durSec) + '</b></div>' +
       '<div><span>평균 심박</span><b>' + (num(r.avgHr) > 0 ? Math.round(num(r.avgHr)) + '<em>bpm</em>' : '—') + '</b></div>' +
+    '</div>' +
+    '<div class="dtiles" style="margin-top:6px">' +
+      '<div><span>케이던스</span><b>' + (num(r.cadence) > 0 ? Math.round(num(r.cadence)) + '<em>spm</em>' : '—') + '</b></div>' +
+      '<div><span>상승 고도</span><b>' + (num(r.elevGain) > 0 ? '+' + Math.round(num(r.elevGain)) + '<em>m</em>' : '—') + '</b></div>' +
+      '<div><span>소모 칼로리</span><b>' + (num(r.calories) > 0 ? Math.round(num(r.calories)) + '<em>kcal</em>' : '—') + '</b></div>' +
     '</div>' +
     '<div class="frow" style="margin-top:9px">' +
       '<button class="btn-ghost2" data-act="run-edit" data-id="' + esc(r.id) + '">✎ 기록 수정</button>' +

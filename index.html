@@ -8558,11 +8558,13 @@ function mergeImport(raw){
           if (dstL.hist[q].date === String(hh.date).slice(0, 10)){
             has = true;
             if (e1rm(num(hh.w), num(hh.r)) > e1rm(num(dstL.hist[q].w), num(dstL.hist[q].r)))
-              dstL.hist[q] = { date: String(hh.date).slice(0, 10), w: num(hh.w), r: num(hh.r), sets: num(hh.sets) };
+              dstL.hist[q] = { date: String(hh.date).slice(0, 10), w: num(hh.w), r: num(hh.r),
+                               sets: num(hh.sets), vol: Math.max(0, Math.round(num(hh.vol))) };
           }
         }
         if (!has){
-          dstL.hist.push({ date: String(hh.date).slice(0, 10), w: num(hh.w), r: num(hh.r), sets: num(hh.sets) });
+          dstL.hist.push({ date: String(hh.date).slice(0, 10), w: num(hh.w), r: num(hh.r),
+                           sets: num(hh.sets), vol: Math.max(0, Math.round(num(hh.vol))) });
           liftAdd++;
         }
       }
@@ -9236,8 +9238,11 @@ function growLiftVol(){
     var hist = (state.lifts[k] && state.lifts[k].hist) || [];
     for (i = 0; i < hist.length; i++){
       var h = hist[i];
-      if (!isYMD(h.date) || !(num(h.vol) > 0)) continue;
-      by[h.date] = (by[h.date] || 0) + num(h.vol);
+      if (!isYMD(h.date)) continue;
+      var v = num(h.vol);
+      if (!(v > 0)) v = num(h.w) * num(h.r) * num(h.sets);   /* 예전 기록에 vol 이 없을 때 */
+      if (!(v > 0)) continue;
+      by[h.date] = (by[h.date] || 0) + v;
     }
   }
   var ds = Object.keys(by).sort().slice(-GROW_N);

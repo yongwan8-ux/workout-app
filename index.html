@@ -2128,9 +2128,9 @@ function viewDay(pre){
          '<button class="set' + (st[s] ? ' on' : '') + '" data-act="set" data-ex="' + i + '" data-si="' + s + '">' +
            '<span class="n">' + (s+1) + '세트</span><span class="v">' + esc(x.reps) + '</span></button>' +
          '<div class="setnums">' +
-           '<label class="sn' + (inhW ? ' inh' : '') + '"><input type="number" inputmode="decimal" step="2.5" min="0" placeholder="' + esc(wHint || 'kg') + '" onfocus="this.select()" onclick="this.select()" ' + wA +
+           '<label class="sn' + (inhW ? ' inh' : '') + '"><input type="number" inputmode="decimal" step="2.5" min="0" placeholder="' + esc(wHint || 'kg') + '" onfocus="this.select()" onclick="this.select()" enterkeyhint="done" ' + wA +
              ' aria-label="' + (s+1) + '세트 무게" value="' + esc(wVal) + '"><em>kg</em></label>' +
-           '<label class="sn' + (inhR ? ' inh' : '') + '"><input type="number" inputmode="numeric" step="1" min="0" placeholder="' + esc(rHint || '회') + '" onfocus="this.select()" onclick="this.select()" ' + rA +
+           '<label class="sn' + (inhR ? ' inh' : '') + '"><input type="number" inputmode="numeric" step="1" min="0" placeholder="' + esc(rHint || '회') + '" onfocus="this.select()" onclick="this.select()" enterkeyhint="done" ' + rA +
              ' aria-label="' + (s+1) + '세트 반복 횟수" value="' + esc(rVal) + '"><em>회</em></label>' +
          '</div></div>';
     }
@@ -2452,7 +2452,7 @@ function armTap(el){
   tapEl = el; tapLabel = el.textContent;
   el.textContent = '확인';
   el.classList.add('armed');
-  el.setAttribute('aria-label', '한 번 더 누르면 삭제');
+  el.setAttribute('aria-label', '한 번 더 누르면 실행');
   tapConfirm = { key: tapKeyOf(el), until: Date.now() + 4000 };
   tapTimer = setTimeout(function(){ tapTimer = 0; disarmTap(true); }, 4000);
 }
@@ -2467,7 +2467,14 @@ function handleAct(el){
   if (act === 'closeart'){ closeArt(); return; }
   if (act === 'set'){ toggleSet(+el.getAttribute('data-ex'), +el.getAttribute('data-si')); return; }
   if (act === 'sets'){ setSetCount(+el.getAttribute('data-ex'), +el.getAttribute('data-n')); return; }
-  if (act === 'skip-ex'){ toggleSkip(+el.getAttribute('data-ex')); return; }
+  if (act === 'skip-ex'){
+    var ske = +el.getAttribute('data-ex'), skd = curDay();
+    /* 이미 체크한 세트가 있으면 실수로 눌렀을 때 기록이 날아가지 않게 한 번 더 확인 */
+    if (!(skd.skip && skd.skip[ske]) && (skd.sets[ske] || []).indexOf(true) !== -1 && !armedTap(el)){ armTap(el); return; }
+    disarmTap(true);
+    toggleSkip(ske);
+    return;
+  }
   if (act === 'rest'){
     var sec = +el.getAttribute('data-sec'), exi = +el.getAttribute('data-ex');
     curDay().rest[exi] = sec;
@@ -8605,6 +8612,10 @@ document.addEventListener('click', function(ev){
   if (t && t.nodeType === 3) t = t.parentNode;
   if (!t || !t.closest) return;
 
+  /* 숫자 입력 중 다른 곳(버튼·바깥)을 누르면 키보드를 바로 내린다 — 입력칸 자신을 눌렀을 때만 남김 */
+  var cur = document.activeElement;
+  if (cur && cur !== t && String(cur.tagName || '') === 'INPUT' && cur.blur && !t.closest('.sn')) cur.blur();
+
   var tab = t.closest('#tabs .tab');
   if (tab){
     var v = tab.getAttribute('data-view');
@@ -8907,6 +8918,14 @@ document.addEventListener('change', function(ev){
 
 document.addEventListener('keydown', function(ev){
   if (ev.key === 'Escape') closeArt();
+  /* 헬스 무게·횟수 입력 — Enter 를 누르면 입력을 끝내고 키보드를 내린다 (안드로이드) */
+  var el = ev.target;
+  if (el && el.getAttribute && (ev.key === 'Enter' || ev.keyCode === 13) &&
+      (el.getAttribute('data-w') !== null || el.getAttribute('data-r') !== null ||
+       el.getAttribute('data-sw') !== null || el.getAttribute('data-sr') !== null)){
+    ev.preventDefault();
+    if (el.blur) el.blur();
+  }
 });
 
 document.addEventListener('visibilitychange', function(){

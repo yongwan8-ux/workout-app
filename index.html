@@ -4362,8 +4362,8 @@ function garminHrvFetch(start, end){
         return garminGet('/hrv-service/hrv/daily/' + ch[0] + '/' + ch[1])
           .then(function(r){ rows = rows.concat(garminHrvRows(garminJson(r))); })
           .catch(function(e){
-            if (garminFatal(e)) throw e;
-            lastErr = e; fails++;            /* HRV가 비어도 나머지는 그대로 가져온다 */
+            /* HRV는 앞의 활동·심박·수면이 이미 성공한 뒤라, 여기서 실패해도 나머지는 살린다 */
+            lastErr = e; fails++;
           });
       });
     })(chunks[i]);

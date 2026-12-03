@@ -2663,7 +2663,8 @@ function handleAct(el){
     render(); return;
   }
   if (act === 'run-cancel'){ state.rfn = blankRunForm(); save(); render(); return; }
-  if (act === 'run-edit'){ startEdit(el.getAttribute('data-id')); return; }
+  if (act === 'run-edit'){ runFormOpen = true; startEdit(el.getAttribute('data-id')); return; }
+  if (act === 'run-form-toggle'){ runFormOpen = !runFormOpen; render(); return; }
   if (act === 'run-del'){
     if (!armedTap(el)){ armTap(el); return; }
     disarmTap(true);
@@ -2936,6 +2937,7 @@ function handleAct(el){
       state.rfn = blankRunForm(ldL, lgL.type);
       if (rcL.type === '롱런') state.rfn.note = longRunNoteText();   /* 롱런 방식 가이드를 메모에 */
       state.view = 'run'; state.runTab = 'log';
+      runFormOpen = true;
       logMore = true;
       save(); render(); window.scrollTo(0, 0);
     }
@@ -3282,17 +3284,22 @@ function legacyRunType(t){
   t = String(t == null ? '' : t);
   return (t === '지속주') ? '템포' : t;
 }
-/* ── 주간 러닝 계획 (0=일 … 6=토, JS Date.getDay()와 같은 순서) ── */
-var PLAN_TYPES = ['롱런','MAF','이지런','회복런','템포런','LT 역치','인터벌','빌드업','휴식'];
+/* ── 주간 러닝 계획 (0=일 … 6=토, JS Date.getDay()와 같은 순서) ──
+   러닝 일지의 RUN_TYPES 와 이름을 완전히 통일했다(회복주 · 템포 · 품질훈련 등). */
+var PLAN_TYPES = ['롱런','MAF','이지런','회복주','템포','인터벌','품질훈련','트레드밀','휴식'];
 /* 기본 주간 계획 — 품질훈련만 빼고 모두 MAF (2026-12-02 사용자 방침) */
-var PLAN_Q1 = ['롱런','휴식','MAF','템포런','MAF','MAF','MAF'];           /* 일 월 화 수 목 금 토 · 품질 주 1회(수) */
-var PLAN_Q2 = ['롱런','휴식','MAF','인터벌','MAF','MAF','템포런'];       /* 품질 주 2회(수 인터벌 · 토 템포런) */
-var PLAN_LEGACY = ['롱런','휴식','MAF','템포런','이지런','회복런','이지런'];   /* 옛 기본값(마이그레이션용) */
+var PLAN_Q1 = ['롱런','휴식','MAF','템포','MAF','MAF','MAF'];           /* 일 월 화 수 목 금 토 · 품질 주 1회(수) */
+var PLAN_Q2 = ['롱런','휴식','MAF','인터벌','MAF','MAF','템포'];       /* 품질 주 2회(수 인터벌 · 토 템포) */
+var PLAN_LEGACY = ['롱런','휴식','MAF','템포','이지런','회복주','이지런'];   /* 옛 기본값(마이그레이션용) */
 var PLAN_DEFAULT = PLAN_Q1;
 var DOW_SUN = ['일','월','화','수','목','금','토'];
 function defaultWeekPlan(){ return PLAN_DEFAULT.slice(); }
 function qualityWeekPlan(n){ return (Math.round(num(n)) >= 2 ? PLAN_Q2 : PLAN_Q1).slice(); }
-function isQualityType(t){ return t === '템포런' || t === 'LT 역치' || t === '인터벌' || t === '빌드업'; }
+function isQualityType(t){
+  t = String(t == null ? '' : t);
+  return t === '템포' || t === '인터벌' || t === '품질훈련' || t === '트랙' ||
+         t === '템포런' || t === 'LT 역치' || t === '빌드업';
+}
 function planQualityCount(wp){
   wp = wp || state.weekPlan || PLAN_DEFAULT;
   var n = 0;
@@ -3364,7 +3371,13 @@ function normalizeWeekPlan(v){
   if (out.join('|') === PLAN_LEGACY.join('|')) return defaultWeekPlan();
   return out;
 }
-function planTypeName(v){ return PLAN_TYPES.indexOf(String(v)) > -1 ? String(v) : '이지런'; }
+function planTypeName(v){
+  var s = String(v == null ? '' : v);
+  if (s === '회복런') s = '회복주';
+  else if (s === '템포런' || s === 'LT 역치') s = '템포';
+  else if (s === '빌드업') s = '품질훈련';
+  return PLAN_TYPES.indexOf(s) > -1 ? s : '이지런';
+}
 function isDefaultWeekPlan(){
   var wp = state.weekPlan || PLAN_DEFAULT;
   for (var i = 0; i < 7; i++) if (wp[i] !== PLAN_DEFAULT[i]) return false;
@@ -3373,22 +3386,16 @@ function isDefaultWeekPlan(){
 function planDowOf(ds){ return parseYMD(ds).getDay(); }
 function planTypeOn(ds){ return planTypeName((state.weekPlan || PLAN_DEFAULT)[planDowOf(ds)]); }
 function planWeight(t){
+  t = planTypeName(t);
   if (t === '롱런') return 1.8;
-  if (t === '템포런' || t === 'LT 역치' || t === '인터벌' || t === '빌드업') return 1.1;
-  if (t === '회복런') return 0.7;
+  if (isQualityType(t)) return 1.1;
+  if (t === '회복주') return 0.7;
   if (t === '휴식') return 0;
-  return 1.0;                       /* MAF · 이지런 */
+  return 1.0;                       /* MAF · 이지런 · 트레드밀 */
 }
-/* 계획 훈련 종류 → 러닝 일지의 훈련 구분 */
+/* 계획 훈련 종류 → 러닝 일지의 훈련 구분 (이름이 통일되어 그대로 대응) */
 function planRunType(t){
-  if (t === '휴식') return '휴식';
-  if (t === '롱런') return '롱런';
-  if (t === '인터벌') return '인터벌';
-  if (t === '템포런' || t === 'LT 역치') return '템포';
-  if (t === '빌드업') return '품질훈련';
-  if (t === '회복런') return '회복주';
-  if (t === 'MAF') return 'MAF';            /* MAF 는 이제 러닝 구분에도 있다(2026-12-03) */
-  return '이지런';
+  return planTypeName(t);
 }
 /* ═════════ 🔋 훈련 추이 · 피로도 엔진 ═════════
    지난 7일 훈련량을 28일(4주) 주평균과 비교한 급증도(ACWR), 연속 러닝, 어제의 고강도·하체 웨이트,
@@ -3559,8 +3566,8 @@ function planPickOf(ds){
 function fatigueAdjustType(type, f){
   if (!f || f.level <= 0) return type;
   if (f.level === 1) return isQualityType(type) ? 'MAF' : type;             /* 조절 — 품질훈련은 MAF로 */
-  if (isQualityType(type) || type === '롱런') return '회복런';                /* 회복·휴식 — 질주계·롱런은 회복런으로 */
-  if (f.level >= 3 && (type === 'MAF' || type === '이지런')) return '회복런';
+  if (isQualityType(type) || type === '롱런') return '회복주';                /* 회복·휴식 — 질주계·롱런은 회복주로 */
+  if (f.level >= 3 && (type === 'MAF' || type === '이지런' || type === '트레드밀')) return '회복주';
   return type;
 }
 /* 오늘 추천: 주간 목표까지 남은 거리를 남은 훈련일 가중치로 나눈 값 — 피로·추이로 종류·거리 조절 */
@@ -3667,11 +3674,11 @@ function planGuideText(type){
     return top > 0 ? 'MAF ' + (top - 10) + '~' + top + ' bpm' : 'MAF 심박 — 나이를 넣어 주세요';
   }
   if (type === '휴식') return '걷기·스트레칭으로 회복';
-  /* 품질세션은 📋 목표 기록 페이스(goal VDOT), 이지런·회복런은 지금 체력(VDOT) */
+  /* 품질세션은 📋 목표 기록 페이스(goal VDOT), 이지런·회복주는 지금 체력(VDOT) */
   var vd = vdotNum(), qvd = qualityVdotNum() || vd, s = '';
-  if (type === '템포런' || type === 'LT 역치'){ s = planBandText(qvd, 'threshold'); return s ? '역치 ' + s : '역치 페이스 — VDOT를 넣어 주세요'; }
+  if (type === '템포'){ s = planBandText(qvd, 'threshold'); return s ? '역치 ' + s : '역치 페이스 — VDOT를 넣어 주세요'; }
   if (type === '인터벌'){ s = planBandText(qvd, 'interval'); return s ? '질주 ' + s : '인터벌 페이스 — VDOT를 넣어 주세요'; }
-  if (type === '빌드업'){
+  if (type === '품질훈련'){
     var e1 = planBandText(vd, 'easy'), t1 = planBandText(qvd, 'threshold');
     return (e1 && t1) ? '이지 ' + e1 + ' → 역치 ' + t1 : (e1 || t1 || 'VDOT를 넣어 주세요');
   }
@@ -3679,7 +3686,7 @@ function planGuideText(type){
     var ltop2 = mafTop();
     return longStyleName() + (ltop2 > 0 ? ' · ' + (ltop2 - 10) + '~' + ltop2 + ' bpm' : '');
   }
-  if (type === '회복런'){ s = planBandText(vd, 'recovery'); return s ? '회복 ' + s : 'VDOT를 넣어 주세요'; }
+  if (type === '회복주'){ s = planBandText(vd, 'recovery'); return s ? '회복 ' + s : 'VDOT를 넣어 주세요'; }
   s = planBandText(vd, 'easy');
   return s ? '이지 ' + s : 'VDOT를 넣어 주세요';
 }
@@ -3816,6 +3823,7 @@ var flashMsg = '', flashBad = false, backupText = '', backupPasteOpen = false, b
 function backupPasteShown(){ return backupPasteOpen || (!!backupText && !backupPasteClosed); }
 var logMore = null;   /* null = 그날 일지 내용이 있으면 펼침, true/false = 사용자가 직접 선택 */
 var planEditOpen = false, planEditDow = -1;   /* 주간 계획 설정 펼침 · 편집 중인 요일(-1=오늘) */
+var runFormOpen = false;   /* 러닝 일지 직접 입력 폼은 평소엔 접어 두고 필요할 때 펼친다 */
 var racePlanOpen = false;                     /* 🏆 목표 대회 레이스 전략 펼침 */
 
 /* ── 날짜 ── */
@@ -4304,8 +4312,15 @@ function formHtml(){
   var ld = isYMD(r.date) ? r.date : todayStr();
   var more = logMoreOpen(ld);
   var h = flashHtml();
+  if (!ed && !runFormOpen){
+    h += '<div class="frow" style="margin:2px 0"><span class="flbl" style="flex:1;color:var(--ink)">➕ 직접 러닝 기록 <em style="color:var(--mute);font-style:normal;font-size:11px;margin-left:4px">가민 자동 동기화 외 직접 입력</em></span>' +
+         '<button class="btn-ghost2" style="flex:0 0 auto;padding:7px 12px" data-act="run-form-toggle" aria-expanded="false">열기</button></div>';
+    return h;
+  }
   h += '<div class="listhead" style="margin-bottom:8px">' + (ed ? '✎ 기록 수정' : '➕ 러닝 기록') +
-       ' <em>' + (ed ? '취소하면 새 기록으로 돌아가요' : '거리와 시간만 있으면 페이스는 자동') + '</em></div>';
+       ' <em>' + (ed ? '취소하면 새 기록으로 돌아가요' : '거리와 시간만 있으면 페이스는 자동') + '</em>' +
+       (ed ? '' : '<button class="btn-ghost2" style="flex:0 0 auto;padding:4px 10px;font-size:11px;margin-left:6px" data-act="run-form-toggle" aria-expanded="true">접기</button>') +
+       '</div>';
   h += planTargetHtml();
   h += '<div class="frow"><span class="flbl">날짜</span>' +
        '<input type="date" class="dinput" id="runDate" data-rf="date" value="' + esc(r.date) + '" max="' + addDays(todayStr(), 1) + '">' +
@@ -8785,9 +8800,9 @@ function goalPaceHintHtml(rc){
   var g = goalRaceOf(), vd = g ? g.vdot : vdotNum(), tag = g ? goalPaceTag() : '지금 기준 기록';
   if (!(vd > 0)) return '';
   var s = '';
-  if (ty === '템포런' || ty === 'LT 역치') s = '역치 ' + planBandText(vd, 'threshold');
+  if (ty === '템포') s = '역치 ' + planBandText(vd, 'threshold');
   else if (ty === '인터벌') s = '질주 ' + planBandText(vd, 'interval');
-  else if (ty === '빌드업'){
+  else if (ty === '품질훈련'){
     var e1 = planBandText(vdotNum(), 'easy'), t1 = planBandText(vd, 'threshold');
     s = (e1 && t1) ? '이지 ' + e1 + ' → 역치 ' + t1 : (t1 ? '역치 ' + t1 : '');
   } else if (ty === '롱런'){
@@ -8867,7 +8882,7 @@ function planCardHtml(){
   h += '<div class="frow" style="margin-top:' + (planEditOpen ? '8px' : '2px') + '"><span class="flbl">' +
     (planEditOpen ? DOW_SUN[editDow] + '요일 훈련' : '오늘 훈련') + '</span></div>';
   h += '<div class="planchips">' + planChipsHtml(editDow) + '</div>';
-  /* 롱런일 때만 — MAF · 변속 · 빌드업 서ಬ첩 */
+  /* 롱런일 때만 — MAF · 변속 · 빌드업 서브칩 */
   var editDate = planDateOfDow(t, editDow);
   if (planTypeName((state.weekPlan || PLAN_DEFAULT)[editDow]) === '롱런'){
     h += '<div class="frow" style="margin-top:8px"><span class="flbl">롱런</span><div class="qmode">' + longStyleChipsHtml() + '</div></div>';
@@ -8910,7 +8925,7 @@ function weightReco(){
   var day = td || (lastDay ? (lastDay % 3) + 1 : 1);
   var tomorrow = addDays(t, 1), tdow = parseYMD(tomorrow).getDay();   /* 0=일 3=수 */
   var tmType = planTypeOn(tomorrow);                                  /* 내일 계획된 러닝 */
-  var HARD_NEXT = ['롱런','템포런','LT 역치','인터벌','빌드업'];
+  var HARD_NEXT = ['롱런','템포','인터벌','품질훈련'];
   var tip = '', swapped = false, planDay = day;
   /* 순환상 하체(Day 3) 차례인데 내일이 롱런·품질훈련이면 하체는 내일 뒤로 미루고 상체를 추천 */
   if (!td && day === 3 && HARD_NEXT.indexOf(tmType) > -1){
@@ -8991,7 +9006,7 @@ function auxDay4Html(){
     if (ws[i].day === 4){ done += ws[i].done; total += ws[i].total; }
   var full = total > 0 && done >= total;
   var ty = planTypeOn(t);
-  var light = (ty === '휴식' || ty === '회복런' || ty === '이지런' || ty === 'MAF');
+  var light = (ty === '휴식' || ty === '회복주' || ty === '이지런' || ty === 'MAF');
   var btn = full ? '🏅 마라톤 보강 완료 ✓'
                  : (done > 0 ? '🏅 마라톤 보강 이어서 →' : '🏅 마라톤 보강 하기 →');
   var h = '<div class="frow" style="margin-top:8px">' +
@@ -9293,7 +9308,7 @@ function growRowHtml(icon, label, valHtml, vals, color, opts){
   opts = opts || {};
   vals = vals || [];
   var last = vals.length ? vals[vals.length - 1] : 0, d = null, cls = 'na', dtxt = '기록 없음';
-  if (growCount(vals) < 2) dtxt = vals.length ? '기록 2회부터' : '기록 없음';
+  if (growCount(vals) < 2) dtxt = vals.length ? '2회부터' : '기록 없음';
   else {
     d = last - vals[0];
     if (opts.seconds){

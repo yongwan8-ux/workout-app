@@ -6311,8 +6311,11 @@ function inbAt(ds){
 }
 /* 최근 두 번의 측정에서 7일 안에 체중이 1.5% 넘게 빠졌는지 — 급감이면 회복·영양 신호 */
 function inbRapid(ds){
+  ds = isYMD(ds) ? ds : todayStr();
   var p = inbAt(ds);
   if (!p.date || !p.prevDate) return null;
+  /* 최근 측정이 7일보다 오래됐으면 지금의 급감 신호가 아니다 */
+  if (ymdDiff(p.date, ds) > 7) return null;
   var cur = state.inbody[p.date], prev = state.inbody[p.prevDate];
   var days = ymdDiff(p.prevDate, p.date), pw = num(prev.w), cw = num(cur.w);
   if (!(days > 0 && days <= 7 && pw > 0 && cw > 0 && cw < pw)) return null;

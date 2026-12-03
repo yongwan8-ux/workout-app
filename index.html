@@ -4410,22 +4410,22 @@ function viewLog(pre){
   var h = (pre || '') + backupBannerHtml();
   h += '<div class="rhead"><h2>🏃 러닝 일지</h2><div class="sum">이번 주 ' + fmtKm(s.km) + ' km · ' + s.count + '회<br>' +
        (s.hr > 0 ? '평균 심박 ' + s.hr + ' bpm' : '심박 기록 없음') + '</div></div>';
-  h += '<div class="card" id="runFormCard">' + formHtml() + '</div>';
-  h += inbRunCardHtml();
-  h += '<div class="card">' +
-    '<div class="listhead">📥 러닝 기록 가져오기 <em>GPX · TCX · CSV</em></div>' +
-    '<button class="filebtn" data-act="run-file">＋ 파일 선택 (가민 · 삼성헬스 · 스트라바 내보내기)</button>' +
-    '<input type="file" id="runFile" accept=".gpx,.tcx,.csv,application/gpx+xml,application/xml,text/xml,text/csv,text/plain" style="display:none">' +
-    '<div class="note" style="padding:8px 2px 0">가민·갤럭시 워치·스트라바에서 내보낸 파일을 고르면 거리·시간·심박·날짜를 자동으로 읽어 미리보기로 보여줘요. 같은 날 비슷한 기록은 중복으로 표시하고 빼고 추가합니다.</div>' +
-    '<details class="imphow" id="importHow"><summary>❓ 가민 · 삼성 헬스 파일 내보내는 법</summary><div class="howto">' +
-      '<div><b>가민 커넥트</b> — 웹(connect.garmin.com)에서 활동을 열고 오른쪽 위 <b>⚙️</b> → <b>TCX로 내보내기</b>(심박·랩까지 들어가 추천) 또는 <b>GPX로 내보내기</b>. 앱에서는 활동 → 오른쪽 위 <b>⋯</b> → <b>내보내기</b>.</div>' +
-      '<div><b>삼성 헬스(갤럭시 워치)</b> — 삼성 헬스 앱에서 운동 기록을 열고 오른쪽 위 <b>⋮</b> → <b>GPX로 내보내기</b>. 전체 기록은 설정 → <b>개인 데이터 다운로드</b>(CSV).</div>' +
-      '<div>받은 파일을 위의 <b>＋ 파일 선택</b>으로 불러오면 돼요. 같은 기록은 자동으로 건너뛰어요!</div>' +
-      '</div></details>' +
-    previewImportHtml() +
-    '</div>';
   h += garminCardHtml();
   h += '<div class="card">' + recentHtml() + '</div>';
+  h += '<div class="card" id="runFormCard">' + formHtml() + '</div>';
+  h += '<div class="card">' +
+    '<details class="imphow" id="importHow" style="margin-top:0;border-top:0;padding-top:0"><summary style="display:flex;justify-content:space-between;align-items:center"><span>📥 파일로 가져오기 <em style="color:var(--mute);font-style:normal;font-size:11px;margin-left:4px">GPX · TCX · CSV</em></span></summary>' +
+    '<div style="padding-top:10px">' +
+    '<button class="filebtn" data-act="run-file">＋ 파일 선택 (가민 · 삼성헬스 · 스트라바 내보내기)</button>' +
+    '<input type="file" id="runFile" accept=".gpx,.tcx,.csv,application/gpx+xml,application/xml,text/xml,text/csv,text/plain" style="display:none">' +
+    '<div class="note" style="padding:8px 2px 0">가민·갤럭시 워치·스트라바에서 내보낸 파일을 고르면 거리·시간·심박·날짜를 자동으로 읽어 미리보기로 보여줘요.</div>' +
+    '<div class="howto" style="margin-top:8px">' +
+      '<div><b>가민 커넥트</b> — 웹(connect.garmin.com)에서 활동 → <b>⚙️</b> → <b>TCX/GPX로 내보내기</b>.</div>' +
+      '<div><b>삼성 헬스</b> — 운동 기록 → <b>⋮</b> → <b>GPX로 내보내기</b>.</div>' +
+    '</div>' +
+    previewImportHtml() +
+    '</div></details>' +
+    '</div>';
   h += shoesCardHtml();
   $('#main').innerHTML = h;
 }
@@ -8686,15 +8686,39 @@ function todayCardHtml(){
   return h;
 }
 /* ── 🗓️ 오늘 추천 러닝 훈련 ── */
-/* 이번 주 7일 칩 — 요일 · 훈련 종류 · 자동 배분 거리 */
+/* 이번 주 7일 칩 — 실제 뛴/휴식 기록이 있으면 그걸 반영하고, 남은 요일은 남은 주간 목표를 배분 */
 function planWeekStripHtml(ds){
   var al = planWeekAlloc(ds), t = todayStr(), h = '';
-  for (var i = 0; i < 7; i++){
-    var a = al.days[i], has = a.km > 0, cls = (a.date === t ? 'today' : '') + (has ? '' : (a.date === t ? ' zero' : 'zero'));
+  var ws = weekStats(t), goal = Math.max(0, num(state.goals.km) || 40);
+  var remain = Math.max(0, goal - ws.km);
+  var remW = 0, i, a;
+  for (i = 0; i < 7; i++){
+    a = al.days[i];
+    if (a.date > t || (a.date === t && runsOn(a.date).length === 0 && !isRestLog(a.date))) remW += a.w;
+  }
+  for (i = 0; i < 7; i++){
+    a = al.days[i];
+    var dayRuns = runsOn(a.date), rKm = sumKm(dayRuns), restD = isRestLog(a.date);
+    var lblType = a.type, showKm = a.km, doneMark = '';
+    if (dayRuns.length > 0){
+      lblType = dayRuns[0].type || a.type;
+      showKm = rKm;
+      doneMark = '✓';
+    } else if (restD){
+      lblType = '휴식';
+      showKm = 0;
+    } else if (a.date > t || (a.date === t && dayRuns.length === 0 && !restD)){
+      if (a.w > 0 && remW > 0 && remain > 0) showKm = Math.round((remain * a.w / remW) * 2) / 2;
+      else if (a.w > 0 && remain <= 0) showKm = 0;
+    } else {
+      showKm = 0;
+    }
+    var has = showKm > 0;
+    var cls = (a.date === t ? 'today' : '') + (has ? '' : (a.date === t ? ' zero' : 'zero'));
     h += '<span' + (cls ? ' class="' + cls + '"' : '') +
-      ' data-pw="' + a.date + '" data-km="' + fmtKm(a.km) + '"' +
-      ' title="' + esc(a.date + ' ' + a.type + (has ? ' ' + fmtKm(a.km) + 'km' : '')) + '">' +
-      '<b><em>' + DOW_KR[i] + '</em> ' + esc(a.type) + '</b><i>' + (has ? fmtKm(a.km) + 'k' : '–') + '</i></span>';
+      ' data-pw="' + a.date + '" data-km="' + fmtKm(showKm) + '"' +
+      ' title="' + esc(a.date + ' ' + lblType + (has ? ' ' + fmtKm(showKm) + 'km' : '')) + '">' +
+      '<b><em>' + DOW_KR[i] + '</em> ' + esc(lblType) + '</b><i>' + (has ? fmtKm(showKm) + 'k' + doneMark : '–') + '</i></span>';
   }
   return h;
 }
@@ -8816,33 +8840,44 @@ function goalPaceHintHtml(rc){
 }
 function planCardHtml(){
   var t = todayStr(), rc = planReco(t), dow = planDowOf(t);
-  var restLogged = isRestLog(t), ranToday = runsOn(t).length > 0;
+  var todayRuns = runsOn(t), ranToday = todayRuns.length > 0;
+  var restLogged = isRestLog(t);
   var editDow = (planEditOpen && planEditDow >= 0) ? planEditDow : dow;
   var wet = planIndoorWet(rc), wetOut = !!wet && wxIndoorOut(), indoor = !!wet && !wetOut;
+  var headTy = ranToday ? (todayRuns[0].type || rc.type) : rc.type;
   var h = '<div class="card" id="planCard">' +
-    '<div class="listhead">🗓️ 오늘 추천 러닝 훈련 <em>' + esc(rc.type) + ' · ' + dowKr(t) + '요일</em></div>';
-  if (wet && !indoor) h += planWetOutHtml(wet);
-  if (rc.rest){
-    h += '<div class="planrec"><div><span class="hl">' + dowKr(t) + '요일</span>' +
-      '<b class="hbig rest">0 km · 완전 휴식</b></div>' +
-      '<div class="plr">' + (rc.remain > 0 ? '남은 목표 ' + fmtKm(rc.remain) + ' km' : '주간 목표 달성') +
-      '<br><b>걷기·스트레칭</b></div></div>';
-  } else if (indoor){
-    h += planIndoorHtml(rc, wet);
+    '<div class="listhead">🗓️ ' + (ranToday ? '오늘 러닝 완료 ✓' : '오늘 추천 러닝 훈련') + ' <em>' + esc(headTy) + ' · ' + dowKr(t) + '요일</em></div>';
+  if (ranToday){
+    var tKm = sumKm(todayRuns), tSec = sumSec(todayRuns);
+    var tPace = (tKm > 0 && tSec > 0) ? fmtPace(Math.round(tSec / tKm)) + '/km' : '';
+    var tHr = num(todayRuns[0].avgHr) > 0 ? ' · ♥' + Math.round(todayRuns[0].avgHr) + ' bpm' : '';
+    h += '<div class="planrec"><div><span class="hl">오늘 뛴 거리</span>' +
+      '<b class="hbig">' + fmtKm(tKm) + '<span class="hu">km</span></b></div>' +
+      '<div class="plr">' + esc(headTy) + ' 완료<br><b>' + esc((tPace || '기록됨') + tHr) + '</b></div></div>';
   } else {
-    h += '<div class="planrec"><div><span class="hl">추천 거리</span>' +
-      '<b class="hbig">' + (rc.km > 0 ? '약 ' + fmtKm(rc.km) : '—') + '<span class="hu">km</span></b></div>' +
-      '<div class="plr">' + esc(rc.type) + ' 가이드<br><b>' + esc(planGuideText(rc.type)) + '</b></div></div>';
+    if (wet && !indoor) h += planWetOutHtml(wet);
+    if (rc.rest){
+      h += '<div class="planrec"><div><span class="hl">' + dowKr(t) + '요일</span>' +
+        '<b class="hbig rest">0 km · 완전 휴식</b></div>' +
+        '<div class="plr">' + (rc.remain > 0 ? '남은 목표 ' + fmtKm(rc.remain) + ' km' : '주간 목표 달성') +
+        '<br><b>걷기·스트레칭</b></div></div>';
+    } else if (indoor){
+      h += planIndoorHtml(rc, wet);
+    } else {
+      h += '<div class="planrec"><div><span class="hl">추천 거리</span>' +
+        '<b class="hbig">' + (rc.km > 0 ? '약 ' + fmtKm(rc.km) : '—') + '<span class="hu">km</span></b></div>' +
+        '<div class="plr">' + esc(rc.type) + ' 가이드<br><b>' + esc(planGuideText(rc.type)) + '</b></div></div>';
+    }
+    /* 🔋 피로·훈련 추이 한 줄 — 카드와 🧘 참고가 같은 값을 쓴다 */
+    h += goalPaceHintHtml(rc);
+    h += fatigueLineHtml(rc);
+    /* 인터벌 — 질주와 회복 조깅 페이스를 항상 함께 */
+    if (rc.type === '인터벌')
+      h += '<div class="ivhint" id="ivHint">🏃 ' + esc(intervalPairText()) + '</div>';
+    /* 롱런 — 방식별 한 줄 지시 (MAF / 변속 / 빌드업) */
+    if (rc.type === '롱런')
+      h += '<div class="ivhint" id="longHint">🏃 ' + esc(longRunGuideText()) + '</div>';
   }
-  /* 🔋 피로·훈련 추이 한 줄 — 카드와 🧘 참고가 같은 값을 쓴다 */
-  h += goalPaceHintHtml(rc);
-  h += fatigueLineHtml(rc);
-  /* 인터벌 — 질주와 회복 조깅 페이스를 항상 함께 */
-  if (rc.type === '인터벌')
-    h += '<div class="ivhint" id="ivHint">🏃 ' + esc(intervalPairText()) + '</div>';
-  /* 롱런 — 방식별 한 줄 지시 (MAF / 변속 / 빌드업) */
-  if (rc.type === '롱런')
-    h += '<div class="ivhint" id="longHint">🏃 ' + esc(longRunGuideText()) + '</div>';
   /* 😴 오늘 휴식 — 일지(state.logs[today])에 바로 저장되는 1탭 */
   if (restLogged){
     h += '<div class="restlog" id="restLogRow"><span class="rli">😴</span>' +

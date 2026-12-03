@@ -9485,6 +9485,7 @@ function setViewClass(){
   for (i=0;i<all.length;i++) b.classList.remove(all[i]);
   if (v === 'home') b.classList.add('v-home');
   else if (v === 'recovery') b.classList.add('v-recovery');
+  else if (v === 'stats') b.classList.add('v-stats', 'v-run-stats');
   else if (v === 'list') b.classList.add('v-gym', 'v-list', 'v-gym-d' + state.day);
   else if (v === 'detail'){
     var df = (state.detailFrom === 'stats') ? 'stats' : 'log';

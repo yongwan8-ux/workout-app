@@ -443,6 +443,11 @@ body.v-run main,body.v-stats main{padding-bottom:calc(28px + env(safe-area-inset
 
 .backup-ta{width:100%;margin-top:8px;height:66px;resize:vertical;background:#0a0e14;border:1px solid var(--line);border-radius:10px;color:#8a97a9;font-size:10px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;padding:8px;line-height:1.45;box-sizing:border-box}
 .backup-ta:focus{outline:none;border-color:rgba(55,207,131,.4)}
+.backup-toggle{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;height:38px;margin-top:8px;padding:0 12px;border-radius:11px;border:1px solid var(--line);background:#0c1016;color:#8a97a9;font-size:11.5px;font-weight:800;letter-spacing:-.2px}
+.backup-toggle.open{color:var(--accent);border-color:rgba(55,207,131,.35);background:rgba(55,207,131,.07)}
+.backup-toggle i{font-style:normal;font-size:10px;color:#66748a;transition:transform .15s}
+.backup-toggle.open i{transform:rotate(180deg);color:var(--accent)}
+.backup-paste{margin-top:2px}
 
 /* ═══════════ v2: 홈 대시보드 · 기록 가져오기 · 훈련 일지 · 근력 성장 · 회복 · 예상기록 · 백업 ═══════════ */
 body.v-home .clock,body.v-recovery .clock,body.v-home .bar,body.v-recovery .bar,
@@ -2687,6 +2692,14 @@ function handleAct(el){
   }
   if (act === 'plan-target-clear'){ state.planTarget = { date: '', zone: '', paceSec: 0 }; save(); render(); return; }
   if (act === 'export'){ doExport(); return; }
+  if (act === 'backup-copy'){ doCopyBackup(); return; }
+  if (act === 'backup-share'){ doShareBackup(); return; }
+  if (act === 'backup-paste-toggle'){
+    if (backupPasteShown()){ backupPasteOpen = false; backupPasteClosed = true; }
+    else { backupPasteOpen = true; backupPasteClosed = false; }
+    render();
+    return;
+  }
   if (act === 'import'){
     var f = $('#importFile');
     if (f && f.click) f.click();
@@ -3612,7 +3625,8 @@ var SPLITS = [
   { m:21097.5, label:'하프', sub:'21.1km' },
   { m:42195,   label:'풀',   sub:'42.2km' }
 ];
-var flashMsg = '', flashBad = false, backupText = '';
+var flashMsg = '', flashBad = false, backupText = '', backupPasteOpen = false, backupPasteClosed = false;
+function backupPasteShown(){ return backupPasteOpen || (!!backupText && !backupPasteClosed); }
 var logMore = null;   /* null = 그날 일지 내용이 있으면 펼침, true/false = 사용자가 직접 선택 */
 var planEditOpen = false, planEditDow = -1;   /* 주간 계획 설정 펼침 · 편집 중인 요일(-1=오늘) */
 var racePlanOpen = false;                     /* 🏆 목표 대회 레이스 전략 펼침 */
@@ -4970,21 +4984,31 @@ function dayDetailHtml(d){
 function backupHtml(){
   var b = state.backup || {};
   var last = b.at ? (mdKr(dateOfMs(b.at)) + ' ' + clockAt(b.at)) : '아직 없음';
+  var pasteOpen = backupPasteShown();
   return '<div class="card" id="backupCard">' +
     '<div class="listhead">💾 백업 / 복원 <em>브라우저 기록이 지워져도 살릴 수 있어요</em></div>' +
     (flashMsg ? flashHtml() : '') +
     '<div class="note" style="padding:2px 2px 7px">마지막 백업 <b>' + esc(last) + '</b> · 기록 ' + recordCount() + '건</div>' +
     '<div class="frow">' +
-      '<button class="btn-ghost2" data-act="export">백업 파일 저장</button>' +
-      '<button class="btn-ghost2" data-act="import">백업 파일 열기</button>' +
+      '<button class="btn-ghost2" data-act="backup-copy">📋 클립보드에 복사</button>' +
+      '<button class="btn-ghost2" data-act="backup-share">📤 공유하기</button>' +
+    '</div>' +
+    '<div class="frow" style="margin-top:6px">' +
+      '<button class="btn-ghost2" data-act="export">💾 백업 파일 저장</button>' +
+      '<button class="btn-ghost2" data-act="import">📂 백업 파일 열기</button>' +
     '</div>' +
     '<input type="file" id="importFile" accept=".json,application/json" style="display:none">' +
-    '<textarea id="backupText" class="backup-ta" placeholder="백업 JSON을 여기에 붙여넣고 병합 복원을 누르면 합쳐져요" spellcheck="false">' + esc(backupText) + '</textarea>' +
-    '<div class="frow" style="margin-top:7px">' +
-      '<button class="btn-ghost2" data-act="import-merge">병합 복원</button>' +
-      '<button class="btn-ghost2" data-act="import-overwrite">덮어쓰기 복원</button>' +
+    '<button class="backup-toggle' + (pasteOpen ? ' open' : '') + '" data-act="backup-paste-toggle" aria-expanded="' + (pasteOpen ? 'true' : 'false') + '">' +
+      '<span>📥 텍스트 붙여넣기 복원</span><i>▼</i></button>' +
+    '<div class="backup-paste" id="backupPaste"' + (pasteOpen ? '' : ' style="display:none"') + '>' +
+      '<textarea id="backupText" class="backup-ta" placeholder="백업 JSON을 여기에 붙여넣고 복원하기를 누르면 합쳐져요" spellcheck="false">' + esc(backupText) + '</textarea>' +
+      '<div class="frow" style="margin-top:7px">' +
+        '<button class="btn-ghost2" data-act="import-merge">복원하기 (병합)</button>' +
+        '<button class="btn-ghost2" data-act="import-overwrite">덮어쓰기</button>' +
+      '</div>' +
     '</div>' +
-    '<div class="note" style="padding:9px 2px 0"><b>기기를 바꿀 때</b> 새 기기에서 이 앱을 열고 백업 파일을 <b>병합 복원</b>하면 됩니다. 같은 기록(같은 날짜·비슷한 거리·시간)은 자동으로 건너뛰고, 지금 기기 기록은 그대로 둬요. 전부 바꾸려면 덮어쓰기를 쓰세요.</div>' +
+    '<div class="note" style="padding:9px 2px 0"><b>📋 클립보드에 복사</b>는 백업 JSON을 화면에 띄우고 클립보드에도 담아요. 자동 복사가 막히는 화면에서는 글자를 길게 눌러 복사하면 돼요 — 다운로드 폴더에 파일이 쌓이지 않아요. <b>📤 공유하기</b>는 카톡·드라이브·메일로 바로 보낼 수 있어요.</div>' +
+    '<div class="note" style="padding:9px 2px 0"><b>기기를 바꿀 때</b> 새 기기에서 이 앱을 열고 백업 파일을 <b>복원하기 (병합)</b>하면 됩니다. 같은 기록(같은 날짜·비슷한 거리·시간)은 자동으로 건너뛰고, 지금 기기 기록은 그대로 둬요. 전부 바꾸려면 덮어쓰기를 쓰세요.</div>' +
     '</div>';
 }
 function viewStats(pre){
@@ -5124,6 +5148,8 @@ function exportPayload(){
 function doExport(){
   var txt = exportPayload(), ta = $('#backupText');
   backupText = txt;
+  backupPasteOpen = true;
+  backupPasteClosed = false;
   if (ta) ta.value = txt;
   var done = false;
   try {
@@ -5144,14 +5170,15 @@ function doExport(){
   render();
 }
 function importText(txt, mode){
-  var o;
-  try { o = JSON.parse(String(txt || '').trim()); }
+  var o, src = String(txt || '').trim();
+  backupText = src;          /* 실패해도 붙여넣은 내용을 잃지 않게 칸에 남긴다 */
+  try { o = JSON.parse(src); }
   catch(e){ flashMsg = 'JSON으로 읽지 못했어요. 백업 파일 내용을 그대로 붙여넣어 주세요.'; flashBad = true; render(); return false; }
   var raw = (o && o.state) ? o.state : o;
   if (!raw || typeof raw !== 'object'){ flashMsg = '백업 내용을 찾지 못했어요.'; flashBad = true; render(); return false; }
   if (!raw.days && !raw.runs && !raw.history && !raw.shoes && !raw.race){ flashMsg = '운동 기록이 들어 있지 않아요.'; flashBad = true; render(); return false; }
   mode = (mode === 'overwrite') ? 'overwrite' : 'merge';
-  if (mode === 'merge'){ backupText = ''; return mergeImport(raw); }
+  if (mode === 'merge'){ backupText = ''; backupPasteOpen = false; return mergeImport(raw); }
   var view = state.view, rtv = runTabVal(), mode2 = state.stat && state.stat.mode;
   state = normalize(raw);
   state.view = (view === 'home' || view === 'recovery' || view === 'gym' || view === 'list') ? view : 'run';
@@ -5168,6 +5195,7 @@ function importText(txt, mode){
   flashMsg = '백업을 불러왔어요 · 러닝 ' + state.runs.length + '회 · 헬스 ' + Object.keys(state.history).length + '일';
   flashBad = false;
   backupText = '';
+  backupPasteOpen = false;
   rollover();
   save(); render();
   return true;
@@ -5179,6 +5207,119 @@ function importFromFile(file){
     fr.onload = function(){ importText(fr.result); };
     fr.readAsText(file);
   } catch(e){}
+}
+
+/* ── 백업 사본을 클립보드·공유 시트로 (다운로드 폴더에 파일이 쌓이지 않게) ── */
+function legacyCopyText(txt){
+  /* 구형 웹뷰·http 환경용: 임시 칸을 만들어 execCommand('copy') */
+  try {
+    if (!document.body || !document.createElement) return false;
+    var ta = document.createElement('textarea');
+    ta.value = txt;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '-1000px';
+    ta.style.left = '0';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    var picked = false;
+    try { ta.focus(); ta.select(); ta.setSelectionRange(0, String(txt).length); picked = true; } catch(e){ picked = false; }
+    var done = false;
+    try { done = !!(picked && document.execCommand && document.execCommand('copy')); } catch(e2){ done = false; }
+    try { document.body.removeChild(ta); } catch(e3){}
+    return done;
+  } catch(e){ return false; }
+}
+function copyTextToClipboard(txt, cb){
+  var s = String(txt == null ? '' : txt);
+  cb = (typeof cb === 'function') ? cb : function(){};
+  try {
+    if (navigator && navigator.clipboard && typeof navigator.clipboard.writeText === 'function'){
+      var p = navigator.clipboard.writeText(s);
+      if (p && typeof p.then === 'function'){
+        p.then(function(){ cb(true); }, function(){ cb(legacyCopyText(s)); });
+        return;
+      }
+      /* 반환값이 Promise가 아니어도 예외가 없었으면 성공으로 본다 */
+      cb(true);
+      return;
+    }
+  } catch(e){}
+  cb(legacyCopyText(s));
+}
+function doCopyBackup(){
+  var txt = exportPayload(), ta = $('#backupText');
+  /* 이 화면(미니앱·안드로이드 웹뷰)은 navigator.clipboard 를 막는 경우가 많아,
+     항상 고를 수 있는 글자로 띄워 두고 클립보드 복사는 보너스로 시도한다. */
+  backupText = txt;
+  backupPasteOpen = true;
+  backupPasteClosed = false;
+  if (ta) ta.value = txt;
+  copyTextToClipboard(txt, function(okc){
+    if (okc){
+      state.backup = { at: Date.now(), sig: recordCount() };
+      save();
+      flashMsg = '복사됨 · 클립보드에 담았어요 (아래 글자를 길게 눌러도 복사돼요)';
+      flashBad = false;
+    } else {
+      flashMsg = '이 화면은 자동 복사를 막고 있어요 · 아래 글자를 길게 눌러 복사해 주세요';
+      flashBad = true;
+    }
+    render();
+  });
+}
+function backupShareFile(txt){
+  try {
+    if (typeof window.File !== 'function') return null;
+    return new window.File([String(txt)], 'workout-backup-' + todayStr() + '.json', { type: 'application/json' });
+  } catch(e){ return null; }
+}
+function shareBackupData(nav, txt){
+  var file = backupShareFile(txt), withFile = null;
+  if (file){
+    var can = true;
+    try { if (typeof nav.canShare === 'function') can = !!nav.canShare({ files: [file] }); } catch(e){ can = false; }
+    if (can) withFile = { files: [file], title: '운동 기록 백업', text: '운동 기록 백업 파일(' + todayStr() + ')' };
+  }
+  return withFile || { title: '운동 기록 백업', text: String(txt) };
+}
+function doShareBackup(){
+  var txt = exportPayload();
+  var nav = (typeof navigator !== 'undefined') ? navigator : null;
+  if (!nav || typeof nav.share !== 'function'){
+    flashMsg = '이 브라우저는 공유하기를 지원하지 않아요 · 클립보드에 복사해 붙여넣어 주세요';
+    flashBad = true; render(); return false;
+  }
+  var data = shareBackupData(nav, txt);
+  var finish = function(okShare){
+    if (okShare){
+      state.backup = { at: Date.now(), sig: recordCount() };
+      save();
+      flashMsg = '백업을 공유했어요 · 보낸 곳에 백업 JSON이 있어요';
+      flashBad = false;
+    } else {
+      flashMsg = '공유를 취소했어요 · 클립보드에 복사해 붙여넣어도 돼요';
+      flashBad = false;
+    }
+    render();
+  };
+  var retryText = function(err){
+    if (err && err.name === 'AbortError'){ finish(false); return; }
+    if (data.files){
+      try {
+        var p2 = nav.share({ title: '운동 기록 백업', text: txt });
+        if (p2 && typeof p2.then === 'function'){ p2.then(function(){ finish(true); }, function(e2){ finish(false); }); return; }
+        finish(true); return;
+      } catch(e){}
+    }
+    flashMsg = '공유를 시작하지 못했어요 · 클립보드에 복사해 붙여넣어 주세요';
+    flashBad = true; render();
+  };
+  try {
+    var p = nav.share(data);
+    if (p && typeof p.then === 'function'){ p.then(function(){ finish(true); }, retryText); return true; }
+    finish(true); return true;
+  } catch(e){ retryText(e); return false; }
 }
 
 /* ═══════════════════════════════════════════════════════════════════

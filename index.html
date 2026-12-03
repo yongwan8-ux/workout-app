@@ -5620,9 +5620,9 @@ function viewRecovery(){
   var tip = recoveryTip(d);
   var h = backupBannerHtml();
   h += flashHtml();
-  h += garminMiniHtml();
   h += '<div class="rhead"><h2>🧘 회복</h2><div class="sum">' + mdKr(d) + ' (' + dowKr(d) + ')<br>' +
     (injActive().length ? '부상 ' + injActive().length + '곳 관리 중' : '수면·심박·피로 기록') + '</div></div>';
+  h += garminMiniHtml();
   h += '<div class="card">' +
     '<div class="frow"><span class="flbl">날짜</span>' +
       '<input type="date" class="dinput" id="recDate" data-rec="date" value="' + esc(d) + '" max="' + addDays(todayStr(), 1) + '">' +

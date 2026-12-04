@@ -743,10 +743,14 @@ body.v-home main,body.v-recovery main{padding-bottom:calc(28px + env(safe-area-i
 .dlchips.wx button.on{border-color:rgba(233,188,87,.45);background:rgba(233,188,87,.13);color:#f0c96b}
 .dlchips.feel button.on{border-color:rgba(92,200,255,.45);background:rgba(92,200,255,.12);color:#8ad7ff}
 .dlchips.shoe button.on{border-color:rgba(55,207,131,.45);background:rgba(55,207,131,.12);color:var(--accent)}
-.dltemp{display:flex;align-items:center;gap:5px;margin-top:6px;padding-left:54px}
+.dlchips.winddir{gap:3px}
+.dlchips.winddir button{padding:0 6px;font-size:10px}
+.dlchips.winddir button.on{border-color:rgba(146,166,255,.5);background:rgba(146,166,255,.13);color:#aab8ff}
+.dltemp{display:flex;align-items:center;gap:5px;flex-wrap:wrap;row-gap:5px;margin-top:6px;padding-left:54px}
 .dltemp .tin{display:flex;align-items:center;gap:3px;background:#0a0e14;border:1px solid var(--line);border-radius:8px;padding:0 7px}
 .dltemp input{width:48px;background:none;border:0;color:#d4dbe6;font-size:12.5px;font-weight:800;padding:6px 0;text-align:right;font-family:inherit;font-variant-numeric:tabular-nums}
 .dltemp input:focus{outline:none}
+.dltemp .wtn input{width:40px;font-size:12px}
 .dltemp em{font-style:normal;font-size:10px;color:#7c8a9d;font-weight:700}
 .dltemp button{margin-left:auto;height:30px;padding:0 10px;border-radius:99px;border:1px solid rgba(92,200,255,.3);background:rgba(92,200,255,.09);color:#8ad7ff;font-size:10.5px;font-weight:800}
 .dlrpe{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;flex:1;min-width:0}
@@ -2177,6 +2181,8 @@ function normalize(raw){
   st.logDate = isYMD(raw.logDate) ? String(raw.logDate).slice(0,10) : st.logDate;
   st.recDate = isYMD(raw.recDate) ? String(raw.recDate).slice(0,10) : st.recDate;
   st.inbDate = isYMD(raw.inbDate) ? String(raw.inbDate).slice(0,10) : st.inbDate;
+  /* 📝 일지에서 고른 신발을 그날 러닝에 이어 준다 — 예전 버전에서 일지만 골라 둔 날도 누적에 들어간다 */
+  try { syncLogShoes(st); } catch(e){}
   return st;
 }
 
@@ -3553,7 +3559,7 @@ function handleAct(el){
     if (isYMD(dlday)) state.logDate = dlday;
     save(); render(); return;
   }
-  if (act === 'dl-wx' || act === 'dl-feel' || act === 'dl-rpe' || act === 'dl-shoe'){
+  if (act === 'dl-wx' || act === 'dl-feel' || act === 'dl-rpe' || act === 'dl-shoe' || act === 'dl-winddir'){
     var dld = dlDate(), dll = normLog(state.logs[dld] || blankLog()), dlv = el.getAttribute('data-v');
     if (act === 'dl-wx') dll.weather = (dll.weather === dlv) ? '' : dlv;
     else if (act === 'dl-rpe'){
@@ -3563,9 +3569,19 @@ function handleAct(el){
       var dlf = dlFeelKey(dlv), dli = dll.feel.indexOf(dlf);
       if (dlf && dli > -1) dll.feel.splice(dli, 1);
       else if (dlf && dll.feel.length < 7) dll.feel.push(dlf);
+    } else if (act === 'dl-winddir'){
+      var dldr = dlWindDirKey(dlv);
+      dll.windDir = (dll.windDir === dldr) ? '' : dldr;
     } else if (act === 'dl-shoe'){
-      var dlsh = el.getAttribute('data-id') || '';
-      dll.shoe = (String(dll.shoe) === String(dlsh)) ? '' : dlsh;
+      /* 일지에서 고른 신발은 그날 러닝 기록에도 붙여 누적 마일리지에 들어간다 */
+      var dlsh = el.getAttribute('data-id') || '', dlprev = dayShoeOf(dld);
+      dlsh = (dlsh && String(dlsh) === String(dlprev)) ? '' : dlsh;
+      dll.shoe = dlsh;
+      var dln2 = applyDayShoe(dld, dlsh, dlprev), dlsn = dlsh ? shoeById(dlsh) : null;
+      if (dln2) flashMsg = dlsh
+        ? ('👟 ' + (dlsn ? dlsn.name : '신발') + ' · 러닝 ' + dln2 + '회에 연결 — 누적에 들어갑니다')
+        : ('👟 신발 연결을 풀었어요 · 러닝 ' + dln2 + '회');
+      flashBad = false;
     }
     state.logDate = dld;
     dlSaveLog(dld, dll); save(); render(); return;
@@ -5418,6 +5434,9 @@ function garminApply(acts, rhrs, sleeps, hrvs){
     }
     var run = cleanRun(cands[i]);
     if (!run) continue;
+    /* 일지에 그날 신발을 먼저 적어 두었으면 새로 들어온 러닝에도 붙인다 — 누적 마일리지에 바로 들어간다 */
+    var dlg = (run.date && state.logs) ? normLog(state.logs[run.date]) : null;
+    if (dlg && dlg.shoe && shoeById(dlg.shoe)) run.shoeId = String(dlg.shoe);
     state.runs.push(run);
     added++;
   }
@@ -6713,6 +6732,53 @@ function shoeById(id){
   var i = shoeIndex(id);
   return i >= 0 ? state.shoes[i] : null;
 }
+/* 📝 일지의 신발 ↔ 그날 러닝 기록 — 일지에서 신발을 고르면 그날 러닝(가민 자동 동기화 포함)에도 붙여
+   누적 마일리지(shoeKm)에 들어가고, 일지에 안 적혀 있으면 러닝에 적힌 신발을 일지 선택으로 보여 준다. */
+function dayShoeOf(d){
+  var l = normLog(state.logs[d] || blankLog());
+  if (l.shoe && shoeById(l.shoe)) return String(l.shoe);
+  var rs = runsOn(d), one = '';
+  for (var i = 0; i < rs.length; i++){
+    var sid = String(rs[i].shoeId || '');
+    if (!sid) continue;
+    if (!one) one = sid;
+    else if (one !== sid) return '';         /* 그날 신발이 서로 다르면 고르지 않은 것으로 본다 */
+  }
+  return (one && shoeById(one)) ? one : '';
+}
+/* 그날 러닝에 신발을 붙인다 — 이미 다른 신발을 직접 적은 기록은 건드리지 않는다.
+   prev(이전에 일지·러닝에서 보이던 신발) 것만 새 신발로 바꾸고, 지울 때는 그것만 지운다. */
+function applyDayShoe(d, sid, prev){
+  sid = shoeById(sid) ? String(sid) : '';
+  prev = String(prev || '');
+  var rs = runsOn(d), n = 0;
+  for (var i = 0; i < rs.length; i++){
+    var r = rs[i], cur = String(r.shoeId || '');
+    if (!sid){
+      if (cur && (!prev || cur === prev)){ r.shoeId = ''; n++; }
+    } else if (!cur || (prev && cur === prev)){ r.shoeId = sid; n++; }
+  }
+  return n;
+}
+/* 예전 버전에서 일지만 골라 둔 날 — 그날 러닝에 신발을 이어 준다(열 때·복원할 때 한 번) */
+function syncLogShoes(st){
+  if (!st || !st.logs || !st.runs || !st.shoes) return 0;
+  var n = 0, k, i, j;
+  for (k in st.logs){
+    if (!st.logs.hasOwnProperty(k)) continue;
+    var sid = String((st.logs[k] && st.logs[k].shoe) || '');
+    if (!sid) continue;
+    var has = false;
+    for (j = 0; j < st.shoes.length; j++) if (String(st.shoes[j].id) === sid) has = true;
+    if (!has) continue;
+    for (i = 0; i < st.runs.length; i++){
+      var r = st.runs[i];
+      if (!r || r.date !== k || String(r.shoeId || '')) continue;
+      r.shoeId = sid; n++;
+    }
+  }
+  return n;
+}
 function activeShoes(){
   var out = [];
   for (var i = 0; i < state.shoes.length; i++) if (!state.shoes[i].retired) out.push(state.shoes[i]);
@@ -7777,7 +7843,7 @@ function addInjury(){
 }
 
 /* ── 러닝 일지에 합친 계획·RPE (날짜 · 훈련 구분은 러닝 일지 것 하나) ── */
-function blankLog(){ return { type:'', rpe:0, cond:'', planKm:'', planMin:'', weather:'', temp:'', feel:[], shoe:'' }; }
+function blankLog(){ return { type:'', rpe:0, cond:'', planKm:'', planMin:'', weather:'', temp:'', wind:'', windDir:'', feel:[], shoe:'' }; }
 /* 날씨 칩 · 몸 상태 태그 — 일지 카드와 요약이 같은 목록을 쓴다 */
 var DL_WX = [
   { v:'맑음', e:'☀️' }, { v:'흐림', e:'☁️' }, { v:'비', e:'🌧️' }, { v:'눈', e:'🌨️' },
@@ -7787,6 +7853,8 @@ var DL_FEEL = [
   { v:'가벼움', e:'⚡' }, { v:'무거움', e:'🦵' }, { v:'뻐근함', e:'😣' }, { v:'무릎·발목', e:'🩹' },
   { v:'숨참', e:'😮‍💨' }, { v:'수면부족', e:'😴' }, { v:'최상', e:'🌟' }
 ];
+/* 💨 바람 — 풍속(m/s)과 8방위 풍향. 부는 방향으로 적는다(북서풍 = 북서쪽에서 부는 바람) */
+var DL_WINDDIR = ['북','북동','동','남동','남','남서','서','북서'];
 var DL_MEMO_MAX = 240;
 function dlWxItem(v){ for (var i = 0; i < DL_WX.length; i++) if (DL_WX[i].v === v) return DL_WX[i]; return null; }
 function dlFeelItem(v){ for (var i = 0; i < DL_FEEL.length; i++) if (DL_FEEL[i].v === v) return DL_FEEL[i]; return null; }
@@ -7819,6 +7887,42 @@ function normTemp(v){
   if (s.charAt(0) === '.') s = '0' + s;
   return s ? (neg ? '-' : '') + s.slice(0, 5) : '';
 }
+/* 풍속 — '3.2' 처럼 소수 한 자리까지. 입력 중에는 '3.' 도 그대로 둔다(소수점 입력) */
+function normWind(v){
+  if (v == null) return '';
+  var s = String(v).replace(/[^0-9.]/g, '');
+  var dot = s.indexOf('.');
+  if (dot > -1) s = s.slice(0, dot + 1) + s.slice(dot + 1).replace(/\./g, '');
+  if (s.charAt(0) === '.') s = '0' + s;
+  dot = s.indexOf('.');
+  if (dot > -1) return s.slice(0, dot).slice(0, 2) + '.' + s.slice(dot + 1, dot + 2);
+  return s.slice(0, 3);
+}
+/* 풍향 — '북서'·'북서풍'·'NW' 를 모두 '북서' 로 */
+function dlWindDirKey(v){
+  var s = String(v == null ? '' : v).trim().replace(/풍$/, '');
+  for (var i = 0; i < DL_WINDDIR.length; i++) if (s === DL_WINDDIR[i]) return DL_WINDDIR[i];
+  var en = { N:'북', NE:'북동', E:'동', SE:'남동', S:'남', SW:'남서', W:'서', NW:'북서' };
+  return en[s.toUpperCase()] || '';
+}
+/* 기상청·Open-Meteo 의 각도(0=북, 90=동 …) → 8방위 */
+function wxCompass(deg){
+  if (deg == null || deg === '') return '';
+  var n = num(deg);
+  if (!isFinite(n)) return '';
+  var i = Math.round((((n % 360) + 360) % 360) / 45) % 8;
+  return DL_WINDDIR[i];
+}
+function fmtWind(v){
+  var s = String(v == null ? '' : v).replace(/\.$/, '');
+  return s ? s + 'm/s' : '';
+}
+/* '북서풍 4.2m/s' · '북서풍' · '4.2m/s' — 있는 것만 */
+function dlWindText(l){
+  var sp = fmtWind(l && l.wind), dir = String((l && l.windDir) || '');
+  if (!sp && !dir) return '';
+  return (dir ? dir + '풍' : '') + (dir && sp ? ' ' : '') + sp;
+}
 function normLog(l){
   l = l || {};
   return {
@@ -7829,13 +7933,16 @@ function normLog(l){
     planMin: l.planMin == null ? '' : String(l.planMin).slice(0, 5),
     weather: dlWxKey(l.weather),
     temp: normTemp(l.temp),
+    wind: normWind(l.wind),
+    windDir: dlWindDirKey(l.windDir),
     feel: normFeel(l.feel),
     shoe: l.shoe == null ? '' : String(l.shoe).slice(0, 40)
   };
 }
 function logHas(l){
   return !!(l && (num(l.rpe) > 0 || String(l.cond || '').trim() || num(l.planKm) > 0 || num(l.planMin) > 0 ||
-    l.type || l.weather || String(l.temp || '').trim() || (l.feel && l.feel.length) || l.shoe));
+    l.type || l.weather || String(l.temp || '').trim() || String(l.wind || '').trim() || l.windDir ||
+    (l.feel && l.feel.length) || l.shoe));
 }
 /* 계획·RPE·메모가 있는지 — ＋ 계획 · RPE · 컨디션 을 자동으로 펼칠지 판단할 때 쓴다
    (날씨만 적은 날까지 폼이 저절로 열리지 않게) */
@@ -7850,6 +7957,8 @@ function dlPartList(l){
   var parts = [], w = dlWxItem(l.weather), i;
   if (w) parts.push('<span class="f">' + w.e + ' ' + esc(w.v) + '</span>');
   if (String(l.temp) !== '') parts.push('<span class="f">' + esc(l.temp) + '°C</span>');
+  var wt = dlWindText(l);
+  if (wt) parts.push('<span class="f">💨 ' + esc(wt) + '</span>');
   if (num(l.rpe) > 0) parts.push('<span>RPE <b>' + num(l.rpe) + '</b></span>');
   for (i = 0; i < l.feel.length; i++){
     var f = dlFeelItem(l.feel[i]);
@@ -7863,6 +7972,8 @@ function dlRowLineHtml(d, withShoe){
   var w = dlWxItem(l.weather);
   if (w) bits.push(w.e + ' ' + esc(w.v));
   if (String(l.temp) !== '') bits.push(esc(l.temp) + '°C');
+  var wt = dlWindText(l);
+  if (wt) bits.push('💨 ' + esc(wt));
   if (num(l.rpe) > 0) bits.push('RPE ' + num(l.rpe));
   for (i = 0; i < l.feel.length; i++){
     var f = dlFeelItem(l.feel[i]);
@@ -7901,8 +8012,17 @@ function dlCardHtml(d){
     h += '<button class="' + (l.weather === w.v ? 'on' : '') + '" data-act="dl-wx" data-v="' + esc(w.v) + '" aria-pressed="' + (l.weather === w.v) + '">' + w.e + ' ' + esc(w.v) + '</button>';
   }
   h += '</div></div>' +
-    '<div class="dltemp"><span class="tin"><input id="dlTemp" data-dl="temp" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="기온" value="' + esc(l.temp) + '" aria-label="기온"><em>°C</em></span>' +
-    (isToday ? '<button data-act="dl-wx-now">🌡️ 현재 날씨</button>' : '') + '</div>' +
+    '<div class="dltemp">' +
+      '<span class="tin"><input id="dlTemp" data-dl="temp" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="기온" value="' + esc(l.temp) + '" aria-label="기온"><em>°C</em></span>' +
+      '<span class="tin wtn"><input id="dlWind" data-dl="wind" inputmode="decimal" autocomplete="off" maxlength="5" placeholder="풍속" value="' + esc(l.wind) + '" aria-label="풍속"><em>m/s</em></span>' +
+      (isToday ? '<button data-act="dl-wx-now">🌡️ 현재 날씨</button>' : '') +
+    '</div>' +
+    '<div class="dlrow"><span class="lbl">💨 바람</span><div class="dlchips winddir">';
+  for (i = 0; i < DL_WINDDIR.length; i++){
+    var wdir = DL_WINDDIR[i], won = (l.windDir === wdir);
+    h += '<button class="' + (won ? 'on' : '') + '" data-act="dl-winddir" data-v="' + esc(wdir) + '" aria-pressed="' + won + '">' + esc(wdir) + '</button>';
+  }
+  h += '</div></div>' +
     '<div class="dlrow"><span class="lbl">힘듦 RPE</span><div class="dlrpe">';
   for (n = 1; n <= 10; n++)
     h += '<button class="' + (num(l.rpe) === n ? 'on' : '') + '" data-act="dl-rpe" data-n="' + n + '" aria-label="힘듦 ' + n + ' / 10">' + n + '</button>';
@@ -7916,9 +8036,10 @@ function dlCardHtml(d){
   h += '</div></div>';
   var shs = activeShoes();
   if (shs.length){
+    var curSh = dayShoeOf(d);          /* 일지에 안 적었으면 그날 러닝에 적힌 신발 */
     h += '<div class="dlrow"><span class="lbl">👟 신발</span><div class="dlchips shoe">';
     for (i = 0; i < shs.length; i++)
-      h += '<button class="' + (String(shs[i].id) === String(l.shoe) ? 'on' : '') + '" data-act="dl-shoe" data-id="' + esc(shs[i].id) + '">' + esc(shs[i].name) + '</button>';
+      h += '<button class="' + (String(shs[i].id) === String(curSh) ? 'on' : '') + '" data-act="dl-shoe" data-id="' + esc(shs[i].id) + '">' + esc(shs[i].name) + '</button>';
     h += '</div></div>';
   }
   h += '<textarea class="dlmem" id="dlMemo" data-dl="memo" maxlength="' + DL_MEMO_MAX + '" rows="2" placeholder="오늘 페이스감, 호흡, 코스, 특이사항 등">' + esc(l.cond) + '</textarea>' +
@@ -7980,9 +8101,13 @@ function dlFillWeather(tries){
   var dn = todayStr(), l = normLog(state.logs[dn] || blankLog());
   l.weather = dlWxFromCache(c);
   l.temp = normTemp(Math.round(num(c.temp)));
+  l.wind = normWind(c.wind == null || c.wind === '' ? '' : wxNum1(c.wind));
+  l.windDir = dlWindDirKey(c.windDir || wxCompass(c.windDeg));
   state.logDate = dn;
   dlSaveLog(dn, l);
-  flashMsg = '오늘 날씨를 채웠어요 · ' + (dlWxItem(l.weather) ? dlWxItem(l.weather).e + ' ' + l.weather : '') + ' ' + l.temp + '°C';
+  var wtl = dlWindText(l);
+  flashMsg = '오늘 날씨를 채웠어요 · ' + (dlWxItem(l.weather) ? dlWxItem(l.weather).e + ' ' + l.weather : '') + ' ' + l.temp + '°C' +
+    (wtl ? ' · 💨 ' + wtl : '');
   flashBad = false; save(); render();
   return true;
 }
@@ -10232,7 +10357,7 @@ function wxHm(v){
 function wxFromDirect(id){
   var p = WX_REGIONS[id];
   var wUrl = 'https://api.open-meteo.com/v1/forecast?latitude=' + p.lat + '&longitude=' + p.lon +
-    '&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m' +
+    '&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,wind_direction_10m' +
     '&daily=weather_code,sunrise,sunset' +
     '&wind_speed_unit=ms&timezone=Asia%2FSeoul&forecast_days=1';
   var aUrl = 'https://air-quality-api.open-meteo.com/v1/air-quality?latitude=' + p.lat + '&longitude=' + p.lon +
@@ -10242,7 +10367,8 @@ function wxFromDirect(id){
     var dy = (res[0] && res[0].daily) || {}, dcode = (dy.weather_code || [])[0];
     return { region: id, at: Date.now(), temp: w.temperature_2m, code: w.weather_code,
              feels: w.apparent_temperature, dcode: dcode,
-             wind: w.wind_speed_10m, pm10: a.pm10, pm25: a.pm2_5,
+             wind: w.wind_speed_10m, windDeg: w.wind_direction_10m, windDir: wxCompass(w.wind_direction_10m),
+             pm10: a.pm10, pm25: a.pm2_5,
              sunrise: wxHm((dy.sunrise || [])[0]), sunset: wxHm((dy.sunset || [])[0]) };
   });
 }
@@ -10587,6 +10713,10 @@ document.addEventListener('input', function(ev){
         var dltv = normTemp(el.value);
         if (el.value !== dltv) el.value = dltv;
         dlpl.temp = dltv;
+      } else if (dldk === 'wind'){
+        var dlwv = normWind(el.value);
+        if (el.value !== dlwv) el.value = dlwv;
+        dlpl.wind = dlwv;
       } else if (dldk === 'memo'){
         dlpl.cond = String(el.value == null ? '' : el.value).slice(0, DL_MEMO_MAX);
       }

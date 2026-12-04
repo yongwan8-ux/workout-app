@@ -2143,6 +2143,7 @@ function normalize(raw){
 var saveTimer = 0;
 function save(){
   state.savedAt = Date.now();
+  _firstActCache = null;        /* 기록이 바뀌면 첫 활동일도 다시 계산 */
   syncToday();                 /* 오늘 진행은 항상 history[오늘]에 실시간 반영 */
   syncLifts();                 /* 오늘 무게·횟수는 종목별 기록/PR에 반영 */
   try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){}
@@ -3379,6 +3380,7 @@ function handleAct(el){
     var srd = el.getAttribute('data-date');
     srd = isYMD(srd) ? srd : todayStr();
     if (isRestLog(srd)) restLogOff(srd);
+    else if (isAutoRest(srd)){ flashMsg = '이 날은 러닝 기록이 없어 이미 휴식으로 표시돼 있어요'; flashBad = false; }
     else if (!restLogOn(srd)){ flashMsg = '이 날은 러닝 기록이 있어서 휴식으로 바꿀 수 없어요'; flashBad = true; }
     save(); render(); return;
   }
@@ -5664,7 +5666,7 @@ function weekRowsHtml(from){
       var r = x.rs[k];
       subs.push(esc(r.type) + ' ' + fmtPace(runPace(r)) + (num(r.avgHr) > 0 ? ' ♥' + r.avgHr : ''));
     }
-    var xr = (x.rs.length === 0 && isRestLog(x.d));
+    var xr = (x.rs.length === 0 && isRestDay(x.d));
     if (xr) subs.push('😴 휴식');
     h += '<div class="wk2">' +
       '<div class="wk-h"><span class="wkd' + (x.d === today ? ' today' : '') + '">' + DOW_KR[i] + '</span>' +
@@ -5693,7 +5695,7 @@ function calendarHtml(from){
     var ds = from.slice(0,7) + '-' + pad(d);
     var rs = runsOn(ds), ws = workoutsOn(ds), km = 0, j;
     for (j=0;j<rs.length;j++) km += num(rs[j].distanceKm);
-    var rest = (rs.length === 0 && isRestLog(ds));
+    var rest = (rs.length === 0 && isRestDay(ds));
     var offd = isOffDay(ds), recOn = dayRecAny(ds), inbOn = !!dayInbObj(ds);
     var has = (rs.length > 0 || ws.length > 0), wl = '', dots = '';
     for (j=0;j<ws.length;j++) wl += dayLabel(ws[j].day);
@@ -5807,7 +5809,9 @@ function dayInbHtml(d, o){
 }
 function dayDetailHtml(d){
   d = isYMD(d) ? String(d).slice(0, 10) : todayStr();
-  var rs = runsOn(d), ws = workoutsOn(d), rest = (rs.length === 0 && isRestLog(d));
+  var rs = runsOn(d), ws = workoutsOn(d);
+  var restLog = (rs.length === 0 && isRestLog(d)), autoRest = (rs.length === 0 && !restLog && isAutoRest(d));
+  var rest = (restLog || autoRest);
   var offd = isOffDay(d), rec = dayRecObj(d), recOn = dayRecAny(d), ib = dayInbObj(d);
   var lg = logOf(d), km = 0, i, chips = [];
   for (i=0;i<rs.length;i++) km += num(rs[i].distanceKm);
@@ -5838,9 +5842,10 @@ function dayDetailHtml(d){
     h += '<div class="ddempty"><b>이 날은 기록이 없어요.</b><br>러닝·웨이트·회복·인바디 모두 비어 있어요.</div>';
   h += '<div class="frow" style="margin-top:10px">' +
     '<button class="btn-ghost2" style="flex:1" data-act="stat-addrun" data-date="' + d + '">이 날 러닝 추가</button>' +
-    (!rs.length ? '<button class="btn-ghost2" style="flex:0 0 auto;padding:0 10px" data-act="stat-rest" data-date="' + d + '">' +
-      (rest ? '😴 휴식 해제' : '😴 휴식으로 기록') + '</button>' : '') +
+    (!rs.length && !autoRest ? '<button class="btn-ghost2" style="flex:0 0 auto;padding:0 10px" data-act="stat-rest" data-date="' + d + '">' +
+      (restLog ? '😴 휴식 해제' : '😴 휴식으로 기록') + '</button>' : '') +
     '</div>' +
+    (autoRest ? '<div class="vdhint" style="padding:7px 2px 0">🛌 러닝 기록이 없는 지난 날이라 휴식으로 표시해요 — 이 날 러닝을 추가하면 바로 러닝으로 바뀝니다.</div>' : '') +
     '<div class="frow" style="margin-top:7px">' +
       '<button class="btn-ghost2" style="flex:1;padding:0 8px" data-act="stat-rec" data-date="' + d + '">🧘 회복 적기</button>' +
       '<button class="btn-ghost2" style="flex:1;padding:0 8px" data-act="stat-inb" data-date="' + d + '">⚖️ 인바디 적기</button>' +
@@ -6019,7 +6024,7 @@ function viewStats(pre){
   }
   s = sumStats(from, to);
   var restN = 0, dd0 = from, g0 = 0;
-  while (dd0 <= to && g0++ < 400){ if (isRestLog(dd0) && !runsOn(dd0).length) restN++; dd0 = addDays(dd0, 1); }
+  while (dd0 <= to && g0++ < 400){ if (!runsOn(dd0).length && isRestDay(dd0)) restN++; dd0 = addDays(dd0, 1); }
   var perDay = { 1:0, 2:0, 3:0, 4:0 }, i, offN = offDaysBetween(from, to);
   for (i=0;i<s.workouts.length;i++) if (s.workouts[i].full) perDay[s.workouts[i].day] = (perDay[s.workouts[i].day] || 0) + 1;
   var h = (pre || '') + backupBannerHtml();
@@ -7682,6 +7687,37 @@ function logHas(l){
 function logOf(d){ return state.logs[d] || blankLog(); }
 /* ── 😴 휴식일 기록 — 🏠 홈 · 📊 통계 · 🏃 러닝이 같은 state.logs[d] 하나를 쓴다 ── */
 function isRestLog(d){ var l = state.logs[d]; return !!(l && l.type === '휴식'); }
+/* ── 🛌 자동 휴식 — 러닝이 메인이라, 앱을 쓰기 시작한 날부터 지난 날까지 러닝 기록이 없는 날은
+   휴식으로 본다. state.logs 에는 아무것도 쓰지 않고 그릴 때만 계산하므로, 나중에 가민이 그날
+   러닝을 동기화하거나 직접 기록하면 곧바로 러닝으로 바뀌고 지우거나 정리할 것도 없다.
+   앱을 쓰기 전의 빈 날(첫 활동일 이전)은 채우지 않는다. ── */
+var _firstActCache = null;
+function firstActivityDate(){
+  if (_firstActCache) return _firstActCache;
+  var min = '', k, m;
+  function put(s){
+    s = String(s == null ? '' : s).slice(0, 10);
+    if (!isYMD(s)) return;
+    if (!min || s < min) min = s;
+  }
+  for (var i = 0; i < state.runs.length; i++) put(state.runs[i] && state.runs[i].date);
+  for (k in state.history)
+    if (state.history.hasOwnProperty(k) && state.history[k] && (state.history[k].workouts || []).length) put(k);
+  var maps = [state.logs, state.recovery, state.inbody];
+  for (m = 0; m < maps.length; m++)
+    for (k in maps[m]) if (maps[m].hasOwnProperty(k)) put(k);
+  _firstActCache = min || todayStr();
+  return _firstActCache;
+}
+function isAutoRest(d){
+  d = String(d == null ? '' : d).slice(0, 10);
+  if (!isYMD(d)) return false;
+  if (d >= todayStr()) return false;        /* 오늘·앞날은 직접 기록한 휴식만 */
+  if (d < firstActivityDate()) return false;/* 앱을 쓰기 전 빈 날은 채우지 않음 */
+  return runsOn(d).length === 0;
+}
+/* 화면에 보여 줄 휴식 = 직접 기록한 휴식 + 러닝 없는 지난 날의 자동 휴식 */
+function isRestDay(d){ return isRestLog(d) || isAutoRest(d); }
 function restLogOn(d){
   d = isYMD(d) ? d : todayStr();
   if (runsOn(d).length) return false;          /* 뛴 날은 휴식으로 덮지 않음 */
@@ -9342,7 +9378,7 @@ function planWeekStripHtml(ds){
   }
   for (i = 0; i < 7; i++){
     a = al.days[i];
-    var dayRuns = runsOn(a.date), rKm = sumKm(dayRuns), restD = isRestLog(a.date);
+    var dayRuns = runsOn(a.date), rKm = sumKm(dayRuns), restD = isRestDay(a.date);
     var lblType = a.type, showKm = a.km, doneMark = '';
     if (dayRuns.length > 0){
       lblType = dayRuns[0].type || a.type;
@@ -9362,7 +9398,7 @@ function planWeekStripHtml(ds){
     h += '<span' + (cls ? ' class="' + cls + '"' : '') +
       ' data-pw="' + a.date + '" data-km="' + fmtKm(showKm) + '"' +
       ' title="' + esc(a.date + ' ' + lblType + (has ? ' ' + fmtKm(showKm) + 'km' : '')) + '">' +
-      '<b><em>' + DOW_KR[i] + '</em> ' + esc(lblType) + '</b><i>' + (has ? fmtKm(showKm) + 'k' + doneMark : '–') + '</i></span>';
+      '<b><em>' + DOW_KR[i] + '</em> ' + esc(lblType) + '</b><i>' + (has ? fmtKm(showKm) + 'k' + doneMark : (restD ? '😴' : '–')) + '</i></span>';
   }
   return h;
 }

@@ -3764,7 +3764,7 @@ function planQualityCount(wp){
   return n;
 }
 /* ── 롱런 방식 (MAF · 변속 · 빌드업) ──
-   롱런일 때만 고르는 서브 모드. 거리 배분(가중치 1.8)은 어느 방식이든 그대로. */
+   롱런일 때만 고르는 서브 모드. 거리 배분(가중치 2.3)은 어느 방식이든 그대로. */
 var LONG_STYLES = [
   { id: 'MAF',    name: 'MAF 롱런',    hint: '유산소 베이스' },
   { id: '변속',   name: '변속 롱런',   hint: '후반 대회 페이스' },
@@ -3844,7 +3844,7 @@ function planDowOf(ds){ return parseYMD(ds).getDay(); }
 function planTypeOn(ds){ return planTypeName((state.weekPlan || PLAN_DEFAULT)[planDowOf(ds)]); }
 function planWeight(t){
   t = planTypeName(t);
-  if (t === '롱런') return 1.8;
+  if (t === '롱런') return 2.3;
   if (isQualityType(t)) return 1.1;
   if (t === '회복주') return 0.7;
   if (t === '휴식') return 0;
@@ -4038,7 +4038,7 @@ function planReco(ds){
   while (d <= ws.b){ wsum += planWeight(planTypeOn(d)); d = addDays(d, 1); }
   var w = planWeight(type), km = 0;
   if (w > 0 && wsum > 0 && remain > 0) km = remain * w / wsum;
-  var cap = (type === '롱런') ? Math.max(10, Math.round(goal * 0.7) / 2) : Math.max(5, Math.round(goal * 0.5) / 2);
+  var cap = (type === '롱런') ? Math.min(isOffDay(ds) ? 36 : 22, Math.max(10, Math.round(goal * 0.7) / 2)) : Math.max(5, Math.round(goal * 0.5) / 2);
   if (km > cap) km = cap;
   km = Math.round(km * 2) / 2;
   var plannedKm = km;
@@ -4052,9 +4052,10 @@ function planReco(ds){
            remain: remain, goal: goal, weekKm: ws.km, weekA: ws.a, weekB: ws.b, rest: w === 0 };
 }
 /* ── 주간 목표 → 7일 자동 거리 배분 ──
-   state.goals.km 를 요일별 훈련 비중(planWeight: 롱런 1.8 · 질주계 1.1 · 회복런 0.7 · 휴식 0)대로
+   state.goals.km 를 요일별 훈련 비중(planWeight: 롱런 2.3 · 질주계 1.1 · 회복런 0.7 · 휴식 0)대로
    나눈 뒤 0.5km 단위로 반올림하고, 반올림으로 남거나 모자란 0.5km는 가장 긴 날(롱런 우선)에
-   몰아 7일 합계가 주간 목표와 정확히 맞도록 한다. 계획(weekPlan)이나 목표가 바뀌면 즉시 다시 계산. */
+   몰아 7일 합계가 주간 목표와 정확히 맞도록 한다. 롱런 한 번은 휴무일 36km·근무일 22km를 넘기지 않고,
+   넘는 몫은 다른 훈련일로 비중대로 나눈다. 계획(weekPlan)이나 목표가 바뀌면 즉시 다시 계산. */
 function planWeekAlloc(ds){
   ds = isYMD(ds) ? ds : todayStr();
   var start = weekStartOf(ds), goal = Math.max(0, num(state.goals.km) || 40);
@@ -4086,6 +4087,30 @@ function planWeekAlloc(ds){
         if (days[i].w > 0 && days[i].units > 1 && (!pick || days[i].units > pick.units)) pick = days[i];
       if (!pick) break;
       pick.units--; need--;
+    }
+  }
+  /* 롱런 한 번은 휴무일 36km(72단위)·근무일 22km(44단위)까지 — 넘는 몫은 다른 훈련일로 비중대로 나눠 주간 합계를 지킨다 */
+  var over = 0, others = [], osum = 0, ex, base, moved, frac = [], capU = 0;
+  for (i = 0; i < 7; i++){
+    if (days[i].type !== '롱런') continue;
+    capU = isOffDay(days[i].date) ? 72 : 44;
+    if (days[i].units > capU){
+      over += days[i].units - capU;
+      days[i].units = capU;
+    }
+  }
+  if (over > 0){
+    for (i = 0; i < 7; i++)
+      if (days[i].w > 0 && days[i].type !== '롱런'){ others.push(days[i]); osum += days[i].w; }
+    if (others.length && osum > 0){
+      moved = 0;
+      for (i = 0; i < others.length; i++){                     /* 비중대로 내림 배분 + 나머지는 소수부 큰 날부터 */
+        ex = over * others[i].w / osum; base = Math.floor(ex);
+        others[i].units += base; moved += base;
+        frac.push({ day: others[i], rest: ex - base });
+      }
+      frac.sort(function(a, b){ return b.rest - a.rest; });
+      for (i = 0; moved < over; i++){ frac[i % frac.length].day.units++; moved++; }
     }
   }
   var sum = 0;
@@ -9390,6 +9415,8 @@ function planWeekStripHtml(ds){
     } else if (a.date > t || (a.date === t && dayRuns.length === 0 && !restD)){
       if (a.w > 0 && remW > 0 && remain > 0) showKm = Math.round((remain * a.w / remW) * 2) / 2;
       else if (a.w > 0 && remain <= 0) showKm = 0;
+      /* 롱런 칩도 같은 상한 — 휴무일 36km · 근무일 22km */
+      if (lblType === '롱런' && showKm > 0) showKm = Math.min(showKm, isOffDay(a.date) ? 36 : 22);
     } else {
       showKm = 0;
     }

@@ -726,6 +726,47 @@ body.v-home main,body.v-recovery main{padding-bottom:calc(28px + env(safe-area-i
 .logmorebtn{width:100%;height:38px;margin-top:10px;font-size:12px;font-weight:700}
 .logmore{margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.06)}
 
+/* ── 📝 상세 러닝 일지 — 날씨·기온·힘듦·몸 상태·신발·메모를 한 카드에서 ── */
+.dlhead{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.dlhead .listhead{margin-bottom:0}
+.dlhead em{font-style:normal;font-size:10.5px;font-weight:700;color:#7f8da0}
+.dlstat{margin-top:5px;font-size:10.5px;font-weight:600;color:#8a97a9;line-height:1.5;font-variant-numeric:tabular-nums}
+.dldate{display:flex;align-items:center;gap:4px;margin-top:9px}
+.dldate input{flex:1;min-width:0;background:#0a0e14;border:1px solid var(--line);border-radius:9px;color:#d4dbe6;font-size:12px;font-weight:700;padding:7px 8px;font-family:inherit;font-variant-numeric:tabular-nums}
+.dldate input:focus{outline:none;border-color:rgba(55,207,131,.45)}
+.dldate button{flex:0 0 auto;height:32px;padding:0 10px;border-radius:99px;border:1px solid var(--line);background:#0c1016;color:#8b98ab;font-size:10.5px;font-weight:800}
+.dldate button.on{border-color:rgba(55,207,131,.45);background:rgba(55,207,131,.12);color:var(--accent)}
+.dlrow{display:flex;align-items:flex-start;gap:6px;margin-top:8px}
+.dlrow>.lbl{flex:0 0 48px;font-size:10.5px;font-weight:800;color:#8a97a9;padding-top:7px;letter-spacing:-.2px;white-space:nowrap}
+.dlchips{display:flex;flex-wrap:wrap;gap:4px;flex:1;min-width:0}
+.dlchips button{height:29px;padding:0 8px;border-radius:99px;border:1px solid var(--line);background:#0c1016;color:#8b98ab;font-size:10.5px;font-weight:700;line-height:1;white-space:nowrap}
+.dlchips.wx button.on{border-color:rgba(233,188,87,.45);background:rgba(233,188,87,.13);color:#f0c96b}
+.dlchips.feel button.on{border-color:rgba(92,200,255,.45);background:rgba(92,200,255,.12);color:#8ad7ff}
+.dlchips.shoe button.on{border-color:rgba(55,207,131,.45);background:rgba(55,207,131,.12);color:var(--accent)}
+.dltemp{display:flex;align-items:center;gap:5px;margin-top:6px;padding-left:54px}
+.dltemp .tin{display:flex;align-items:center;gap:3px;background:#0a0e14;border:1px solid var(--line);border-radius:8px;padding:0 7px}
+.dltemp input{width:48px;background:none;border:0;color:#d4dbe6;font-size:12.5px;font-weight:800;padding:6px 0;text-align:right;font-family:inherit;font-variant-numeric:tabular-nums}
+.dltemp input:focus{outline:none}
+.dltemp em{font-style:normal;font-size:10px;color:#7c8a9d;font-weight:700}
+.dltemp button{margin-left:auto;height:30px;padding:0 10px;border-radius:99px;border:1px solid rgba(92,200,255,.3);background:rgba(92,200,255,.09);color:#8ad7ff;font-size:10.5px;font-weight:800}
+.dlrpe{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;flex:1;min-width:0}
+.dlrpe button{height:29px;border-radius:7px;border:1px solid var(--line);background:#0c1016;color:#8b98ab;font-size:10.5px;font-weight:800;padding:0}
+.dlrpe button.on{background:rgba(255,154,60,.16);border-color:rgba(255,154,60,.5);color:#ffb066}
+.dlmem{width:100%;margin-top:9px;min-height:54px;resize:vertical;background:#0a0e14;border:1px solid var(--line);border-radius:10px;color:#d4dbe6;font-size:12.5px;line-height:1.55;padding:8px 9px;font-family:inherit}
+.dlmem:focus{outline:none;border-color:rgba(55,207,131,.45)}
+.dlmem::placeholder{color:#57647a;font-weight:500;font-size:11.5px}
+.dlhint{margin-top:6px;font-size:10px;color:#6f7d90;line-height:1.55}
+.dlsum{display:flex;flex-wrap:wrap;gap:4px 0;margin-top:2px;font-size:10.5px;color:#8a97a9;font-variant-numeric:tabular-nums}
+.dlsum span{white-space:nowrap}
+.dlsum span+span:before{content:' · ';color:#4d596b;font-weight:700}
+.dlsum b{color:#d4dbe6}
+.dlsum .f{color:#9fb6cc;font-weight:700}
+.ddmem{margin-top:6px;font-size:11px;line-height:1.6;color:#b7c3d2;white-space:pre-wrap;word-break:break-word}
+.ddsec.dd-log{border-left-color:#7f8da0}
+.dd-log .ddh b{color:#b6c2d1}
+.rbody .t2.dllog{color:#8fa6bd}
+.rbody .t2.dllog i{font-style:normal;color:#7f8da0}
+
 /* 🩹 부상 · 통증 관리 */
 .injrow{border:1px solid var(--line);border-radius:12px;padding:9px 10px 8px;background:#121821;margin-top:8px}
 .injrow.healed{opacity:.6}
@@ -3092,7 +3133,11 @@ function handleAct(el){
     return;
   }
   /* ── 러닝 · 통계 ── */
-  if (act === 'run-sub'){ setRunTab(el.getAttribute('data-sub')); return; }
+  if (act === 'run-sub'){
+    /* 일지 탭을 열면 상세 일지 카드는 오늘부터 — 기억해 둔 날짜가 오래돼도 헷갈리지 않게 */
+    if (el.getAttribute('data-sub') === 'log') state.logDate = todayStr();
+    setRunTab(el.getAttribute('data-sub')); return;
+  }
   if (act === 'gym-sub'){ setGymDay(el.getAttribute('data-day')); return; }
   if (act === 'phase-cycle'){ cycleGymPhase(); return; }
   if (act === 'run-type'){
@@ -3317,7 +3362,7 @@ function handleAct(el){
 
   /* ── v2: 홈 · 가져오기 · 일지 · 회복 · 예상기록 · 백업 ── */
   if (act === 'go-day'){ setGymDay(el.getAttribute('data-day')); return; }
-  if (act === 'go-run'){ setRunTab('log'); return; }
+  if (act === 'go-run'){ state.logDate = todayStr(); setRunTab('log'); return; }
   /* ── 🗓️ 오늘 추천 러닝 ── */
   if (act === 'plan-edit'){
     planEditOpen = !planEditOpen;
@@ -3501,6 +3546,39 @@ function handleAct(el){
     var lobj2 = state.logs[lkey2] || blankLog();
     lobj2.rpe = (num(lobj2.rpe) === ln) ? 0 : ln;
     state.logs[lkey2] = lobj2; save(); render(); return;
+  }
+  /* ── 📝 상세 러닝 일지 카드 — 날씨·기온·힘듦·몸 상태·신발 (state.logs[d] 하나) ── */
+  if (act === 'dl-day'){
+    var dlday = el.getAttribute('data-d');
+    if (isYMD(dlday)) state.logDate = dlday;
+    save(); render(); return;
+  }
+  if (act === 'dl-wx' || act === 'dl-feel' || act === 'dl-rpe' || act === 'dl-shoe'){
+    var dld = dlDate(), dll = normLog(state.logs[dld] || blankLog()), dlv = el.getAttribute('data-v');
+    if (act === 'dl-wx') dll.weather = (dll.weather === dlv) ? '' : dlv;
+    else if (act === 'dl-rpe'){
+      var dln = +el.getAttribute('data-n');
+      dll.rpe = (num(dll.rpe) === dln) ? 0 : dln;
+    } else if (act === 'dl-feel'){
+      var dlf = dlFeelKey(dlv), dli = dll.feel.indexOf(dlf);
+      if (dlf && dli > -1) dll.feel.splice(dli, 1);
+      else if (dlf && dll.feel.length < 7) dll.feel.push(dlf);
+    } else if (act === 'dl-shoe'){
+      var dlsh = el.getAttribute('data-id') || '';
+      dll.shoe = (String(dll.shoe) === String(dlsh)) ? '' : dlsh;
+    }
+    state.logDate = dld;
+    dlSaveLog(dld, dll); save(); render(); return;
+  }
+  if (act === 'dl-wx-now'){ dlFillWeather(0); return; }
+  if (act === 'dl-edit'){
+    var dled = el.getAttribute('data-date');
+    if (isYMD(dled)){
+      state.logDate = dled;
+      state.view = 'run'; state.runTab = 'log';
+      save(); render();
+    }
+    return;
   }
   if (act === 'rec-today'){ state.recDate = todayStr(); save(); render(); return; }
   /* ── ⚖️ 인바디 ── */
@@ -3845,7 +3923,7 @@ function planTypeOn(ds){ return planTypeName((state.weekPlan || PLAN_DEFAULT)[pl
 function planWeight(t){
   t = planTypeName(t);
   if (t === '롱런') return 2.3;
-  if (isQualityType(t)) return 1.1;
+  if (isQualityType(t)) return 1.5;   /* 품질훈련은 워밍업·쿨다운까지 거리가 늘어 우선 배정 */
   if (t === '회복주') return 0.7;
   if (t === '휴식') return 0;
   return 1.0;                       /* MAF · 이지런 · 트레드밀 */
@@ -4052,7 +4130,7 @@ function planReco(ds){
            remain: remain, goal: goal, weekKm: ws.km, weekA: ws.a, weekB: ws.b, rest: w === 0 };
 }
 /* ── 주간 목표 → 7일 자동 거리 배분 ──
-   state.goals.km 를 요일별 훈련 비중(planWeight: 롱런 2.3 · 질주계 1.1 · 회복런 0.7 · 휴식 0)대로
+   state.goals.km 를 요일별 훈련 비중(planWeight: 롱런 2.3 · 질주계 1.5 · 회복런 0.7 · 휴식 0)대로
    나눈 뒤 0.5km 단위로 반올림하고, 반올림으로 남거나 모자란 0.5km는 가장 긴 날(롱런 우선)에
    몰아 7일 합계가 주간 목표와 정확히 맞도록 한다. 롱런 한 번은 휴무일 36km·근무일 22km를 넘기지 않고,
    넘는 몫은 다른 훈련일로 비중대로 나눈다. 계획(weekPlan)이나 목표가 바뀌면 즉시 다시 계산. */
@@ -4796,7 +4874,7 @@ function runPaceInput(el, key){
 }
 function logMoreOpen(d){
   if (logMore !== null) return !!logMore;
-  return logHas(logOf(d));
+  return logPlanHas(logOf(d));
 }
 function formHtml(){
   var r = state.rfn, ed = !!r.id;
@@ -4874,6 +4952,7 @@ function runRowHtml(r){
         '<span class="rpace">' + fmtPace(p) + '/km</span></div>' +
       '<div class="t2">' + fmtClock(r.durSec) + ' · ' + fmtKm(r.distanceKm) + 'km' + hr + ' ' + srcBadge(r.source) + spn + shn + '</div>' +
       (metrics.length ? '<div class="t2" style="color:#9eb3c9">' + metrics.join(' · ') + '</div>' : '') +
+      dlRowLineHtml(r.date, !r.shoeId) +
       (r.note ? '<div class="t2 note2">' + esc(r.note) + '</div>' : '') +
     '</div>' +
     '<div class="ract">' +
@@ -4911,10 +4990,12 @@ function recentHtml(){
 }
 function viewLog(pre){
   var wk0 = weekStartOf(todayStr()), wk1 = addDays(wk0, 6), s = sumStats(wk0, wk1);
-  state.logDate = (state.rfn && isYMD(state.rfn.date)) ? state.rfn.date : todayStr();
+  if (!isYMD(state.logDate)) state.logDate = todayStr();   /* 카드에서 고른 날짜를 기억 */
   var h = (pre || '') + backupBannerHtml();
   h += '<div class="rhead"><h2>🏃 러닝 일지</h2><div class="sum">이번 주 ' + fmtKm(s.km) + ' km · ' + s.count + '회<br>' +
        (s.hr > 0 ? '평균 심박 ' + s.hr + ' bpm' : '심박 기록 없음') + '</div></div>';
+  /* 📝 날씨·기온·힘듦·몸 상태·메모를 한 카드에서 — 가민 기록이 들어온 날도 바로 적는다 */
+  h += '<div class="card dlcard" id="dlCard">' + dlCardHtml(state.logDate) + '</div>';
   h += '<div class="card">' + recentHtml() + '</div>';
   h += '<div class="card" id="runFormCard">' + formHtml() + '</div>';
   /* 📥 파일 가져오기는 자동 동기화·데이터 관리가 있는 📊 통계로 옮겼다 — 일지는 최근 기록 + 신발만 */
@@ -5850,11 +5931,11 @@ function dayDetailHtml(d){
     '<div class="listhead">📅 선택한 날짜 기록 <em>' + d + ' (' + dowKr(d) + ')</em></div>';
   if (chips.length) h += '<div class="ddsum">' + chips.join('') + '</div>';
   var lgParts = [];
-  if (num(lg.rpe) > 0) lgParts.push('<span>RPE <b>' + num(lg.rpe) + '</b>/10</span>');
   if (lg.type) lgParts.push('<span>훈련 <b>' + esc(lg.type) + '</b></span>');
-  if (lg.cond) lgParts.push('<span>' + esc(lg.cond) + '</span>');
   if (num(lg.planKm) > 0) lgParts.push('<span>계획 ' + fmtKm(lg.planKm) + 'km' + (num(lg.planMin) > 0 ? ' · ' + num(lg.planMin) + '분' : '') + '</span>');
   if (lgParts.length) h += '<div class="pv">' + lgParts.join('') + '</div>';
+  /* 📝 그날의 날씨·기온·힘듦·몸 상태·메모 — 나중에 달력으로 돌아볼 때 */
+  h += dlDaySecHtml(d, lg);
   if (rs.length){
     h += '<div class="ddsec dd-run"><div class="ddh"><b>🏃 러닝</b><em>' + rs.length + '회 · ' + fmtKm(km) + 'km</em></div>';
     for (i=0;i<rs.length;i++) h += dayRunLineHtml(rs[i]);
@@ -6135,6 +6216,7 @@ function saveRun(){
   var lgs = state.logs[run.date] || blankLog();
   lgs.type = run.type;                  /* 훈련 종류는 하나 — 같은 날 일지에도 같이 적힘 */
   state.logs[run.date] = lgs;
+  state.logDate = run.date;             /* 방금 적은 날짜를 상세 일지 카드가 따라간다 */
   var keepType = run.type;
   state.rfn = blankRunForm(run.date, keepType);
   flashMsg = (i >= 0 ? '수정했어요' : '저장했어요') + ' · ' + run.date.slice(5).replace('-','/') + ' ' + fmtKm(run.distanceKm) + 'km ' + fmtPace(runPace(run)) + '/km';
@@ -7695,21 +7777,219 @@ function addInjury(){
 }
 
 /* ── 러닝 일지에 합친 계획·RPE (날짜 · 훈련 구분은 러닝 일지 것 하나) ── */
-function blankLog(){ return { type:'', rpe:0, cond:'', planKm:'', planMin:'' }; }
+function blankLog(){ return { type:'', rpe:0, cond:'', planKm:'', planMin:'', weather:'', temp:'', feel:[], shoe:'' }; }
+/* 날씨 칩 · 몸 상태 태그 — 일지 카드와 요약이 같은 목록을 쓴다 */
+var DL_WX = [
+  { v:'맑음', e:'☀️' }, { v:'흐림', e:'☁️' }, { v:'비', e:'🌧️' }, { v:'눈', e:'🌨️' },
+  { v:'바람', e:'💨' }, { v:'추움', e:'❄️' }, { v:'더움', e:'🔥' }
+];
+var DL_FEEL = [
+  { v:'가벼움', e:'⚡' }, { v:'무거움', e:'🦵' }, { v:'뻐근함', e:'😣' }, { v:'무릎·발목', e:'🩹' },
+  { v:'숨참', e:'😮‍💨' }, { v:'수면부족', e:'😴' }, { v:'최상', e:'🌟' }
+];
+var DL_MEMO_MAX = 240;
+function dlWxItem(v){ for (var i = 0; i < DL_WX.length; i++) if (DL_WX[i].v === v) return DL_WX[i]; return null; }
+function dlFeelItem(v){ for (var i = 0; i < DL_FEEL.length; i++) if (DL_FEEL[i].v === v) return DL_FEEL[i]; return null; }
+/* 백업·옛 기록에 '☀️ 맑음' 처럼 이모지가 붙어 있어도 알아본다 */
+function dlWxKey(v){
+  var s = String(v == null ? '' : v).trim();
+  for (var i = 0; i < DL_WX.length; i++) if (s.indexOf(DL_WX[i].v) > -1) return DL_WX[i].v;
+  return '';
+}
+function dlFeelKey(v){
+  var s = String(v == null ? '' : v).trim();
+  for (var i = 0; i < DL_FEEL.length; i++) if (s.indexOf(DL_FEEL[i].v) > -1) return DL_FEEL[i].v;
+  return '';
+}
+function normFeel(v){
+  var arr = [], out = [], seen = {}, i;
+  if (Array.isArray(v)) arr = v;
+  else if (typeof v === 'string' && v) arr = v.split(',');
+  for (i = 0; i < arr.length && i < 20; i++){
+    var k = dlFeelKey(arr[i]);
+    if (k && !seen[k]){ seen[k] = 1; out.push(k); }
+  }
+  return out;
+}
+function normTemp(v){
+  if (v == null) return '';
+  var s = String(v).replace(/[^0-9.\-]/g, '').slice(0, 6);
+  var neg = s.charAt(0) === '-';
+  s = s.replace(/-/g, '');
+  if (s.charAt(0) === '.') s = '0' + s;
+  return s ? (neg ? '-' : '') + s.slice(0, 5) : '';
+}
 function normLog(l){
   l = l || {};
   return {
     type: typeName(legacyRunType(l.type)) ? legacyRunType(l.type) : '',
     rpe: Math.round(Math.max(0, Math.min(10, num(l.rpe)))),
-    cond: String(l.cond == null ? '' : l.cond).slice(0, 80),
+    cond: String(l.cond == null ? '' : l.cond).slice(0, DL_MEMO_MAX),
     planKm: l.planKm == null ? '' : String(l.planKm).slice(0, 6),
-    planMin: l.planMin == null ? '' : String(l.planMin).slice(0, 5)
+    planMin: l.planMin == null ? '' : String(l.planMin).slice(0, 5),
+    weather: dlWxKey(l.weather),
+    temp: normTemp(l.temp),
+    feel: normFeel(l.feel),
+    shoe: l.shoe == null ? '' : String(l.shoe).slice(0, 40)
   };
 }
 function logHas(l){
+  return !!(l && (num(l.rpe) > 0 || String(l.cond || '').trim() || num(l.planKm) > 0 || num(l.planMin) > 0 ||
+    l.type || l.weather || String(l.temp || '').trim() || (l.feel && l.feel.length) || l.shoe));
+}
+/* 계획·RPE·메모가 있는지 — ＋ 계획 · RPE · 컨디션 을 자동으로 펼칠지 판단할 때 쓴다
+   (날씨만 적은 날까지 폼이 저절로 열리지 않게) */
+function logPlanHas(l){
   return !!(l && (num(l.rpe) > 0 || String(l.cond || '').trim() || num(l.planKm) > 0 || num(l.planMin) > 0 || l.type));
 }
 function logOf(d){ return state.logs[d] || blankLog(); }
+/* ── 📝 상세 러닝 일지 — state.logs[d] 하나에 날씨·기온·힘듦(RPE)·몸 상태·신발·메모 ── */
+function dlDate(){ return isYMD(state.logDate) ? String(state.logDate).slice(0, 10) : todayStr(); }
+function dlPartList(l){
+  l = normLog(l);
+  var parts = [], w = dlWxItem(l.weather), i;
+  if (w) parts.push('<span class="f">' + w.e + ' ' + esc(w.v) + '</span>');
+  if (String(l.temp) !== '') parts.push('<span class="f">' + esc(l.temp) + '°C</span>');
+  if (num(l.rpe) > 0) parts.push('<span>RPE <b>' + num(l.rpe) + '</b></span>');
+  for (i = 0; i < l.feel.length; i++){
+    var f = dlFeelItem(l.feel[i]);
+    if (f) parts.push('<span class="f">' + f.e + ' ' + esc(f.v) + '</span>');
+  }
+  return parts;
+}
+/* 최근 러닝 줄·개별 상세에 한 줄로 붙는 요약 — "☀️ 맑음 3°C · RPE 6 · ⚡ 가벼움 · “호흡 편했음”" */
+function dlRowLineHtml(d, withShoe){
+  var l = normLog(state.logs[d] || blankLog()), bits = [], i;
+  var w = dlWxItem(l.weather);
+  if (w) bits.push(w.e + ' ' + esc(w.v));
+  if (String(l.temp) !== '') bits.push(esc(l.temp) + '°C');
+  if (num(l.rpe) > 0) bits.push('RPE ' + num(l.rpe));
+  for (i = 0; i < l.feel.length; i++){
+    var f = dlFeelItem(l.feel[i]);
+    if (f) bits.push(f.e + ' ' + esc(f.v));
+  }
+  var sh = (withShoe && l.shoe) ? shoeById(l.shoe) : null;
+  if (sh) bits.push('👟 ' + esc(sh.name));
+  var memo = String(l.cond || '').trim();
+  if (!bits.length && !memo) return '';
+  return '<div class="t2 dllog">' + bits.join(' · ') +
+    (memo ? (bits.length ? ' · ' : '') + '<i>“' + esc(memo) + '”</i>' : '') + '</div>';
+}
+function dlSumText(d){
+  var rs = runsOn(d), parts = [], i;
+  if (rs.length) parts.push('🏃 ' + fmtKm(sumKm(rs)) + 'km');
+  var p = dlPartList(state.logs[d]);
+  for (i = 0; i < p.length; i++) parts.push(p[i].replace(/<[^>]*>/g, ''));
+  var memo = String(normLog(state.logs[d]).cond || '').trim();
+  if (memo) parts.push('“' + (memo.length > 24 ? memo.slice(0, 24) + '…' : memo) + '”');
+  return parts.length ? parts.join(' · ') : '아직 적은 내용이 없어요 — 아래에서 날씨·힘듦·몸 상태를 눌러 주세요';
+}
+function dlCardHtml(d){
+  d = isYMD(d) ? String(d).slice(0, 10) : todayStr();
+  var l = normLog(state.logs[d] || blankLog()), isToday = (d === todayStr()), yday = addDays(todayStr(), -1), i, n, on;
+  var h = '<div class="dlhead"><span class="listhead">📝 상세 러닝 일지</span>' +
+    '<em>' + (isToday ? '오늘' : mdKr(d) + ' ' + dowKr(d)) + ' · 바로 저장</em></div>' +
+    '<div class="dlstat" id="dlStat">' + dlSumText(d) + '</div>' +
+    '<div class="dldate">' +
+      '<input type="date" id="dlDate" data-dl="date" value="' + d + '" max="' + addDays(todayStr(), 1) + '" aria-label="일지 날짜">' +
+      '<button class="' + (isToday ? 'on' : '') + '" data-act="dl-day" data-d="' + todayStr() + '">오늘</button>' +
+      '<button class="' + (d === yday ? 'on' : '') + '" data-act="dl-day" data-d="' + yday + '">어제</button>' +
+    '</div>' +
+    '<div class="dlrow"><span class="lbl">날씨</span><div class="dlchips wx">';
+  for (i = 0; i < DL_WX.length; i++){
+    var w = DL_WX[i];
+    h += '<button class="' + (l.weather === w.v ? 'on' : '') + '" data-act="dl-wx" data-v="' + esc(w.v) + '" aria-pressed="' + (l.weather === w.v) + '">' + w.e + ' ' + esc(w.v) + '</button>';
+  }
+  h += '</div></div>' +
+    '<div class="dltemp"><span class="tin"><input id="dlTemp" data-dl="temp" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="기온" value="' + esc(l.temp) + '" aria-label="기온"><em>°C</em></span>' +
+    (isToday ? '<button data-act="dl-wx-now">🌡️ 현재 날씨</button>' : '') + '</div>' +
+    '<div class="dlrow"><span class="lbl">힘듦 RPE</span><div class="dlrpe">';
+  for (n = 1; n <= 10; n++)
+    h += '<button class="' + (num(l.rpe) === n ? 'on' : '') + '" data-act="dl-rpe" data-n="' + n + '" aria-label="힘듦 ' + n + ' / 10">' + n + '</button>';
+  h += '</div></div>' +
+    '<div class="dlrow"><span class="lbl">몸 상태</span><div class="dlchips feel">';
+  for (i = 0; i < DL_FEEL.length; i++){
+    var f = DL_FEEL[i];
+    on = (l.feel.indexOf(f.v) > -1);
+    h += '<button class="' + (on ? 'on' : '') + '" data-act="dl-feel" data-v="' + esc(f.v) + '" aria-pressed="' + on + '">' + f.e + ' ' + esc(f.v) + '</button>';
+  }
+  h += '</div></div>';
+  var shs = activeShoes();
+  if (shs.length){
+    h += '<div class="dlrow"><span class="lbl">👟 신발</span><div class="dlchips shoe">';
+    for (i = 0; i < shs.length; i++)
+      h += '<button class="' + (String(shs[i].id) === String(l.shoe) ? 'on' : '') + '" data-act="dl-shoe" data-id="' + esc(shs[i].id) + '">' + esc(shs[i].name) + '</button>';
+    h += '</div></div>';
+  }
+  h += '<textarea class="dlmem" id="dlMemo" data-dl="memo" maxlength="' + DL_MEMO_MAX + '" rows="2" placeholder="오늘 페이스감, 호흡, 코스, 특이사항 등">' + esc(l.cond) + '</textarea>' +
+    '<div class="dlhint">가민 자동 동기화로 기록이 들어온 날도 여기서 바로 남길 수 있어요. 적으면 그날 기록에 함께 저장되고, 나중에 일지·통계·러닝 상세에서 다시 보입니다.</div>';
+  return h;
+}
+/* 통계 달력 날짜 상세 · 개별 러닝 상세에 붙는 그날 일지 블록 */
+function dlDaySecHtml(d, l){
+  l = normLog(l || state.logs[d] || blankLog());
+  var parts = dlPartList(l), memo = String(l.cond || '').trim(), sh = l.shoe ? shoeById(l.shoe) : null;
+  if (sh) parts.push('<span class="f">👟 ' + esc(sh.name) + '</span>');
+  if (!parts.length && !memo) return '';
+  var h = '<div class="ddsec dd-log"><div class="ddh"><b>📝 일지</b><em>날씨 · 힘듦 · 몸 상태</em></div>';
+  if (parts.length) h += '<div class="dlsum">' + parts.join('') + '</div>';
+  if (memo) h += '<div class="ddmem">“' + esc(memo) + '”</div>';
+  return h + '</div>';
+}
+function dlDetailCardHtml(d, runId){
+  d = isYMD(d) ? String(d).slice(0, 10) : todayStr();
+  var l = normLog(state.logs[d] || blankLog()), parts = dlPartList(l), memo = String(l.cond || '').trim();
+  var sh = l.shoe ? shoeById(l.shoe) : null;
+  if (sh) parts.push('<span class="f">👟 ' + esc(sh.name) + '</span>');
+  if (!parts.length && !memo) return '';
+  var h = '<div class="card" id="detailLogCard"><div class="listhead">📝 그날의 일지 <em>날씨 · 힘듦 · 몸 상태 · 메모</em></div>';
+  if (parts.length) h += '<div class="dlsum" style="font-size:11.5px">' + parts.join('') + '</div>';
+  if (memo) h += '<div class="ddmem" style="font-size:12px;margin-top:8px">“' + esc(memo) + '”</div>';
+  h += '<div class="frow" style="margin-top:9px"><button class="btn-ghost2" style="flex:1" data-act="dl-edit" data-date="' + d + '">📝 이 날 일지 고치기</button></div>';
+  return h + '</div>';
+}
+/* 날씨 코드 → 일지 날씨 칸 (비·눈이 먼저, 바람이 세면 바람, 나머지는 하늘) */
+function dlWxFromCache(c){
+  var k = wxPrecipKind(c && c.code);
+  if (k) return k;
+  var code = num(c && c.code), wind = num(c && c.wind);
+  if (code === 0 || code === 1) return wind >= 9 ? '바람' : '맑음';
+  if (wind >= 9) return '바람';
+  return '흐림';
+}
+function dlSaveLog(d, l){
+  d = isYMD(d) ? String(d).slice(0, 10) : todayStr();
+  l = normLog(l);
+  if (logHas(l)) state.logs[d] = l; else delete state.logs[d];
+  return l;
+}
+/* 🌡️ 현재 날씨 — 홈 날씨(Open-Meteo)를 오늘 일지에 채운다. 아직 안 받았으면 한 번 받아 보고 다시 시도 */
+function dlFillWeather(tries){
+  tries = Math.round(num(tries));
+  var c = wxRead();
+  if (!(c && wxHasData(c, wxRegionId()))){
+    if (!tries){
+      wxSync(true);
+      flashMsg = '날씨를 불러오는 중이에요 — 잠시 뒤 자동으로 채워집니다.';
+      flashBad = false; save(); render();
+    }
+    if (tries < 5 && typeof setTimeout === 'function')
+      setTimeout(function(){ try { dlFillWeather(tries + 1); } catch(e){} }, 800);
+    return false;
+  }
+  var dn = todayStr(), l = normLog(state.logs[dn] || blankLog());
+  l.weather = dlWxFromCache(c);
+  l.temp = normTemp(Math.round(num(c.temp)));
+  state.logDate = dn;
+  dlSaveLog(dn, l);
+  flashMsg = '오늘 날씨를 채웠어요 · ' + (dlWxItem(l.weather) ? dlWxItem(l.weather).e + ' ' + l.weather : '') + ' ' + l.temp + '°C';
+  flashBad = false; save(); render();
+  return true;
+}
+function refreshDlStat(){
+  var e = document.getElementById('dlStat');
+  if (e) e.innerHTML = dlSumText(dlDate());
+}
 /* ── 😴 휴식일 기록 — 🏠 홈 · 📊 통계 · 🏃 러닝이 같은 state.logs[d] 하나를 쓴다 ── */
 function isRestLog(d){ var l = state.logs[d]; return !!(l && l.type === '휴식'); }
 /* ── 🛌 자동 휴식 — 러닝이 메인이라, 앱을 쓰기 시작한 날부터 지난 날까지 러닝 기록이 없는 날은
@@ -7800,13 +8080,13 @@ function planVsActualHtml(d){
 function logMoreHtml(d){
   var l = logOf(d);
   var h = '<div class="logmore">';
-  h += '<div class="note" style="padding:0 0 7px">RPE·컨디션·계획은 위 날짜의 기록으로 함께 저장돼요.</div>';
+  h += '<div class="note" style="padding:0 0 7px">RPE·메모·계획은 위 날짜의 기록으로 함께 저장돼요. 날씨·몸 상태·신발은 위 <b>📝 상세 러닝 일지</b>에서 찍어요.</div>';
   h += '<div class="frow"><span class="flbl">피로도 RPE</span><span class="fhint off" style="margin-left:auto">1 가벼움 ~ 10 아주 힘듦</span></div><div class="rpe">';
   for (var n = 1; n <= 10; n++)
     h += '<button class="' + (num(l.rpe) === n ? 'on' : '') + '" data-act="log-rpe" data-n="' + n + '">' + n + '</button>';
   h += '</div>';
-  h += '<div class="frow" style="margin-top:8px"><span class="flbl">컨디션</span>' +
-    '<input class="dinput" data-log="cond" maxlength="80" autocomplete="off" placeholder="예) 다리가 무거움, 잠 6시간" value="' + esc(l.cond) + '"></div>';
+  h += '<div class="frow" style="margin-top:8px"><span class="flbl">한 줄 메모</span>' +
+    '<input class="dinput" data-log="cond" maxlength="240" autocomplete="off" placeholder="예) 다리가 무거움, 잠 6시간" value="' + esc(l.cond) + '"></div>';
   h += '<div class="two" style="margin-top:8px">' +
     '<label class="field"><span>계획 거리</span><b><input class="ninput" data-log="planKm" inputmode="decimal" autocomplete="off" placeholder="10" value="' + esc(l.planKm) + '"><em>km</em></b></label>' +
     '<label class="field"><span>계획 시간</span><b><input class="ninput" data-log="planMin" inputmode="numeric" autocomplete="off" placeholder="55" value="' + esc(l.planMin) + '"><em>분</em></b></label>' +
@@ -9022,6 +9302,8 @@ function viewDetail(pre){
       '<button class="btn-ghost2" data-act="run-del" data-id="' + esc(r.id) + '">🗑 삭제</button>' +
     '</div>' +
   '</div>';
+  /* 📝 그날의 일지(날씨·기온·힘듦·몸 상태·메모) — 러닝 지표 옆에서 그날 어땠는지 */
+  h += dlDetailCardHtml(r.date);
   if (sp.length){
     h += '<div class="card"><div class="listhead">📈 1km 스플릿 <em>추세 · 5km 누적</em></div>' +
       splitBarsHtml(sp) + cum5Html(sp) + '</div>';
@@ -10211,7 +10493,10 @@ document.addEventListener('click', function(ev){
   if (gsub){ setGymDay(+gsub.getAttribute('data-day')); return; }
   /* 러닝 하위 탭 — 일지 · 페이스 · 통계 */
   var rsub = t.closest('#runSub [data-act="run-sub"]');
-  if (rsub){ setRunTab(rsub.getAttribute('data-sub')); return; }
+  if (rsub){
+    if (rsub.getAttribute('data-sub') === 'log') state.logDate = todayStr();   /* 일지 탭은 오늘부터 */
+    setRunTab(rsub.getAttribute('data-sub')); return;
+  }
 
   if (t.closest('#btnTimer')){
     if (state.timer.running) pauseTimer(); else startTimer();
@@ -10287,6 +10572,27 @@ document.addEventListener('input', function(ev){
         gsDel(GK_TOKEN); gsDel(GK_EXP);
         garminRoute = '';
       }
+      return;
+    }
+    var dldk = el.getAttribute('data-dl');
+    if (dldk){
+      /* 📝 상세 러닝 일지 — 입력 중에는 화면을 다시 그리지 않고(커서 유지) 요약 줄만 갱신 */
+      var dlpd = dlDate();
+      if (dldk === 'date'){
+        if (isYMD(el.value)){ state.logDate = el.value; save(); render(); }
+        return;
+      }
+      var dlpl = normLog(state.logs[dlpd] || blankLog());
+      if (dldk === 'temp'){
+        var dltv = normTemp(el.value);
+        if (el.value !== dltv) el.value = dltv;
+        dlpl.temp = dltv;
+      } else if (dldk === 'memo'){
+        dlpl.cond = String(el.value == null ? '' : el.value).slice(0, DL_MEMO_MAX);
+      }
+      dlSaveLog(dlpd, dlpl);
+      refreshDlStat();
+      saveSoon();
       return;
     }
     var lg = el.getAttribute('data-log');
@@ -10502,6 +10808,9 @@ document.addEventListener('change', function(ev){
       if (wasOpen) logMore = true;
       save(); render(); return;
     }
+    var dldb = el.getAttribute('data-dl');
+    /* 상세 일지 날씨 기온·메모도 입력 중에 저장했으니 여기서는 저장만 (다음 칸 포커스 유지) */
+    if (dldb){ save(); return; }
     var lg = el.getAttribute('data-log');
     if (lg === 'planKm' || lg === 'planMin'){ save(); render(); return; }
     if (el.getAttribute('data-injd') === 'start'){ save(); render(); return; }
@@ -10522,7 +10831,8 @@ document.addEventListener('keydown', function(ev){
   var el = ev.target;
   if (el && el.getAttribute && (ev.key === 'Enter' || ev.keyCode === 13) &&
       (el.getAttribute('data-w') !== null || el.getAttribute('data-r') !== null ||
-       el.getAttribute('data-sw') !== null || el.getAttribute('data-sr') !== null)){
+       el.getAttribute('data-sw') !== null || el.getAttribute('data-sr') !== null ||
+       el.getAttribute('data-dl') !== null)){
     ev.preventDefault();
     if (el.blur) el.blur();
   }

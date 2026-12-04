@@ -1115,6 +1115,39 @@ body.v-detail main{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
 .hrvn b.rng{font-size:13px;color:#c3d6f2}
 .hrve{padding:5px 0 0;font-size:10px;color:#8b98ab}
 
+/* 📈 통계 — 최근 8주 마일리지 · 🎯 강도 비율 · 🏅 롱런 · 홈 ↻ */
+.mwchart{display:flex;align-items:flex-end;gap:4px;margin-top:3px}
+.mwcol{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px}
+.mwv{font-size:9px;font-weight:800;color:#b6c2d1;letter-spacing:-.3px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.mwbar{display:flex;align-items:flex-end;width:100%;height:72px;border-radius:7px;background:#0a0e14;border:1px solid rgba(255,255,255,.05);overflow:hidden}
+.mwbar i{display:block;width:100%;border-radius:6px 6px 0 0;background:linear-gradient(180deg,#4ee39a,#25a86b)}
+.mwcol.cut .mwbar i{background:linear-gradient(180deg,#84aee0,#3f6ea6)}
+.mwcol.up .mwbar i{background:linear-gradient(180deg,#f0cb73,#c9a03c)}
+.mwcol.cur .mwbar{border-color:rgba(55,207,131,.42)}
+.mwcol.cur .mwv{color:#57d99a}
+.mwl{font-size:8.5px;font-weight:700;color:#66748a;white-space:nowrap;letter-spacing:-.4px;font-variant-numeric:tabular-nums}
+.mwcol.cur .mwl{color:rgba(55,207,131,.85)}
+.mwkey{display:flex;align-items:center;gap:8px;margin-top:9px;font-size:9px;font-weight:700;color:#7c8a9d}
+.mwkey i{display:inline-block;width:7px;height:7px;border-radius:2px;margin-right:3px}
+.mwkey .sp{margin-left:auto;color:#66748a;white-space:nowrap}
+.isbar{display:flex;height:20px;border-radius:8px;overflow:hidden;background:#0a0e14;border:1px solid rgba(255,255,255,.05);margin-top:3px}
+.isbar i{display:block;height:100%}
+.isbar .lo{background:linear-gradient(90deg,rgba(55,207,131,.7),#37cf83)}
+.isbar .hi{background:linear-gradient(90deg,#e9bc57,#f0a04b)}
+.isnum{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:7px;font-size:10.5px;font-weight:700;color:#8b98ab}
+.isnum b{font-size:15px;font-weight:800;letter-spacing:-.4px;font-variant-numeric:tabular-nums}
+.isnum .lo b{color:#57d99a}
+.isnum .hi b{color:var(--amber)}
+.ishint{font-size:10px;color:#7c8a9d;margin-top:5px;line-height:1.5;font-variant-numeric:tabular-nums}
+.ishint b{color:#b6c2d1;font-weight:800}
+.lrunrow{display:flex;align-items:center;gap:4px;margin-top:8px;overflow:hidden}
+.lrunrow .lr-l{flex:0 0 auto;font-size:9.5px;font-weight:800;color:#8b98ab;letter-spacing:-.3px;white-space:nowrap}
+.lrchip{flex:0 0 auto;border:1px solid var(--line);background:#0c1016;border-radius:99px;padding:2px 6px;font-size:9px;font-weight:700;color:#8b98ab;white-space:nowrap;font-variant-numeric:tabular-nums}
+.lrchip b{color:var(--amber);font-weight:800;margin-left:3px}
+.lrlong{margin-left:auto;flex:0 0 auto;font-size:9.5px;font-weight:800;color:#b6c2d1;white-space:nowrap;font-variant-numeric:tabular-nums}
+.rhead .rref{flex:0 0 auto;align-self:center;width:27px;height:27px;margin-left:2px;border-radius:9px;border:1px solid var(--line);background:#0f141a;color:#9aa8bb;font-size:14px;line-height:1;display:flex;align-items:center;justify-content:center}
+.rhead .rref.bad{color:#ff8f8f;border-color:rgba(255,110,110,.35);background:rgba(255,110,110,.08)}
+
 </style>
 </head>
 <body>
@@ -3106,7 +3139,7 @@ function handleAct(el){
   /* ── ⌚ 가민 커넥트 직접 동기화 ── */
   if (act === 'garmin-sync'){
     if (!garminKey()){
-      flashMsg = '가민 Personal API 키를 🏃 러닝 → 📝 일지에 먼저 저장해 주세요.';
+      flashMsg = '가민 Personal API 키를 📊 통계에 먼저 저장해 주세요.';
       flashBad = true;
       save(); render(); return;
     }
@@ -3116,7 +3149,7 @@ function handleAct(el){
     var gmm = $('#garminMiniMsg');
     if (gmm) gmm.textContent = '동기화 중…';
     el.disabled = true;
-    el.textContent = '⏳ 동기화 중…';
+    el.textContent = (String(el.className || '').indexOf('rref') > -1) ? '⏳' : '⏳ 동기화 중…';
     garminSync().then(function(res){
       if (!res) return;
       flashMsg = garminFlashText(res);
@@ -4840,6 +4873,7 @@ function recentHtml(){
   if (!rs.length){
     return h + '<div class="note" style="padding:6px 2px 2px">아직 러닝 기록이 없어요. 위에 오늘 뛴 거리를 적으면 주간·월간 통계에 바로 쌓입니다.</div>';
   }
+  h += longRunStatsHtml();
   /* 긴 목록은 최근 3개만 — 나머지는 더보기/접기, 날짜별 기록은 📊 캘린더에서 */
   var show = state.runAll ? rs.length : Math.min(rs.length, RECENT_SHOW);
   for (i=0;i<show;i++) h += runRowHtml(rs[i]);
@@ -4856,19 +4890,7 @@ function viewLog(pre){
        (s.hr > 0 ? '평균 심박 ' + s.hr + ' bpm' : '심박 기록 없음') + '</div></div>';
   h += '<div class="card">' + recentHtml() + '</div>';
   h += '<div class="card" id="runFormCard">' + formHtml() + '</div>';
-  h += '<div class="card">' +
-    '<details class="imphow" id="importHow" style="margin-top:0;border-top:0;padding-top:0"><summary style="display:flex;justify-content:space-between;align-items:center"><span>📥 파일로 가져오기 <em style="color:var(--mute);font-style:normal;font-size:11px;margin-left:4px">GPX · TCX · CSV</em></span></summary>' +
-    '<div style="padding-top:10px">' +
-    '<button class="filebtn" data-act="run-file">＋ 파일 선택 (가민 · 삼성헬스 · 스트라바 내보내기)</button>' +
-    '<input type="file" id="runFile" accept=".gpx,.tcx,.csv,application/gpx+xml,application/xml,text/xml,text/csv,text/plain" style="display:none">' +
-    '<div class="note" style="padding:8px 2px 0">가민·갤럭시 워치·스트라바에서 내보낸 파일을 고르면 거리·시간·심박·날짜를 자동으로 읽어 미리보기로 보여줘요.</div>' +
-    '<div class="howto" style="margin-top:8px">' +
-      '<div><b>가민 커넥트</b> — 웹(connect.garmin.com)에서 활동 → <b>⚙️</b> → <b>TCX/GPX로 내보내기</b>.</div>' +
-      '<div><b>삼성 헬스</b> — 운동 기록 → <b>⋮</b> → <b>GPX로 내보내기</b>.</div>' +
-    '</div>' +
-    previewImportHtml() +
-    '</div></details>' +
-    '</div>';
+  /* 📥 파일 가져오기는 자동 동기화·데이터 관리가 있는 📊 통계로 옮겼다 — 일지는 최근 기록 + 신발만 */
   h += shoesCardHtml();
   $('#main').innerHTML = h;
 }
@@ -5495,6 +5517,13 @@ function garminCardHtml(){
   h += '</div>';
   return h;
 }
+/* 홈 머리 — 가민 키가 있으면 작은 ↻ 하나로 바로 동기화 (통계에 안 들어가도 됨) */
+function garminHomeRefreshHtml(){
+  if (!garminKey()) return '';
+  var m = garminMsg();
+  return '<button class="rref' + (m.bad ? ' bad' : '') + '" id="garminHomeBtn" data-act="garmin-sync" aria-label="가민 동기화" title="' +
+    esc(garminStatusText()) + '">↻</button>';
+}
 /* 홈·회복에서 한 번에 누르는 동기화 줄 (키를 저장했을 때만) */
 function garminMiniHtml(){
   if (!garminKey()) return '';
@@ -5823,6 +5852,22 @@ function dayDetailHtml(d){
     (offd ? '<div class="vdhint" style="padding:6px 1px 0;color:#c2b184">🏖️ 휴무일 — 웨이트·보강을 조금 더 해도 좋은 날이에요.</div>' : '');
   return h + '</div>';
 }
+/* 📥 파일 가져오기 — 자동 동기화를 쓰니 러닝 일지가 아니라 통계 쪽 데이터 관리에 두고, 접힌 채로 보여 준다 */
+function importCardHtml(){
+  return '<div class="card" id="importCard">' +
+    '<details class="imphow" id="importHow" style="margin-top:0;border-top:0;padding-top:0">' +
+      '<summary><span>📥 파일로 가져오기 <em style="color:#7c8a9d;font-style:normal;font-size:11px;margin-left:4px">GPX · TCX · CSV</em></span></summary>' +
+      '<div style="padding-top:10px">' +
+        '<button class="filebtn" data-act="run-file">＋ 파일 선택 (가민 · 삼성헬스 · 스트라바 내보내기)</button>' +
+        '<input type="file" id="runFile" accept=".gpx,.tcx,.csv,application/gpx+xml,application/xml,text/xml,text/csv,text/plain" style="display:none">' +
+        '<div class="note" style="padding:8px 2px 0">가민 자동 동기화가 안 된 예전 기록이나 다른 앱에서 내보낸 파일을 옮길 때 써요. 거리·시간·심박·날짜를 읽어 미리보기로 보여 줍니다.</div>' +
+        '<div class="howto" style="margin-top:8px">' +
+          '<div><b>가민 커넥트</b> — 웹(connect.garmin.com)에서 활동 → <b>⚙️</b> → <b>TCX/GPX로 내보내기</b>.</div>' +
+          '<div><b>삼성 헬스</b> — 운동 기록 → <b>⋮</b> → <b>GPX로 내보내기</b>.</div>' +
+        '</div>' +
+        previewImportHtml() +
+      '</div></details></div>';
+}
 function backupHtml(){
   var b = state.backup || {};
   var last = b.at ? (mdKr(dateOfMs(b.at)) + ' ' + clockAt(b.at)) : '아직 없음';
@@ -5853,6 +5898,113 @@ function backupHtml(){
     '<div class="note" style="padding:9px 2px 0"><b>기기를 바꿀 때</b> 새 기기에서 이 앱을 열고 백업 파일을 <b>복원하기 (병합)</b>하면 됩니다. 같은 기록(같은 날짜·비슷한 거리·시간)은 자동으로 건너뛰고, 지금 기기 기록은 그대로 둬요. 전부 바꾸려면 덮어쓰기를 쓰세요.</div>' +
     '</div>';
 }
+/* ═════════ 📈 러닝 메인 요약 — 8주 마일리지 · 강도 비율 · 롱런 ═════════ */
+/* ── 🏅 최근 16주 롱런 — 20/25/30km+ 횟수와 최장 거리 (일지 머리 줄) ── */
+function longRunStatsHtml(){
+  var end = todayStr(), start = addDays(end, -111);      /* 16주 = 112일 */
+  var rs = runsBetween(start, end), c20 = 0, c25 = 0, c30 = 0, longest = 0, i;
+  for (i = 0; i < rs.length; i++){
+    var km = num(rs[i].distanceKm);
+    if (km > longest) longest = km;
+    if (km >= 20) c20++;
+    if (km >= 25) c25++;
+    if (km >= 30) c30++;
+  }
+  return '<div class="lrunrow" id="longRunStats" data-c20="' + c20 + '" data-c25="' + c25 +
+    '" data-c30="' + c30 + '" data-longest="' + (Math.round(longest * 10) / 10) + '">' +
+    '<span class="lr-l">🏅 16주 롱런</span>' +
+    '<span class="lrchip">20km+<b>' + c20 + '</b></span>' +
+    '<span class="lrchip">25km+<b>' + c25 + '</b></span>' +
+    '<span class="lrchip">30km+<b>' + c30 + '</b></span>' +
+    '<span class="lrlong">최장 ' + (longest > 0 ? fmtKm(longest) : '—') + 'km</span></div>';
+}
+/* ── 📈 최근 8주 주간 마일리지 — 주 10% 규칙 · 컷백 주를 한눈에 ── */
+function weekMileageRows(n){
+  n = Math.round(num(n)) || 8;
+  if (n < 1) n = 8;
+  var out = [], wk = weekStartOf(todayStr()), i;
+  for (i = n - 1; i >= 0; i--){
+    var a = addDays(wk, -7 * i), b = addDays(a, 6), rs = runsBetween(a, b);
+    out.push({ a: a, b: b, km: sumKm(rs), count: rs.length });
+  }
+  return out;
+}
+function mileageWeeksHtml(){
+  var rows = weekMileageRows(8), max = 0, all = 0, h = '', i;
+  for (i = 0; i < rows.length; i++){ all += rows[i].km; if (rows[i].km > max) max = rows[i].km; }
+  h = '<div class="card" id="mileageWeeks">' +
+      '<div class="listhead">📈 최근 8주 주간 마일리지 <em>이번 주는 진행 중</em></div>';
+  if (!(all > 0))
+    return h + '<div class="note" style="padding:2px 2px 0">최근 8주에 러닝 기록이 없어요. 기록이 쌓이면 주별 막대로 보여 드려요.</div></div>';
+  h += '<div class="mwchart">';
+  for (i = 0; i < rows.length; i++){
+    var r = rows[i], prev = i > 0 ? rows[i - 1].km : 0, cur = (i === rows.length - 1);
+    var cls = cur ? ' cur' : (prev > 0 && r.km >= prev * 1.1 ? ' up' : (prev > 0 && r.km <= prev * 0.85 ? ' cut' : ''));
+    var pct = (max > 0 && r.km > 0) ? Math.max(6, Math.round(r.km / max * 100)) : 0;
+    h += '<div class="mwcol' + cls + '" data-km="' + (Math.round(r.km * 10) / 10) + '" data-count="' + r.count + '"' +
+         (cur ? ' data-cur="1"' : '') + '>' +
+      '<span class="mwv">' + (r.km > 0 ? fmtKm(r.km) : '·') + '</span>' +
+      '<span class="mwbar"><i style="height:' + pct + '%"></i></span>' +
+      '<span class="mwl">' + mdKr(r.a) + '</span></div>';
+  }
+  h += '</div><div class="mwkey">' +
+       '<span><i style="background:#25a86b"></i>보통</span>' +
+       '<span><i style="background:#c9a03c"></i>+10%↑</span>' +
+       '<span><i style="background:#3f6ea6"></i>컷백</span>' +
+       '<span class="sp">주 최고 ' + fmtKm(max) + 'km</span></div>';
+  return h + '</div>';
+}
+/* ── 🎯 저강도 vs 고강도 (최근 28일 · 거리 기준) ──
+   저강도: 이지런 · MAF · 회복주 · 트레일 · 롱런 · (심박이 낮은) 트레드밀
+   고강도: 템포 · 인터벌 · 트랙 · 품질훈련 · 대회 — 80/20 분포를 확인하는 용도 */
+function runIntensityKind(r){
+  var t = legacyRunType(r && r.type);
+  if (t === '휴식') return 'rest';
+  if (isQualityType(t) || t === '대회') return 'high';
+  if (t === '트레드밀'){
+    var hr = num(r.avgHr);
+    return (hr > 0 && hr > mafCeilBpm()) ? 'high' : 'low';
+  }
+  return 'low';
+}
+function intensityHint(p){
+  if (p >= 75 && p <= 88) return '80/20에 잘 맞아요 — 이 비율을 유지하세요.';
+  if (p > 88) return '고강도가 조금 부족한 편이에요. 주 1회 품질훈련이면 충분해요.';
+  return '고강도 비중이 높아요. 이지런·회복을 조금 더 두는 편이 안전해요.';
+}
+function intensitySplitHtml(){
+  var end = todayStr(), start = addDays(end, -27), rs = runsBetween(start, end);
+  var lo = 0, hi = 0, loN = 0, hiN = 0, byType = {}, order = [], i;
+  for (i = 0; i < rs.length; i++){
+    var r = rs[i], km = num(r.distanceKm), k = runIntensityKind(r);
+    if (!(km > 0) || k === 'rest') continue;
+    if (k === 'high'){
+      hi += km; hiN++;
+      var ty = String(r.type || '고강도');
+      if (!byType[ty]){ byType[ty] = 0; order.push(ty); }
+      byType[ty]++;
+    } else { lo += km; loN++; }
+  }
+  var tot = lo + hi, pLo = tot > 0 ? Math.round(lo / tot * 100) : 0, pHi = tot > 0 ? 100 - pLo : 0;
+  var h = '<div class="card" id="intensitySplit" data-low="' + pLo + '" data-high="' + pHi + '">' +
+    '<div class="listhead">🎯 저강도 vs 고강도 <em>최근 4주 · 거리 기준</em></div>';
+  if (!(tot > 0))
+    return h + '<div class="note" style="padding:2px 2px 0">최근 28일에 러닝 기록이 없어요. 기록이 쌓이면 저강도·고강도 비율을 보여 드려요.</div></div>';
+  h += '<div class="isbar">' +
+    (pLo > 0 ? '<i class="lo" style="width:' + pLo + '%"></i>' : '') +
+    (pHi > 0 ? '<i class="hi" style="width:' + pHi + '%"></i>' : '') + '</div>' +
+    '<div class="isnum"><span class="lo">저강도 <b>' + pLo + '%</b></span><span class="hi">고강도 <b>' + pHi + '%</b></span></div>' +
+    '<div class="ishint">저강도 ' + fmtKm(lo) + 'km · 고강도 ' + fmtKm(hi) + 'km · ' + (loN + hiN) + '회 · <b>80/20 권장</b></div>' +
+    '<div class="ishint">' + intensityHint(pLo) + '</div>';
+  if (order.length){
+    var parts = [];
+    for (i = 0; i < order.length; i++) parts.push(esc(order[i]) + ' ' + byType[order[i]]);
+    h += '<div class="ishint">고강도 내역 — ' + parts.join(' · ') + '</div>';
+  }
+  h += '<div class="ishint" style="color:#66748a">기준 · MAF·이지·회복·롱런 = 저강도 / 템포·인터벌·품질·대회 = 고강도 (트레드밀은 심박 ' + mafCeilBpm() + 'bpm 초과 시 고강도)</div>';
+  return h + '</div>';
+}
+
 function viewStats(pre){
   var st = state.stat, s, from, to, title, sub;
   if (st.mode === 'month'){
@@ -5902,10 +6054,13 @@ function viewStats(pre){
     '</div>';
   /* 달력 바로 아래에 선택한 날짜(기본 오늘) 기록 — 월간 캘린더에서만 */
   if (st.mode === 'month') h += dayDetailHtml(selectedCalDate());
+  h += mileageWeeksHtml();
+  h += intensitySplitHtml();
   h += yearSummaryHtml();
   h += bwCardHtml();
   h += prCardHtml(0);
   h += garminCardHtml();
+  h += importCardHtml();
   h += backupHtml();
   $('#main').innerHTML = h;
 }
@@ -9886,8 +10041,10 @@ function viewHome(){
   var gkm = num(state.goals.km) || 40, gst = num(state.goals.strength) || 3;
   var avgPace = w.km > 0 ? w.dur / w.km : 0;
   var h = backupBannerHtml();
+  h += flashHtml();          /* ↻ 가민 동기화 같은 한 번짜리 알림이 홈에서도 보이게 */
   h += '<div class="rhead"><h2>🏠 홈</h2><div class="sum">' + mdKr(t) + ' (' + dowKr(t) + ')<br>' +
-    (w.count ? '이번 주 ' + w.count + '회 달렸어요' : '이번 주 기록을 채워 보세요') + '</div></div>';
+    (w.count ? '이번 주 ' + w.count + '회 달렸어요' : '이번 주 기록을 채워 보세요') + '</div>' +
+    garminHomeRefreshHtml() + '</div>';
   h += wxBarHtml();
   h += soberBarHtml();
   h += offBandHtml();

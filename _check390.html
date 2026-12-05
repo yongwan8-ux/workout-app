@@ -35,7 +35,7 @@
 
   var res = await fetch('./index.html?_=' + now);
   var html = await res.text();
-  html = html.replace('wxSync(false);', '/* v38 확인: 날씨 고정 */');
+  html = html.replace(/wxSync\((?:false|moved|true)\);/g, 'void 0;');
   document.getElementById('f').srcdoc = html;
 })();
 </script>

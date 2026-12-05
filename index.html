@@ -10959,7 +10959,7 @@ function wxLoc(){
   } catch(e){ return null; }
 }
 function wxSetLoc(lat, lon, label){
-  var l = { lat: num(lat), lon: num(lon), label: String(label || '') || wxPlace(lat, lon), at: Date.now() };
+  var l = { lat: num(lat), lon: num(lon), label: String(label || '') || wxPlace(lat, lon) || '현재위치', at: Date.now() };
   try { localStorage.setItem(WX_LOC_KEY, JSON.stringify(l)); } catch(e){}
   return l;
 }
@@ -11201,7 +11201,9 @@ function wxGpsPosition(cb){
     g.getCurrentPosition(function(p){
       var c = p && p.coords;
       if (!c || !isFinite(num(c.latitude)) || !isFinite(num(c.longitude))){ end(null); return; }
-      end({ lat: num(c.latitude), lon: num(c.longitude) });
+      var la = num(c.latitude), lo = num(c.longitude);
+      if (la === 0 && lo === 0){ end(null); return; }          /* 0,0 은 위치를 못 받은 값 */
+      end({ lat: la, lon: lo });
     }, function(){ end(null); },
     { enableHighAccuracy: false, timeout: WX_GPS_TIMEOUT, maximumAge: WX_GPS_MAX_AGE });
   } catch(e){ end(null); return; }

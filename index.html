@@ -2677,11 +2677,12 @@ function acOut(){
     return acComp;
   } catch(e){ acComp = null; return ac.destination; }
 }
-/* WebAudio가 실제로 돌고 있을 때만 소리를 낸다. 아니면 false → 부른 쪽이 WAV로 대체 */
-function beep(count, freq, dur){
+/* WebAudio가 실제로 돌고 있을 때만 소리를 낸다. 아니면 false → 부른 쪽이 WAV로 대체
+   level 을 주면 그 크기로(머리 위 '소리 켜짐' 확인음 같은 UI 신호는 작게), 안 주면 알람 크기(0.95) */
+function beep(count, freq, dur, level){
   if (!soundOn || !ac || ac.state !== 'running') return false;
   try {
-    var out = acOut(), t0 = ac.currentTime + 0.01, f0 = freq || ALARM_FREQ;
+    var out = acOut(), t0 = ac.currentTime + 0.01, f0 = freq || ALARM_FREQ, lv = level || ALARM_GAIN;
     for (var i=0;i<count;i++){
       var t = t0 + i * 0.34, end = t + (dur || 0.26);
       var f = (i % 2 === 0) ? f0 : f0 * 0.75;
@@ -2691,7 +2692,7 @@ function beep(count, freq, dur){
       o2.type = 'triangle'; o2.frequency.value = f * 2;   /* 배음: 작은 스피커에서도 또렷 */
       g2.gain.value = 0.22;
       g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(ALARM_GAIN, t + 0.015);
+      g.gain.exponentialRampToValueAtTime(lv, t + 0.015);
       g.gain.exponentialRampToValueAtTime(0.0001, end);
       o.connect(g); o2.connect(g2); g2.connect(g); g.connect(out);
       o.start(t); o.stop(end + 0.05); o2.start(t); o2.stop(end + 0.05);
@@ -11541,7 +11542,7 @@ document.addEventListener('click', function(ev){
   if (t.closest('#btnSound')){
     soundOn = !soundOn; state.sound = soundOn;
     unlockAudio();
-    if (soundOn) beep(1, 880, 0.15);
+    if (soundOn) beep(1, 880, 0.15, 0.45);   /* 켜짐 확인음은 작게 */
     save(); renderHeader();
     return;
   }

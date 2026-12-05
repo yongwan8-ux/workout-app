@@ -26,7 +26,7 @@ var st = {
 if (days > 0) st.race = { name:'2027 동아마라톤', date: add(T, days), goalSec: 10740 };
 localStorage.setItem('workout3split.v1', JSON.stringify(st));
 var f = document.createElement('iframe');
-f.src = '../index.html';
+f.src = '../index.html?v=' + Date.now();
 f.id = 'app390';
 document.currentScript.parentNode.appendChild(f);
 </script>

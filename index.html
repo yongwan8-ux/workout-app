@@ -150,8 +150,9 @@ main{padding:12px 12px calc(176px + env(safe-area-inset-bottom))}
 .sets{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:10px;align-items:start}
 .setblk{display:flex;flex-direction:column;gap:4px;min-width:0}
 .setnums{display:flex;gap:3px;min-width:0}
-.sn{display:flex;align-items:baseline;gap:1px;flex:1;min-width:0;background:#0a0e14;border:1px solid var(--line);border-radius:8px;padding:4px 4px}
-.sn input{flex:1 1 0;width:100%;min-width:0;background:transparent;border:0;color:#d4dbe6;font-size:12.5px;font-weight:800;text-align:right;padding:0;font-variant-numeric:tabular-nums;font-family:inherit;-moz-appearance:textfield;appearance:textfield}
+/* v31 — 세트 무게·횟수 칸 터치 크기: 높이 36px, 손가락으로 누르기 편하게 */
+.sn{display:flex;align-items:center;gap:1px;flex:1;min-width:0;background:#0a0e14;border:1px solid var(--line);border-radius:8px;padding:0 5px;min-height:36px}
+.sn input{flex:1 1 0;width:100%;min-width:0;height:34px;background:transparent;border:0;color:#d4dbe6;font-size:13.5px;font-weight:800;text-align:right;padding:0;font-variant-numeric:tabular-nums;font-family:inherit;-moz-appearance:textfield;appearance:textfield}
 .sn input:focus{outline:none}
 .sn input::-webkit-outer-spin-button,.sn input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .sn input::placeholder{color:#57647a;font-weight:500;font-size:10.5px}
@@ -1216,6 +1217,34 @@ body.v-detail main{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
 .whyline.guard{border-color:rgba(233,188,87,.32);background:rgba(233,188,87,.1);color:#e9c979}
 .maftrow .mef{color:#9fc1e8;font-weight:800;text-align:right;font-size:10px}
 
+/* ═════ v31 — 스크롤 헤더 1줄 압축 · 저장 용량 경고 ═════ */
+/* 헬스 화면을 내리면 브랜드 줄을 접고 시계·진행·탭만 한 줄로 남긴다 (위로 올리면 원래대로) */
+.hdr{transition:padding-top .16s ease}
+.hdr.compact{
+  padding-top:calc(4px + env(safe-area-inset-top));padding-bottom:1px;
+  display:grid;grid-template-columns:auto minmax(24px,1fr) auto;grid-template-areas:"clock bar prog" "tabs tabs tabs";
+  align-items:center;column-gap:7px;row-gap:0;
+}
+.hdr.compact .hdr-row{display:none}
+.hdr.compact .clock{grid-area:clock;margin:0;gap:4px;align-items:baseline;line-height:1}
+.hdr.compact #elapsed{font-size:17px;letter-spacing:-.7px}
+.hdr.compact .target{padding-bottom:0;font-size:10px}
+.hdr.compact .clock-right{margin-left:1px;padding-bottom:0;display:flex;align-items:baseline;gap:4px;line-height:1}
+.hdr.compact #remain{display:inline;font-size:10px}
+.hdr.compact #endat{display:none}
+.hdr.compact .bar{grid-area:bar;margin:0;height:4px}
+.hdr.compact .prog{grid-area:prog;min-height:0;gap:5px;font-size:9.5px;margin:0}
+.hdr.compact #progText{max-width:94px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hdr.compact #btnTimer{height:22px;padding:0 8px;font-size:9.5px;border-radius:99px}
+.hdr.compact .tabs{grid-area:tabs;padding:3px 0 4px;gap:2px}
+.hdr.compact .tab{flex-direction:row;gap:3px;padding:4px 1px;font-size:9.5px;border-radius:8px}
+.hdr.compact .tab span{display:none}
+.sizewarn{display:flex;align-items:flex-start;flex-wrap:wrap;gap:6px 8px;margin:7px 0 2px;padding:8px 10px;border-radius:11px;
+  border:1px solid rgba(233,188,87,.34);background:rgba(233,188,87,.1);color:#e9c979;font-size:10.5px;font-weight:700;line-height:1.5}
+.sizewarn b{color:#ffe1a1}
+.sizewarn .swb{flex:0 0 auto;margin-left:auto;border:1px solid rgba(233,188,87,.45);background:rgba(233,188,87,.16);color:#ffe1a1;font-size:10px;font-weight:800;padding:4px 8px;border-radius:8px;white-space:nowrap;line-height:1.2}
+.sizetag{display:inline-block;padding:0 5px;border-radius:6px;background:rgba(233,188,87,.16);color:#e9c579;font-size:9px;font-weight:800;font-variant-numeric:tabular-nums}
+
 </style>
 </head>
 <body>
@@ -2214,6 +2243,9 @@ function normalize(raw){
    상단에 경고 배너를 띄운다. 마지막으로 저장에 성공한 시각도 함께 남긴다. */
 var saveTimer = 0;
 var saveFail = '', saveOkAt = 0;
+var SAVE_SIZE_WARN = 1048576;     /* 1MB — 넘으면 백업 카드에 용량 경고 */
+var SAVE_SIZE_TAG = 262144;      /* 256KB부터는 작은 용량 표시 */
+var saveBytes = 0;               /* 마지막 저장 때의 JSON 길이(문자 수 ≈ 바이트) */
 function clockSec(ms){
   var d = new Date(num(ms) || Date.now());
   if (isNaN(d.getTime())) return '';
@@ -2221,6 +2253,36 @@ function clockSec(ms){
 }
 function saveOkStamp(){ return num(saveOkAt) || num(state && state.savedAt) || 0; }
 function saveLastText(){ var at = saveOkStamp(); return at > 0 ? '💾 마지막 저장 ' + clockSec(at) : ''; }
+/* ── 📦 저장 용량 — 1MB 를 넘으면 백업 카드에 조용하지 않게 알린다 ── */
+function fmtBytes(n){
+  n = Math.max(0, Math.round(num(n)));
+  if (n >= 1048576) return (Math.round(n / 1048576 * 100) / 100) + 'MB';
+  if (n >= 1024) return Math.round(n / 1024) + 'KB';
+  return n + 'B';
+}
+function saveSizeBytes(){ return num(saveBytes); }
+function saveSizeWarnOn(){ return saveBytes >= SAVE_SIZE_WARN; }
+function saveSizeText(){ return saveBytes > 0 ? fmtBytes(saveBytes) : ''; }
+function sizeWarnHtml(){
+  if (!(saveBytes >= SAVE_SIZE_WARN)) return '';
+  return '<div class="sizewarn" id="sizeWarn">📦 <span>저장 용량 <b>' + fmtBytes(saveBytes) + '</b>(1MB 초과) — 기록이 느려지거나 저장이 실패할 수 있어요. JSON 백업을 내려받아 두고, 오래된 분할·메모는 정리해 주세요.</span>' +
+    '<button class="swb" data-act="export">💾 JSON 백업</button></div>';
+}
+function sizeTagHtml(){
+  return saveBytes >= SAVE_SIZE_TAG ? ' · <b class="sizetag" id="sizeTag">📦 ' + fmtBytes(saveBytes) + '</b>' : '';
+}
+/* 저장 직후 용량이 바뀌면 백업 카드의 용량·경고만 바로 갈아 끼운다(화면 전체를 다시 그리지 않음) */
+function sizeNoteSync(){
+  if (typeof document === 'undefined' || !document.getElementById) return;
+  var box = document.getElementById('sizeWarnBox'), tag = document.getElementById('sizeTagBox');
+  if (!box && !tag) return;
+  var sig = (sizeWarnHtml() ? '1' : '0') + ':' + Math.round(saveBytes / 65536);
+  var root = box || tag;
+  if (root.getAttribute('data-sz') === sig) return;
+  root.setAttribute('data-sz', sig);
+  if (box){ box.setAttribute('data-on', sizeWarnHtml() ? '1' : '0'); box.innerHTML = sizeWarnHtml(); }
+  if (tag) tag.innerHTML = sizeTagHtml();
+}
 function saveErrText(e){
   var n = String((e && e.name) || ''), m = String((e && e.message) || e || '');
   if (n === 'QuotaExceededError' || n === 'NS_ERROR_DOM_QUOTA_REACHED' || /quota/i.test(n + ' ' + m))
@@ -2257,6 +2319,7 @@ function save(){
   var txt = '';
   try { txt = JSON.stringify(state); }
   catch(e){ saveFail = saveErrText(e); saveWarnSync(); return; }
+  saveBytes = txt.length;          /* 📦 저장 용량 — 1MB 넘으면 백업 카드에 경고 */
   try {
     localStorage.setItem(KEY, txt);
     saveFail = '';
@@ -2265,6 +2328,7 @@ function save(){
     saveFail = saveErrText(e);
   }
   saveWarnSync();
+  sizeNoteSync();
 }
 function saveSoon(){
   if (saveTimer) return;
@@ -4125,15 +4189,35 @@ function fatHardDay(d){
   for (var i = 0; i < rs.length; i++) if (fatHardRun(rs[i])) return true;
   return false;
 }
-/* 그날 하체(Day 3) 웨이트를 충분히 했나 — 6세트 이상 또는 계획의 60% 이상 */
-function fatLegDay(d){
-  var h = state.history[d], ws = (h && h.workouts) ? h.workouts : [];
-  for (var i = 0; i < ws.length; i++){
+/* 하체에 부담이 실리는 종목 — 이름으로 본다. Day 3(하체·코어)뿐 아니라 마라톤 보강(Day 4)의
+   스텝업·카프 레이즈·포고 홉, 다른 Day에 섞여 든 스쿼트·데드리프트도 다음 날 러닝에 영향을 준다. */
+var LEG_EX_RE = /스쿼트|데드리프트|힙\s*쓰러스트|카프\s*레이즈|레그\s*(프레스|컬|익스텐션)|런지|스텝업|포고|브릿지|불가리안|싱글레그/;
+function fatLegInfo(d){
+  var h = state.history ? state.history[d] : null, ws = (h && h.workouts) ? h.workouts : [];
+  var day3 = false, legEx = 0, legSets = 0, done = 0, names = [], i, j;
+  for (i = 0; i < ws.length; i++){
     var w = ws[i];
-    if (w && w.day === 3 && num(w.done) > 0 && num(w.done) >= Math.max(6, Math.round(num(w.total) * 0.6))) return true;
+    if (!w || num(w.done) <= 0) continue;      /* 세트를 하나도 안 한 날은 하체 훈련이 아니다 */
+    done += num(w.done);
+    if (+w.day === 3) day3 = true;
+    var ex = w.ex || [], hit = 0;
+    for (j = 0; j < ex.length; j++){
+      var e = ex[j];
+      if (!e || e.skip) continue;
+      if (!LEG_EX_RE.test(String(e.n || ''))) continue;
+      hit++;
+      legSets += (e.sets && e.sets.length) ? e.sets.length : 0;
+      if (names.length < 3 && names.indexOf(String(e.n)) < 0) names.push(String(e.n));
+    }
+    legEx += hit;
   }
-  return false;
+  var leg = !!(day3 || legEx > 0);
+  /* 무거운 하체 날 — 하체 종목 세트 9개 이상, 또는 Day 3 를 9세트 넘게 했을 때 */
+  var heavy = leg && (legSets >= 9 || (day3 && done >= 9));
+  return { leg: leg, heavy: heavy, day3: day3, legEx: legEx, legSets: legSets, done: done, names: names };
 }
+/* 그날 하체(Day 3 등) 웨이트를 충분히 했나 */
+function fatLegDay(d){ return fatLegInfo(d).leg; }
 /* 최근 3회 러닝 일지 RPE 평균 (낮으면 체력 적응 신호) */
 function fatRecentRpe(ds){
   var keys = [], k, i, sum = 0, n = 0;
@@ -4200,9 +4284,10 @@ function calcTodayFatigue(ds){
   while (streak < 14 && runsOn(d).length > 0){ streak++; d = addDays(d, -1); }
   if (streak >= 3) add(1, 'trend', '연속 러닝 ' + streak + '일');
 
-  var yHard = fatHardDay(y), leg = fatLegDay(y);
+  var yHard = fatHardDay(y), legI = fatLegInfo(y), leg = legI.leg;
   if (yHard) add(1, 'trend', '어제 고강도 훈련');
-  if (leg) add(1, 'trend', '어제 하체 웨이트');
+  /* 어제 하체 웨이트 — 무거운 날은 한 단계 더 무겁게 본다(오늘 러닝 강도를 낮추는 근거) */
+  if (leg) add(legI.heavy ? 2 : 1, 'trend', legI.heavy ? '어제 하체 웨이트(무거움)' : '어제 하체 웨이트');
   if ((yHard || leg) && (fatHardDay(addDays(y, -1)) || fatLegDay(addDays(y, -1))))
     add(2, 'trend', '고강도 이틀 연속');
 
@@ -4255,7 +4340,7 @@ function calcTodayFatigue(ds){
            score: score, recScore: recScore, trendScore: trendScore, signals: texts,
            km7: km7, km28: km28, weekAvg: wk, acwr: acwr, trendPct: trendPct, streak: streak,
            load7: load7, load28: load28, loadWk: loadWk, loadAcwr: loadAcwr, trimp7: trimp7,
-           yHard: yHard, legDay: leg, adapted: adapted, adaptNotes: adapt.notes,
+           yHard: yHard, legDay: leg, legHeavy: legI.heavy, legNames: legI.names, adapted: adapted, adaptNotes: adapt.notes,
            basis: !!(km28 > 0 || recHas(r) || injN > 0 || yHard || leg || streak > 0 || inbDates().length > 0) };
 }
 /* 오늘 훈련 칩을 직접 고른 날 — 그 선택은 존중하고 거리만 피로도로 조절한다 */
@@ -4282,11 +4367,19 @@ function planReco(ds){
   var wsum = 0, d = ds;
   while (d <= ws.b){ wsum += planWeight(planTypeOn(d)); d = addDays(d, 1); }
   /* 🛡️ 어제 품질훈련·롱런 다음 날 — 질주계·롱런을 연달아 두지 않는다(직접 고른 날은 그대로) */
-  var yHard = dayHardKind(addDays(ds, -1)), guard = '';
+  var yHard = dayHardKind(addDays(ds, -1)), legI = fatLegInfo(addDays(ds, -1)), guard = '', legGuard = false;
   var hardPick = isQualityType(planType) || planType === '롱런' || isQualityType(type) || type === '롱런';
   if (!manual && planWeight(planType) > 0 && yHard && hardPick){
     guard = planType;
     type = '회복주';
+  }
+  /* 🦵 어제 하체 웨이트 다음 날 — 질주계·롱런이면 강도를 낮춘다. 무거운 하체 날은 회복주,
+     가벼운 날은 이지런. 직접 고른 날(planPick)은 그대로 존중한다. */
+  if (!manual && planWeight(planType) > 0 && legI.leg && hardPick){
+    if (!guard) guard = planType;
+    type = legI.heavy ? '회복주' : '이지런';
+    if (!yHard) yHard = '하체 웨이트';
+    legGuard = true;
   }
   var w = planWeight(type), km = 0;
   if (w > 0 && wsum > 0 && remain > 0) km = remain * w / wsum;
@@ -4299,15 +4392,24 @@ function planReco(ds){
     if (plannedKm > 0 && km <= 0) km = 0.5;
   }
   return { date: ds, type: type, planType: planType, manual: !!manual, fatigue: f,
-           yHard: yHard, guard: guard,
+           yHard: yHard, guard: guard, legGuard: legGuard,
+           legDay: legI.leg, legHeavy: legI.heavy, legNames: legI.names,
            km: w > 0 ? km : 0, plannedKm: w > 0 ? plannedKm : 0,
            adjusted: w > 0 && km !== plannedKm,
            remain: remain, goal: goal, weekKm: ws.km, weekA: ws.a, weekB: ws.b, rest: w === 0 };
 }
+/* 받침 유무에 따라 '로 / 으로' — '회복주로', '이지런으로' */
+function josaRo(s){
+  s = String(s || '');
+  if (!s) return '로';
+  var c = s.charCodeAt(s.length - 1);
+  if (!(c >= 0xAC00 && c <= 0xD7A3)) return '로';
+  return ((c - 0xAC00) % 28) ? '으로' : '로';
+}
 /* 왜 오늘 이 훈련인지 — 홈 카드에 한 줄 */
 function planWhyText(rc){
   if (!rc) return '';
-  if (rc.guard) return '어제 ' + rc.yHard + ' 다음 날이라 ' + rc.guard + ' 대신 회복주로 강도를 낮췄어요';
+  if (rc.guard) return '어제 ' + rc.yHard + ' 다음 날이라 ' + rc.guard + ' 대신 ' + rc.type + josaRo(rc.type) + ' 강도를 낮췄어요';
   if (rc.yHard && !rc.manual && !rc.rest) return '어제 ' + rc.yHard + ' 다음 날 — 오늘은 가벼운 강도로 회복해요';
   var f = rc.fatigue;
   if (!f || f.level > 0) return '';
@@ -5264,8 +5366,10 @@ var GARMIN_PROXY_DEFAULT = 'https://garmin-proxy.yongwan8.workers.dev';
 var GK_PROXY = 'garminProxyUrl', GK_KEY = 'garminPersonalApiKey',
     GK_TOKEN = 'garminAccessToken', GK_EXP = 'garminTokenExp',
     GK_RANGE = 'garminRange', GK_LAST = 'garminLastSync', GK_MSG = 'garminLastMsg',
-    GK_AUTO = 'garminAutoSync', GK_AUTOTS = 'garminLastAutoSyncTs';
-var GARMIN_AUTO_MS = 3600 * 1000;      /* 앱을 열 때 자동 동기화는 1시간에 한 번 */
+    GK_AUTO = 'garminAutoSync', GK_AUTOTS = 'garminLastAutoSyncTs',
+    GK_TRY = 'garminLastTryAt';        /* 마지막 시도 시각(성공·실패 모두) */
+var GARMIN_AUTO_MS = 3600 * 1000;      /* 동기화에 성공했으면 1시간은 다시 안 부른다 */
+var GARMIN_RETRY_MS = 2 * 60 * 1000;   /* 실패했으면 2분만 기다리고 다시 시도한다 */
 var garminRoute = '';          /* '' 모름 · 'api' 미니앱 백엔드 · 'proxy' Cloudflare 프록시 */
 var garminBusy = false;
 
@@ -5283,15 +5387,31 @@ function garminRange(){
 }
 /* 앱을 열 때 자동 동기화 — 기본 켜짐, 끄면 '0' */
 function garminAutoOn(){ return String(gsGet(GK_AUTO) || '1') !== '0'; }
-function garminAutoLastTs(){
-  return Math.max(num(gsGet(GK_AUTOTS)), num(gsGet(GK_LAST)));
-}
-/* 키가 있고, 자동이 켜져 있고, 마지막 동기화(자동·수동)에서 1시간이 지났을 때만 */
+/* 마지막으로 '성공'한 동기화 시각 — 1시간 쿨다운은 이 값으로만 센다 */
+function garminLastSyncTs(){ return num(gsGet(GK_LAST)); }
+/* 마지막 시도 시각(성공·실패 모두) — 실패 뒤 생기는 짧은 재시도 대기 */
+function garminLastTryTs(){ return Math.max(num(gsGet(GK_TRY)), num(gsGet(GK_AUTOTS))); }
+/* 예전 이름 — 두 값을 합친 것 */
+function garminAutoLastTs(){ return Math.max(garminLastSyncTs(), garminLastTryTs()); }
+/* 키가 있고, 자동이 켜져 있고, 성공한 지 1시간 · 시도한 지 2분이 지났을 때만.
+   예전엔 실패해도 마지막 동기화 시각을 올려 버려 1시간 동안 재시도가 막혔다 —
+   이제 1시간 쿨다운은 성공에만, 실패는 2분 뒤 다시 시도한다. */
 function garminAutoDue(now){
   if (!garminKey() || !garminAutoOn()) return false;
   now = num(now) || Date.now();
-  var last = garminAutoLastTs();
-  return !(last > 0) || (now - last >= GARMIN_AUTO_MS);
+  var okAt = garminLastSyncTs(), tryAt = garminLastTryTs();
+  if (okAt > 0 && now - okAt < GARMIN_AUTO_MS) return false;
+  if (tryAt > 0 && now - tryAt < GARMIN_RETRY_MS) return false;
+  return true;
+}
+/* 실패 직후 몇 초 뒤에 다시 시도하는지 — 상태 줄에 한 줄 */
+function garminRetryInText(now){
+  now = num(now) || Date.now();
+  var okAt = garminLastSyncTs(), tryAt = garminLastTryTs();
+  if (okAt > 0 && now - okAt < GARMIN_AUTO_MS) return '';
+  if (tryAt > 0 && now - tryAt < GARMIN_RETRY_MS)
+    return Math.ceil((GARMIN_RETRY_MS - (now - tryAt)) / 1000) + '초 뒤 다시 시도';
+  return '';
 }
 function garminLastSyncText(){
   var at = num(gsGet(GK_LAST));
@@ -5304,9 +5424,11 @@ function garminMsg(){
   var m = String(gsGet(GK_MSG) || '');
   return { bad: m.charAt(0) === '!', text: m.replace(/^!/, '') };
 }
+/* 메시지와 시도 시각은 항상, 마지막 성공 시각(GK_LAST)은 성공했을 때만 남긴다 */
 function garminStoreMsg(text, bad){
   gsSet(GK_MSG, (bad ? '!' : '') + String(text || ''));
-  gsSet(GK_LAST, String(Date.now()));
+  gsSet(GK_TRY, String(Date.now()));
+  if (!bad) gsSet(GK_LAST, String(Date.now()));
 }
 
 /* 토큰 응답 — 가민은 보통 JWT 문자열 하나를 그대로 주지만, JSON 으로 오는 경우도 받아 준다.
@@ -5462,13 +5584,10 @@ function garminIsRun(a){
    우선순위 — ① 제목에 적힌 훈련 의도(인터벌·템포·MAF) ② 긴 거리(롱런) ③ 기기가 알려 주는 장소
    (트레드밀·트레일·트랙) ④ 회복 ⑤ 심박이 MAF 밴드 안이면 MAF ⑥ 나머지는 이지런.
    같은 날 같은 거리·시간으로 다시 동기화해도 이미 손으로 고친 종류는 garminApply 가 건드리지 않는다. */
-function mafCeilBpm(){
-  /* 앱의 MAF 180 계산값(나이+보정)을 쓰되, 사용자의 MAF 밴드 상단 134bpm 아래로는 내리지 않는다
-     — 2026-12-02 사용자 기준 MAF 119~129(+5 보정 시 124~134). */
-  var top = mafTop();
-  if (!(top > 0) || top < 134) top = 134;
-  return Math.round(top);
-}
+/* MAF 밴드 상단 — 사용자가 설정한 180 − 나이 + 보정값(mafTop)을 그대로 쓴다.
+   예전의 134bpm 하한은 지웠다: 나이·보정을 바꾸면 분류도 그대로 따라가야 한다. */
+function mafCap(){ return mafTop(); }
+function mafCeilBpm(){ return mafCap(); }
 function garminRunType(a, km){
   a = a || {};
   var tk = String(a.typeKey || (a.activityType && a.activityType.typeKey) || '').toLowerCase();
@@ -5488,7 +5607,8 @@ function garminRunType(a, km){
   /* ④ 제목의 회복 */
   if (/회복|recovery/i.test(name)) return '회복주';
   /* ⑤ 평균 심박이 MAF 밴드 안이면 MAF (15km 미만은 위에서 이미 롱런) */
-  if (hr > 0 && hr <= mafCeilBpm()) return 'MAF';
+  var cap = mafCap();
+  if (cap > 0 && hr > 0 && hr <= cap) return 'MAF';
   return '이지런';
 }
 function garminActivityToRun(a){
@@ -5946,13 +6066,13 @@ function garminStatusRefresh(){
   var mm = $('#garminMiniMsg');
   if (mm){
     var at = garminLastSyncText();
-    mm.textContent = m.text ? (m.text + (at ? ' · ' + at : '')) : (at ? '최근 ' + at : '최근 기록 가져오기');
+    mm.textContent = m.text ? (m.text + (at ? (m.bad ? ' · 마지막 성공 ' : ' · ') + at : '')) : (at ? '최근 ' + at : '최근 기록 가져오기');
     if (mm.parentNode) mm.parentNode.className = 'gminbar' + (m.bad ? ' bad' : '');
   }
 }
 function garminAutoSyncRun(){
   if (!garminAutoDue()) return;
-  gsSet(GK_AUTOTS, String(Date.now()));
+  /* 시도 시각은 garminStoreMsg 가 남긴다 — 여기서 미리 잠그면 실패해도 1시간 막혔다 */
   garminSync({ days: 7, silent: true }).then(function(res){
     if (!res) return;
     var changed = (res.added + res.retag + res.rhr + res.sleep + res.hrv) > 0;
@@ -5968,6 +6088,10 @@ function garminAutoSyncRun(){
 function garminStatusText(){
   var m = garminMsg(), at = garminLastSyncText();
   if (!m.text) return garminKey() ? '아직 동기화한 적 없어요.' : '키를 저장하면 바로 동기화할 수 있어요.';
+  if (m.bad){
+    var rt = garminRetryInText();
+    return m.text + (rt ? ' · ' + rt : '') + (at ? ' · 마지막 성공 ' + at : '');
+  }
   return (at ? '마지막 동기화 ' + at + ' · ' : '') + m.text;
 }
 function garminCardHtml(){
@@ -6365,7 +6489,9 @@ function backupHtml(){
     (flashMsg ? flashHtml() : '') +
     '<div class="note" style="padding:2px 2px 7px">마지막 백업 <b>' + esc(last) + '</b> · 기록 ' + recordCount() + '건' +
       (saveLastText() ? ' · <b style="color:#8b98ab">' + esc(saveLastText()) + '</b>' : '') +
+      '<span id="sizeTagBox">' + sizeTagHtml() + '</span>' +
       (saveFail ? ' · <b style="color:#ff9d9d">⚠ 저장 실패 중</b>' : '') + '</div>' +
+    '<div id="sizeWarnBox" data-on="' + (saveSizeWarnOn() ? '1' : '0') + '">' + sizeWarnHtml() + '</div>' +
     '<div class="frow">' +
       '<button class="btn-ghost2" data-act="backup-copy">📋 클립보드에 복사</button>' +
       '<button class="btn-ghost2" data-act="backup-share">📤 공유하기</button>' +
@@ -6452,8 +6578,8 @@ function runIntensityKind(r){
   if (t === '휴식') return 'rest';
   if (isQualityType(t) || t === '대회') return 'high';
   if (t === '트레드밀'){
-    var hr = num(r.avgHr);
-    return (hr > 0 && hr > mafCeilBpm()) ? 'high' : 'low';
+    var hr = num(r.avgHr), cap = mafCeilBpm();
+    return (cap > 0 && hr > 0 && hr > cap) ? 'high' : 'low';
   }
   return 'low';
 }
@@ -6491,7 +6617,7 @@ function intensitySplitHtml(){
     for (i = 0; i < order.length; i++) parts.push(esc(order[i]) + ' ' + byType[order[i]]);
     h += '<div class="ishint">고강도 내역 — ' + parts.join(' · ') + '</div>';
   }
-  h += '<div class="ishint" style="color:#66748a">기준 · MAF·이지·회복·롱런 = 저강도 / 템포·인터벌·품질·대회 = 고강도 (트레드밀은 심박 ' + mafCeilBpm() + 'bpm 초과 시 고강도)</div>';
+  h += '<div class="ishint" style="color:#66748a">기준 · MAF·이지·회복·롱런 = 저강도 / 템포·인터벌·품질·대회 = 고강도' +(mafCeilBpm() > 0 ? ' (트레드밀은 심박 ' + mafCeilBpm() + 'bpm 초과 시 고강도)' : '') + '</div>';
   return h + '</div>';
 }
 
@@ -11088,6 +11214,36 @@ function setViewClass(){
     b.classList.add('v-run', 'v-run-' + rt);
     if (rt === 'stats') b.classList.add('v-stats');   /* 기존 .v-stats 스타일 재사용 */
   } else b.classList.add('v-gym', 'v-gym-d' + state.day);
+  /* v31 — 스크롤 위치에 맞춰 헤더 압축 상태를 다시 맞춘다(탭 이동은 맨 위로) */
+  hdrCompactAt(scrollTopNow());
+}
+
+/* ═════ v31 — 헬스 화면 스크롤 시 상단 헤더 1줄 압축 ═════
+   내리면(scrollY > 60) 브랜드 줄을 접고 시계·진행·탭만 남기고,
+   맨 위로 돌아오면(< 24) 부드럽게 펴진다. 24~60 은 흔들림 방지 구간이다. */
+function scrollTopNow(){
+  try {
+    return num(window.pageYOffset) || num(document.documentElement && document.documentElement.scrollTop) ||
+           num(document.body && document.body.scrollTop) || 0;
+  } catch(e){ return 0; }
+}
+function hdrCompactAt(y){
+  var h = document.querySelector('header.hdr');
+  if (!h) return false;
+  var cls = ' ' + String((document.body && document.body.className) || '') + ' ';
+  var gym = cls.indexOf(' v-gym ') >= 0;
+  var yy = num(y);
+  if (gym && yy > 60) h.classList.add('compact');
+  else if (!gym || yy < 24) h.classList.remove('compact');
+  return h.classList.contains('compact');
+}
+var hdrRaf = 0;
+function hdrCompactSync(){
+  if (typeof window === 'undefined' || hdrRaf) return;
+  try {
+    var raf = window.requestAnimationFrame || function(f){ return window.setTimeout(f, 60); };
+    hdrRaf = raf(function(){ hdrRaf = 0; hdrCompactAt(scrollTopNow()); });
+  } catch(e){ hdrRaf = 0; hdrCompactAt(scrollTopNow()); }
 }
 
 /* ───────── 이벤트 ───────── */
@@ -11481,6 +11637,9 @@ document.addEventListener('visibilitychange', function(){
   else releaseAwake();          /* 화면이 가려졌을 때만 놓아줌 — 다시 보이면 위에서 바로 다시 잡음 */
 });
 
+/* v31 — 스크롤에 따라 헤더 압축(헬스 화면) */
+window.addEventListener('scroll', hdrCompactSync, { passive: true });
+
 /* ───────── 시계 ───────── */
 var lastPersist = 0, lastDayProbe = 0;
 function tick(){
@@ -11488,6 +11647,7 @@ function tick(){
     lastDayProbe = Date.now();
     var roDay = rollover();            /* 자정을 넘겨 앱을 열어 둔 경우 자동 정리 */
     if (rampCheck() || roDay) render();/* 월요일이 됐으면 목표 +10% */
+    garminAutoSyncRun();               /* v31 — 실패했으면 2분 뒤 다시 시도(성공하면 1시간 쉼) */
   }
   renderHeader();
   var r = state.rest, now = Date.now();

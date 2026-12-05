@@ -11169,7 +11169,7 @@ function treadmillTargetText(rc){
   if (!(tvd > 0)) return '';
   var b = vdotBand(tvd, zoneById(ty === '회복주' ? 'recovery' : (ty === '롱런' ? 'long' : 'easy')));
   if (!(b.fast > 0)) return '';
-  return '목표 ' + paceToKmh(b.slow).toFixed(1) + '~' + paceToKmh(b.fast).toFixed(1) + ' km/h · 경사 1.0%';
+  return treadmillSpeedText(b.fast, b.slow);
 }
 /* 🏁 페이스 한 줄 — 400m 랩은 인터벌·템포 같은 품질세션(qMenu)에만 쓰고,
    MAF·이지런·회복주·롱런은 km당 페이스(+심박)로, 트레드밀은 km/h 속도로 보여 준다.
@@ -11330,7 +11330,9 @@ function planCardHtml(){
     var qm = qualityMenu(rc);
     if (!raceDayNow && !qTaper && !qm) h += goalPaceHintHtml(rc);
     h += qualityMenuHtml(rc, indoor || rc.type === '트레드밀');        /* 🗓️ 품질훈련이면 4주 순환 세부 메뉴 */
-    if (!raceDayNow) h += dayLapHtml(rc, indoor);          /* 🏁 400m 랩 초 — MAF·이지런·회복주·롱런(트레드밀은 km/h) */
+    /* 🏃 트레드밀 카드가 있으면(실내 전환·트레드밀 선택) 그 안에 속도·표가 있으니 랩 줄은 따로 두지 않는다 */
+    var tmBoxOn = indoor || rc.type === '트레드밀';
+    if (!raceDayNow && !tmBoxOn) h += dayLapHtml(rc, indoor);          /* 🏁 페이스 한 줄 — MAF·이지런·회복주·롱런 */
     if (!raceDayNow) h += fatigueLineHtml(rc);     /* 🔋 피로·추이 상태 + 🐢 감속 처방 — 한 박스 */
     /* 인터벌 — qMenu(질주·회복 페이스)가 있는 날은 옛 파란 박스를 또 그리지 않는다(중복·모순) */
     if (rc.type === '인터벌' && !qTaper && !qm)

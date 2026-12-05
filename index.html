@@ -892,6 +892,7 @@ body.v-home main,body.v-recovery main{padding-bottom:calc(28px + env(safe-area-i
 .qm-h em{font-style:normal;font-size:8.5px;font-weight:800;color:#7e8b9d;white-space:nowrap;flex:0 0 auto}
 .qm-d{font-size:9.5px;color:#b7c3d2;line-height:1.45;margin-top:3px}
 .qm-p{font-size:9px;color:#93a9c6;line-height:1.4;margin-top:2px}
+.qm-l{font-size:10.5px;font-weight:800;color:#9be9c4;line-height:1.4;margin-top:4px;letter-spacing:-.2px;font-variant-numeric:tabular-nums}
 .qmenu.taper{border-color:rgba(120,170,255,.32);background:rgba(90,150,255,.09)}
 .qmenu.taper .qm-h b{color:#c3d6f2}
 
@@ -1008,6 +1009,9 @@ body.v-home main,body.v-recovery main{padding-bottom:calc(28px + env(safe-area-i
 .fatline{margin:2px 0 7px;padding:5px 9px;border-radius:9px;border:1px solid rgba(120,170,255,.26);background:rgba(90,150,255,.1);color:#c3d6f2;font-size:9.5px;font-weight:800;letter-spacing:-.2px;line-height:1.45}
 .fatline.warn{border-color:rgba(233,188,87,.34);background:rgba(233,188,87,.1);color:#e9c979}
 .fatline.bad{border-color:rgba(255,110,110,.4);background:rgba(255,110,110,.12);color:#ffb1b1}
+/* 🏁 400m 랩 초 · 🐢 피곤할 때 감속 처방 */
+.laphint{margin:2px 0 7px;padding:6px 9px;border-radius:9px;border:1px solid rgba(48,189,118,.3);background:rgba(48,189,118,.09);color:#9be9c4;font-size:10px;font-weight:800;letter-spacing:-.2px;line-height:1.45;font-variant-numeric:tabular-nums}
+.fatcue{margin:2px 0 7px;padding:6px 9px;border-radius:9px;border:1px solid rgba(233,188,87,.42);background:rgba(233,188,87,.13);color:#f2d391;font-size:10.5px;font-weight:800;letter-spacing:-.2px;line-height:1.45;font-variant-numeric:tabular-nums}
 .volwarn{margin:7px 0 0;padding:6px 8px;border-radius:9px;border:1px solid rgba(233,188,87,.35);background:rgba(233,188,87,.1);color:#e9c979;font-size:10px;font-weight:700;letter-spacing:-.2px}
 .volwarn.bad{border-color:rgba(255,110,110,.42);background:rgba(255,110,110,.12);color:#ff9d9d}
 .fuel{margin-top:4px}
@@ -4276,14 +4280,17 @@ function qualityMenu(ds, type){
   if (tp){
     var fast = (ty === '인터벌' || ty === '트랙');
     var ib = planBandText(vd, 'interval');
+    var ivRef = vd > 0 ? Math.round(vdotBand(vd, zoneById('interval')).ref) : 0;
     if (fast)
       return { id:'taper-stride', taper:true, icon:'💨', name:'가벼운 스트라이드 100m × 6',
         weekTxt: '대회 ' + tp.label + ' 테이퍼',
         detail: '웜업 1.5km · 100m × 6 (전력 80%) / 100m 걷기 · 쿨다운 1km',
+        lap: (ivRef > 0 ? '100m 약 ' + Math.round(lap400Sec(ivRef) / 4) + '초 (힘 80%)' : ''),
         pace: (ib ? 'I 페이스 보다 느리게 체크 · 참고 ' + ib : '숨이 턱에 찰 정도는 아니게') };
     return { id:'taper-mp', taper:true, icon:'🎯', name:'MP 감각 유지 5km',
       weekTxt: '대회 ' + tp.label + ' 테이퍼',
       detail: '웜업 2km · MP 5km · 쿨다운 2km',
+      lap: (mp > 0 ? '400m당 ' + lap400Sec(mp) + '초 (MP ' + fmtPace(mp) + '/km)' : ''),
       pace: (mp > 0 ? 'M ' + fmtPace(mp) + '/km' : '대회 페이스감으로 천천히') };
   }
   var idx = qualityWeekIdx(ds) % 4;
@@ -4292,7 +4299,7 @@ function qualityMenu(ds, type){
     /* 주 2회 — 주중(월~금)은 질주, 주말(토·일)은 템포·MP 로 나눈다 */
     idx = (dowIdx(ds) >= 5) ? 1 : (idx % 2 === 0 ? 0 : 2);
   }
-  var m = Q_ROT[idx], pace = '', detail = '';
+  var m = Q_ROT[idx], pace = '', detail = '', lap = '';
   if (m.id === '400'){
     pace = (planBandText(vd, 'interval') ? 'I ' + planBandText(vd, 'interval') : 'I 페이스') +
       (planBandText(vd, 'easy') ? ' · 회복 ' + planBandText(vd, 'easy') : '');
@@ -4306,16 +4313,18 @@ function qualityMenu(ds, type){
     detail = '웜업 2km · 1km × 4~5 / 400m 조깅 · 쿨다운 2km';
   } else {
     var maf = mafBandText(), th = planBandText(vd, 'threshold');
-    pace = (maf ? 'MAF ' + maf : 'MAF') + (mp > 0 ? ' → M ' + fmtPace(mp) + '/km' : '') + (th ? ' → T ' + th : '');
+    pace = (maf || 'MAF 심박') + (mp > 0 ? ' → M ' + fmtPace(mp) + '/km' : '') + (th ? ' → T ' + th : '');
     detail = 'MAF 4km → M 3km → T 2km (km당 5~10초씩 올리기)';
   }
-  return { id:m.id, taper:false, icon:m.icon, name:m.name, weekTxt:m.weekTxt, detail:detail, pace:pace };
+  lap = qualityLapText(m.id, vd, mp);
+  return { id:m.id, taper:false, icon:m.icon, name:m.name, weekTxt:m.weekTxt, detail:detail, pace:pace, lap:lap };
 }
 function qualityMenuHtml(rc){
   var m = qualityMenu(rc && rc.date ? rc.date : todayStr(), rc && rc.type);
   if (!m) return '';
   return '<div class="qmenu' + (m.taper ? ' taper' : '') + '" id="qMenu">' +
     '<div class="qm-h"><span class="qm-i">' + m.icon + '</span><b>' + esc(m.name) + '</b><em>' + esc(m.weekTxt) + '</em></div>' +
+    (m.lap ? '<div class="qm-l" id="qmLap">🏁 ' + esc(m.lap) + '</div>' : '') +
     (m.detail ? '<div class="qm-d">' + esc(m.detail) + '</div>' : '') +
     (m.pace ? '<div class="qm-p">🏃 ' + esc(m.pace) + '</div>' : '') + '</div>';
 }
@@ -4749,6 +4758,61 @@ function planBandText(vd, id){
   if (!z || !(vd > 0)) return '';
   var b = vdotBand(vd, z);
   return b.fast > 0 ? fmtPace(b.fast) + '~' + fmtPace(b.slow) + '/km' : '';
+}
+/* ── 🏁 트랙 400m 랩 초 · 회복 조깅 초 ──
+   트랙에서 시계만 보고 뛸 수 있게 km 페이스를 400m(한 바퀴) 초로 바꾼다.
+   400m 초 = km 페이스(초) × 0.4. 회복 조깅은 이지 밴드 중간 페이스로 m 미터를 가는
+   시간을 5초 단위로 반올림한 '약 N초' — 사용자: "400×10 몇초, 200 리커버리 몇초". */
+function lap400Sec(kmSec){ var s = num(kmSec); return s > 0 ? Math.round(s * 0.4) : 0; }
+function lapBandText(kmFast, kmSlow){
+  var a = lap400Sec(kmFast), b = lap400Sec(kmSlow);
+  if (!(a > 0)) return '';
+  if (b > 0 && b !== a){
+    if (a > b){ var t = a; a = b; b = t; }
+    return a + '~' + b + '초';
+  }
+  return a + '초';
+}
+/* 이지 페이스로 m 미터 조깅 — '약 65초'(5초 단위) */
+function jogSecOf(vd, m){
+  var z = zoneById('easy');
+  if (!(vd > 0) || !z) return 0;
+  var b = vdotBand(vd, z), mid = (b.fast + b.slow) / 2;
+  if (!(mid > 0)) return 0;
+  return Math.max(5, Math.round(mid * num(m) / 1000 / 5) * 5);
+}
+function recLapBandText(vd){
+  if (!(vd > 0)) return '';
+  var b = vdotBand(vd, zoneById('recovery'));
+  return lapBandText(b.fast, b.slow);
+}
+/* 품질 메뉴별 트랙 랩 한 줄 — 400m 인터벌 · 1km 인터벌 · 템포 · 빌드업 */
+function qualityLapText(id, vd, mp){
+  if (!(vd > 0)) return '';
+  if (id === '400'){
+    var ib = vdotBand(vd, zoneById('interval'));
+    var w = lapBandText(ib.fast, ib.slow), r = jogSecOf(vd, 200);
+    if (!w) return '';
+    return '400m당 ' + w + (r > 0 ? ' (200m 조깅 약 ' + r + '초 회복)' : '');
+  }
+  if (id === '1k'){
+    var ob = vdotBand(vd, zoneById('interval')), one = Math.round(ob.ref), r4 = jogSecOf(vd, 400);
+    if (!(one > 0)) return '';
+    return '1km당 ' + fmtPace(one) + ' (400m당 ' + lap400Sec(one) + '초' +
+      (r4 > 0 ? ' · 400m 조깅 약 ' + r4 + '초 회복' : '') + ')';
+  }
+  if (id === 'tempo'){
+    var tb = vdotBand(vd, zoneById('threshold')), tl = lapBandText(tb.fast, tb.slow);
+    if (!tl) return '';
+    return '400m당 ' + tl + ' (km당 ' + fmtPace(tb.fast) + '~' + fmtPace(tb.slow) + ')';
+  }
+  /* 빌드업 — MAF → M → T 를 한 바퀴 초로 */
+  var mSec = mp > 0 ? mp : Math.round(vdotBand(vd, zoneById('marathon')).ref);
+  var tSec = Math.round(vdotBand(vd, zoneById('threshold')).ref);
+  var s = 'MAF';
+  if (mSec > 0) s += ' → M(400m당 ' + lap400Sec(mSec) + '초)';
+  if (tSec > 0) s += ' → T(400m당 ' + lap400Sec(tSec) + '초)';
+  return s;
 }
 /* 훈련 종류별 페이스 · 심박 가이드 */
 /* ── 인터벌 = 질주 + 회복 조깅 한 쌍 (회복 페이스를 항상 같이 보여 준다) ──
@@ -10983,6 +11047,64 @@ function fatigueLineHtml(rc){
   else if (rc.adjusted && !rc.taper) txt += ' · ' + fmtKm(rc.plannedKm) + '→' + fmtKm(rc.km) + 'km';
   return '<div class="fatline' + cls + '" id="fatLine">' + esc(txt) + '</div>';
 }
+/* 🏁 품질훈련이 아닐 날의 400m 랩 — MAF·이지런·회복주·롱런도 한 바퀴 초로 보여 준다 */
+function dayLapHtml(rc){
+  if (!rc || rc.rest) return '';
+  var ty = rc.type;
+  if (isQualityType(ty)) return '';                 /* 품질훈련은 qMenu 가 400m 랩을 보여 준다 */
+  if (rc.taper && rc.taper.raceDay) return '';
+  var vd = (ty === '롱런') ? (qualityVdotNum() || vdotNum()) : vdotNum();
+  if (!(vd > 0)) return '';
+  var label = (ty === 'MAF') ? 'MAF' : ty, tail = (ty === 'MAF') ? ' (심박 우선)' : '', text = '';
+  /* 롱런은 방식(변속·빌드업)에 맞게 M·T 랩을 보여 준다 */
+  if (ty === '롱런'){
+    var st = longStyle(), mp0 = goalPaceSec();
+    if (st === '변속' && mp0 > 0){
+      text = '롱런 M 400m당 ' + lap400Sec(mp0) + '초 · km당 ' + fmtPace(mp0) + ' (마지막 5km)';
+    } else if (st === '빌드업'){
+      text = '롱런 ' + qualityLapText('build', vd, mp0);
+    }
+  }
+  if (!text){
+    var zid = ty === '회복주' ? 'recovery' : (ty === '롱런' ? 'long' : 'easy');
+    var b = vdotBand(vd, zoneById(zid)), lap = lapBandText(b.fast, b.slow);
+    if (!lap) return '';
+    text = label + ' 400m당 ' + lap + ' · km당 ' + fmtPace(b.fast) + '~' + fmtPace(b.slow) + tail;
+  }
+  return '<div class="laphint" id="dayLap">🏁 ' + esc(text) + '</div>';
+}
+/* 🐢 피곤할 때의 감속 처방 — 피로·가드로 오늘을 낮춘 날은 홈 카드에서 바로 코칭한다.
+   레벨 1(80%) 은 "한 단계 천천히", 레벨 2(60%) 는 회복 페이스를 숫자로, 레벨 3 은 휴식을 말한다. */
+function fatigueCueHtml(rc){
+  if (!rc || rc.rest) return '';
+  var f = rc.fatigue || {};
+  var lowered = !!(rc.guard && rc.type !== rc.planType);
+  if (!(f.level >= 1 || lowered || rc.legGuard)) return '';
+  var vd = vdotNum(), ty = rc.type, cue = '';
+  var rb = vd > 0 ? vdotBand(vd, zoneById('recovery')) : null;
+  var recTxt = (rb && rb.fast > 0) ? '400m당 ' + lapBandText(rb.fast, rb.slow) + ' (km당 ' + fmtPace(rb.fast) + '~' + fmtPace(rb.slow) + ')' : '';
+  var eb = vd > 0 ? vdotBand(vd, zoneById('easy')) : null;
+  var ezTxt = (eb && eb.fast > 0) ? lapBandText(eb.fast, eb.slow) : '';
+  if (f.level >= 3){
+    cue = '🛌 오늘은 뛰지 말고 걷기·스트레칭으로 회복하세요. 잠이 훈련보다 먼저예요';
+  } else if (f.level >= 2){
+    cue = '🐢 피곤하니 오늘은 회복 페이스로 — ' + (recTxt || '아주 천천히') + ', 숨이 차면 걸으세요';
+  } else if (lowered || rc.legGuard){
+    /* 어제 고강도·하체 웨이트로 종류를 낮춘 날 — 이유를 짚고 가볍게 풀게 한다 */
+    cue = '🛡️ 어제 무리했으니 오늘은 ' + (ezTxt ? '400m당 ' + ezTxt : '이지 페이스') + '로 가볍게 풀고 끝내요';
+  } else if (f.level >= 1){
+    if (ty === 'MAF' && mafTop() > 0)
+      cue = '🐢 피곤할 땐 MAF 상한 ' + mafTop() + 'bpm보다 5~10bpm 더 낮춰 천천히 뛰세요';
+    else if (ty === '회복주' || ty === '이지런')
+      cue = '🐢 피곤하니 오늘은 ' + (ezTxt ? '400m당 ' + ezTxt + '보다 더 느리게' : '아주 천천히') +
+        ' — 대화가 되는 속도면 충분해요';
+    else
+      cue = '🐢 피곤하니 목표보다 10~15초/km 느리게 — 400m당 4~6초 더 붙여 뛰세요';
+  } else {
+    cue = '🛡️ 어제 무리했으니 오늘은 가볍게 풀고 끝내요';
+  }
+  return '<div class="fatcue" id="fatCue">' + esc(cue) + '</div>';
+}
 /* 🎯 목표 기록(📋) 기준 품질세션·롱런 페이스 한 줄 — 이지런·회복런·MAF 는 여기 오지 않는다 */
 function goalPaceHintHtml(rc){
   var ty = rc && rc.type;
@@ -11050,7 +11172,9 @@ function planCardHtml(){
     var qm = qualityMenu(rc);
     if (!raceDayNow && !qTaper && !qm) h += goalPaceHintHtml(rc);
     h += qualityMenuHtml(rc);        /* 🗓️ 품질훈련이면 4주 순환 세부 메뉴 */
+    if (!raceDayNow) h += dayLapHtml(rc);          /* 🏁 400m 랩 초 — MAF·이지런·회복주·롱런 */
     if (!raceDayNow) h += fatigueLineHtml(rc);
+    if (!raceDayNow) h += fatigueCueHtml(rc);      /* 🐢 피곤하면 더 느리게 — 감속 처방 */
     /* 인터벌 — 질주와 회복 조깅 페이스를 항상 함께 (테이퍼 메뉴가 있으면 그쪽이 우선) */
     if (rc.type === '인터벌' && !qTaper)
       h += '<div class="ivhint" id="ivHint">🏃 ' + esc(intervalPairText()) + '</div>';

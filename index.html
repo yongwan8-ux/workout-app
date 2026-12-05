@@ -11047,7 +11047,8 @@ function planCardHtml(){
     if (why) h += '<div class="whyline' + (rc.guard ? ' guard' : '') + '" id="planWhy">' + esc(why) + '</div>';
     /* 🔋 피로·훈련 추이 한 줄 — 카드와 🧘 참고가 같은 값을 쓴다 */
     var qTaper = !!(rc.taper && !rc.taper.raceDay && (isQualityType(rc.type) || rc.type === '트랙'));
-    if (!raceDayNow && !qTaper) h += goalPaceHintHtml(rc);
+    var qm = qualityMenu(rc);
+    if (!raceDayNow && !qTaper && !qm) h += goalPaceHintHtml(rc);
     h += qualityMenuHtml(rc);        /* 🗓️ 품질훈련이면 4주 순환 세부 메뉴 */
     if (!raceDayNow) h += fatigueLineHtml(rc);
     /* 인터벌 — 질주와 회복 조깅 페이스를 항상 함께 (테이퍼 메뉴가 있으면 그쪽이 우선) */

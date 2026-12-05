@@ -34,7 +34,7 @@ if (q.get('fat')) st.recovery = {} , st.recovery[T] = { sleep: 5.4, fatigue: 3, 
 if (q.get('leg')) { st.history = {}; st.history[add(T,-1)] = { workouts: [{ day: 3, done: 12, total: 12, skip: 0, ex: [] }], min: 55 }; }
 localStorage.setItem('workout3split.v1', JSON.stringify(st));
 var f = document.createElement('iframe');
-f.src = '../index.html';
+f.src = '../index.html?v=' + Date.now();
 f.id = 'app390';
 document.currentScript.parentNode.appendChild(f);
 </script>

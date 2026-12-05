@@ -25,11 +25,13 @@
   try { st = JSON.parse(localStorage.getItem(key) || '{}') || {}; } catch(e){ st = {}; }
   st.wxOut = null;
   if (ty){
-    var dow = new Date().getDay();
+    var d = new Date();
+    var ymd = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+    var dow = d.getDay();
     var wp = ['MAF','MAF','MAF','MAF','MAF','MAF','MAF'];
     wp[dow] = ty;
     st.weekPlan = wp;
-    st.planPick = null;
+    st.planPick = { date: ymd, type: ty };   /* 직접 고른 날 — 피로 보정에 종류가 바뀌지 않게 */
   }
   localStorage.setItem(key, JSON.stringify(st));
 

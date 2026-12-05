@@ -4879,10 +4879,10 @@ function rampStatusText(){
   var cap = rampCapOf(g.rampCap), cur = num(g.km) > 0 ? num(g.km) : 40;
   var now = weekStartOf(todayStr());
   if (!g.autoRamp) return '';
-  if (rampNoteWeek() === now && g.rampNote) return String(g.rampNote);
-  if (deloadActive()) return '🔄 3:1 회복 주간 · 25% 감량 (이번 주 ' + fmtW(cur) + 'km)';
   var tp = taperInfo(todayStr());
   if (tp) return '🎯 대회 테이퍼 ' + tp.label + ' · 주간 목표 유지 (' + fmtW(cur) + 'km)';
+  if (rampNoteWeek() === now && g.rampNote) return String(g.rampNote);
+  if (deloadActive()) return '🔄 3:1 회복 주간 · 25% 감량 (이번 주 ' + fmtW(cur) + 'km)';
   if (rampBuildOf() >= DELOAD_EVERY - 1) return '📈 10% 자동 증량 ON · 다음 주는 3:1 회복 주간 (25% 감량)';
   var nxt = rampNextOf(cur, cap);
   if (nxt <= cur)
@@ -10977,7 +10977,7 @@ function fatigueLineHtml(rc){
   else head = '🛌 강한 피로 · 휴식 권장';
   var txt = head + (det.length ? ' · ' + det.join(' · ') : '');
   if (rc.type !== rc.planType) txt += ' · ' + rc.planType + '→' + rc.type;
-  else if (rc.adjusted) txt += ' · ' + fmtKm(rc.plannedKm) + '→' + fmtKm(rc.km) + 'km';
+  else if (rc.adjusted && !rc.taper) txt += ' · ' + fmtKm(rc.plannedKm) + '→' + fmtKm(rc.km) + 'km';
   return '<div class="fatline' + cls + '" id="fatLine">' + esc(txt) + '</div>';
 }
 /* 🎯 목표 기록(📋) 기준 품질세션·롱런 페이스 한 줄 — 이지런·회복런·MAF 는 여기 오지 않는다 */

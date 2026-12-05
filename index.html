@@ -4237,10 +4237,10 @@ function taperBandHtml(){
     sub = esc(tp.name) + ' D-DAY · 그동안 80→60→40%로 줄여 왔어요. 오늘은 대회에 집중!';
   } else {
     title = '🎯 대회 테이퍼 ' + tp.label + ' · 볼륨 ' + tp.pctTxt;
-    sub = esc(tp.name) + ' ' + tp.phase + ' · ' +
-      (tp.days >= 15 ? '천천히 볼륨을 줄이는 구간이에요' :
-       (tp.days >= 8 ? '훈련량을 줄이고 휴식을 늘려요' : '짧게 가볍게 — 다리는 아껴 두세요')) +
-      (tp.legStop ? ' · 하체 고중량 웨이트는 쉬어요' : '');
+    sub = esc(tp.name) + ' · ' +
+      (tp.days >= 15 ? '볼륨을 천천히 줄여요' :
+       (tp.days >= 8 ? '훈련량을 줄이고 휴식을 늘려요' : '짧게 가볍게, 다리는 아껴 둬요')) +
+      (tp.legStop ? ' · 하체는 가볍게' : '');
   }
   return '<div class="taperband' + (tp.raceDay ? ' race' : '') + '" id="taperBand">' +
     '<span class="tb-i">🎯</span><div class="tb-t"><b>' + esc(title) + '</b><em>' + sub + '</em></div></div>';
@@ -10971,7 +10971,10 @@ function fatigueLineHtml(rc){
     return '<div class="fatline' + cls + '" id="fatLine">' +
       esc('😴 오늘은 휴식일' + (det.length ? ' · ' + det.join(' · ') : '') + ' · 이 신호는 다음 훈련일에 반영돼요') + '</div>';
   var head, ic = (f.acwr >= 1.4 && f.level > 0) ? '⚡' : f.icon;
-  if (f.level <= 0) head = lowered ? '🛡️ 어제 부하 반영 · 강도를 낮췄어요' : (f.adapted ? '✅ 체력 적응 양호 · 계획대로 100%' : '🔋 피로·추이 양호 · 계획대로 100%');
+  if (f.level <= 0) head = lowered ? '🛡️ 어제 부하 반영 · 강도를 낮췄어요'
+    : (f.adapted ? '✅ 체력 적응 양호 · 계획대로 100%'
+    : (rc.taper && !rc.taper.raceDay ? '🔋 피로 양호 · 테이퍼 볼륨 ' + rc.taper.pctTxt
+    : '🔋 피로·추이 양호 · 계획대로 100%'));
   else if (f.level === 1) head = ic + ' 피로·추이 반영 (80%)';
   else if (f.level === 2) head = ic + ' 피로 누적 (60%) · 회복 추천';
   else head = '🛌 강한 피로 · 휴식 권장';

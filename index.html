@@ -2903,9 +2903,9 @@ function viewDay(pre){
          '<button class="set' + (st[s] ? ' on' : '') + '" data-act="set" data-ex="' + i + '" data-si="' + s + '">' +
            '<span class="n">' + (s+1) + '세트</span><span class="v">' + esc(x.reps) + '</span></button>' +
          '<div class="setnums">' +
-           '<label class="sn' + (inhW ? ' inh' : '') + '"><input type="number" inputmode="decimal" step="2.5" min="0" placeholder="' + esc(wHint || 'kg') + '" onfocus="this.select()" onclick="this.select()" enterkeyhint="done" ' + wA +
+           '<label class="sn' + (inhW ? ' inh' : '') + '"><input type="number" inputmode="decimal" step="2.5" min="0" placeholder="' + esc(wHint) + '" onfocus="this.select()" onclick="this.select()" enterkeyhint="done" ' + wA +
              ' aria-label="' + (s+1) + '세트 무게" value="' + esc(wVal) + '"><em>kg</em></label>' +
-           '<label class="sn' + (inhR ? ' inh' : '') + '"><input type="number" inputmode="numeric" step="1" min="0" placeholder="' + esc(rHint || '회') + '" onfocus="this.select()" onclick="this.select()" enterkeyhint="done" ' + rA +
+           '<label class="sn' + (inhR ? ' inh' : '') + '"><input type="number" inputmode="numeric" step="1" min="0" placeholder="' + esc(rHint) + '" onfocus="this.select()" onclick="this.select()" enterkeyhint="done" ' + rA +
              ' aria-label="' + (s+1) + '세트 반복 횟수" value="' + esc(rVal) + '"><em>회</em></label>' +
          '</div></div>';
     }

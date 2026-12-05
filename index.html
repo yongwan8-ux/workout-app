@@ -621,6 +621,7 @@ body.v-home main,body.v-recovery main{padding-bottom:calc(28px + env(safe-area-i
 .wxsp{flex:1 1 auto;min-width:3px}
 .wxbtn{flex:0 0 auto;height:21px;padding:0 7px;border-radius:7px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.04);color:#8a97a9;font-size:9.5px;font-weight:800;font-family:inherit;letter-spacing:-.2px;white-space:nowrap}
 .wxbtn.wxrf{width:23px;padding:0;color:#a7b4c5;font-size:11px}
+.wxbtn.wxloc{max-width:88px;overflow:hidden;text-overflow:ellipsis}
 .wxa{flex:0 0 auto;font-size:9.5px;font-weight:700;color:#8b98ab;white-space:nowrap}
 .wxa b{color:#d4dbe6;font-weight:800}
 .wxbar .g{flex:0 0 auto;margin-left:-2px;padding:1px 5px;border-radius:6px;font-style:normal;font-size:8.5px;font-weight:800;white-space:nowrap}
@@ -3893,11 +3894,8 @@ function handleAct(el){
     if (swb && swb.parentNode) swb.parentNode.removeChild(swb);
     return;
   }
-  if (act === 'wx-region'){
-    wxSetRegion(wxRegionId() === 'paju' ? 'ilsan' : 'paju');
-    wxFailed = false;
-    refreshWxViews();
-    wxSync(true);
+  if (act === 'wx-locate' || act === 'wx-region'){   /* 📍 현재 위치로 다시 찾기 (예전 화면의 wx-region 호환) */
+    wxLocate();
     return;
   }
   if (act === 'wx-refresh'){
@@ -8661,7 +8659,7 @@ function dlSaveLog(d, l){
 function dlFillWeather(tries){
   tries = Math.round(num(tries));
   var c = wxRead();
-  if (!(c && wxHasData(c, wxRegionId()))){
+  if (!(c && wxHasData(c))){
     if (!tries){
       wxSync(true);
       flashMsg = '날씨를 불러오는 중이에요 — 잠시 뒤 자동으로 채워집니다.';
@@ -10876,37 +10874,123 @@ function soberBarHtml(){
   }
   return h + '</div>';
 }
-/* ═══════════ ☀️ 홈 상단 날씨 · 미세먼지 ═══════════
-   서버(api/wx)가 있으면 서버가 Open-Meteo를 불러 오고(10분 캐시),
-   서버가 없거나 실패하면 페이지가 직접 Open-Meteo를 부른다.
+/* ═══════════ ☀️ 홈 상단 날씨 · 미세먼지 — 지금 계신 곳 기준 ═══════════
+   위치는 navigator.geolocation 으로 찾아 localStorage 에 남겨 두고(5분 지나면 다시),
+   좌표 → 동네 이름은 아래 표(위경도 사각형)로 바로 붙인다 — 역지오코딩·인터넷 없이
+   즉시·오프라인으로 동작한다. 서버(api/wx)가 있으면 서버가 Open-Meteo를 불러 오고
+   (10분 캐시), 서버가 없거나 실패하면 페이지가 직접 Open-Meteo를 부른다.
    둘 다 안 되면 localStorage의 마지막 값을 그대로 보여 준다 — 예외를 밖으로 던지지 않는다. */
 var WX_KEY = 'workout3split.wx.v1';
-var WX_REGION_KEY = 'workout3split.wx.region.v1';
+var WX_LOC_KEY = 'workout3split.wx.loc.v1';       /* 마지막으로 찾은 현재 위치 {lat, lon, label, at} */
+var WX_REGION_KEY = 'workout3split.wx.region.v1'; /* 예전의 수동 지역 — GPS 를 못 찾을 때만 쓴다 */
 var WX_TTL = 10 * 60 * 1000;
-var WX_REGIONS = {
+var WX_GPS_TIMEOUT = 5000;                        /* 위치는 5초까지만 기다린다 */
+var WX_GPS_MAX_AGE = 10 * 60 * 1000;              /* 10분 안에 받아 둔 좌표는 그대로 쓴다 */
+var WX_LOC_FRESH = 5 * 60 * 1000;                 /* 이보다 오래된 위치는 앱을 열 때 다시 찾아본다 */
+var WX_FALLBACK = {
   paju:  { name: '파주', lat: 37.725, lon: 126.734 },
   ilsan: { name: '일산', lat: 37.658, lon: 126.770 }
 };
-var wxBusy = false, wxFailed = false;
-function wxRead(){
+/* 동네 이름표 — [이름, 중심 위도, 중심 경도, 위도 반경, 경도 반경].
+   사각형 안이면 그 동네(중심에 더 가까운 쪽), 표 밖(대한민국 밖)이면 '현재위치'. */
+var WX_AREAS = [
+  ['파주', 37.81, 126.77, .125, .20], ['일산', 37.68, 126.755, .045, .055],
+  ['일산', 37.665, 126.80, .04, .07], ['고양', 37.625, 126.885, .04, .08],
+  ['김포', 37.63, 126.60, .075, .13], ['인천', 37.45, 126.68, .13, .22],
+  ['부천', 37.505, 126.78, .035, .05],
+  ['광명', 37.475, 126.865, .025, .035], ['안양', 37.395, 126.925, .04, .05],
+  ['과천', 37.43, 127.01, .02, .025], ['군포', 37.36, 126.935, .025, .035],
+  ['의왕', 37.345, 126.97, .03, .04], ['안산', 37.32, 126.83, .07, .09],
+  ['시흥', 37.38, 126.80, .06, .08], ['서울', 37.565, 126.985, .125, .20],
+  ['하남', 37.53, 127.20, .04, .04], ['남양주', 37.63, 127.22, .10, .11],
+  ['구리', 37.59, 127.13, .025, .03], ['성남', 37.42, 127.13, .045, .06],
+  ['수원', 37.27, 127.02, .07, .08], ['용인', 37.24, 127.20, .11, .13],
+  ['화성', 37.19, 126.83, .13, .16], ['오산', 37.15, 127.07, .03, .035],
+  ['평택', 37.00, 127.10, .10, .11], ['의정부', 37.74, 127.03, .05, .05],
+  ['양주', 37.80, 127.05, .09, .08], ['동두천', 37.90, 127.06, .04, .04],
+  ['포천', 37.89, 127.20, .11, .10], ['연천', 38.10, 127.07, .12, .10],
+  ['가평', 37.83, 127.51, .13, .13], ['양평', 37.49, 127.49, .15, .14],
+  ['여주', 37.30, 127.63, .11, .11], ['이천', 37.27, 127.44, .09, .09],
+  ['경기광주', 37.43, 127.25, .09, .11], ['안성', 37.00, 127.28, .08, .08],
+  ['춘천', 37.88, 127.73, .06, .07], ['원주', 37.34, 127.92, .10, .09],
+  ['홍천', 37.70, 127.89, .16, .14], ['강릉', 37.75, 128.90, .07, .07],
+  ['속초', 38.20, 128.59, .05, .05], ['동해', 37.52, 129.11, .05, .05],
+  ['태백', 37.16, 128.98, .06, .06], ['삼척', 37.45, 129.17, .12, .10],
+  ['천안', 36.82, 127.15, .06, .08], ['아산', 36.79, 127.00, .07, .08],
+  ['청주', 36.64, 127.49, .07, .08], ['충주', 36.99, 127.93, .10, .09],
+  ['제천', 37.13, 128.19, .07, .06], ['세종', 36.50, 127.27, .055, .06],
+  ['대전', 36.35, 127.39, .075, .085], ['서산', 36.78, 126.45, .09, .10],
+  ['전주', 35.82, 127.13, .05, .06], ['군산', 35.97, 126.71, .06, .07],
+  ['익산', 36.00, 126.96, .07, .08], ['목포', 34.81, 126.39, .06, .06],
+  ['여수', 34.76, 127.66, .06, .07], ['순천', 34.95, 127.49, .08, .07],
+  ['광주', 35.16, 126.85, .07, .07], ['대구', 35.87, 128.60, .075, .085],
+  ['구미', 36.12, 128.34, .06, .06], ['포항', 36.02, 129.36, .06, .07],
+  ['경주', 35.85, 129.22, .09, .09], ['안동', 36.57, 128.73, .10, .09],
+  ['창원', 35.23, 128.68, .07, .07], ['김해', 35.23, 128.89, .05, .05],
+  ['양산', 35.34, 129.04, .06, .06], ['부산', 35.18, 129.08, .09, .10],
+  ['울산', 35.54, 129.31, .06, .07], ['진주', 35.18, 128.11, .06, .06],
+  ['통영', 34.85, 128.43, .05, .05], ['제주', 33.49, 126.53, .07, .10],
+  ['서귀포', 33.25, 126.56, .05, .07]
+];
+var wxBusy = false, wxFailed = false, wxLocating = false, wxGpsBusy = false;
+/* 좌표 두 자리 — 서버 캐시 키와 같은 모양(37.72,126.73)으로 맞춘다 */
+function wxLat(v){ return (Math.round(num(v) * 100) / 100).toFixed(2); }
+/* (위도, 경도) → 동네 이름. 표 밖이면 '현재위치' (값이 이상하면 빈 값) */
+function wxPlace(lat, lon){
+  var la = num(lat), lo = num(lon), i, a, s, best = '', bs = 9;
+  if (lat == null || lat === '' || lon == null || lon === '' || (la === 0 && lo === 0)) return '';
+  if (la < 30 || la > 45 || lo < 124 || lo > 132) return '현재위치';   /* 대한민국 밖 */
+  for (i = 0; i < WX_AREAS.length; i++){
+    a = WX_AREAS[i];
+    s = Math.max(Math.abs(la - a[1]) / a[3], Math.abs(lo - a[2]) / a[4]);
+    if (s <= 1 && s < bs){ bs = s; best = a[0]; }
+  }
+  return best || '현재위치';
+}
+/* 마지막으로 찾은 현재 위치 (없거나 값이 이상하면 null) */
+function wxLoc(){
   try {
-    var v = JSON.parse(localStorage.getItem(WX_KEY) || 'null');
-    return (v && typeof v === 'object' && WX_REGIONS[v.region]) ? v : null;
+    var v = JSON.parse(localStorage.getItem(WX_LOC_KEY) || 'null');
+    if (!v || typeof v !== 'object') return null;
+    var la = num(v.lat), lo = num(v.lon);
+    if (!(la || lo) || la < -90 || la > 90 || lo < -180 || lo > 180) return null;
+    return { lat: la, lon: lo, at: num(v.at),
+             label: String(v.label || '') || wxPlace(la, lo) || '현재위치' };
   } catch(e){ return null; }
 }
-function wxWrite(v){ try { localStorage.setItem(WX_KEY, JSON.stringify(v)); } catch(e){} }
+function wxSetLoc(lat, lon, label){
+  var l = { lat: num(lat), lon: num(lon), label: String(label || '') || wxPlace(lat, lon), at: Date.now() };
+  try { localStorage.setItem(WX_LOC_KEY, JSON.stringify(l)); } catch(e){}
+  return l;
+}
+/* 예전의 수동 지역 — GPS 를 못 찾았을 때만 쓴다(기본 파주) */
 function wxRegionId(){
   try {
     var r = localStorage.getItem(WX_REGION_KEY);
-    if (r && WX_REGIONS[r]) return r;
+    if (r && WX_FALLBACK[r]) return r;
   } catch(e){}
-  var c = wxRead();
-  return c ? c.region : 'paju';
+  return 'paju';
 }
-function wxSetRegion(id){
-  if (!WX_REGIONS[id]) return;
-  try { localStorage.setItem(WX_REGION_KEY, id); } catch(e){}
+/* 지금 보여 줄 곳 — 현재 위치가 있으면 그곳, 없으면 마지막 지역 */
+function wxHere(){
+  var l = wxLoc();
+  if (l) return l;
+  var p = WX_FALLBACK[wxRegionId()] || WX_FALLBACK.paju;
+  return { lat: p.lat, lon: p.lon, label: p.name, at: 0, fallback: true };
 }
+/* 날씨 값을 담아 둘 때의 열쇠 — 위치를 알면 좌표, 모르면 지역 이름 */
+function wxKey(){
+  var l = wxLoc();
+  if (!l) return wxRegionId();
+  return wxLat(l.lat) + ',' + wxLat(l.lon);
+}
+function wxRead(){
+  try {
+    var v = JSON.parse(localStorage.getItem(WX_KEY) || 'null');
+    return (v && typeof v === 'object') ? v : null;
+  } catch(e){ return null; }
+}
+function wxWrite(v){ try { localStorage.setItem(WX_KEY, JSON.stringify(v)); } catch(e){} }
 /* 한국 환경부(에어코리아) 기준 */
 function wxGrade(kind, v){
   var n = num(v);
@@ -10938,8 +11022,21 @@ function wxTime(at){
   if (isNaN(d.getTime())) return '';
   return pad(d.getHours()) + ':' + pad(d.getMinutes());
 }
-function wxHasData(c, reg){
-  return !!c && c.region === reg && c.temp != null && c.temp !== '' && isFinite(num(c.temp));
+/* 지금 위치의 날씨인지 — 위치를 알면 좌표가 같은 값만, 모르면 예전 지역 캐시도 본다 */
+function wxHasData(c, key){
+  if (!c || c.temp == null || c.temp === '' || !isFinite(num(c.temp))) return false;
+  var k = key || wxKey();
+  if (c.key) return c.key === k;
+  if (wxLoc()) return false;
+  return (c.region || 'paju') === wxRegionId();
+}
+/* 화면에 보여 줄 값 — 지금 위치 것이 아니어도 6시간 안에 받은 값이면 '저장값'으로 보여 준다 */
+function wxView(){
+  var c = wxRead();
+  if (wxHasData(c)) return { c: c, stale: false };
+  if (c && c.temp != null && c.temp !== '' && isFinite(num(c.temp)) && num(c.at) > 0 &&
+      (Date.now() - num(c.at)) < 6 * 3600 * 1000) return { c: c, stale: true };
+  return { c: null, stale: false };
 }
 /* 체감온도·일출·일몰이 없는 예전 캐시는 한 번 다시 받아 온다 */
 function wxHasExtras(c){
@@ -10969,13 +11066,14 @@ function wxWet(){
 /* 사용자가 오늘 '야외로 보기'를 골랐는지 */
 function wxIndoorOut(){ return state.wxOut === todayStr(); }
 function wxBarHtml(){
-  var regId = wxRegionId(), reg = WX_REGIONS[regId], c = wxRead();
+  var here = wxHere(), v = wxView(), c = v.c;
   var side = '<span class="wxsp"></span>' +
-    '<button class="wxbtn" data-act="wx-region" aria-label="날씨 지역 바꾸기">📍 ' + reg.name + '</button>' +
+    '<button class="wxbtn wxloc" data-act="wx-locate" aria-label="현재 위치로 날씨 다시 찾기">' +
+      (wxLocating ? '📍 찾는 중' : '📍 ' + esc(here.label)) + '</button>' +
     '<button class="wxbtn wxrf" data-act="wx-refresh" aria-label="날씨 새로고침">↻</button>';
-  if (!wxHasData(c, regId)){
+  if (!c){
     var msg = wxFailed ? '☁️ 날씨를 못 불러왔어요' : '☁️ 날씨 불러오는 중…';
-    return '<div class="wxbar" id="wxBar" data-region="' + regId + '"><div class="wxr1">' +
+    return '<div class="wxbar" id="wxBar" data-region="' + esc(wxKey()) + '"><div class="wxr1">' +
       '<span class="wxw">' + msg + '</span>' + side + '</div></div>';
   }
   var g10 = wxGrade('pm10', c.pm10), g25 = wxGrade('pm25', c.pm25), air = '';
@@ -10994,12 +11092,12 @@ function wxBarHtml(){
   if (wet)
     wetChip = '<span class="wxwet ' + (wet.kind === '눈' ? 'snow' : 'rain') + '">' +
       (wet.kind === '눈' ? '🌨️ 눈' : '☔ 비') + (wet.now ? '' : ' 예보') + '</span>';
-  return '<div class="wxbar" id="wxBar" data-region="' + regId + '">' +
+  return '<div class="wxbar" id="wxBar" data-region="' + esc(wxKey()) + '">' +
     '<div class="wxr1">' +
       '<span class="wxw">' + wxSky(c.code) + ' ' + wxNum1(c.temp) + '°C</span>' +
       feels +
       '<span class="wxw">💨 ' + wxNum1(c.wind) + 'm/s</span>' +
-      (c.stale ? '<span class="wxa">저장값</span>' : '') + side +
+      ((v.stale || c.stale) ? '<span class="wxa">저장값</span>' : '') + side +
     '</div>' +
     '<div class="wxr2">' + sun + wetChip + '<span class="wxsp"></span>' +
       (c.at ? '<em class="wxt">' + wxTime(c.at) + ' 기준</em>' : '') + '</div>' +
@@ -11012,7 +11110,7 @@ function renderWx(){
   var box = document.createElement('div');
   box.innerHTML = wxBarHtml();
   if (box.firstChild) el.innerHTML = box.firstChild.innerHTML;
-  el.setAttribute('data-region', wxRegionId());
+  el.setAttribute('data-region', wxKey());
 }
 /* 날씨가 새로 들어오면 날씨 바와 오늘 추천 카드(비·눈 실내 전환)를 같이 다시 그린다 */
 function refreshWxViews(){
@@ -11041,18 +11139,20 @@ function wxHm(v){
   if (m) return m[1];
   return /^\d{2}:\d{2}$/.test(s) ? s : '';
 }
-function wxFromDirect(id){
-  var p = WX_REGIONS[id];
-  var wUrl = 'https://api.open-meteo.com/v1/forecast?latitude=' + p.lat + '&longitude=' + p.lon +
+/* 서버 없이 Open-Meteo 를 직접 부른다 — 좌표는 지금 위치 */
+function wxFromDirect(l, key){
+  var here = l || WX_FALLBACK[wxRegionId()] || WX_FALLBACK.paju;
+  var lat = wxLat(here.lat), lon = wxLat(here.lon);
+  var wUrl = 'https://api.open-meteo.com/v1/forecast?latitude=' + lat + '&longitude=' + lon +
     '&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,wind_direction_10m' +
     '&daily=weather_code,sunrise,sunset' +
     '&wind_speed_unit=ms&timezone=Asia%2FSeoul&forecast_days=1';
-  var aUrl = 'https://air-quality-api.open-meteo.com/v1/air-quality?latitude=' + p.lat + '&longitude=' + p.lon +
+  var aUrl = 'https://air-quality-api.open-meteo.com/v1/air-quality?latitude=' + lat + '&longitude=' + lon +
     '&current=pm10,pm2_5&timezone=Asia%2FSeoul';
   return Promise.all([wxJson(wUrl), wxJson(aUrl)]).then(function(res){
     var w = (res[0] && res[0].current) || {}, a = (res[1] && res[1].current) || {};
     var dy = (res[0] && res[0].daily) || {}, dcode = (dy.weather_code || [])[0];
-    return { region: id, at: Date.now(), temp: w.temperature_2m, code: w.weather_code,
+    return { region: key, key: key, at: Date.now(), temp: w.temperature_2m, code: w.weather_code,
              feels: w.apparent_temperature, dcode: dcode,
              wind: w.wind_speed_10m, windDeg: w.wind_direction_10m, windDir: wxCompass(w.wind_direction_10m),
              pm10: a.pm10, pm25: a.pm2_5,
@@ -11061,25 +11161,84 @@ function wxFromDirect(id){
 }
 function wxSync(force){
   if (wxBusy) return;
-  var id = wxRegionId(), c = wxRead();
-  if (!force && wxHasData(c, id) && (Date.now() - num(c.at)) < WX_TTL && wxHasExtras(c)){ wxFailed = false; return; }
-  if (typeof fetch !== 'function' || typeof Promise !== 'function'){ wxFailed = !wxHasData(c, id); renderWx(); return; }
+  var l = wxLoc(), c = wxRead(), key = wxKey();
+  if (!force && wxHasData(c, key) && (Date.now() - num(c.at)) < WX_TTL && wxHasExtras(c)){ wxFailed = false; return; }
+  if (typeof fetch !== 'function' || typeof Promise !== 'function'){ wxFailed = !wxView().c; renderWx(); return; }
+  var q = l ? ('lat=' + wxLat(l.lat) + '&lon=' + wxLat(l.lon))
+            : ('region=' + encodeURIComponent(wxRegionId()));
   wxBusy = true;
-  wxJson('api/wx?region=' + encodeURIComponent(id))
-    .then(function(v){ if (!wxHasData(v, id)) throw new Error('bad'); return v; })
-    .catch(function(){ return wxFromDirect(id); })
+  wxJson('api/wx?' + q)
+    .catch(function(){ return wxFromDirect(l, key); })
     .then(function(v){
       wxBusy = false;
-      if (!wxHasData(v, id)) throw new Error('bad');
+      if (!v || typeof v !== 'object' || v.temp == null || v.temp === '' || !isFinite(num(v.temp))){
+        wxFailed = !wxView().c; refreshWxViews(); return;
+      }
+      v.key = key;
+      if (key !== wxKey()){ wxSync(true); return; }   /* 받는 사이 자리를 옮겼다 — 새 좌표로 다시 */
       wxFailed = false;
       wxWrite(v);
       refreshWxViews();
     })
     .catch(function(){
       wxBusy = false;
-      wxFailed = !wxHasData(wxRead(), id);
+      wxFailed = !wxView().c;
       refreshWxViews();
     });
+}
+/* 현재 위치 찾기 — 성공하면 좌표·동네 이름을 남기고 그 자리 날씨로 바꾼다 */
+function wxGpsPosition(cb){
+  var g = (typeof navigator !== 'undefined' && navigator) ? navigator.geolocation : null;
+  if (wxGpsBusy || !g || typeof g.getCurrentPosition !== 'function'){ cb(null); return; }
+  wxGpsBusy = true;
+  var ended = false;
+  function end(pos){
+    if (ended) return;
+    ended = true; wxGpsBusy = false;
+    cb(pos);
+  }
+  try {
+    g.getCurrentPosition(function(p){
+      var c = p && p.coords;
+      if (!c || !isFinite(num(c.latitude)) || !isFinite(num(c.longitude))){ end(null); return; }
+      end({ lat: num(c.latitude), lon: num(c.longitude) });
+    }, function(){ end(null); },
+    { enableHighAccuracy: false, timeout: WX_GPS_TIMEOUT, maximumAge: WX_GPS_MAX_AGE });
+  } catch(e){ end(null); return; }
+  if (typeof setTimeout === 'function')
+    setTimeout(function(){ end(null); }, WX_GPS_TIMEOUT + 1500);   /* 콜백이 안 오면 포기 */
+}
+function wxLocate(){
+  if (wxLocating) return;
+  wxLocating = true;
+  renderWx();
+  wxGpsPosition(function(pos){
+    wxLocating = false;
+    if (pos){
+      var label = wxPlace(pos.lat, pos.lon), old = wxLoc();
+      var moved = !old || Math.abs(old.lat - pos.lat) > 0.005 || Math.abs(old.lon - pos.lon) > 0.005 ||
+                  old.label !== label;
+      wxSetLoc(pos.lat, pos.lon, label);
+      wxFailed = false;
+      renderWx();
+      wxSync(moved);          /* 자리를 옮겼으면 바로 새로, 그대로면 10분 캐시 그대로 */
+    } else {
+      renderWx();             /* 위치를 못 찾으면 마지막 지역(기본 파주) 날씨 그대로 */
+      wxSync(false);
+    }
+  });
+}
+/* 앱을 열 때 — 위치 권한이 이미 허락돼 있고, 마지막 위치가 5분보다 오래됐을 때만 조용히 다시 찾는다.
+   (권한이 아직 없으면 화면을 열자마자 묻지 않고, 📍 를 눌렀을 때 묻는다) */
+function wxAutoLocate(){
+  var l = wxLoc();
+  if (l && Date.now() - num(l.at) < WX_LOC_FRESH) return;
+  try {
+    if (typeof navigator === 'undefined' || !navigator.permissions || !navigator.permissions.query) return;
+    navigator.permissions.query({ name: 'geolocation' }).then(function(p){
+      if (p && p.state === 'granted') wxLocate();
+    }, function(){});
+  } catch(e){}
 }
 /* ── 📈 성장 추이 — 홈의 작은 변화 그래프(근력·MAF·인바디) ── */
 var GROW_N = 8;
@@ -11726,9 +11885,10 @@ function tick(){
 
 render();
 wxSync(false);               /* 홈 상단 날씨 · 미세먼지 — 10분 지났으면 새로 (실패해도 조용히 캐시 표시) */
+wxAutoLocate();              /* 권한이 이미 허락돼 있으면 지금 위치로 조용히 다시 찾는다 */
 garminAutoSyncRun();         /* ⌚ 앱을 열 때 가민 기록을 조용히 맞춤 (키가 있고 1시간 지났을 때만) */
 document.addEventListener('visibilitychange', function(){
-  if (document.visibilityState === 'visible'){ wxSync(false); garminAutoSyncRun(); }
+  if (document.visibilityState === 'visible'){ wxSync(false); wxAutoLocate(); garminAutoSyncRun(); }
 });
 keepAwake();                 /* 앱을 열면 바로 화면 꺼짐 방지(지원 기기) */
 setInterval(tick, 250);

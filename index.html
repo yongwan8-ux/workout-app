@@ -983,8 +983,8 @@ body.v-home main,body.v-recovery main{padding-bottom:calc(28px + env(safe-area-i
 .planweek span.today b{color:var(--accent)}
 .planweek span.today b em{color:#8fe8bf}
 .planweek span.today i{color:var(--accent)}
-.planchips{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
-.planchips button{height:28px;border-radius:8px;border:1px solid var(--line);background:#0c1016;color:#8b98ab;font-size:10px;font-weight:800;letter-spacing:-.4px;padding:0 2px;white-space:nowrap}
+.planchips{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.planchips button{height:28px;border-radius:8px;border:1px solid var(--line);background:#0c1016;color:#8b98ab;font-size:10px;font-weight:800;letter-spacing:-.45px;padding:0 1px;white-space:nowrap}
 .planchips button.on{background:rgba(48,189,118,.14);border-color:rgba(48,189,118,.42);color:var(--accent)}
 .plandays{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;flex:1;min-width:0}
 .plandays button{height:30px;border-radius:8px;border:1px solid var(--line);background:#0c1016;color:#8b98ab;font-size:9.5px;font-weight:800;padding:0}
@@ -1009,9 +1009,12 @@ body.v-home main,body.v-recovery main{padding-bottom:calc(28px + env(safe-area-i
 .fatline{margin:2px 0 7px;padding:5px 9px;border-radius:9px;border:1px solid rgba(120,170,255,.26);background:rgba(90,150,255,.1);color:#c3d6f2;font-size:9.5px;font-weight:800;letter-spacing:-.2px;line-height:1.45}
 .fatline.warn{border-color:rgba(233,188,87,.34);background:rgba(233,188,87,.1);color:#e9c979}
 .fatline.bad{border-color:rgba(255,110,110,.4);background:rgba(255,110,110,.12);color:#ffb1b1}
+/* 같은 박스 안의 감속 처방 줄 — 예전 별도 노란 박스(#fatCue)를 합쳤다 */
+.fatline .fat-cue{margin-top:2px;padding-top:3px;border-top:1px solid rgba(255,255,255,.1);font-size:10px;font-weight:800;letter-spacing:-.2px;line-height:1.45;font-variant-numeric:tabular-nums}
+.fatline.warn .fat-cue{border-top-color:rgba(233,188,87,.28);color:#f2d391}
+.fatline.bad .fat-cue{border-top-color:rgba(255,110,110,.3);color:#ffcfcf}
 /* 🏁 400m 랩 초 · 🐢 피곤할 때 감속 처방 */
 .laphint{margin:2px 0 7px;padding:6px 9px;border-radius:9px;border:1px solid rgba(48,189,118,.3);background:rgba(48,189,118,.09);color:#9be9c4;font-size:10px;font-weight:800;letter-spacing:-.2px;line-height:1.45;font-variant-numeric:tabular-nums}
-.fatcue{margin:2px 0 7px;padding:6px 9px;border-radius:9px;border:1px solid rgba(233,188,87,.42);background:rgba(233,188,87,.13);color:#f2d391;font-size:10.5px;font-weight:800;letter-spacing:-.2px;line-height:1.45;font-variant-numeric:tabular-nums}
 .volwarn{margin:7px 0 0;padding:6px 8px;border-radius:9px;border:1px solid rgba(233,188,87,.35);background:rgba(233,188,87,.1);color:#e9c979;font-size:10px;font-weight:700;letter-spacing:-.2px}
 .volwarn.bad{border-color:rgba(255,110,110,.42);background:rgba(255,110,110,.12);color:#ff9d9d}
 .fuel{margin-top:4px}
@@ -4081,6 +4084,10 @@ function legacyRunType(t){
 /* ── 주간 러닝 계획 (0=일 … 6=토, JS Date.getDay()와 같은 순서) ──
    러닝 일지의 RUN_TYPES 와 이름을 완전히 통일했다(회복주 · 템포 · 품질훈련 등). */
 var PLAN_TYPES = ['롱런','MAF','이지런','회복주','템포','인터벌','품질훈련','트레드밀','휴식'];
+/* 🗂️ 오늘 훈련 고르는 버튼에서 보여 줄 종류 (8개 · 4×2) —
+   2026-12-05 사용자: "인터벌 템포 있는데 품질이라고 또있어 … 품질은 빼줘".
+   '품질훈련'은 템포·인터벌과 겹쳐서 버튼에서만 빼고, 저장된 계획·지난 기록에는 그대로 살린다(PLAN_TYPES). */
+var PLAN_PICK_TYPES = ['롱런','MAF','이지런','회복주','템포','인터벌','트레드밀','휴식'];
 /* 기본 주간 계획 — 품질훈련만 빼고 모두 MAF (2026-12-02 사용자 방침) */
 var PLAN_Q1 = ['롱런','휴식','MAF','템포','MAF','MAF','MAF'];           /* 일 월 화 수 목 금 토 · 품질 주 1회(수) */
 var PLAN_Q2 = ['롱런','휴식','MAF','인터벌','MAF','MAF','템포'];       /* 품질 주 2회(수 인터벌 · 토 템포) */
@@ -4293,13 +4300,29 @@ function qualityMenu(ds, type){
       lap: (mp > 0 ? '400m당 ' + lap400Sec(mp) + '초 (MP ' + fmtPace(mp) + '/km)' : ''),
       pace: (mp > 0 ? 'M ' + fmtPace(mp) + '/km' : '대회 페이스감으로 천천히') };
   }
-  var idx = qualityWeekIdx(ds) % 4;
-  if (deloadWeekOf() && deloadWeekOf() === weekStartOf(ds)) idx = 3;      /* 회복 주간은 빌드업 */
-  if (planQualityCount() >= 2 && idx !== 3){
-    /* 주 2회 — 주중(월~금)은 질주, 주말(토·일)은 템포·MP 로 나눈다 */
-    idx = (dowIdx(ds) >= 5) ? 1 : (idx % 2 === 0 ? 0 : 2);
+  /* 🔥 템포를 고른 날은 언제나 템포런, ⚡ 인터벌·트랙을 고른 날은 언제나 인터벌.
+     2026-12-05 사용자: "인터벌을 누르나 템포를 누르나 같은내용이나와" —
+     예전에는 주차·요일로만 메뉴를 골라서 토요일에 두 버튼이 같은 템포런을 열었다.
+     고른 종류를 그대로 따르고, 옛 '품질훈련'(자동 분류·저장된 계획)만 4주 순환을 돈다. */
+  var idx = qualityWeekIdx(ds) % 4, deloadW = deloadWeekOf();
+  var isDeload = !!(deloadW && deloadW === weekStartOf(ds));
+  var tempoDay = (ty === '템포' || ty === '템포런' || ty === 'LT 역치');
+  var intervalDay = (ty === '인터벌' || ty === '트랙');
+  if (tempoDay){
+    idx = isDeload ? 3 : 1;                        /* 회복 주간만 빌드업 */
+  } else if (intervalDay){
+    idx = (idx % 2 === 0) ? 0 : 2;                 /* 400m ↔ 1km 주차 교대 */
+  } else {
+    if (isDeload) idx = 3;                         /* 4주 순환 4주차 · 회복 주간은 빌드업 */
+    else if (planQualityCount() >= 2){
+      /* 주 2회 — 주중(월~금)은 질주, 주말(토·일)은 템포·MP 로 나눈다 */
+      idx = (dowIdx(ds) >= 5) ? 1 : (idx % 2 === 0 ? 0 : 2);
+    }
   }
-  var m = Q_ROT[idx], pace = '', detail = '', lap = '';
+  var m = Q_ROT[idx], pace = '', detail = '', lap = '', weekTxt = m.weekTxt;
+  /* 고른 종류로 메뉴가 정해진 날은 4주 순환 주차 대신 그 세션이 무엇을 키우는지 한 마디 */
+  if (tempoDay) weekTxt = isDeload ? '회복 주간 · 가볍게' : '역치 지속력';
+  else if (intervalDay) weekTxt = (m.id === '1k') ? 'VO2max · I 페이스' : '스피드 · I 페이스';
   if (m.id === '400'){
     pace = (planBandText(vd, 'interval') ? 'I ' + planBandText(vd, 'interval') : 'I 페이스') +
       (planBandText(vd, 'easy') ? ' · 회복 ' + planBandText(vd, 'easy') : '');
@@ -4317,7 +4340,7 @@ function qualityMenu(ds, type){
     detail = 'MAF 4km → M 3km → T 2km (km당 5~10초씩 올리기)';
   }
   lap = qualityLapText(m.id, vd, mp);
-  return { id:m.id, taper:false, icon:m.icon, name:m.name, weekTxt:m.weekTxt, detail:detail, pace:pace, lap:lap };
+  return { id:m.id, taper:false, icon:m.icon, name:m.name, weekTxt:weekTxt, detail:detail, pace:pace, lap:lap };
 }
 function qualityMenuHtml(rc){
   var m = qualityMenu(rc && rc.date ? rc.date : todayStr(), rc && rc.type);
@@ -10979,8 +11002,11 @@ function refreshPlanCard(){
 }
 function planChipsHtml(dow){
   var cur = planTypeName((state.weekPlan || PLAN_DEFAULT)[dow]), h = '';
-  for (var i = 0; i < PLAN_TYPES.length; i++)
-    h += '<button class="' + (cur === PLAN_TYPES[i] ? 'on' : '') + '" data-act="plan-set" data-dow="' + dow + '" data-type="' + PLAN_TYPES[i] + '">' + PLAN_TYPES[i] + '</button>';
+  /* 저장된 계획이 옛 '품질훈련'이면 그 버튼만 따로 보여 준다(지워지지 않게) — 보통은 8개 그대로 */
+  var list = PLAN_PICK_TYPES.slice();
+  if (list.indexOf(cur) < 0) list.splice(5, 0, cur);
+  for (var i = 0; i < list.length; i++)
+    h += '<button class="' + (cur === list[i] ? 'on' : '') + '" data-act="plan-set" data-dow="' + dow + '" data-type="' + list[i] + '">' + list[i] + '</button>';
   return h;
 }
 /* ── ☔ 비·눈 → 오늘 추천을 실내 운동으로 바꿔 준다 ──
@@ -11016,7 +11042,9 @@ function planWetOutHtml(wet){
       '<em>지금은 야외 추천으로 보고 있어요</em></div>' +
     '<button data-act="wx-indoor">실내로 보기</button></div>';
 }
-/* 오늘 추천 카드 안의 한 줄 — 피로·추이를 어떻게 반영했는지 (카드와 🧘 참고가 같은 계산) */
+/* 오늘 추천 카드 안의 한 줄 — 피로·추이를 어떻게 반영했는지 (카드와 🧘 참고가 같은 계산)
+   2026-12-05 사용자: "피곤하니 노랑이랑 바로 아래 노랑이는 중복이야 하나로 합쳐" —
+   #fatLine(상태)과 #fatCue(감속 처방)를 한 박스로 모으고, 처방은 박스 안 한 줄(#fatCue)로 둔다. */
 function fatigueLineHtml(rc){
   var f = rc && rc.fatigue;
   if (!f || !f.basis) return '';
@@ -11029,7 +11057,20 @@ function fatigueLineHtml(rc){
     for (i = 0; i < f.signals.length && det.length < 2; i++) det.push(f.signals[i]);
   }
   if (f.km7 > 0) det.push('최근 7일 ' + fmtKm(f.km7) + 'km');
+  /* 🩹 부상 중이면 그 부위는 꼭 보여 준다 — 옛 노란 '부상 주의' 줄을 이 박스로 합쳤으므로 */
+  var injN = 0;
+  try { injN = injActive().length; } catch(e){}
+  if (injN){
+    var injNames = [], ia = injActive(), injTxt = '';
+    for (i = 0; i < ia.length; i++) injNames.push(fatInjName(ia[i]));
+    for (i = 0; i < f.signals.length && !injTxt; i++)
+      for (var k = 0; k < injNames.length; k++)
+        if (injNames[k] && f.signals[i].indexOf(injNames[k]) >= 0){ injTxt = f.signals[i]; break; }
+    if (injTxt && det.indexOf(injTxt) < 0) det = [injTxt].concat(det.slice(0, 1));
+  }
+  var cue = fatigueCueText(rc);
   var cls = f.level >= 2 ? ' bad' : (f.level === 1 ? ' warn' : '');
+  if (!rc.rest && cue && f.level <= 0) cls = ' warn';      /* 어제 부하·하체 웨이트로 낮춘 날 */
   /* 휴식일에는 감량 % 대신 오늘 쉬면 된다는 안내만 */
   if (rc.rest)
     return '<div class="fatline' + cls + '" id="fatLine">' +
@@ -11045,7 +11086,8 @@ function fatigueLineHtml(rc){
   var txt = head + (det.length ? ' · ' + det.join(' · ') : '');
   if (rc.type !== rc.planType) txt += ' · ' + rc.planType + '→' + rc.type;
   else if (rc.adjusted && !rc.taper) txt += ' · ' + fmtKm(rc.plannedKm) + '→' + fmtKm(rc.km) + 'km';
-  return '<div class="fatline' + cls + '" id="fatLine">' + esc(txt) + '</div>';
+  return '<div class="fatline' + cls + '" id="fatLine">' + esc(txt) +
+    (cue ? '<div class="fat-cue" id="fatCue">' + esc(cue) + '</div>' : '') + '</div>';
 }
 /* 🏁 품질훈련이 아닐 날의 400m 랩 — MAF·이지런·회복주·롱런도 한 바퀴 초로 보여 준다 */
 function dayLapHtml(rc){
@@ -11073,9 +11115,10 @@ function dayLapHtml(rc){
   }
   return '<div class="laphint" id="dayLap">🏁 ' + esc(text) + '</div>';
 }
-/* 🐢 피곤할 때의 감속 처방 — 피로·가드로 오늘을 낮춘 날은 홈 카드에서 바로 코칭한다.
-   레벨 1(80%) 은 "한 단계 천천히", 레벨 2(60%) 는 회복 페이스를 숫자로, 레벨 3 은 휴식을 말한다. */
-function fatigueCueHtml(rc){
+/* 🐢 피곤할 때의 감속 처방 문구 — 피로·가드로 오늘을 낮춘 날은 홈 카드에서 바로 코칭한다.
+   레벨 1(80%) 은 "한 단계 천천히", 레벨 2(60%) 는 회복 페이스를 숫자로, 레벨 3 은 휴식을 말한다.
+   문구만 돌려주고, 그리는 곳은 fatigueLineHtml 의 한 박스 안(#fatCue). */
+function fatigueCueText(rc){
   if (!rc || rc.rest) return '';
   var f = rc.fatigue || {};
   var lowered = !!(rc.guard && rc.type !== rc.planType);
@@ -11107,7 +11150,7 @@ function fatigueCueHtml(rc){
   } else {
     cue = '🛡️ 어제 무리했으니 오늘은 가볍게 풀고 끝내요';
   }
-  return '<div class="fatcue" id="fatCue">' + esc(cue) + '</div>';
+  return cue;
 }
 /* 🎯 목표 기록(📋) 기준 품질세션·롱런 페이스 한 줄 — 이지런·회복런·MAF 는 여기 오지 않는다 */
 function goalPaceHintHtml(rc){
@@ -11177,10 +11220,9 @@ function planCardHtml(){
     if (!raceDayNow && !qTaper && !qm) h += goalPaceHintHtml(rc);
     h += qualityMenuHtml(rc);        /* 🗓️ 품질훈련이면 4주 순환 세부 메뉴 */
     if (!raceDayNow) h += dayLapHtml(rc);          /* 🏁 400m 랩 초 — MAF·이지런·회복주·롱런 */
-    if (!raceDayNow) h += fatigueLineHtml(rc);
-    if (!raceDayNow) h += fatigueCueHtml(rc);      /* 🐢 피곤하면 더 느리게 — 감속 처방 */
-    /* 인터벌 — 질주와 회복 조깅 페이스를 항상 함께 (테이퍼 메뉴가 있으면 그쪽이 우선) */
-    if (rc.type === '인터벌' && !qTaper)
+    if (!raceDayNow) h += fatigueLineHtml(rc);     /* 🔋 피로·추이 상태 + 🐢 감속 처방 — 한 박스 */
+    /* 인터벌 — qMenu(질주·회복 페이스)가 있는 날은 옛 파란 박스를 또 그리지 않는다(중복·모순) */
+    if (rc.type === '인터벌' && !qTaper && !qm)
       h += '<div class="ivhint" id="ivHint">🏃 ' + esc(intervalPairText()) + '</div>';
     /* 롱런 — 방식별 한 줄 지시 (MAF / 변속 / 빌드업) */
     if (rc.type === '롱런')
@@ -11201,7 +11243,7 @@ function planCardHtml(){
     h += '<div class="vdhint" style="padding:0 1px 7px">✎ 오늘 일지 기록: <b>' + esc(logTy) + '</b></div>';
   h += '<div class="vdhint">이번 주 ' + fmtKm(rc.weekKm) + ' / ' + fmtKm(rc.goal) + ' km · 남은 목표 ' + fmtKm(rc.remain) + ' km' +
     (rc.remain <= 0 ? ' · 목표를 이미 채웠어요, 가볍게' : '') + '</div>';
-  if (injActive().length) h += '<div class="planwarn">🩹 부상 주의: 강도 낮추기 권장</div>';
+  /* 🩹 부상은 위 피로 박스(#fatLine)가 부위·상태와 함께 이미 보여 준다 — 노란 박스를 하나 더 쌓지 않는다 */
   var pAl = planWeekAlloc(t), planToday = pAl.days[dowIdx(t)].km, i;
   if (!rc.rest && !rc.taper && planToday > 0 && Math.abs(rc.km - planToday) >= 0.5)
     h += '<div class="vdhint" style="padding:0 1px 7px">✎ 계획 ' + fmtKm(planToday) + 'km · 남은 목표 기준 ' + fmtKm(rc.km) + 'km</div>';

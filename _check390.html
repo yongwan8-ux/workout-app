@@ -8,30 +8,36 @@
 </style></head>
 <body>
 <script>
-/* v38 확인용 — 쿼리로 날씨·오늘 종류를 바꿔 홈 카드를 390px로 본다. 확인이 끝나면 지운다. */
-(function(){
+/* v38 확인용 — 쿼리(wx=rain|snow|air|dry, type=…)로 날씨·오늘 종류를 고정해 홈 카드를 390px로 본다.
+   앱의 날씨 재요청(wxSync)만 끄고 나머지는 배포본 그대로 쓴다. 확인이 끝나면 지운다. */
+(async function(){
   var q = new URLSearchParams(location.search);
-  var wx = q.get('wx') || 'dry';
+  var wx = q.get('wx') || 'dry', ty = q.get('type');
   var now = Date.now();
-  var W = { at: now, code: 0, dcode: 0, pm10: 18, pm25: 9, temp: 8, feels: 7 };
+  var W = { at: now, temp: 8, feels: 7, sunrise: '07:32', sunset: '17:14', wind: 3,
+            code: 0, dcode: 0, pm10: 18, pm25: 9, region: 'ilsan' };
   if (wx === 'rain'){ W.code = 61; W.dcode = 61; }
   if (wx === 'snow'){ W.code = 73; W.dcode = 73; }
   if (wx === 'air'){ W.pm10 = 60; W.pm25 = 40; }
   localStorage.setItem('workout3split.wx.v1', JSON.stringify(W));
 
-  var ty = q.get('type');
+  var key = 'workout3split.v1', st = {};
+  try { st = JSON.parse(localStorage.getItem(key) || '{}') || {}; } catch(e){ st = {}; }
+  st.wxOut = null;
   if (ty){
-    var key = 'workout3split.v1';
-    var st = {};
-    try { st = JSON.parse(localStorage.getItem(key) || '{}') || {}; } catch(e){ st = {}; }
     var dow = new Date().getDay();
     var wp = ['MAF','MAF','MAF','MAF','MAF','MAF','MAF'];
     wp[dow] = ty;
     st.weekPlan = wp;
     st.planPick = null;
-    localStorage.setItem(key, JSON.stringify(st));
   }
+  localStorage.setItem(key, JSON.stringify(st));
+
+  var res = await fetch('./index.html?_=' + now);
+  var html = await res.text();
+  html = html.replace('wxSync(false);', '/* v38 확인: 날씨 고정 */');
+  document.getElementById('f').srcdoc = html;
 })();
 </script>
-<div class="wrap"><iframe src="./index.html"></iframe></div>
+<div class="wrap"><iframe id="f"></iframe></div>
 </body></html>

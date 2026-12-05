@@ -648,6 +648,11 @@ body.v-home main,body.v-recovery main{padding-bottom:calc(28px + env(safe-area-i
 .tmill .tmb b i{font-style:normal;font-size:9.5px;font-weight:700;color:#8b98ab;margin-left:2px;letter-spacing:0}
 .tmill .tmb span{font-size:10px;font-weight:800;color:#c7d2e0;letter-spacing:-.2px}
 .tmill .tme{margin-top:3px;font-size:9px;font-weight:700;color:#8b98ab;letter-spacing:-.2px}
+/* 🎚️ 트레드밀 속도 ↔ 페이스 참고표 (390px에 맞춘 3열) */
+.tmill .tmr{margin-top:6px;padding-top:5px;border-top:1px solid rgba(90,150,255,.16);display:grid;grid-template-columns:34px 1fr 1fr;gap:1px 4px;font-variant-numeric:tabular-nums}
+.tmill .tmr b{font-size:9.5px;font-weight:800;color:#c7d2e0;letter-spacing:-.2px}
+.tmill .tmr span{font-size:9.5px;font-weight:700;color:#9fb0c4;letter-spacing:-.2px}
+.tmill .tmr .hd b,.tmill .tmr .hd span{font-size:8px;font-weight:800;color:#66748a;letter-spacing:0}
 
 /* ═════ ❓ 파일 내보내는 법 ═════ */
 .imphow{margin:9px 0 0;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.02);padding:0 10px}
@@ -4090,7 +4095,7 @@ var PLAN_TYPES = ['롱런','MAF','이지런','회복주','템포','인터벌','�
 var PLAN_PICK_TYPES = ['롱런','MAF','이지런','회복주','템포','인터벌','트레드밀','휴식'];
 /* 기본 주간 계획 — 품질훈련만 빼고 모두 MAF (2026-12-02 사용자 방침) */
 var PLAN_Q1 = ['롱런','휴식','MAF','템포','MAF','MAF','MAF'];           /* 일 월 화 수 목 금 토 · 품질 주 1회(수) */
-var PLAN_Q2 = ['롱런','휴식','MAF','인터벌','MAF','MAF','템포'];       /* 품질 주 2회(수 인터벌 · 토 템포) */
+var PLAN_Q2 = ['롱런','휴식','MAF','인터벌','MAF','템포','MAF'];       /* 품질 주 2회(수 인터벌 · 금 템포) — 2026-12-05 토 → 금 */
 var PLAN_LEGACY = ['롱런','휴식','MAF','템포','이지런','회복주','이지런'];   /* 옛 기본값(마이그레이션용) */
 var PLAN_DEFAULT = PLAN_Q1;
 var DOW_SUN = ['일','월','화','수','목','금','토'];
@@ -4259,7 +4264,7 @@ function taperBandHtml(){
 /* ═════ 🗓️ 품질훈련 세부 메뉴 — 4주 순환 ═════
    1주 400m 인터벌 · 2주 템포런 · 3주 1km 인터벌 · 4주(또는 회복 주간) 빌드업.
    페이스는 목표 기록(VDOT)에서 계산해 보여 준다.
-   · 주 2회 품질훈련이면 주중은 질주(400m/1km 교대), 주말은 템포·MP 로 나누어 겹치지 않게 한다.
+   · 주 2회 품질훈련이면 주중은 질주(400m/1km 교대), 금요일은 템포·MP 로 나누어 겹치지 않게 한다.
    · 대회 D-21 안(테이퍼)이면 강도를 빼고 가벼운 대회 감각 메뉴로 바뀐다. */
 var Q_ROT = [
   { id:'400',  icon:'⚡', name:'400m × 8~10 인터벌',  zone:'interval',  rec:'200m 조깅',        weekTxt:'4주 순환 1주차' },
@@ -4315,8 +4320,8 @@ function qualityMenu(ds, type){
   } else {
     if (isDeload) idx = 3;                         /* 4주 순환 4주차 · 회복 주간은 빌드업 */
     else if (planQualityCount() >= 2){
-      /* 주 2회 — 주중(월~금)은 질주, 주말(토·일)은 템포·MP 로 나눈다 */
-      idx = (dowIdx(ds) >= 5) ? 1 : (idx % 2 === 0 ? 0 : 2);
+      /* 주 2회 — 주중은 질주, 금·토·일은 템포·MP 로 나눈다(지금 프리셋은 수 인터벌 · 금 템포) */
+      idx = (dowIdx(ds) >= 4) ? 1 : (idx % 2 === 0 ? 0 : 2);
     }
   }
   var m = Q_ROT[idx], pace = '', detail = '', lap = '', weekTxt = m.weekTxt;
@@ -4342,12 +4347,27 @@ function qualityMenu(ds, type){
   lap = qualityLapText(m.id, vd, mp);
   return { id:m.id, taper:false, icon:m.icon, name:m.name, weekTxt:weekTxt, detail:detail, pace:pace, lap:lap };
 }
-function qualityMenuHtml(rc){
+/* 🏃 트레드밀에서는 400m 트랙이 없다 — 품질세션도 km/h 속도로 바꿘 보여 준다 */
+function treadmillSessionSpeedText(rc){
+  var vd = qualityVdotNum() || vdotNum();
+  if (!(vd > 0)) return '';
+  var ty = (rc && rc.type) || '';
+  var zid = (ty === '인터벌' || ty === '트랙') ? 'interval' : (ty === '템포' ? 'threshold' : 'easy');
+  var b = vdotBand(vd, zoneById(zid));
+  return treadmillSpeedText(b.fast, b.slow);
+}
+function qualityMenuHtml(rc, indoor){
   var m = qualityMenu(rc && rc.date ? rc.date : todayStr(), rc && rc.type);
   if (!m) return '';
+  var lap = m.lap;
+  /* 실내(트레드밀) 전환 · 트레드밀 선택이면 옆에 야외 400m 카드를 같이 두지 않는다 */
+  if (indoor && lap){
+    var sp = treadmillSessionSpeedText(rc);
+    if (sp) lap = sp;
+  }
   return '<div class="qmenu' + (m.taper ? ' taper' : '') + '" id="qMenu">' +
     '<div class="qm-h"><span class="qm-i">' + m.icon + '</span><b>' + esc(m.name) + '</b><em>' + esc(m.weekTxt) + '</em></div>' +
-    (m.lap ? '<div class="qm-l" id="qmLap">🏁 ' + esc(m.lap) + '</div>' : '') +
+    (lap ? '<div class="qm-l" id="qmLap">' + (indoor && lap !== m.lap ? '🏃 ' : '🏁 ') + esc(lap) + '</div>' : '') +
     (m.detail ? '<div class="qm-d">' + esc(m.detail) + '</div>' : '') +
     (m.pace ? '<div class="qm-p">🏃 ' + esc(m.pace) + '</div>' : '') + '</div>';
 }
@@ -5750,7 +5770,7 @@ function viewLog(pre){
   /* 🗓️ 오늘 품질훈련이면 4주 순환 세부 메뉴를 여기서도 보여 준다 */
   var rcQ = planReco(todayStr());
   if (!rcQ.rest && (isQualityType(rcQ.type) || rcQ.type === '트랙')){
-    var qHour = qualityMenuHtml(rcQ);
+    var qHour = qualityMenuHtml(rcQ, (rcQ.type === '트레드밀') || (!!planIndoorWet(rcQ) && !wxIndoorOut()));
     if (qHour) h += '<div class="card" id="qMenuCard"><div class="listhead">🗓️ 오늘의 품질훈련 <em>' +
       esc(rcQ.type) + ' · 주차 순환</em></div>' + qHour + '</div>';
   }
@@ -11012,23 +11032,48 @@ function planChipsHtml(dow){
 /* ── ☔ 비·눈 → 오늘 추천을 실내 운동으로 바꿔 준다 ──
    지금 비·눈이 오거나(code) 오늘 하루 예보가 비·눈(dcode)이면 실내 전환.
    사용자가 '야외로 보기'를 누른 날(state.wxOut = 오늘)은 야외 추천을 그대로 보여 준다. */
+/* 🏃 실내 전환 사유 — 비·눈(wxWet)이나 미세먼지 '나쁨'(pm2.5)·'매우나쁨'(pm10) */
+function wxAirBad(){
+  var c = wxRead();
+  if (!c) return null;
+  var g25 = wxGrade('pm25', c.pm25), g10 = wxGrade('pm10', c.pm10);
+  if (g25.cls === 'bad' || g25.cls === 'vbad' || g10.cls === 'vbad') return { kind: '미세먼지', now: true };
+  return null;
+}
+/* ☔🌫️ 실내로 바뀐 이유 — 비·눈이 먼저, 없으면 미세먼지 */
 function planIndoorWet(rc){
   if (rc && rc.rest) return null;                 /* 휴식일은 휴식 그대로 */
   var w = wxWet();
-  if (!w) return null;
-  return w;
+  if (w) return w;
+  return wxAirBad();
+}
+function planIndoorIcon(wet){ return wet && wet.kind === '눈' ? '🌨️' : (wet && wet.kind === '미세먼지' ? '🌫️' : '☔'); }
+function planIndoorWhy(wet){
+  if (!wet) return '';
+  if (wet.kind === '미세먼지') return '미세먼지 나쁨';
+  return wet.kind + (wet.now ? ' 오는 중' : ' 예보');
 }
 function planIndoorHtml(rc, wet, wReco){
   var w = wReco || weightReco(), wLabel = dayById(w.day).label;
   var km = rc.km > 0 ? fmtKm(rc.km) : '';
   var g = planGuideText(rc.type);
-  var h = '<div class="wxind" id="wxIndoor"><span class="wxi">' + (wet.kind === '눈' ? '🌨️' : '☔') + '</span>' +
-    '<div class="wxt2">' + (wet.kind === '눈' ? '눈' : '비') + (wet.now ? ' 오는 중' : ' 예보') + ' · 실내 전환' +
+  /* 🏃 트레드밀은 400m 트랙이 없다 — km당 페이스 대신 km/h 속도를 같이 보여 준다 */
+  if (!isQualityType(rc.type)){
+    var tvd = (rc.type === '롱런') ? (qualityVdotNum() || vdotNum()) : vdotNum();
+    if (tvd > 0){
+      var tb = vdotBand(tvd, zoneById(rc.type === '회복주' ? 'recovery' : (rc.type === '롱런' ? 'long' : 'easy')));
+      var tSpd = treadmillSpeedText(tb.fast, tb.slow);
+      if (tSpd) g = tSpd;
+    }
+  }
+  var h = '<div class="wxind" id="wxIndoor"><span class="wxi">' + planIndoorIcon(wet) + '</span>' +
+    '<div class="wxt2">' + esc(planIndoorWhy(wet)) + ' · 실내 전환' +
       '<em>트레드밀 · 실내 웨이트로 바꿔요</em></div>' +
     '<button data-act="wx-indoor">야외로 보기</button></div>' +
     '<div class="tmill" id="treadmill"><div class="tmh">🏃 트레드밀 러닝<em>경사 1.0%</em></div>' +
       '<div class="tmb">' + (km ? '<b>' + km + '<i>km</i></b>' : '<b>—</b>') +
         (g ? '<span>' + esc(g) + '</span>' : '') + '</div>' +
+      treadmillRefHtml() +
       '<div class="tme">경사 1.0%는 야외와 비슷한 강도 · 실내는 바람 없이 더 더워요</div></div>' +
     '<div class="frow" style="margin-top:8px">' +
       '<button class="btn-ghost2" style="flex:1;height:34px;font-size:11px;font-weight:800" data-act="go-day" data-day="' + w.day + '">🏋️ 웨이트 ' + esc(wLabel) + ' →</button>' +
@@ -11037,8 +11082,8 @@ function planIndoorHtml(rc, wet, wReco){
   return h;
 }
 function planWetOutHtml(wet){
-  return '<div class="wxind out" id="wxIndoorOut"><span class="wxi">' + (wet.kind === '눈' ? '🌨️' : '☔') + '</span>' +
-    '<div class="wxt2">오늘 ' + (wet.kind === '눈' ? '눈' : '비') + (wet.now ? ' 오는 중이에요' : ' 예보예요') +
+  return '<div class="wxind out" id="wxIndoorOut"><span class="wxi">' + planIndoorIcon(wet) + '</span>' +
+    '<div class="wxt2">오늘 ' + esc(planIndoorWhy(wet)) + '이에요' +
       '<em>지금은 야외 추천으로 보고 있어요</em></div>' +
     '<button data-act="wx-indoor">실내로 보기</button></div>';
 }
@@ -11089,30 +11134,83 @@ function fatigueLineHtml(rc){
   return '<div class="fatline' + cls + '" id="fatLine">' + esc(txt) +
     (cue ? '<div class="fat-cue" id="fatCue">' + esc(cue) + '</div>' : '') + '</div>';
 }
-/* 🏁 품질훈련이 아닐 날의 400m 랩 — MAF·이지런·회복주·롱런도 한 바퀴 초로 보여 준다 */
-function dayLapHtml(rc){
+/* 📏 페이스초 → 트레드밀 속도(km/h). 초가 작을수록 빠르다. */
+function paceToKmh(sec){ return (num(sec) > 0) ? 3600 / num(sec) : 0; }
+/* 🏃 트레드밀은 400m 트랙이 없다 — 400m 랩 대신 km/h 속도로 바꿘 보여 준다.
+   2026-12-05 사용자: "트레드밀은 400미터가없어" — 트레드밀은 속도(km/h)와 경사로 조절한다. */
+function treadmillSpeedText(fastSec, slowSec, tail){
+  var f = num(fastSec), s = num(slowSec);
+  if (!(f > 0) || !(s > 0)) return '';
+  var lo = paceToKmh(s), hi = paceToKmh(f);        /* 느린 페이스 = 낮은 속도 */
+  return '트레드밀 속도 ' + lo.toFixed(1) + '~' + hi.toFixed(1) + ' km/h · km당 ' +
+    fmtPace(f) + '~' + fmtPace(s) + ' · 경사 1.0%' + (tail || '');
+}
+/* 🎚️ 속도(km/h) → 체감 페이스. 경사 1%는 평지와 비슷하고, 2%는 같은 속도가 더 힘들다
+   — 사용자 예시(8→7'15" · 10→5'46" · 12→4'47" · 14→4'05")에 맞춰 19−v/2초씩 빨라진다. */
+function tmPaceOf(kmh, incline){
+  var v = num(kmh), flat = Math.round(3600 / v);
+  if (!(flat > 0)) return 0;
+  if (num(incline) < 2) return flat;
+  return Math.max(0, flat - Math.round(19 - v * 0.5));
+}
+/* 🎚️ 트레드밀 속도 ↔ 페이스 참고표 — 홈 카드에서 바로 보이게 4줄만, 390px 기준 */
+function treadmillRefHtml(){
+  var sp = [8, 10, 12, 14], rows = '<div class="tmrr hd"><b>km/h</b><span>경사 1%</span><span>경사 2%≈</span></div>', i, v;
+  for (i = 0; i < sp.length; i++){
+    v = sp[i];
+    rows += '<div class="tmrr"><b>' + v + '</b><span>' + fmtPace(tmPaceOf(v, 1)) + '</span><span>' +
+      fmtPace(tmPaceOf(v, 2)) + '</span></div>';
+  }
+  return '<div class="tmr" id="tmRef">' + rows + '</div>';
+}
+/* 🎯 오늘 계획의 트레드밀 목표 속도 범위 */
+function treadmillTargetText(rc){
+  var ty = (rc && rc.type) || '', tvd = (ty === '롱런') ? (qualityVdotNum() || vdotNum()) : vdotNum();
+  if (!(tvd > 0)) return '';
+  var b = vdotBand(tvd, zoneById(ty === '회복주' ? 'recovery' : (ty === '롱런' ? 'long' : 'easy')));
+  if (!(b.fast > 0)) return '';
+  return '목표 ' + paceToKmh(b.slow).toFixed(1) + '~' + paceToKmh(b.fast).toFixed(1) + ' km/h · 경사 1.0%';
+}
+/* 🏁 페이스 한 줄 — 400m 랩은 인터벌·템포 같은 품질세션(qMenu)에만 쓰고,
+   MAF·이지런·회복주·롱런은 km당 페이스(+심박)로, 트레드밀은 km/h 속도로 보여 준다.
+   2026-12-05 사용자: "롱런 마프도 400미터당은 아닌듯" · "트레드밀은 400미터가없어" */
+function dayLapHtml(rc, indoor){
   if (!rc || rc.rest) return '';
   var ty = rc.type;
   if (isQualityType(ty)) return '';                 /* 품질훈련은 qMenu 가 400m 랩을 보여 준다 */
   if (rc.taper && rc.taper.raceDay) return '';
   var vd = (ty === '롱런') ? (qualityVdotNum() || vdotNum()) : vdotNum();
   if (!(vd > 0)) return '';
-  var label = (ty === 'MAF') ? 'MAF' : ty, tail = (ty === 'MAF') ? ' (심박 우선)' : '', text = '';
-  /* 롱런은 방식(변속·빌드업)에 맞게 M·T 랩을 보여 준다 */
+  var zid = ty === '회복주' ? 'recovery' : (ty === '롱런' ? 'long' : 'easy');
+  var b = vdotBand(vd, zoneById(zid));
+  /* 🏃 트레드밀(종류로 고른 날 · 비·눈 실내 전환)은 400m 트랙이 없다 — km/h 속도 + 경사로 */
+  if (ty === '트레드밀' || indoor){
+    var tSpd = treadmillSpeedText(b.fast, b.slow);
+    if (!tSpd) return '';
+    return '<div class="laphint" id="dayLap">🏃 ' + esc(tSpd) + '</div>';
+  }
+  var label = (ty === 'MAF') ? 'MAF' : ty, text = '';
+  var mafTopV = mafTop();
+  /* 롱런은 방식(변속·빌드업)에 맞춰 M·T 페이스를 km로 */
   if (ty === '롱런'){
     var st = longStyle(), mp0 = goalPaceSec();
     if (st === '변속' && mp0 > 0){
-      text = '롱런 M 400m당 ' + lap400Sec(mp0) + '초 · km당 ' + fmtPace(mp0) + ' (마지막 5km)';
+      text = '롱런 km당 ' + fmtPace(b.fast) + '~' + fmtPace(b.slow) + ' · 마지막 5km M ' + fmtPace(mp0) + '/km';
     } else if (st === '빌드업'){
-      text = '롱런 ' + qualityLapText('build', vd, mp0);
+      var mSec = mp0 > 0 ? mp0 : Math.round(vdotBand(vd, zoneById('marathon')).ref);
+      var tSec = Math.round(vdotBand(vd, zoneById('threshold')).ref);
+      text = '롱런 MAF' + (mSec > 0 ? ' → M ' + fmtPace(mSec) + '/km' : '') +
+        (tSec > 0 ? ' → T ' + fmtPace(tSec) + '/km' : '');
+    } else {
+      text = '롱런 km당 ' + fmtPace(b.fast) + '~' + fmtPace(b.slow) +
+        (mafTopV > 0 ? ' (' + mafTopV + 'bpm 이하)' : '');
     }
   }
-  if (!text){
-    var zid = ty === '회복주' ? 'recovery' : (ty === '롱런' ? 'long' : 'easy');
-    var b = vdotBand(vd, zoneById(zid)), lap = lapBandText(b.fast, b.slow);
-    if (!lap) return '';
-    text = label + ' 400m당 ' + lap + ' · km당 ' + fmtPace(b.fast) + '~' + fmtPace(b.slow) + tail;
+  if (!text && b.fast > 0){
+    text = label + ' km당 ' + fmtPace(b.fast) + '~' + fmtPace(b.slow) +
+      (ty === 'MAF' ? (mafTopV > 0 ? ' (' + mafTopV + 'bpm 이하 심박 우선)' : ' (심박 우선)') : '');
   }
+  if (!text) return '';
   return '<div class="laphint" id="dayLap">🏁 ' + esc(text) + '</div>';
 }
 /* 🐢 피곤할 때의 감속 처방 문구 — 피로·가드로 오늘을 낮춘 날은 홈 카드에서 바로 코칭한다.
@@ -11124,29 +11222,33 @@ function fatigueCueText(rc){
   var lowered = !!(rc.guard && rc.type !== rc.planType);
   if (!(f.level >= 1 || lowered || rc.legGuard)) return '';
   var vd = vdotNum(), ty = rc.type, cue = '';
+  var isQ = isQualityType(ty);                     /* 400m 랩은 품질세션에서만, 나머지는 km당으로 */
   var rb = vd > 0 ? vdotBand(vd, zoneById('recovery')) : null;
-  var recTxt = (rb && rb.fast > 0) ? '400m당 ' + lapBandText(rb.fast, rb.slow) + ' (km당 ' + fmtPace(rb.fast) + '~' + fmtPace(rb.slow) + ')' : '';
+  var recKm = (rb && rb.fast > 0) ? 'km당 ' + fmtPace(rb.fast) + '~' + fmtPace(rb.slow) : '';
+  var recLap = (rb && rb.fast > 0) ? '400m당 ' + lapBandText(rb.fast, rb.slow) : '';
+  var recTxt = isQ ? (recLap ? recLap + (recKm ? ' (' + recKm + ')' : '') : '') : recKm;
   var eb = vd > 0 ? vdotBand(vd, zoneById('easy')) : null;
-  var ezTxt = (eb && eb.fast > 0) ? lapBandText(eb.fast, eb.slow) : '';
+  var ezKm = (eb && eb.fast > 0) ? 'km당 ' + fmtPace(eb.fast) + '~' + fmtPace(eb.slow) : '';
+  var ezTxt = (eb && eb.fast > 0) ? (isQ ? lapBandText(eb.fast, eb.slow) : ezKm) : '';
   if (f.level >= 3){
     cue = '🛌 오늘은 뛰지 말고 걷기·스트레칭으로 회복하세요. 잠이 훈련보다 먼저예요';
   } else if (f.level >= 2){
     /* 직접 고른 품질훈련·롱런은 종류가 그대로라 거리만 줄어든다 — 오늘 그 세션을 미루라고 분명히 말한다 */
-    if (isQualityType(ty) || ty === '롱런')
-      cue = '🐢 피곤하니 오늘은 ' + ty + ' 대신 가볍게 — ' + (recTxt ? recTxt.split(' (')[0] : '회복 페이스') + '로 뛰거나 내일로 미뤄요';
+    if (isQ || ty === '롱런')
+      cue = '🐢 피곤하니 오늘은 ' + ty + ' 대신 가볍게 — ' + (isQ ? (recTxt ? recTxt.split(' (')[0] : '회복 페이스') : (recKm ? recKm + '로' : '회복 페이스로')) + ' 뛰거나 내일로 미뤄요';
     else
-      cue = '🐢 피곤하니 오늘은 회복 페이스로 — ' + (recTxt || '아주 천천히') + ', 숨이 차면 걸으세요';
+      cue = '🐢 피곤하니 오늘은 회복 페이스로 — ' + (recKm || '아주 천천히') + ', 숨이 차면 걸으세요';
   } else if (lowered || rc.legGuard){
     /* 어제 고강도·하체 웨이트로 종류를 낮춘 날 — 이유를 짚고 가볍게 풀게 한다 */
-    cue = '🛡️ 어제 무리했으니 오늘은 ' + (ezTxt ? '400m당 ' + ezTxt : '이지 페이스') + '로 가볍게 풀고 끝내요';
+    cue = '🛡️ 어제 무리했으니 오늘은 ' + (isQ && ezTxt ? '400m당 ' + ezTxt : (ezKm || '이지 페이스')) + '로 가볍게 풀고 끝내요';
   } else if (f.level >= 1){
     if (ty === 'MAF' && mafTop() > 0)
       cue = '🐢 피곤할 땐 MAF 상한 ' + mafTop() + 'bpm보다 5~10bpm 더 낮춰 천천히 뛰세요';
     else if (ty === '회복주' || ty === '이지런')
-      cue = '🐢 피곤하니 오늘은 ' + (ezTxt ? '400m당 ' + ezTxt + '보다 더 느리게' : '아주 천천히') +
+      cue = '🐢 피곤하니 오늘은 ' + (isQ && ezTxt ? '400m당 ' + ezTxt + '보다 더 느리게' : (ezKm ? ezKm + '보다 더 느리게' : '아주 천천히')) +
         ' — 대화가 되는 속도면 충분해요';
     else
-      cue = '🐢 피곤하니 목표보다 10~15초/km 느리게 — 400m당 4~6초 더 붙여 뛰세요';
+      cue = '🐢 피곤하니 목표보다 10~15초/km 느리게 뛰세요';
   } else {
     cue = '🛡️ 어제 무리했으니 오늘은 가볍게 풀고 끝내요';
   }
@@ -11209,6 +11311,15 @@ function planCardHtml(){
       h += '<div class="planrec"><div><span class="hl">추천 거리</span>' +
         '<b class="hbig">' + (rc.km > 0 ? '약 ' + fmtKm(rc.km) : '—') + '<span class="hu">km</span></b></div>' +
         '<div class="plr">' + esc(rc.type) + ' 가이드<br><b>' + esc(planGuideText(rc.type)) + '</b></div></div>';
+      /* 🏃 트레드밀을 고른 날 — 속도(km/h) 목표 + 경사별 페이스 참고표 */
+      if (rc.type === '트레드밀'){
+        var tgt = treadmillTargetText(rc);
+        h += '<div class="tmill" id="treadmill"><div class="tmh">🏃 트레드밀 러닝<em>경사 1.0%</em></div>' +
+          '<div class="tmb">' + (rc.km > 0 ? '<b>' + fmtKm(rc.km) + '<i>km</i></b>' : '<b>—</b>') +
+            (tgt ? '<span>' + esc(tgt) + '</span>' : '') + '</div>' +
+          treadmillRefHtml() +
+          '<div class="tme">경사 1%는 야외 평지와 비슷 · 2%는 같은 속도가 12~15초/km 빠른 체감</div></div>';
+      }
     }
     var raceDayNow = !!(rc.taper && rc.taper.raceDay);
     /* 💡 왜 오늘 이 훈련인지 — 어제 고강도 다음 날 가드 · 회복 양호 */
@@ -11218,8 +11329,8 @@ function planCardHtml(){
     var qTaper = !!(rc.taper && !rc.taper.raceDay && (isQualityType(rc.type) || rc.type === '트랙'));
     var qm = qualityMenu(rc);
     if (!raceDayNow && !qTaper && !qm) h += goalPaceHintHtml(rc);
-    h += qualityMenuHtml(rc);        /* 🗓️ 품질훈련이면 4주 순환 세부 메뉴 */
-    if (!raceDayNow) h += dayLapHtml(rc);          /* 🏁 400m 랩 초 — MAF·이지런·회복주·롱런 */
+    h += qualityMenuHtml(rc, indoor || rc.type === '트레드밀');        /* 🗓️ 품질훈련이면 4주 순환 세부 메뉴 */
+    if (!raceDayNow) h += dayLapHtml(rc, indoor);          /* 🏁 400m 랩 초 — MAF·이지런·회복주·롱런(트레드밀은 km/h) */
     if (!raceDayNow) h += fatigueLineHtml(rc);     /* 🔋 피로·추이 상태 + 🐢 감속 처방 — 한 박스 */
     /* 인터벌 — qMenu(질주·회복 페이스)가 있는 날은 옛 파란 박스를 또 그리지 않는다(중복·모순) */
     if (rc.type === '인터벌' && !qTaper && !qm)
@@ -11255,7 +11366,7 @@ function planCardHtml(){
       '<button class="' + (qn === 1 ? 'on' : '') + '" data-act="plan-freq" data-freq="1" aria-pressed="' + (qn === 1) + '">' +
         '<b>주 1회</b><em>수 품질 · 나머지 MAF</em></button>' +
       '<button class="' + (qn >= 2 ? 'on' : '') + '" data-act="plan-freq" data-freq="2" aria-pressed="' + (qn >= 2) + '">' +
-        '<b>주 2회</b><em>수·토 품질 · 나머지 MAF</em></button>' +
+        '<b>주 2회</b><em>수·금 품질 · 나머지 MAF</em></button>' +
       '</div></div>';
     h += '<div class="frow" style="margin-top:8px"><span class="flbl">요일</span><div class="plandays">';
     for (i = 0; i < 7; i++){

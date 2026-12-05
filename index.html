@@ -151,12 +151,14 @@ main{padding:12px 12px calc(176px + env(safe-area-inset-bottom))}
 .setblk{display:flex;flex-direction:column;gap:4px;min-width:0}
 .setnums{display:flex;gap:4px;min-width:0}
 /* v31 — 세트 무게·횟수 칸 터치 크기: 높이 36px, 손가락으로 누르기 편하게 */
-.sn{display:flex;align-items:center;gap:1px;flex:1;min-width:0;background:#0a0e14;border:1px solid var(--line);border-radius:8px;padding:0 4px;min-height:36px}
+.sn{display:flex;align-items:center;gap:1px;flex:1;min-width:0;background:#0a0e14;border:1px solid var(--line);border-radius:8px;padding:0 3px;min-height:36px}
 .sn input{flex:1 1 0;width:100%;min-width:0;height:34px;background:transparent;border:0;color:#d4dbe6;font-size:13px;font-weight:800;text-align:right;padding:0;font-variant-numeric:tabular-nums;font-family:inherit;-moz-appearance:textfield;appearance:textfield}
 .sn input:focus{outline:none}
 .sn input::-webkit-outer-spin-button,.sn input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .sn input::placeholder{color:#57647a;font-weight:500;font-size:10.5px}
 .sn em{font-style:normal;font-size:8px;color:#66748a;font-weight:700;flex:0 0 auto;margin-left:1px}
+/* 무게칸은 102.5 처럼 다섯 자리도 들어가게 조금 더 넓게, 횟수칸은 두세 자리면 충분 */
+.setnums>.sn:first-child{flex-grow:1.4}
 .sn.inh input{color:#8a97a9;font-weight:700}
 .sn.inh{border-style:dashed;border-color:rgba(255,255,255,.12)}
 /* 1세트를 따라가는 값은 연한 안내 숫자 — 누르면 빈칸이라 바로 입력된다 */

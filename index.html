@@ -4332,14 +4332,16 @@ function qualityMenu(ds, type){
   if (m.id === '400'){
     pace = (planBandText(vd, 'interval') ? 'I ' + planBandText(vd, 'interval') : 'I 페이스') +
       (planBandText(vd, 'easy') ? ' · 회복 ' + planBandText(vd, 'easy') : '');
-    detail = '웜업 2km · 400m × 8~10 / 200m 조깅 · 쿨다운 2km';
+    /* 반복 수·조깅은 메뉴 이름과 🏁 랩 줄에 있다 — 여기서는 웜업·쿨다운만 */
+    detail = '웜업 2km · 쿨다운 2km';
   } else if (m.id === 'tempo'){
     pace = planBandText(vd, 'threshold') ? 'T ' + planBandText(vd, 'threshold') : 'T 역치 페이스';
-    detail = '웜업 2km · 6~8km 지속 · 쿨다운 2km';
+    /* 6~8km 는 메뉴 이름에 있다 */
+    detail = '웜업 2km · 쿨다운 2km';
   } else if (m.id === '1k'){
     pace = (planBandText(vd, 'interval') ? 'I ' + planBandText(vd, 'interval') : 'I 페이스') +
       (planBandText(vd, 'easy') ? ' · 회복 ' + planBandText(vd, 'easy') : '');
-    detail = '웜업 2km · 1km × 4~5 / 400m 조깅 · 쿨다운 2km';
+    detail = '웜업 2km · 쿨다운 2km';
   } else {
     var maf = mafBandText(), th = planBandText(vd, 'threshold');
     pace = (maf || 'MAF 심박') + (mp > 0 ? ' → M ' + fmtPace(mp) + '/km' : '') + (th ? ' → T ' + th : '');
@@ -4844,13 +4846,15 @@ function qualityLapText(id, vd, mp){
   if (id === '1k'){
     var ob = vdotBand(vd, zoneById('interval')), one = Math.round(ob.ref), r4 = jogSecOf(vd, 400);
     if (!(one > 0)) return '';
-    return '1km당 ' + fmtPace(one) + ' (400m당 ' + lap400Sec(one) + '초' +
-      (r4 > 0 ? ' · 400m 조깅 약 ' + r4 + '초 회복' : '') + ')';
+    /* km 페이스는 바로 아래 🏃 페이스 줄이 보여 준다 — 여기서는 트랙에서 보는 400m 초만 */
+    return '400m당 ' + lap400Sec(one) + '초 · 1km 4바퀴' +
+      (r4 > 0 ? ' · 400m 조깅 약 ' + r4 + '초 회복' : '');
   }
   if (id === 'tempo'){
     var tb = vdotBand(vd, zoneById('threshold')), tl = lapBandText(tb.fast, tb.slow);
     if (!tl) return '';
-    return '400m당 ' + tl + ' (km당 ' + fmtPace(tb.fast) + '~' + fmtPace(tb.slow) + ')';
+    /* km 페이스는 같은 메뉴의 🏃 페이스 줄에 한 번만 — 여기서는 400m 초만 */
+    return '400m당 ' + tl;
   }
   /* 빌드업 — MAF → M → T 를 한 바퀴 초로 */
   var mSec = mp > 0 ? mp : Math.round(vdotBand(vd, zoneById('marathon')).ref);
@@ -4886,27 +4890,21 @@ function intervalShortText(){
   var sec = intervalRefPace();
   return sec > 0 ? '질주 ' + fmtPace(sec) + ' ⇄ 회복 ' + fmtPace(Math.round(sec * 1.5 / 5) * 5) : '인터벌 페이스';
 }
+/* 카드 오른쪽 '가이드' — 종류·방식만 한 마디로 적는다.
+   페이스·심박 숫자는 아래 🎯 목표 기록 줄 · 🏁 페이스 줄 · 🗓️ 품질 메뉴가 한 번씩만 보여 준다.
+   2026-12-06 사용자: "잘보면 먼가 중복이보이지" — 같은 페이스·심박이 카드에 두 번 찍히던 것을 한 곳으로 모았다. */
 function planGuideText(type){
-  if (type === 'MAF'){
-    var top = mafTop();
-    return top > 0 ? 'MAF ' + (top - 10) + '~' + top + ' bpm' : 'MAF 심박 — 나이를 넣어 주세요';
-  }
+  if (type === 'MAF') return mafTop() > 0 ? '유산소 베이스' : 'MAF 심박 — 나이를 넣어 주세요';
   if (type === '휴식') return '걷기·스트레칭으로 회복';
   /* 품질세션은 📋 목표 기록 페이스(goal VDOT), 이지런·회복주는 지금 체력(VDOT) */
-  var vd = vdotNum(), qvd = qualityVdotNum() || vd, s = '';
-  if (type === '템포'){ s = planBandText(qvd, 'threshold'); return s ? '역치 ' + s : '역치 페이스 — VDOT를 넣어 주세요'; }
-  if (type === '인터벌'){ s = planBandText(qvd, 'interval'); return s ? '질주 ' + s : '인터벌 페이스 — VDOT를 넣어 주세요'; }
-  if (type === '품질훈련'){
-    var e1 = planBandText(vd, 'easy'), t1 = planBandText(qvd, 'threshold');
-    return (e1 && t1) ? '이지 ' + e1 + ' → 역치 ' + t1 : (e1 || t1 || 'VDOT를 넣어 주세요');
-  }
-  if (type === '롱런'){                       /* 방식 · 심박 (자세한 지시는 아래 안내줄) */
-    var ltop2 = mafTop();
-    return longStyleName() + (ltop2 > 0 ? ' · ' + (ltop2 - 10) + '~' + ltop2 + ' bpm' : '');
-  }
-  if (type === '회복주'){ s = planBandText(vd, 'recovery'); return s ? '회복 ' + s : 'VDOT를 넣어 주세요'; }
-  s = planBandText(vd, 'easy');
-  return s ? '이지 ' + s : 'VDOT를 넣어 주세요';
+  var vd = vdotNum(), qvd = qualityVdotNum() || vd;
+  if (type === '템포') return qvd > 0 ? '숨찬 걸 버티기' : '역치 페이스 — VDOT를 넣어 주세요';
+  if (type === '인터벌') return qvd > 0 ? '질주·회복 반복' : '인터벌 페이스 — VDOT를 넣어 주세요';
+  if (type === '품질훈련') return (vd > 0 || qvd > 0) ? '이지 → 역치' : 'VDOT를 넣어 주세요';
+  if (type === '롱런') return longStyleName();          /* MAF 롱런 · 변속 롱런 · 빌드업 롱런 */
+  if (type === '회복주') return vd > 0 ? '아주 가볍게' : 'VDOT를 넣어 주세요';
+  if (type === '트레드밀') return vd > 0 ? '야외 평지 강도' : 'VDOT를 넣어 주세요';
+  return vd > 0 ? '대화 가능한 속도' : 'VDOT를 넣어 주세요';   /* 이지런 */
 }
 /* ── 주행량 10% 룰 · 급증 가드 ── */
 function volumeGuard(){
@@ -11181,11 +11179,13 @@ function dayLapHtml(rc, indoor){
   if (ty === '롱런'){
     var st = longStyle(), mp0 = goalPaceSec();
     if (st === '변속' && mp0 > 0){
-      text = '롱런 km당 ' + fmtPace(b.fast) + '~' + fmtPace(b.slow) + ' · 마지막 5km M ' + fmtPace(mp0) + '/km';
+      text = '롱런 km당 ' + fmtPace(b.fast) + '~' + fmtPace(b.slow) +
+        (mafTopV > 0 ? ' (' + mafTopV + 'bpm 이하)' : '') + ' · 마지막 5km M ' + fmtPace(mp0) + '/km';
     } else if (st === '빌드업'){
       var mSec = mp0 > 0 ? mp0 : Math.round(vdotBand(vd, zoneById('marathon')).ref);
       var tSec = Math.round(vdotBand(vd, zoneById('threshold')).ref);
-      text = '롱런 MAF' + (mSec > 0 ? ' → M ' + fmtPace(mSec) + '/km' : '') +
+      text = '롱런 MAF' + (mafTopV > 0 ? ' ' + mafTopV + 'bpm 이하' : '') +
+        (mSec > 0 ? ' → M ' + fmtPace(mSec) + '/km' : '') +
         (tSec > 0 ? ' → T ' + fmtPace(tSec) + '/km' : '');
     } else {
       text = '롱런 km당 ' + fmtPace(b.fast) + '~' + fmtPace(b.slow) +
@@ -11229,7 +11229,7 @@ function fatigueCueText(rc){
     cue = '🛡️ 어제 무리했으니 오늘은 ' + (isQ && ezTxt ? '400m당 ' + ezTxt : (ezKm || '이지 페이스')) + '로 가볍게 풀고 끝내요';
   } else if (f.level >= 1){
     if (ty === 'MAF' && mafTop() > 0)
-      cue = '🐢 피곤할 땐 MAF 상한 ' + mafTop() + 'bpm보다 5~10bpm 더 낮춰 천천히 뛰세요';
+      cue = '🐢 피곤할 땐 MAF 상한보다 5~10bpm 더 낮춰 천천히 뛰세요';   /* 상한 값은 🏁 페이스 줄에 한 번 */
     else if (ty === '회복주' || ty === '이지런')
       cue = '🐢 피곤하니 오늘은 ' + (isQ && ezTxt ? '400m당 ' + ezTxt + '보다 더 느리게' : (ezKm ? ezKm + '보다 더 느리게' : '아주 천천히')) +
         ' — 대화가 되는 속도면 충분해요';
@@ -11240,26 +11240,14 @@ function fatigueCueText(rc){
   }
   return cue;
 }
-/* 🎯 목표 기록(📋) 기준 품질세션·롱런 페이스 한 줄 — 이지런·회복런·MAF 는 여기 오지 않는다 */
+/* 🎯 목표 기록(📋) 줄 — 이지런·회복런·MAF 는 여기 오지 않는다.
+   페이스는 아래 🏁 페이스 줄(롱런)과 🗓️ 품질 메뉴(품질세션)가 한 번씩만 보여 주므로 여기서는 목표 기록만 적는다.
+   2026-12-06 사용자: "잘보면 먼가 중복이보이지" — 목표 줄과 페이스 줄이 같은 페이스를 두 번 보여 주던 것. */
 function goalPaceHintHtml(rc){
   var ty = rc && rc.type;
   if (!ty || (!isQualityType(ty) && ty !== '롱런')) return '';
-  var g = goalRaceOf(), vd = g ? g.vdot : vdotNum(), tag = g ? goalPaceTag() : '지금 기준 기록';
-  if (!(vd > 0)) return '';
-  var s = '';
-  if (ty === '템포') s = '역치 ' + planBandText(vd, 'threshold');
-  else if (ty === '인터벌') s = '질주 ' + planBandText(vd, 'interval');
-  else if (ty === '품질훈련'){
-    var e1 = planBandText(vdotNum(), 'easy'), t1 = planBandText(vd, 'threshold');
-    s = (e1 && t1) ? '이지 ' + e1 + ' → 역치 ' + t1 : (t1 ? '역치 ' + t1 : '');
-  } else if (ty === '롱런'){
-    var st = longStyle(), mp = goalPaceSec(), th2 = planBandText(vd, 'threshold');
-    if (st === '변속') s = 'M페이스 ' + fmtPace(mp) + '/km (마지막 5km)';
-    else if (st === '빌드업') s = 'M페이스 ' + fmtPace(mp) + ' → 역치 ' + th2;
-    else s = '롱런 ' + planBandText(vd, 'long');
-  }
-  if (!s) return '';
-  return '<div class="vdhint" id="goalPaceHint" style="padding:0 1px 7px">' + esc(tag + ' · ' + s) + '</div>';
+  if (!goalRaceOf()) return '';            /* 목표 기록이 없으면 지금 체력 기준 페이스만 아래 줄에 나온다 */
+  return '<div class="vdhint" id="goalPaceHint" style="padding:0 1px 7px">' + esc(goalPaceTag()) + '</div>';
 }
 /* 🎯 대회 테이퍼 — 오늘 추천 카드에 왜 거리가 줄었는지 한 줄 (대회 당일은 카드가 D-DAY 로 바뀐다) */
 function planCardHtml(){
@@ -11325,9 +11313,8 @@ function planCardHtml(){
     /* 인터벌 — qMenu(질주·회복 페이스)가 있는 날은 옛 파란 박스를 또 그리지 않는다(중복·모순) */
     if (rc.type === '인터벌' && !qTaper && !qm)
       h += '<div class="ivhint" id="ivHint">🏃 ' + esc(intervalPairText()) + '</div>';
-    /* 롱런 — 방식별 한 줄 지시 (MAF / 변속 / 빌드업) */
-    if (rc.type === '롱런')
-      h += '<div class="ivhint" id="longHint">🏃 ' + esc(longRunGuideText()) + '</div>';
+    /* 롱런 방식별 지시(MAF 심박 / 변속·빌드업 마무리 페이스)는 🏁 페이스 줄과 가이드가 이미 보여 준다
+       — 같은 심박·페이스를 한 번 더 찍던 파란 줄(#longHint)은 2026-12-06 v40에서 없앴다. */
   }
   /* 😴 오늘 휴식 — 일지(state.logs[today])에 바로 저장되는 1탭 */
   if (restLogged){

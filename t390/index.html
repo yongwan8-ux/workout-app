@@ -28,6 +28,17 @@ localStorage.setItem('workout3split.v1', JSON.stringify(st));
 var f = document.createElement('iframe');
 f.src = '../index.html?v=' + Date.now();
 f.id = 'app390';
+f.onload = function(){
+  var to = q.get('to'), y = Number(q.get('y') || 0);
+  function jump(){
+    try{
+      var d = f.contentDocument;
+      if (to && d.getElementById(to)) y = d.getElementById(to).getBoundingClientRect().top + d.documentElement.scrollTop - 70;
+      f.contentWindow.scrollTo(0, y);
+    }catch(e){}
+  }
+  jump(); setTimeout(jump, 350);
+};
 document.currentScript.parentNode.appendChild(f);
 </script>
 </div></body></html>

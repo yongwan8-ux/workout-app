@@ -909,7 +909,7 @@ body.v-home main,body.v-recovery main{padding-bottom:calc(28px + env(safe-area-i
 .maftest{margin-top:11px;padding-top:9px;border-top:1px solid rgba(255,255,255,.07)}
 .mafth{display:flex;align-items:baseline;gap:6px;font-size:11.5px;font-weight:800;color:#dbe4ef;letter-spacing:-.3px;margin-bottom:6px}
 .mafth em{font-style:normal;margin-left:auto;font-size:9px;font-weight:700;color:#66748a;letter-spacing:-.2px;white-space:nowrap;font-variant-numeric:tabular-nums}
-.maftrow{display:grid;grid-template-columns:34px minmax(0,1fr) 30px 48px 32px;align-items:baseline;gap:4px;padding:5px 1px;border-top:1px solid rgba(255,255,255,.055);font-size:10px;font-variant-numeric:tabular-nums}
+.maftrow{display:grid;grid-template-columns:34px minmax(0,1fr) 28px 46px 44px;align-items:baseline;gap:4px;padding:5px 1px;border-top:1px solid rgba(255,255,255,.055);font-size:10px;font-variant-numeric:tabular-nums}
 .mafth + .maftrow{border-top:0}
 .maftrow b{font-weight:800;color:#bfcad8;font-size:10.5px}
 .maftrow span{color:#8b98ab;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -9322,7 +9322,7 @@ function mafTestBodyHtml(){
       '<span>' + fmtKm(r.distanceKm) + 'km</span>' +
       '<span class="mhr">♥' + Math.round(num(r.avgHr)) + '</span>' +
       '<span class="mp">' + fmtPace(r.paceSec) + '</span>' +
-      '<span class="mef">' + fmtEf(runEf(r)) + '</span></div>';
+      '<span class="mef">EF ' + fmtEf(runEf(r)) + '</span></div>';
   }
   var tr = mafTrendText(rows);
   h += '<div class="maftrend' + (tr.cls ? ' ' + tr.cls : '') + '">' + esc(tr.txt) + '</div>';

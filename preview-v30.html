@@ -10319,6 +10319,11 @@ function planWeekStripHtml(ds){
     } else if (restD){
       lblType = '휴식';
       showKm = 0;
+    } else if (a.date === t){
+      /* 오늘 칸은 실제 추천(가드·피로 반영)을 그대로 — 카드와 다른 종류가 보이지 않게 */
+      var rct = planReco(t);
+      lblType = rct.rest ? '휴식' : rct.type;
+      showKm = rct.rest ? 0 : rct.km;
     } else if (a.date > t || (a.date === t && dayRuns.length === 0 && !restD)){
       if (a.w > 0 && remW > 0 && remain > 0) showKm = Math.round((remain * a.w / remW) * 2) / 2;
       else if (a.w > 0 && remain <= 0) showKm = 0;

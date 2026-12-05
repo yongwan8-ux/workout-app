@@ -10541,8 +10541,10 @@ function planWetOutHtml(wet){
 function fatigueLineHtml(rc){
   var f = rc && rc.fatigue;
   if (!f || !f.basis) return '';
+  /* 가드로 종류를 낮춘 날 — "계획대로 100%" 대신 어제 부하를 반영해 낮췄다고 보여 준다 */
+  var lowered = !!(rc.guard && rc.type !== rc.planType);
   var det = [], i;
-  if (f.adapted && f.adaptNotes && f.adaptNotes.length){
+  if (f.adapted && f.adaptNotes && f.adaptNotes.length && !lowered){
     for (i = 0; i < f.adaptNotes.length && det.length < 2; i++) det.push(f.adaptNotes[i]);
   } else {
     for (i = 0; i < f.signals.length && det.length < 2; i++) det.push(f.signals[i]);
@@ -10554,7 +10556,7 @@ function fatigueLineHtml(rc){
     return '<div class="fatline' + cls + '" id="fatLine">' +
       esc('😴 오늘은 휴식일' + (det.length ? ' · ' + det.join(' · ') : '') + ' · 이 신호는 다음 훈련일에 반영돼요') + '</div>';
   var head, ic = (f.acwr >= 1.4 && f.level > 0) ? '⚡' : f.icon;
-  if (f.level <= 0) head = f.adapted ? '✅ 체력 적응 양호 · 계획대로 100%' : '🔋 피로·추이 양호 · 계획대로 100%';
+  if (f.level <= 0) head = lowered ? '🛡️ 어제 부하 반영 · 강도를 낮췄어요' : (f.adapted ? '✅ 체력 적응 양호 · 계획대로 100%' : '🔋 피로·추이 양호 · 계획대로 100%');
   else if (f.level === 1) head = ic + ' 피로·추이 반영 (80%)';
   else if (f.level === 2) head = ic + ' 피로 누적 (60%) · 회복 추천';
   else head = '🛌 강한 피로 · 휴식 권장';

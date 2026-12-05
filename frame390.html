@@ -3,10 +3,11 @@
 <title>v30 390px 확인</title>
 <style>html,body{margin:0;background:#20242b}iframe{display:block;width:390px;height:844px;border:0;margin:0 auto;background:#07090d}</style>
 </head><body>
-<iframe id="f" src="./preview-v30.html" title="390px 미리보기"></iframe>
+<iframe id="f" title="390px 미리보기"></iframe>
 <script>
 /* 원격 브라우저 창이 높으면 iframe 도 같이 — 390×844 휴대폰 화면 비율 유지 */
 var f=document.getElementById('f');
+f.src='./preview-v30.html?v='+Date.now();
 function fit(){ f.style.height = Math.max(700, Math.min(window.innerHeight-8, 1200)) + 'px'; }
 fit(); window.addEventListener('resize', fit);
 </script>

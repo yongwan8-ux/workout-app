@@ -4357,6 +4357,8 @@ function treadmillSessionSpeedText(rc){
   var b = vdotBand(vd, zoneById(zid));
   return treadmillSpeedText(b.fast, b.slow);
 }
+/* 🗓️ 품질세션 카드 — 고른 종류(인터벌·템포)의 400m 랩·페이스는 그대로 두고,
+   트레드밀 속도로 바꾸지 않는다(2026-12-06 사용자: "인터벌하면 인터벌만"). */
 function qualityMenuHtml(rc, indoor){
   var m = qualityMenu(rc && rc.date ? rc.date : todayStr(), rc && rc.type);
   if (!m) return '';
@@ -5771,7 +5773,7 @@ function viewLog(pre){
   /* 🗓️ 오늘 품질훈련이면 4주 순환 세부 메뉴를 여기서도 보여 준다 */
   var rcQ = planReco(todayStr());
   if (!rcQ.rest && (isQualityType(rcQ.type) || rcQ.type === '트랙')){
-    var qHour = qualityMenuHtml(rcQ, (rcQ.type === '트레드밀') || (!!planIndoorWet(rcQ) && !wxIndoorOut()));
+    var qHour = qualityMenuHtml(rcQ, false);
     if (qHour) h += '<div class="card" id="qMenuCard"><div class="listhead">🗓️ 오늘의 품질훈련 <em>' +
       esc(rcQ.type) + ' · 주차 순환</em></div>' + qHour + '</div>';
   }
@@ -11054,33 +11056,16 @@ function planIndoorWhy(wet){
   if (wet.kind === '미세먼지') return '미세먼지 나쁨';
   return wet.kind + (wet.now ? ' 오는 중' : ' 예보');
 }
-function planIndoorHtml(rc, wet, wReco){
-  var w = wReco || weightReco(), wLabel = dayById(w.day).label;
-  var km = rc.km > 0 ? fmtKm(rc.km) : '';
-  var g = planGuideText(rc.type);
-  /* 🏃 트레드밀은 400m 트랙이 없다 — km당 페이스 대신 km/h 속도를 같이 보여 준다 */
-  if (!isQualityType(rc.type)){
-    var tvd = (rc.type === '롱런') ? (qualityVdotNum() || vdotNum()) : vdotNum();
-    if (tvd > 0){
-      var tb = vdotBand(tvd, zoneById(rc.type === '회복주' ? 'recovery' : (rc.type === '롱런' ? 'long' : 'easy')));
-      var tSpd = treadmillSpeedText(tb.fast, tb.slow);
-      if (tSpd) g = tSpd;
-    }
-  }
-  var h = '<div class="wxind" id="wxIndoor"><span class="wxi">' + planIndoorIcon(wet) + '</span>' +
+/* ☔🌫️ 비·눈·미세먼지 안내 — 오늘 카드를 트레드밀로 바꾸지 않는다.
+   2026-12-06 사용자: "트레드밀을 선택할 때만 나오게" · "인터벌하면 인터벌만 나와야지" —
+   파란 칸은 날씨만 알리고, 트레드밀 카드는 오늘 종류로 '트레드밀'을 직접 고를 때만 나온다.
+   예전에는 비가 오면 무조건 트레드밀 카드를 끼워 넣어 종류 카드와 두 개가 겹쳤다. */
+function planIndoorHtml(rc, wet){
+  return '<div class="wxind" id="wxIndoor"><span class="wxi">' + planIndoorIcon(wet) + '</span>' +
     '<div class="wxt2">' + esc(planIndoorWhy(wet)) + ' · 실내 전환' +
-      '<em>트레드밀 · 실내 웨이트로 바꿔요</em></div>' +
-    '<button data-act="wx-indoor">야외로 보기</button></div>' +
-    '<div class="tmill" id="treadmill"><div class="tmh">🏃 트레드밀 러닝<em>경사 1.0%</em></div>' +
-      '<div class="tmb">' + (km ? '<b>' + km + '<i>km</i></b>' : '<b>—</b>') +
-        (g ? '<span>' + esc(g) + '</span>' : '') + '</div>' +
-      treadmillRefHtml() +
-      '<div class="tme">경사 1.0%는 야외와 비슷한 강도 · 실내는 바람 없이 더 더워요</div></div>' +
-    '<div class="frow" style="margin-top:8px">' +
-      '<button class="btn-ghost2" style="flex:1;height:34px;font-size:11px;font-weight:800" data-act="go-day" data-day="' + w.day + '">🏋️ 웨이트 ' + esc(wLabel) + ' →</button>' +
-      '<button class="btn-ghost2" style="flex:1;height:34px;font-size:11px;font-weight:800" data-act="go-day" data-day="4">🏅 마라톤 보강 →</button>' +
-    '</div>';
-  return h;
+      '<em>실내 러닝은 트레드밀을 골라요</em></div>' +
+    '<button data-act="plan-set" data-dow="' + planDowOf(todayStr()) + '" data-type="트레드밀">🏃 트레드밀</button>' +
+    '<button data-act="wx-indoor">야외로 보기</button></div>';
 }
 function planWetOutHtml(wet){
   return '<div class="wxind out" id="wxIndoorOut"><span class="wxi">' + planIndoorIcon(wet) + '</span>' +
@@ -11282,7 +11267,11 @@ function planCardHtml(){
   var todayRuns = runsOn(t), ranToday = todayRuns.length > 0;
   var restLogged = isRestLog(t);
   var editDow = (planEditOpen && planEditDow >= 0) ? planEditDow : dow;
-  var wet = planIndoorWet(rc), wetOut = !!wet && wxIndoorOut(), indoor = !!wet && !wetOut;
+  var wet = planIndoorWet(rc), wetOut = !!wet && wxIndoorOut();
+  /* 🏃 트레드밀 카드는 '오늘 종류를 트레드밀'로 고른 날에만 — 날씨 때문에 끼워 넣지 않는다.
+     indoor 는 비·눈·미세먼지 안내(파란 칸)만 뜻한다. 2026-12-06 사용자: "트레드밀을 선택할 때만 나오게". */
+  var tmDay = (rc.type === '트레드밀');
+  var indoor = !!wet && !wetOut && !tmDay;
   var headTy = ranToday ? (todayRuns[0].type || rc.type) : rc.type;
   var h = '<div class="card" id="planCard">' +
     '<div class="listhead">🗓️ ' + (ranToday ? '오늘 러닝 완료 ✓' : '오늘 추천 러닝 훈련') + ' <em>' + esc(headTy) + ' · ' + dowKr(t) + '요일</em></div>';
@@ -11294,14 +11283,13 @@ function planCardHtml(){
       '<b class="hbig">' + fmtKm(tKm) + '<span class="hu">km</span></b></div>' +
       '<div class="plr">' + esc(headTy) + ' 완료<br><b>' + esc((tPace || '기록됨') + tHr) + '</b></div></div>';
   } else {
-    if (wet && !indoor) h += planWetOutHtml(wet);
+    if (wet && wetOut) h += planWetOutHtml(wet);
+    if (indoor) h += planIndoorHtml(rc, wet);         /* ☔ 알림만 — 종류별 카드는 그대로 */
     if (rc.rest){
       h += '<div class="planrec"><div><span class="hl">' + dowKr(t) + '요일</span>' +
         '<b class="hbig rest">0 km · 완전 휴식</b></div>' +
         '<div class="plr">' + (rc.remain > 0 ? '남은 목표 ' + fmtKm(rc.remain) + ' km' : '주간 목표 달성') +
         '<br><b>걷기·스트레칭</b></div></div>';
-    } else if (indoor){
-      h += planIndoorHtml(rc, wet);
     } else if (rc.taper && rc.taper.raceDay){
       /* 🏁 대회 당일 — 훈련 거리 대신 D-DAY */
       h += '<div class="planrec"><div><span class="hl">오늘</span>' +
@@ -11314,7 +11302,7 @@ function planCardHtml(){
         '<div class="plr">' + esc(rc.type) + ' 가이드<br><b>' + esc(planGuideText(rc.type)) + '</b></div></div>';
       /* 🏃 트레드밀을 고른 날 — 속도(km/h) 목표 + 경사별 페이스 참고표 */
       if (rc.type === '트레드밀'){
-        var tgt = treadmillTargetText(rc);
+        var tgt = treadmillTargetText(rc).replace(/ · 경사 1\.0%$/, '');   /* 경사는 머리줄에 한 번만 */
         h += '<div class="tmill" id="treadmill"><div class="tmh">🏃 트레드밀 러닝<em>경사 1.0%</em></div>' +
           '<div class="tmb">' + (rc.km > 0 ? '<b>' + fmtKm(rc.km) + '<i>km</i></b>' : '<b>—</b>') +
             (tgt ? '<span>' + esc(tgt) + '</span>' : '') + '</div>' +
@@ -11330,10 +11318,9 @@ function planCardHtml(){
     var qTaper = !!(rc.taper && !rc.taper.raceDay && (isQualityType(rc.type) || rc.type === '트랙'));
     var qm = qualityMenu(rc);
     if (!raceDayNow && !qTaper && !qm) h += goalPaceHintHtml(rc);
-    h += qualityMenuHtml(rc, indoor || rc.type === '트레드밀');        /* 🗓️ 품질훈련이면 4주 순환 세부 메뉴 */
-    /* 🏃 트레드밀 카드가 있으면(실내 전환·트레드밀 선택) 그 안에 속도·표가 있으니 랩 줄은 따로 두지 않는다 */
-    var tmBoxOn = indoor || rc.type === '트레드밀';
-    if (!raceDayNow && !tmBoxOn) h += dayLapHtml(rc, indoor);          /* 🏁 페이스 한 줄 — MAF·이지런·회복주·롱런 */
+    h += qualityMenuHtml(rc, false);        /* 🗓️ 품질훈련이면 4주 순환 세부 메뉴 — 실내라도 400m 랩 그대로 */
+    /* 🏃 트레드밀 카드는 오늘 종류가 트레드밀일 때 딱 하나 — 그때만 랩/페이스 줄을 따로 두지 않는다 */
+    if (!raceDayNow && !tmDay) h += dayLapHtml(rc, false);             /* 🏁 페이스 한 줄 — MAF·이지런·회복주·롱런 */
     if (!raceDayNow) h += fatigueLineHtml(rc);     /* 🔋 피로·추이 상태 + 🐢 감속 처방 — 한 박스 */
     /* 인터벌 — qMenu(질주·회복 페이스)가 있는 날은 옛 파란 박스를 또 그리지 않는다(중복·모순) */
     if (rc.type === '인터벌' && !qTaper && !qm)
@@ -11476,7 +11463,7 @@ function weightRecoHtml(){
     '<button class="wgo" data-act="go-day" data-day="' + r.day + '">' + esc(r.btn) + '</button>' +
     '</div>';
   if (r.tip) h += '<div class="vdhint" style="padding:6px 1px 0">' + esc(r.tip) + '</div>';
-  h += offd ? offDayExtraHtml() : (auxDay4Html() + workdayCutHtml());
+  h += offd ? offDayExtraHtml() : (auxDay4Html(r) + workdayCutHtml());
   return h + '</div>';
 }
 /* 🏖️ 휴무일 — 본운동 뒤 보강까지 더 붙이는 날 */
@@ -11505,8 +11492,11 @@ function offBandHtml(){
     '<div class="ob-t"><b>오늘 휴무일 (낮 운동 여유!)</b>' +
       '<button class="obgo" data-act="go-offdays">📊 통계 캘린더에서 휴무일 바꾸기 →</button></div></div>';
 }
-/* 🏅 마라톤 보강(Day 4) — 3분할 옆에 가볍게 붙이는 보조 추천 */
-function auxDay4Html(){
+/* 🏅 마라톤 보강(Day 4) — 3분할 옆에 가볍게 붙이는 보조 추천
+   2026-12-06 사용자: "헬스(웨이트) 버튼은 추천 카드로 옮겨야지" — 러닝 카드에 있던
+   '🏋️ 웨이트 Day N' · '🏅 마라톤 보강' 두 바로가기를 이 추천 카드 한 줄로 옮겼다.
+   보강 버튼의 완료·이어서 문구는 그대로 두고, 같은 버튼을 두 번 그리지 않는다. */
+function auxDay4Html(wr){
   var t = todayStr(), ws = workoutsOn(t), done = 0, total = 0;
   for (var i = 0; i < ws.length; i++)
     if (ws[i].day === 4){ done += ws[i].done; total += ws[i].total; }
@@ -11515,8 +11505,10 @@ function auxDay4Html(){
   var light = (ty === '휴식' || ty === '회복주' || ty === '이지런' || ty === 'MAF');
   var btn = full ? '🏅 마라톤 보강 완료 ✓'
                  : (done > 0 ? '🏅 마라톤 보강 이어서 →' : '🏅 마라톤 보강 하기 →');
-  var h = '<div class="frow" style="margin-top:8px">' +
-    '<button class="btn-ghost2" style="flex:1" data-act="go-day" data-day="4">' + btn + '</button></div>';
+  var w = wr || weightReco();
+  var h = '<div class="frow" style="margin-top:8px" id="auxRow">' +
+    '<button class="btn-ghost2" style="flex:1;height:34px;font-size:11px;font-weight:800" data-act="go-day" data-day="' + w.day + '">🏋️ 웨이트 ' + esc(w.label) + ' →</button>' +
+    '<button class="btn-ghost2" style="flex:1;height:34px;font-size:11px;font-weight:800" data-act="go-day" data-day="4">' + btn + '</button></div>';
   if (light && !full)
     h += '<div class="vdhint" style="padding:5px 1px 0">오늘은 ' +
       (ty === '휴식' ? '휴식일' : esc(ty)) + ' — 발목·코어 보강을 붙이기 좋아요</div>';

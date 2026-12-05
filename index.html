@@ -909,7 +909,7 @@ body.v-home main,body.v-recovery main{padding-bottom:calc(28px + env(safe-area-i
 .maftest{margin-top:11px;padding-top:9px;border-top:1px solid rgba(255,255,255,.07)}
 .mafth{display:flex;align-items:baseline;gap:6px;font-size:11.5px;font-weight:800;color:#dbe4ef;letter-spacing:-.3px;margin-bottom:6px}
 .mafth em{font-style:normal;margin-left:auto;font-size:9px;font-weight:700;color:#66748a;letter-spacing:-.2px;white-space:nowrap;font-variant-numeric:tabular-nums}
-.maftrow{display:grid;grid-template-columns:38px 1fr 36px 58px;align-items:baseline;gap:6px;padding:5px 1px;border-top:1px solid rgba(255,255,255,.055);font-size:10.5px;font-variant-numeric:tabular-nums}
+.maftrow{display:grid;grid-template-columns:34px minmax(0,1fr) 30px 48px 32px;align-items:baseline;gap:4px;padding:5px 1px;border-top:1px solid rgba(255,255,255,.055);font-size:10px;font-variant-numeric:tabular-nums}
 .mafth + .maftrow{border-top:0}
 .maftrow b{font-weight:800;color:#bfcad8;font-size:10.5px}
 .maftrow span{color:#8b98ab;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1192,6 +1192,29 @@ body.v-detail main{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
 .lrlong{margin-left:auto;flex:0 0 auto;font-size:9.5px;font-weight:800;color:#b6c2d1;white-space:nowrap;font-variant-numeric:tabular-nums}
 .rhead .rref{flex:0 0 auto;align-self:center;width:27px;height:27px;margin-left:2px;border-radius:9px;border:1px solid var(--line);background:#0f141a;color:#9aa8bb;font-size:14px;line-height:1;display:flex;align-items:center;justify-content:center}
 .rhead .rref.bad{color:#ff8f8f;border-color:rgba(255,110,110,.35);background:rgba(255,110,110,.08)}
+/* ═════ v30 — 저장 경고 · 심박존 · 효율 · 부하 ═════ */
+.banner.bad{border-color:rgba(255,110,110,.44);background:rgba(255,110,110,.11)}
+.banner.bad .bt{color:#ffc9c9}
+.banner.bad .bt b{color:#ff9d9d}
+.banner.bad button{border-color:rgba(255,110,110,.45);background:rgba(255,110,110,.16);color:#ffb1b1}
+.hzbar{display:flex;height:16px;border-radius:7px;overflow:hidden;background:#0a0e14;border:1px solid rgba(255,255,255,.06);margin-top:4px}
+.hzbar i{display:block;height:100%}
+.hzbar .z1{background:#3f6ea6}.hzbar .z2{background:#25a86b}.hzbar .z3{background:#c9a03c}.hzbar .z4{background:#d07336}.hzbar .z5{background:#c0455a}
+.hzleg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;margin-top:5px}
+.hzleg span{min-width:0;font-size:8.5px;font-weight:700;color:#7c8a9d;line-height:1.35;letter-spacing:-.3px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hzleg b{display:block;color:#b6c2d1;font-size:9.5px;font-weight:800}
+.hzleg i{font-style:normal;color:#66748a;font-size:8px}
+.efgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:7px}
+.efgrid.ef3{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.efbox{min-width:0;background:#121821;border:1px solid var(--line);border-radius:10px;padding:6px 8px 5px}
+.efbox span{display:block;font-size:8.5px;font-weight:700;color:#7c8a9d;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.efbox b{display:block;font-size:15px;font-weight:800;letter-spacing:-.5px;color:#d4dbe6;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}
+.efbox b em{font-style:normal;font-size:8.5px;font-weight:700;color:#8b98ab;margin-left:2px}
+.efbox i{display:block;font-style:normal;font-size:8.5px;font-weight:700;color:#66748a;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.efbox i.up{color:#57d99a}.efbox i.dn{color:#e9bc57}
+.whyline{margin:2px 0 7px;padding:5px 9px;border-radius:9px;border:1px solid rgba(120,170,255,.22);background:rgba(90,150,255,.09);color:#c3d6f2;font-size:9.5px;font-weight:700;letter-spacing:-.2px;line-height:1.45}
+.whyline.guard{border-color:rgba(233,188,87,.32);background:rgba(233,188,87,.1);color:#e9c979}
+.maftrow .mef{color:#9fc1e8;font-weight:800;text-align:right;font-size:10px}
 
 </style>
 </head>
@@ -2186,14 +2209,62 @@ function normalize(raw){
   return st;
 }
 
-/* ───────── 저장 ───────── */
+/* ───────── 저장 ─────────
+   localStorage 가 꽉 찼거나(QuotaExceededError) 브라우저가 막았을 때 조용히 넘기지 않고
+   상단에 경고 배너를 띄운다. 마지막으로 저장에 성공한 시각도 함께 남긴다. */
 var saveTimer = 0;
+var saveFail = '', saveOkAt = 0;
+function clockSec(ms){
+  var d = new Date(num(ms) || Date.now());
+  if (isNaN(d.getTime())) return '';
+  return pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+}
+function saveOkStamp(){ return num(saveOkAt) || num(state && state.savedAt) || 0; }
+function saveLastText(){ var at = saveOkStamp(); return at > 0 ? '💾 마지막 저장 ' + clockSec(at) : ''; }
+function saveErrText(e){
+  var n = String((e && e.name) || ''), m = String((e && e.message) || e || '');
+  if (n === 'QuotaExceededError' || n === 'NS_ERROR_DOM_QUOTA_REACHED' || /quota/i.test(n + ' ' + m))
+    return '저장 공간 부족';
+  if (/security/i.test(n + ' ' + m)) return '브라우저 보안 제한';
+  return n || m || '저장 실패';
+}
+function saveWarnText(){
+  return '⚠️ 저장 공간 부족 또는 브라우저 제한으로 기록이 저장되지 않았습니다. 백업을 내려받으세요!' +
+    (saveFail ? ' (' + saveFail + ')' : '');
+}
+/* 배너는 화면을 다시 그릴 때마다(#main 맨 위)와 저장이 실패한 즉시 붙인다 */
+function saveWarnSync(){
+  if (typeof document === 'undefined' || !document.getElementById) return;
+  var main = document.getElementById('main');
+  if (!main) return;
+  var box = document.getElementById('saveWarnBar');
+  if (!saveFail){ if (box && box.parentNode) box.parentNode.removeChild(box); return; }
+  if (!box){
+    box = document.createElement('div');
+    box.className = 'banner bad';
+    box.id = 'saveWarnBar';
+    main.insertBefore(box, main.firstChild);
+  }
+  box.innerHTML = '<div class="bt"><b>⚠️ 저장되지 않고 있어요</b>' + esc(saveWarnText()) + '</div>' +
+    '<button data-act="backup-copy">백업</button>' +
+    '<button class="x" data-act="save-warn-off" aria-label="닫기">✕</button>';
+}
 function save(){
   state.savedAt = Date.now();
   _firstActCache = null;        /* 기록이 바뀌면 첫 활동일도 다시 계산 */
   syncToday();                 /* 오늘 진행은 항상 history[오늘]에 실시간 반영 */
   syncLifts();                 /* 오늘 무게·횟수는 종목별 기록/PR에 반영 */
-  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){}
+  var txt = '';
+  try { txt = JSON.stringify(state); }
+  catch(e){ saveFail = saveErrText(e); saveWarnSync(); return; }
+  try {
+    localStorage.setItem(KEY, txt);
+    saveFail = '';
+    saveOkAt = Date.now();
+  } catch(e){
+    saveFail = saveErrText(e);
+  }
+  saveWarnSync();
 }
 function saveSoon(){
   if (saveTimer) return;
@@ -3733,6 +3804,11 @@ function handleAct(el){
   if (act === 'imp-cancel'){ pendingImport = null; render(); return; }
   if (act === 'backup-now'){ doExport(); return; }
   if (act === 'banner-off'){ bannerOff = true; render(); return; }
+  if (act === 'save-warn-off'){
+    var swb = document.getElementById('saveWarnBar');
+    if (swb && swb.parentNode) swb.parentNode.removeChild(swb);
+    return;
+  }
   if (act === 'wx-region'){
     wxSetRegion(wxRegionId() === 'paju' ? 'ilsan' : 'paju');
     wxFailed = false;
@@ -3966,6 +4042,70 @@ function fatKmOf(a, b){
   for (var i = 0; i < rs.length; i++) s += num(rs[i].distanceKm);
   return Math.round(s * 10) / 10;
 }
+/* ═════ 🔋 세션 부하 — 거리만으로는 긴 시간·고강도가 가벼워진다 ═════
+   sRPE 부하 = 운동 시간(분) × 유효 RPE. 일지에 적은 RPE(state.logs[d].rpe)가 있으면 그 값을,
+   없으면 훈련 종류와 평균 심박으로 추정한다(estRpeOf). TRIMP 도 같은 목적으로 계산해 둔다. */
+function estRpeOf(r){
+  if (!r) return 0;
+  var ty = legacyRunType(r.type);
+  var base = isQualityType(ty) ? 8 :
+    (ty === '롱런' ? 7 : (ty === '대회' ? 9 : (ty === '회복주' ? 3 : (ty === '휴식' ? 1 : 5))));
+  var hr = num(r.avgHr), max = hrMaxVal(), rest = hrRestVal();
+  if (hr > 0 && max > 0){
+    var fr = (rest > 0 && max > rest) ? (hr - rest) / (max - rest) : hr / max;
+    if (!(fr > 0)) fr = 0.5;
+    if (fr > 1) fr = 1;
+    var fromHr = 2 + fr * 8;                    /* 여유심박 50% → 6, 70% → 7.6 */
+    base = Math.round((base + fromHr) / 2);
+  }
+  return Math.min(10, Math.max(1, base));
+}
+function runRpeOf(r){
+  var lg = r ? logOf(r.date) : null;
+  var v = num(lg && lg.rpe);
+  if (v > 0) return Math.min(10, Math.max(1, v));
+  return estRpeOf(r);
+}
+function runMinOf(r){
+  var m = num(r && r.durSec) / 60;
+  if (!(m > 0)){
+    var p = runPace(r || {}), k = num(r && r.distanceKm);
+    if (p > 0 && k > 0) m = p * k / 60;
+  }
+  return m > 0 ? m : 0;
+}
+function runLoad(r){ return Math.round(runMinOf(r) * runRpeOf(r)); }
+function loadBetween(a, b){
+  var rs = runsBetween(a, b), s = 0;
+  for (var i = 0; i < rs.length; i++) s += runLoad(rs[i]);
+  return Math.round(s);
+}
+/* TRIMP (Banister, 남자) = 분 × HRr × 0.64 × e^(1.92·HRr) — 심박만 있을 때의 참고 부하 */
+function runTrimp(r){
+  var min = runMinOf(r), hr = num(r && r.avgHr), max = hrMaxVal(), rest = hrRestVal();
+  if (!(min > 0) || !(hr > 0) || !(max > rest) || !(rest > 0)) return 0;
+  var hrr = (hr - rest) / (max - rest);
+  if (!(hrr > 0)) return 0;
+  if (hrr > 1) hrr = 1;
+  return Math.round(min * hrr * 0.64 * Math.exp(1.92 * hrr));
+}
+function trimpBetween(a, b){
+  var rs = runsBetween(a, b), s = 0;
+  for (var i = 0; i < rs.length; i++) s += runTrimp(rs[i]);
+  return Math.round(s);
+}
+/* 어제의 고강도 — 품질계 종류, 롱런(18km↑), 대회, 또는 일지 RPE 8↑ */
+function dayHardKind(d){
+  var rs = runsOn(d), i;
+  for (i = 0; i < rs.length; i++){
+    var ty = legacyRunType(rs[i].type);
+    if (ty === '대회') return '대회';
+    if (isQualityType(ty)) return ty;
+    if (ty === '롱런' || num(rs[i].distanceKm) >= 18) return '롱런';
+  }
+  if (num(logOf(d).rpe) >= 8) return '고강도 훈련';
+  return '';
+}
 function fatRunDays(a, b){
   var rs = runsBetween(a, b), seen = {}, n = 0;
   for (var i = 0; i < rs.length; i++)
@@ -4046,6 +4186,16 @@ function calcTodayFatigue(ds){
   if (acwr >= 1.7) add(4, 'trend', '7일 훈련량 +' + trendPct + '% 급증');
   else if (acwr >= 1.4) add(2, 'trend', '7일 훈련량 +' + trendPct + '% (급증 주의)');
 
+  /* 세션 부하(sRPE 부하 = 분 × RPE) — 거리는 그대로인데 긴 시간·고강도 세션이 늘었을 때도 급증으로 본다 */
+  var load7 = loadBetween(addDays(ds, -6), ds);
+  var load28 = loadBetween(addDays(ds, -27), ds);
+  var loadWk = Math.round(load28 / 4);
+  var loadAcwr = (load28 >= 300 && runDays >= 6 && loadWk > 0) ? load7 / loadWk : 0;
+  var loadPct = loadWk > 0 ? Math.round((load7 - loadWk) / loadWk * 100) : 0;
+  var trimp7 = trimpBetween(addDays(ds, -6), ds);
+  if (loadAcwr >= 1.6 && loadAcwr > (acwr || 0) + 0.15 && acwr < 1.7)
+    add(2, 'trend', '세션 부하 +' + loadPct + '% (sRPE 급증)');
+
   var streak = 0, d = y;
   while (streak < 14 && runsOn(d).length > 0){ streak++; d = addDays(d, -1); }
   if (streak >= 3) add(1, 'trend', '연속 러닝 ' + streak + '일');
@@ -4104,6 +4254,7 @@ function calcTodayFatigue(ds){
   return { date: ds, level: level, pct: FAT_LV[level].pct, label: FAT_LV[level].label, icon: FAT_LV[level].icon,
            score: score, recScore: recScore, trendScore: trendScore, signals: texts,
            km7: km7, km28: km28, weekAvg: wk, acwr: acwr, trendPct: trendPct, streak: streak,
+           load7: load7, load28: load28, loadWk: loadWk, loadAcwr: loadAcwr, trimp7: trimp7,
            yHard: yHard, legDay: leg, adapted: adapted, adaptNotes: adapt.notes,
            basis: !!(km28 > 0 || recHas(r) || injN > 0 || yHard || leg || streak > 0 || inbDates().length > 0) };
 }
@@ -4130,6 +4281,13 @@ function planReco(ds){
   if (planWeight(planType) > 0 && !manual) type = fatigueAdjustType(planType, f);
   var wsum = 0, d = ds;
   while (d <= ws.b){ wsum += planWeight(planTypeOn(d)); d = addDays(d, 1); }
+  /* 🛡️ 어제 품질훈련·롱런 다음 날 — 질주계·롱런을 연달아 두지 않는다(직접 고른 날은 그대로) */
+  var yHard = dayHardKind(addDays(ds, -1)), guard = '';
+  var hardPick = isQualityType(planType) || planType === '롱런' || isQualityType(type) || type === '롱런';
+  if (!manual && planWeight(planType) > 0 && yHard && hardPick){
+    guard = planType;
+    type = '회복주';
+  }
   var w = planWeight(type), km = 0;
   if (w > 0 && wsum > 0 && remain > 0) km = remain * w / wsum;
   var cap = (type === '롱런') ? Math.min(isOffDay(ds) ? 36 : 22, Math.max(10, Math.round(goal * 0.7) / 2)) : Math.max(5, Math.round(goal * 0.5) / 2);
@@ -4141,9 +4299,22 @@ function planReco(ds){
     if (plannedKm > 0 && km <= 0) km = 0.5;
   }
   return { date: ds, type: type, planType: planType, manual: !!manual, fatigue: f,
+           yHard: yHard, guard: guard,
            km: w > 0 ? km : 0, plannedKm: w > 0 ? plannedKm : 0,
            adjusted: w > 0 && km !== plannedKm,
            remain: remain, goal: goal, weekKm: ws.km, weekA: ws.a, weekB: ws.b, rest: w === 0 };
+}
+/* 왜 오늘 이 훈련인지 — 홈 카드에 한 줄 */
+function planWhyText(rc){
+  if (!rc) return '';
+  if (rc.guard) return '어제 ' + rc.yHard + ' 다음 날이라 ' + rc.guard + ' 대신 회복주로 강도를 낮췄어요';
+  if (rc.yHard && !rc.manual && !rc.rest) return '어제 ' + rc.yHard + ' 다음 날 — 오늘은 가벼운 강도로 회복해요';
+  var f = rc.fatigue;
+  if (!f || f.level > 0) return '';
+  var r = state.recovery[rc.date], sl = num(r && r.sleep), fa = num(r && r.fatigue);
+  if (f.adapted) return '회복·HRV가 좋아서 예정대로 진행해요';
+  if (recHas(r) && sl >= 7 && !(fa >= 3)) return '수면 ' + fmtSleep(sl) + '로 잘 자서 예정대로 진행해요';
+  return '';
 }
 /* ── 주간 목표 → 7일 자동 거리 배분 ──
    state.goals.km 를 요일별 훈련 비중(planWeight: 롱런 2.3 · 질주계 1.5 · 회복런 0.7 · 휴식 0)대로
@@ -4514,6 +4685,8 @@ function cleanRun(r){
     calories: Math.max(0, Math.round(num(r.calories))),
     splits: normSplits(r.splits),
     best: normBest(r.best),
+    hrZones: normHrZones(r.hrZones),
+    zonesAt: String(r.zonesAt == null ? '' : r.zonesAt).slice(0, 10),
     ts: Math.round(num(r.ts))
   };
 }
@@ -4539,6 +4712,68 @@ function runPace(r){
   if (num(r.paceSec) > 0) return num(r.paceSec);
   if (num(r.distanceKm) > 0 && num(r.durSec) > 0) return num(r.durSec) / num(r.distanceKm);
   return 0;
+}
+/* ═════ 📐 러닝 효율(EF) · 심박 드리프트 · 케이던스 ═════
+   EF(Efficiency Factor) = 분당 속도(m/min) ÷ 평균 심박 — 같은 심박에서 더 빠르면 올라간다.
+   드리프트(Cardiac Drift) = 후반 EF 가 전반 EF 보다 얼마나 떨어졌는가(%).
+   <5% 유산소 안정 · 5~8% 보통 · >8% 후반 피로. 스플릿에 심박이 2개 이상 있어야 계산한다. */
+function runEf(r){
+  var p = runPace(r), hr = num(r && r.avgHr);
+  if (!(p > 0) || !(hr > 0)) return 0;
+  return Math.round((60000 / p) / hr * 1000) / 1000;
+}
+function fmtEf(v){ return num(v) > 0 ? (Math.round(num(v) * 100) / 100).toFixed(2) : '—'; }
+function runDrift(r){
+  var sp = (r && r.splits) || [], i, list = [], total = 0;
+  if (!sp.length) return null;
+  for (i = 0; i < sp.length; i++){
+    var s = sp[i], t = num(s.durSec), d = num(s.distKm), hr = num(s.avgHr);
+    if (!(t > 0) || !(d > 0) || !(hr > 0)) continue;
+    list.push({ t: t, d: d, hr: hr });
+    total += t;
+  }
+  if (list.length < 2 || total < 20 * 60) return null;      /* 20분 이상 · 심박 있는 스플릿 2개부터 */
+  var half = total / 2, cum = 0;
+  var h1 = { t: 0, d: 0, hw: 0 }, h2 = { t: 0, d: 0, hw: 0 };
+  for (i = 0; i < list.length; i++){
+    var x = list[i], left = half - cum;
+    var f = (left <= 0) ? 0 : (left >= x.t ? 1 : left / x.t);
+    if (f >= 1){ h1.t += x.t; h1.d += x.d; h1.hw += x.hr * x.t; }
+    else if (f <= 0){ h2.t += x.t; h2.d += x.d; h2.hw += x.hr * x.t; }
+    else {
+      h1.t += x.t * f; h1.d += x.d * f; h1.hw += x.hr * x.t * f;
+      h2.t += x.t * (1 - f); h2.d += x.d * (1 - f); h2.hw += x.hr * x.t * (1 - f);
+    }
+    cum += x.t;
+  }
+  if (!(h1.t > 0) || !(h2.t > 0) || !(h1.d > 0) || !(h2.d > 0)) return null;
+  var hr1 = h1.hw / h1.t, hr2 = h2.hw / h2.t;
+  var ef1 = (h1.d * 1000 / (h1.t / 60)) / hr1, ef2 = (h2.d * 1000 / (h2.t / 60)) / hr2;
+  if (!(ef1 > 0)) return null;
+  var pct = (ef1 - ef2) / ef1 * 100;
+  var status = pct > 8 ? '후반 피로' : (pct >= 5 ? '보통' : '유산소 안정');
+  return { pct: Math.round(pct * 10) / 10, ef1: Math.round(ef1 * 100) / 100, ef2: Math.round(ef2 * 100) / 100,
+           hr1: Math.round(hr1), hr2: Math.round(hr2), status: status, min: Math.round(total / 60) };
+}
+function driftStatusCls(d){ return !d ? '' : (d.pct > 8 ? 'bad' : (d.pct >= 5 ? 'warn' : 'ok')); }
+/* 기간 안 러닝의 평균 EF · 평균 케이던스 · 평균 드리프트 */
+function effAvgOf(from, to){
+  var rs = runsBetween(from, to), i, r, ef = 0, efn = 0, cad = 0, cadn = 0, dr = 0, drn = 0;
+  for (i = 0; i < rs.length; i++){
+    r = rs[i];
+    var e = runEf(r); if (e > 0){ ef += e; efn++; }
+    var c = num(r.cadence); if (c > 0){ cad += c; cadn++; }
+    var d = runDrift(r); if (d){ dr += d.pct; drn++; }
+  }
+  return { ef: efn ? ef / efn : 0, efn: efn, cad: cadn ? cad / cadn : 0, cadn: cadn,
+           drift: drn ? dr / drn : 0, driftN: drn };
+}
+/* 4주 전과 비교한 추이 — { cur, prev, d } */
+function effTrendOf(pickCur, pickPrev){
+  var t = todayStr();
+  var cur = effAvgOf(addDays(t, -27), t), prev = effAvgOf(addDays(t, -55), addDays(t, -28));
+  var a = pickCur ? pickCur(cur) : 0, b = pickPrev ? pickPrev(prev) : 0;
+  return { cur: a, prev: b, d: (a > 0 && b > 0) ? a - b : 0, curN: cur, prevN: prev };
 }
 function findRun(id){
   for (var i=0;i<state.runs.length;i++) if (String(state.runs[i].id) === String(id)) return i;
@@ -5470,6 +5705,119 @@ function garminApply(acts, rhrs, sleeps, hrvs){
   }
   return { added: added, dup: dup, retag: retag, rhr: rn, sleep: sn, hrv: hn };
 }
+/* ── 가민 활동 상세 — 심박존(/hrTimeInZones) · 스플릿(/splits) ──
+   활동 목록에는 존 체류시간과 스플릿이 없어 기록마다 하나씩 더 받아 온다.
+   가민은 읽기를 몰아치면 429를 주므로 동기화 한 번에 최대 GARMIN_DETAIL_MAX 개만,
+   요청 사이에 GARMIN_DETAIL_GAP ms 를 두고 하나씩 받는다. 이미 채운 기록은 다시 부르지 않고,
+   403·404 면 24시간, 429 면 6시간 쉰다(개인용 API가 이 경로를 안 열어 둘 수도 있다). */
+var GARMIN_DETAIL_MAX = 4, GARMIN_DETAIL_GAP = 400;
+var GK_DETAIL = 'garminDetailState';
+function garminSleep(ms){ return new Promise(function(res){ setTimeout(res, Math.max(0, ms)); }); }
+function garminDetailState(){
+  try { var o = JSON.parse(gsGet(GK_DETAIL) || 'null'); return (o && typeof o === 'object') ? o : {}; }
+  catch(e){ return {}; }
+}
+function garminDetailSkip(){ return num(garminDetailState().blockUntil) > Date.now(); }
+function garminDetailBlock(hours, why){
+  gsSet(GK_DETAIL, JSON.stringify({ blockUntil: Date.now() + hours * 3600 * 1000,
+                                    why: String(why || '').slice(0, 20), at: Date.now() }));
+}
+function garminDetailOk(){
+  var st = garminDetailState();
+  if (st.blockUntil || st.why) gsSet(GK_DETAIL, JSON.stringify({ at: Date.now(), why: '' }));
+}
+/* /hrTimeInZones → [{zoneNumber, secsInZone, zoneLowBoundary}, …]
+   { hrTimeInZones: [...] } 로 오는 경우도 받아 준다. */
+function garminHrZonesOf(json){
+  var list = garminList(json, ['hrTimeInZones', 'timeInZones', 'zones', 'data', 'items']);
+  if (!list.length && json && typeof json === 'object' && typeof json.length === 'number') list = json;
+  var out = [0, 0, 0, 0, 0], any = false;
+  for (var i = 0; i < list.length; i++){
+    var z = list[i];
+    if (!z || typeof z !== 'object') continue;
+    var n = Math.round(num(z.zoneNumber != null ? z.zoneNumber : (z.zone != null ? z.zone : z.number)));
+    if (!(n >= 1 && n <= 5)){ if (i < 5) n = i + 1; else continue; }
+    var sec = num(z.secsInZone != null ? z.secsInZone :
+              (z.timeInZone != null ? z.timeInZone :
+              (z.seconds != null ? z.seconds : z.duration)));
+    if (sec > 0){ out[n - 1] += Math.round(sec); any = true; }
+  }
+  return any ? out : null;
+}
+/* /splits → { lapDTOs: [{ distance(m), duration(s), averageHR, averageSpeed }] } · 랩 단위
+   거리는 m, 시간은 초로 해석한다(가민 활동 서비스의 단위). */
+function garminSplitsOf(json){
+  var list = garminList(json, ['lapDTOs', 'splits', 'laps', 'data', 'items']);
+  if (!list.length && json && typeof json === 'object' && typeof json.length === 'number') list = json;
+  var raw = [];
+  for (var i = 0; i < list.length; i++){
+    var l = list[i];
+    if (!l || typeof l !== 'object') continue;
+    var m = num(l.distance != null ? l.distance : l.distanceInMeters);
+    var sec = num(l.duration != null ? l.duration :
+              (l.elapsedDuration != null ? l.elapsedDuration : l.movingDuration));
+    if (!(m > 0) || !(sec > 0)) continue;
+    raw.push({ distKm: m / 1000, durSec: Math.round(sec), avgHr: Math.round(num(l.averageHR)) });
+  }
+  return normSplits(raw);
+}
+/* 심박존·스플릿이 빈 최근 가민 기록 — 최신순 limit 개 */
+function garminDetailTargets(from, to, limit){
+  var out = [], i, r;
+  for (i = 0; i < state.runs.length; i++){
+    r = state.runs[i];
+    if (!r || String(r.source) !== 'garmin' || !r.garminId) continue;
+    if (from && r.date < from) continue;
+    if (to && r.date > to) continue;
+    if (normHrZones(r.hrZones) && r.splits && r.splits.length) continue;
+    out.push(r);
+  }
+  out.sort(runSort);
+  var n = Math.max(0, Math.round(num(limit)));
+  return n > 0 ? out.slice(0, n) : [];
+}
+function garminDetailNoteErr(e, out){
+  if (garminFatal(e)) throw e;
+  var code = num(e && e.status) || +String((e && e.message) || '').replace(/[^0-9]/g, '');
+  if (code === 403 || code === 404 || code === 429){
+    garminDetailBlock(code === 429 ? 6 : 24, code);
+    out.blocked = true;
+  }
+  out.fails++;
+}
+function garminDetailFetch(from, to, limit){
+  var list = garminDetailTargets(from, to, limit);
+  var out = { tried: list.length, zones: 0, splits: 0, fails: 0, blocked: false };
+  var p = Promise.resolve();
+  for (var i = 0; i < list.length; i++){
+    (function(r){
+      p = p.then(function(){
+        if (out.blocked) return null;
+        if (normHrZones(r.hrZones)) return null;
+        return garminSleep(GARMIN_DETAIL_GAP).then(function(){
+          return garminGet('/activity-service/activity/' + encodeURIComponent(r.garminId) + '/hrTimeInZones')
+            .then(function(res){
+              var z = garminHrZonesOf(garminJson(res));
+              if (z){ r.hrZones = z; r.zonesAt = todayStr(); out.zones++; garminDetailOk(); }
+            })
+            .catch(function(e){ garminDetailNoteErr(e, out); });
+        });
+      }).then(function(){
+        if (out.blocked) return null;
+        if (r.splits && r.splits.length) return null;
+        return garminSleep(GARMIN_DETAIL_GAP).then(function(){
+          return garminGet('/activity-service/activity/' + encodeURIComponent(r.garminId) + '/splits')
+            .then(function(res){
+              var sp = garminSplitsOf(garminJson(res));
+              if (sp && sp.length){ r.splits = sp; out.splits++; garminDetailOk(); }
+            })
+            .catch(function(e){ garminDetailNoteErr(e, out); });
+        });
+      });
+    })(list[i]);
+  }
+  return p.then(function(){ return out; }, function(e){ out.err = e; return out; });
+}
 function garminFatal(e){
   var c = String(e && e.message || e || '');
   return c === 'NO_KEY' || c === 'KEY' || c === 'TOKEN' || c === 'TOKEN_PARSE' ||
@@ -5515,6 +5863,8 @@ function garminSummaryText(res){
   if (res.dup) s += '(중복 ' + res.dup + '회 건너뜀)';
   if (res.retag) s += ' · 종류 ' + res.retag + '개 다시 맞춤';
   s += ' · 안정시 심박 ' + res.rhr + '일 · 수면 ' + res.sleep + '일 · HRV ' + (res.hrv || 0) + '일';
+  if (res.zones) s += ' · 심박존 ' + res.zones + '회';
+  if (res.splits) s += ' · 스플릿 ' + res.splits + '회';
   var bad = garminFailText(res);
   if (bad) s += ' (오류: ' + bad + ')';
   else if (res.fails) s += ' · 일부 항목 실패';
@@ -5563,6 +5913,14 @@ function garminSync(opts){
       res.hrvFails = hrvFails;
       res.bad = bad;
       res.from = start; res.to = end;
+      /* 심박존·스플릿은 기록마다 하나씩 더 — 실패해도 동기화는 성공으로 둔다 */
+      if (garminDetailSkip()) return res;
+      return garminDetailFetch(start, end, GARMIN_DETAIL_MAX).then(function(dt){
+        res.zones = (dt && dt.zones) || 0;
+        res.splits = (dt && dt.splits) || 0;
+        res.detailTried = (dt && dt.tried) || 0;
+        return res;
+      });
       return res;
     })
     .then(function(res){
@@ -6005,7 +6363,9 @@ function backupHtml(){
   return '<div class="card" id="backupCard">' +
     '<div class="listhead">💾 백업 / 복원 <em>브라우저 기록이 지워져도 살릴 수 있어요</em></div>' +
     (flashMsg ? flashHtml() : '') +
-    '<div class="note" style="padding:2px 2px 7px">마지막 백업 <b>' + esc(last) + '</b> · 기록 ' + recordCount() + '건</div>' +
+    '<div class="note" style="padding:2px 2px 7px">마지막 백업 <b>' + esc(last) + '</b> · 기록 ' + recordCount() + '건' +
+      (saveLastText() ? ' · <b style="color:#8b98ab">' + esc(saveLastText()) + '</b>' : '') +
+      (saveFail ? ' · <b style="color:#ff9d9d">⚠ 저장 실패 중</b>' : '') + '</div>' +
     '<div class="frow">' +
       '<button class="btn-ghost2" data-act="backup-copy">📋 클립보드에 복사</button>' +
       '<button class="btn-ghost2" data-act="backup-share">📤 공유하기</button>' +
@@ -6135,6 +6495,48 @@ function intensitySplitHtml(){
   return h + '</div>';
 }
 
+/* ── ❤️ 기간별 심박존 분포 — 가민이 기록한 Z1~Z5 체류시간을 모아 본다 ── */
+function statsZoneHtml(from, to){
+  var rs = runsBetween(from, to), tot = [0, 0, 0, 0, 0], n = 0, est = 0, i, j, sum = 0;
+  for (i = 0; i < rs.length; i++){
+    var z = normHrZones(rs[i].hrZones);
+    if (z){ n++; for (j = 0; j < 5; j++) tot[j] += z[j]; }
+    else if (num(rs[i].avgHr) > 0) est++;
+  }
+  for (j = 0; j < 5; j++) sum += tot[j];
+  var h = '<div class="card" id="zoneSummary"><div class="listhead">❤️ 심박존 분포 <em>이 기간 · 가민 기록</em></div>';
+  if (!(sum > 0))
+    return h + '<div class="note" style="padding:2px 2px 0">가민에서 심박존을 받아 오면 Z1~Z5 체류시간을 여기서 보여 줘요.' +
+      (est ? ' (평균 심박만 있는 기록 ' + est + '회)' : '') + '</div></div>';
+  h += zoneBarsHtml(tot);
+  h += '<div class="vdhint" style="padding:6px 1px 0">심박존 기록 ' + n + '회 · ' + Math.round(sum / 60) + '분' +
+    (est ? ' · 평균 심박만 있는 ' + est + '회는 빠짐' : '') + '</div>';
+  return h + '</div>';
+}
+/* ── 🔋 훈련 부하 — 거리(km)와 별로로 시간×RPE(sRPE)를 같이 본다 ── */
+function loadCardHtml(){
+  var t = todayStr();
+  var l7 = loadBetween(addDays(t, -6), t), l28 = loadBetween(addDays(t, -27), t);
+  var wk = Math.round(l28 / 4);
+  var ratio = (wk > 0 && l28 >= 300) ? l7 / wk : 0;
+  var km7 = fatKmOf(addDays(t, -6), t), km28 = fatKmOf(addDays(t, -27), t);
+  var kmRatio = (km28 > 0) ? km7 / (km28 / 4) : 0;
+  var trimp = trimpBetween(addDays(t, -6), t);
+  var h = '<div class="card" id="loadCard"><div class="listhead">🔋 훈련 부하 <em>최근 7일 · 시간×RPE</em></div>';
+  if (!(l7 > 0) && !(l28 > 0))
+    return h + '<div class="note" style="padding:2px 2px 0">러닝을 기록하면 시간×RPE(세션 부하)와 거리 증가를 같이 보여 줘요.</div></div>';
+  var cls = ratio >= 1.5 ? 'dn' : (ratio > 0 && ratio <= 1.1 ? 'up' : '');
+  h += '<div class="kpis">' +
+    kpiHtml('7일 세션 부하', String(l7), 'sRPE', '4주 주평균 ' + wk) +
+    kpiHtml('부하 비율', ratio > 0 ? (Math.round(ratio * 100) / 100).toFixed(2) : '—', ratio > 0 ? '배' : '',
+      kmRatio > 0 ? ('거리 비율 ' + (Math.round(kmRatio * 100) / 100).toFixed(2) + '배') : '거리 기록 부족') +
+    '</div>';
+  h += '<div class="vdhint" style="padding:2px 1px 0">' +
+    (ratio > 0 ? '세션 부하 <b class="' + cls + '">' + (Math.round(ratio * 100) / 100).toFixed(2) + '배</b>' : '부하 비율은 4주 기록이 더 쌓이면 나와요') +
+    ' · 1.5배가 넘으면 급증으로 봐요' + (trimp > 0 ? ' · TRIMP ' + trimp : '') + '</div>';
+  return h + '</div>';
+}
+
 function viewStats(pre){
   var st = state.stat, s, from, to, title, sub;
   if (st.mode === 'month'){
@@ -6186,6 +6588,8 @@ function viewStats(pre){
   if (st.mode === 'month') h += dayDetailHtml(selectedCalDate());
   h += mileageWeeksHtml();
   h += intensitySplitHtml();
+  h += loadCardHtml();
+  h += statsZoneHtml(from, to);
   h += yearSummaryHtml();
   h += bwCardHtml();
   h += prCardHtml(0);
@@ -6229,6 +6633,8 @@ function saveRun(){
     /* 가져온 기록을 수정해도 스플릿·구간 기록은 그대로 살림 */
     run.splits = state.runs[i].splits || [];
     run.best = state.runs[i].best || null;
+    run.hrZones = state.runs[i].hrZones || null;      /* 가민 심박존도 함께 유지 */
+    run.zonesAt = state.runs[i].zonesAt || '';
     if (run.source === 'manual' && state.runs[i].source) run.source = state.runs[i].source;
     state.runs[i] = run;
   } else state.runs.push(run);
@@ -8915,10 +9321,36 @@ function mafTestBodyHtml(){
     h += '<div class="maftrow"><b>' + mdKr(r.date) + '</b>' +
       '<span>' + fmtKm(r.distanceKm) + 'km</span>' +
       '<span class="mhr">♥' + Math.round(num(r.avgHr)) + '</span>' +
-      '<span class="mp">' + fmtPace(r.paceSec) + '</span></div>';
+      '<span class="mp">' + fmtPace(r.paceSec) + '</span>' +
+      '<span class="mef">' + fmtEf(runEf(r)) + '</span></div>';
   }
   var tr = mafTrendText(rows);
   h += '<div class="maftrend' + (tr.cls ? ' ' + tr.cls : '') + '">' + esc(tr.txt) + '</div>';
+  h += mafEffHtml();
+  return h;
+}
+/* 📐 EF · 케이던스 4주 추이 — 같은 MAF 심박에서 효율(EF)과 발놀림(케이던스)이 나아지는지 */
+function mafEffHtml(){
+  var t = todayStr(), runs = mafRuns(), cur = [], prev = [], i;
+  for (i = 0; i < runs.length; i++){
+    var r = runs[i];
+    if (r.date >= addDays(t, -27)) cur.push(r);
+    else if (r.date >= addDays(t, -55) && r.date <= addDays(t, -28)) prev.push(r);
+  }
+  function avgEf(list){ var s = 0, n = 0, i2; for (i2 = 0; i2 < list.length; i2++){ var e = runEf(list[i2]); if (e > 0){ s += e; n++; } } return n ? s / n : 0; }
+  function avgCad(list){ var s = 0, n = 0, i2; for (i2 = 0; i2 < list.length; i2++){ var c = num(list[i2].cadence); if (c > 0){ s += c; n++; } } return n ? s / n : 0; }
+  var e1 = avgEf(cur), e0 = avgEf(prev), c1 = avgCad(cur), c0 = avgCad(prev);
+  if (!(e1 > 0) && !(c1 > 0))
+    return '<div class="maftrend mute">MAF 러닝에 심박·케이던스가 쌓이면 EF(효율)와 케이던스 추이도 같이 보여 줘요.</div>';
+  var efD = (e1 > 0 && e0 > 0) ? e1 - e0 : 0, efPct = (e1 > 0 && e0 > 0) ? Math.round(efD / e0 * 1000) / 10 : 0;
+  var cadD = (c1 > 0 && c0 > 0) ? Math.round(c1 - c0) : 0;
+  var h = '<div class="efgrid">';
+  h += '<div class="efbox"><span>EF · 효율</span><b>' + fmtEf(e1) + '</b><i class="' + (efPct > 0 ? 'up' : (efPct < 0 ? 'dn' : '')) + '">' +
+    (e0 > 0 ? ('4주 전 ' + fmtEf(e0) + ' · ' + (efPct > 0 ? '+' : '') + efPct + '%') : (e1 > 0 ? '4주 전 기록 없음' : '—')) + '</i></div>';
+  h += '<div class="efbox"><span>케이던스</span><b>' + (c1 > 0 ? Math.round(c1) + '<em>spm</em>' : '—') + '</b><i class="' + (cadD > 0 ? 'up' : (cadD < 0 ? 'dn' : '')) + '">' +
+    (c0 > 0 && c1 > 0 ? ('4주 전 ' + Math.round(c0) + ' · ' + (cadD > 0 ? '+' : '') + cadD + ' spm') : (c1 > 0 ? '4주 전 기록 없음' : '—')) + '</i></div>';
+  h += '</div>';
+  h += '<div class="vnote" style="margin-top:6px">EF = 분당 속도(m/min) ÷ 평균 심박 · 같은 심박에서 더 빠르면 올라가요</div>';
   return h;
 }
 /* ── 📊 MAF 훈련량 & 평균 ──
@@ -9140,6 +9572,16 @@ function parseZonePace(txt){
 }
 
 /* ── 스플릿 · 구간 최고 기록 계산 ── */
+/* 가민 심박존 체류시간 — [Z1, Z2, Z3, Z4, Z5] 초. 값이 없으면 null */
+function normHrZones(v){
+  if (!v || typeof v !== 'object' || typeof v.length !== 'number') return null;
+  var out = [0, 0, 0, 0, 0], any = false;
+  for (var i = 0; i < 5; i++){
+    var s = Math.round(num(v[i]));
+    if (s > 0){ out[i] = s; any = true; }
+  }
+  return any ? out : null;
+}
 function normSplits(src){
   var out = [];
   if (!src || !src.length) return out;
@@ -9397,6 +9839,61 @@ function setRunSplits(id, txt){
   flashBad = false;
   save(); render();
 }
+/* ── 📐 러닝 효율 · 심박 드리프트 · 심박존 (러닝 상세) ── */
+function hrZoneOfBpm(bpm){
+  var bs = hrZoneBands();
+  for (var i = 0; i < bs.length; i++){
+    if (!(bs[i].lo > 0)) continue;
+    if (bpm >= bs[i].lo && (bpm < bs[i].hi || (i === bs.length - 1 && bpm <= bs[i].hi)))
+      return { i: i, n: bs[i].def.n, name: bs[i].def.name };
+  }
+  return null;
+}
+/* Z1~Z5 막대 + 분·% 범례 — 상세와 통계가 같은 모양을 쓴다 */
+function zoneBarsHtml(z){
+  var total = 0, i, h = '';
+  for (i = 0; i < 5; i++) total += num(z[i]);
+  if (!(total > 0)) return '';
+  var cls = ['z1', 'z2', 'z3', 'z4', 'z5'];
+  h = '<div class="hzbar">';
+  for (i = 0; i < 5; i++){
+    var pct = num(z[i]) / total * 100;
+    if (pct > 0) h += '<i class="' + cls[i] + '" style="width:' + (Math.round(pct * 10) / 10) + '%"></i>';
+  }
+  h += '</div><div class="hzleg">';
+  for (i = 0; i < 5; i++){
+    var sec = num(z[i]), m = Math.round(sec / 60), pc = Math.round(sec / total * 100);
+    var mt = sec > 0 ? (m > 0 ? m + '분' : '<1분') : '—';
+    h += '<span><b>Z' + (i + 1) + '</b>' + mt + '<i>' + (sec > 0 ? pc + '%' : '') + '</i></span>';
+  }
+  return h + '</div>';
+}
+function runAnalyticsHtml(r){
+  var ef = runEf(r), dr = runDrift(r), z = normHrZones(r.hrZones), hr = Math.round(num(r.avgHr));
+  var lg = logOf(r.date), ctx = [], i, zt = 0;
+  if (String(lg.temp == null ? '' : lg.temp) !== '') ctx.push('🌡️ ' + esc(lg.temp) + '°C');
+  if (num(lg.wind) > 0) ctx.push('💨 ' + esc(lg.wind) + 'm/s' + (lg.windDir ? ' ' + esc(lg.windDir) : ''));
+  if (num(r.elevGain) !== 0) ctx.push('⛰ ' + (num(r.elevGain) > 0 ? '+' : '') + Math.round(num(r.elevGain)) + 'm');
+  if (z) for (i = 0; i < 5; i++) zt += num(z[i]);
+  var dcls = dr ? (dr.pct > 8 ? 'dn' : (dr.pct >= 5 ? '' : 'up')) : '';
+  var h = '<div class="card" id="runAnalytics">' +
+    '<div class="listhead">📐 러닝 효율 <em>EF · 드리프트 · 심박존</em></div>' +
+    '<div class="efgrid">' +
+      '<div class="efbox"><span>EF · 효율</span><b>' + fmtEf(ef) + '</b><i>' + (ef > 0 ? 'm/min ÷ 평균 심박' : '심박·페이스 필요') + '</i></div>' +
+      '<div class="efbox"><span>심박 드리프트</span><b>' + (dr ? (dr.pct > 0 ? '+' : '') + dr.pct + '<em>%</em>' : '—') + '</b>' +
+        '<i class="' + dcls + '">' + (dr ? esc(dr.status + ' · ♥ ' + dr.hr1 + '→' + dr.hr2) : '스플릿 심박 2개 필요') + '</i></div>' +
+    '</div>';
+  if (ctx.length) h += '<div class="vdhint" style="padding:6px 1px 3px">' + ctx.join(' · ') + '</div>';
+  if (z && zt > 0){
+    h += '<div class="vth" style="margin-top:6px">❤️ 심박존 <em>가민 · ' + Math.round(zt / 60) + '분</em></div>' + zoneBarsHtml(z) +
+      '<div class="vdhint" style="padding:5px 1px 0">가민이 기록한 존별 체류시간이에요</div>';
+  } else if (hr > 0){
+    var zb = hrZoneOfBpm(hr);
+    h += '<div class="vdhint" style="padding:6px 1px 0">❤️ 평균 심박 ' + hr + 'bpm' + (zb ? ' → ' + esc(zb.n + ' ' + zb.name) : '') +
+      ' 추정 · 존별 시간은 가민 심박존을 받아오면 보여요</div>';
+  }
+  return h + '</div>';
+}
 function viewDetail(pre){
   var r = runById(state.detailId);
   if (!r){
@@ -9429,6 +9926,8 @@ function viewDetail(pre){
   '</div>';
   /* 📝 그날의 일지(날씨·기온·힘듦·몸 상태·메모) — 러닝 지표 옆에서 그날 어땠는지 */
   h += dlDetailCardHtml(r.date);
+  /* 📐 효율(EF) · 심박 드리프트 · 심박존 */
+  h += runAnalyticsHtml(r);
   if (sp.length){
     h += '<div class="card"><div class="listhead">📈 1km 스플릿 <em>추세 · 5km 누적</em></div>' +
       splitBarsHtml(sp) + cum5Html(sp) + '</div>';
@@ -9982,6 +10481,9 @@ function planCardHtml(){
         '<b class="hbig">' + (rc.km > 0 ? '약 ' + fmtKm(rc.km) : '—') + '<span class="hu">km</span></b></div>' +
         '<div class="plr">' + esc(rc.type) + ' 가이드<br><b>' + esc(planGuideText(rc.type)) + '</b></div></div>';
     }
+    /* 💡 왜 오늘 이 훈련인지 — 어제 고강도 다음 날 가드 · 회복 양호 */
+    var why = planWhyText(rc);
+    if (why) h += '<div class="whyline' + (rc.guard ? ' guard' : '') + '" id="planWhy">' + esc(why) + '</div>';
     /* 🔋 피로·훈련 추이 한 줄 — 카드와 🧘 참고가 같은 값을 쓴다 */
     h += goalPaceHintHtml(rc);
     h += fatigueLineHtml(rc);
@@ -10560,6 +11062,7 @@ function render(){
   else viewDay(gymSubHtml());
   setViewClass();
   renderHeader(); renderRest();
+  saveWarnSync();          /* ⚠️ 저장 실패 중이면 모든 화면 위에 띄운다 */
   flashMsg = ''; flashBad = false;
 }
 function setViewClass(){

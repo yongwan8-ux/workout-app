@@ -2956,7 +2956,7 @@ function viewDay(pre){
   if (d.id === 3 && tpLeg && !tpLeg.raceDay && tpLeg.legStop)
     h += '<div class="taperband leg" id="taperLeg"><span class="tb-i">🎯</span><div class="tb-t"><b>' +
       '대회 ' + tpLeg.days + '일 전 테이퍼 기간 — 하체 고중량 웨이트는 쉬고 가볍게 풀어요' +
-      '</b><em>' + esc(tpLeg.name) + ' ' + tpLeg.label + ' · 무게는 절반·반복은 편하게, 통증이 있으면 건너뛰기' +
+      '</b><em>' + esc(tpLeg.name) + ' ' + tpLeg.label + ' · 고중량 대신 맨몸·가벼운 무게로 · 통증 있으면 건너뛰기' +
       '</em></div></div>';
   var tpLight = !!(tpLeg && !tpLeg.raceDay && tpLeg.legStop);
   h += flashHtml();

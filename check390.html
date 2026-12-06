@@ -33,7 +33,7 @@
   st.c2 = { goal: 42195, gh: '3', gm: '20', gs: '00' };      /* 옛 3:20 — 🏆 기록이 이긴다 */
   st.race = { name: '2027 동아마라톤', date: (m === 'peak' ? '2027-02-07' : '2027-03-21'), goalSec: 10740 };
   st.vdot = { raceDist: 21097.5, raceH: '1', raceM: '29', raceS: '00' };
-  st.offDays = [];
+  st.offDays = (m === 'peak') ? [ymd(0)] : [];   /* peak: 오늘을 휴무일로 — 휴무일 롱런 55% 확인 */
   delete st.weekPlan;                                          /* 기본 계획(일 롱런 · 월 휴식 · 수 템포) */
   st.planPick = { date: ymd(0), type: (m === 'tempo' ? '템포' : '롱런') };
   st.runs = [

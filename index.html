@@ -6424,10 +6424,32 @@ function garminSend(url, init){
     });
   });
 }
+/* 같은 요청인데 원본 바이트로 받는다 — 활동 원본(ZIP)은 텍스트로 읽으면 깨진다.
+   성공하면 { buf: Uint8Array }, 실패하면 본문은 코드 확인용 텍스트만 남긴다. */
+function garminSendBin(url, init){
+  return fetch(url, init).then(function(res){
+    if (!res) throw new Error('NO_RES');
+    var status = num(res.status);
+    if (!status) status = (res.ok === false) ? 500 : 200;
+    var flag = '';
+    try { if (res.headers && typeof res.headers.get === 'function') flag = res.headers.get('X-Garmin-Proxy') || ''; } catch(e){}
+    if (status < 200 || status >= 300 || res.ok === false){
+      var read = (typeof res.text === 'function') ? res.text() : Promise.resolve('');
+      return Promise.resolve(read).then(function(txt){
+        return { status: status, buf: null, text: String(txt == null ? '' : txt), backend: flag === '1' };
+      });
+    }
+    var ab = (typeof res.arrayBuffer === 'function') ? res.arrayBuffer() : Promise.resolve(null);
+    return Promise.resolve(ab).then(function(b){
+      return { status: status, buf: b ? new Uint8Array(b) : null, text: '', backend: flag === '1' };
+    });
+  });
+}
 function garminHttp(path, opt){
   opt = opt || {};
   if (typeof fetch !== 'function') return Promise.reject(new Error('NO_FETCH'));
   var headers = opt.headers || {};
+  var send = opt.binary ? garminSendBin : garminSend;   /* 원본 파일은 bin 으로 */
   function withTimeout(init){
     if (typeof AbortController === 'function'){
       try {
@@ -6442,13 +6464,13 @@ function garminHttp(path, opt){
     var payload = { path: path, method: opt.method || 'GET' };
     if (headers.Authorization) payload.authorization = headers.Authorization;
     if (headers.Accept) payload.accept = headers.Accept;
-    return garminSend('api/garmin', withTimeout({ method: 'POST',
+    return send('api/garmin', withTimeout({ method: 'POST',
       headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }));
   }
   function viaProxy(){
     var init = withTimeout({ method: opt.method || 'GET', headers: {} }), k;
     for (k in headers) if (Object.prototype.hasOwnProperty.call(headers, k)) init.headers[k] = headers[k];
-    return garminSend(garminProxyUrl() + path, init).then(function(r){
+    return send(garminProxyUrl() + path, init).then(function(r){
       garminRoute = 'proxy';
       return r;
     });
@@ -6503,6 +6525,24 @@ function garminGet(path){
 function garminJson(r){
   try { return JSON.parse(r.text); } catch(e){ throw new Error('BAD_JSON'); }
 }
+/* 원본 파일(GET) — ZIP·FIT 처럼 바이너리인 응답을 받는다. 인증·401 재발급은 garminGet 과 같다.
+   403 은 토큰 문제가 아니라 '이 경로를 안 열어 줌'일 수 있으므로 동기화를 멈추지 않고 HTTP_403 으로 넘긴다. */
+function garminGetBuf(path, accept){
+  var acc = accept || 'application/zip, application/x-zip-compressed, application/octet-stream';
+  function call(tok){
+    return garminHttp(path, { method: 'GET', binary: true,
+      headers: { 'Authorization': 'Bearer ' + tok, 'Accept': acc } });
+  }
+  return garminToken(false).then(call).then(function(r){
+    if (r.status !== 401) return r;
+    gsDel(GK_TOKEN); gsDel(GK_EXP);
+    return garminToken(true).then(call);
+  }).then(function(r){
+    if (r.status === 401) throw garminErr('TOKEN', r.status);
+    if (r.status < 200 || r.status >= 300) throw garminErr('HTTP_' + r.status, r.status);
+    return r;
+  });
+}
 
 /* ── 응답 해석 (가민 응답 모양이 조금씩 달라도 받아 준다) ── */
 function garminList(v, keys){
@@ -6553,6 +6593,23 @@ function garminRunType(a, km){
   if (cap > 0 && hr > 0 && hr <= cap) return 'MAF';
   return '이지런';
 }
+/* 활동 목록(search/activities)이 이미 실어 오는 심박존 체류시간 — hrTimeInZone_1..5(초).
+   hrTimeInZones 배열({zoneNumber, secsInZone})로 오는 경우도 받아 준다. 하나도 없으면 null. */
+function garminZonesOfActivity(a){
+  if (!a || typeof a !== 'object') return null;
+  var alt = a.hrTimeInZones;
+  if (alt && typeof alt === 'object' && typeof alt.length === 'number' && alt.length){
+    var z = garminHrZonesOf({ hrTimeInZones: alt });
+    if (z) return z;
+  }
+  var src = [a.hrTimeInZone_1, a.hrTimeInZone_2, a.hrTimeInZone_3, a.hrTimeInZone_4, a.hrTimeInZone_5];
+  var out = [0, 0, 0, 0, 0], any = false;
+  for (var i = 0; i < 5; i++){
+    var v = num(src[i]);
+    if (v > 0){ out[i] = Math.round(v); any = true; }
+  }
+  return any ? out : null;
+}
 function garminActivityToRun(a){
   if (!garminIsRun(a)) return null;
   var date = String(a.startTimeLocal || a.startTimeGmt || '').slice(0, 10);
@@ -6563,7 +6620,7 @@ function garminActivityToRun(a){
   var ts = 0, st = String(a.startTimeLocal || '').replace(' ', 'T');
   if (st){ var t0 = Date.parse(st); if (t0 > 0) ts = t0; }
   if (!ts) ts = Date.parse(date + 'T06:00:00') || 0;
-  return {
+  var run = {
     id: 'g' + String(a.activityId != null ? a.activityId : date.replace(/-/g, '') + '' + Math.round(km * 100)),
     garminId: a.activityId != null ? String(a.activityId) : '',
     date: date,
@@ -6581,6 +6638,10 @@ function garminActivityToRun(a){
     source: 'garmin',
     ts: ts
   };
+  /* 심박존은 목록 응답에 이미 있다 — 상세를 따로 부를 필요가 없다 */
+  var zones = garminZonesOfActivity(a);
+  if (zones){ run.hrZones = zones; run.zonesAt = todayStr(); }
+  return run;
 }
 /* 같은 기록인지 — 가민 활동 ID, 또는 같은 날 같은 거리(±0.05km)·시간(±15초) */
 function garminFindRun(list, c){
@@ -6597,12 +6658,19 @@ function garminFindRun(list, c){
 function garminIsDup(list, c){ return !!garminFindRun(list, c); }
 /* 다시 동기화했을 때 종류 다시 맞추기 — 가민이 자동으로 정한 종류(typeAuto 1)만 새 규칙으로 고친다.
    일지에서 직접 고른 종류(typeAuto 0)·직접 적은 메모·스플릿은 그대로 둔다. */
-function garminRetag(ex, c){
+function garminRetag(ex, c, out){
   if (!ex || !c || String(ex.source || '') !== 'garmin') return false;
   var changed = false;
   if (num(c.cadence) > 0 && !num(ex.cadence)){ ex.cadence = Math.round(num(c.cadence)); changed = true; }
   if (num(c.elevGain) > 0 && !num(ex.elevGain)){ ex.elevGain = Math.round(num(c.elevGain)); changed = true; }
   if (num(c.calories) > 0 && !num(ex.calories)){ ex.calories = Math.round(num(c.calories)); changed = true; }
+  /* 목록이 실어 온 심박존 — 상세를 한 번도 못 받은 예전 기록에 바로 붙는다(이미 있으면 건드리지 않는다) */
+  if (!normHrZones(ex.hrZones) && normHrZones(c.hrZones)){
+    ex.hrZones = normHrZones(c.hrZones);
+    ex.zonesAt = String(c.zonesAt || todayStr()).slice(0, 10);
+    if (out) out.zones = (out.zones || 0) + 1;
+    changed = true;
+  }
   if (ex.typeAuto !== 0 && typeName(c.type) && ex.type !== c.type){
     var old = ex.type;
     ex.type = c.type;
@@ -6715,7 +6783,7 @@ function garminHrvFetch(start, end){
 
 /* 가져온 값을 기록에 합친다 — 수동으로 적은 피로도·메모는 건드리지 않는다 */
 function garminApply(acts, rhrs, sleeps, hrvs){
-  var added = 0, dup = 0, retag = 0, rn = 0, sn = 0, hn = 0, i, cands = [];
+  var added = 0, dup = 0, retag = 0, zoneRuns = 0, rn = 0, sn = 0, hn = 0, i, cands = [], zc = { zones: 0 };
   hrvs = hrvs || [];
   for (i = 0; i < acts.length; i++){
     var c = garminActivityToRun(acts[i]);
@@ -6726,7 +6794,7 @@ function garminApply(acts, rhrs, sleeps, hrvs){
     var ex = garminFindRun(state.runs, cands[i]);
     if (ex){
       dup++;
-      if (garminRetag(ex, cands[i])) retag++;            /* 예전에 이지런으로 들어간 기록도 종류를 다시 맞춤 */
+      if (garminRetag(ex, cands[i], zc)) retag++;           /* 예전에 이지런으로 들어간 기록도 종류·심박존을 다시 맞춤 */
       continue;
     }
     var run = cleanRun(cands[i]);
@@ -6735,6 +6803,7 @@ function garminApply(acts, rhrs, sleeps, hrvs){
     var dlg = (run.date && state.logs) ? normLog(state.logs[run.date]) : null;
     if (dlg && dlg.shoe && shoeById(dlg.shoe)) run.shoeId = String(dlg.shoe);
     state.runs.push(run);
+    if (normHrZones(run.hrZones)) zc.zones++;              /* 목록이 실어 온 심박존 */
     added++;
   }
   for (i = 0; i < rhrs.length; i++){
@@ -6765,13 +6834,15 @@ function garminApply(acts, rhrs, sleeps, hrvs){
       hn++;
     }
   }
-  return { added: added, dup: dup, retag: retag, rhr: rn, sleep: sn, hrv: hn };
+  return { added: added, dup: dup, retag: retag, zoneRuns: zc.zones, rhr: rn, sleep: sn, hrv: hn };
 }
-/* ── 가민 활동 상세 — 심박존(/hrTimeInZones) · 스플릿(/splits) ──
-   활동 목록에는 존 체류시간과 스플릿이 없어 기록마다 하나씩 더 받아 온다.
+/* ── 가민 활동 상세 — 스플릿은 원본 FIT(랩), 심박존은 활동 목록 ──
+   목록(activitylist-service)이 hrTimeInZone_1..5 를 이미 실어 오므로 존은 garminActivityToRun 이
+   바로 채운다. 스플릿·심박 드리프트는 활동 원본 .fit 안의 lap 메시지에만 있어서, 스플릿이 빈 기록만
+   /download-service/files/activity/{id} 로 ZIP 을 받아 직접 푼다(외부 라이브러리 없음).
    가민은 읽기를 몰아치면 429를 주므로 동기화 한 번에 최대 GARMIN_DETAIL_MAX 개만,
-   요청 사이에 GARMIN_DETAIL_GAP ms 를 두고 하나씩 받는다. 이미 채운 기록은 다시 부르지 않고,
-   403·404 면 24시간, 429 면 6시간 쉰다(개인용 API가 이 경로를 안 열어 둘 수도 있다).
+   요청 사이에 GARMIN_DETAIL_GAP ms 를 두고 하나씩 받는다. 원본 경로가 막혀 있으면(403·404)
+   예전 상세(/hrTimeInZones · /splits)로 한 번 내려가 보고, 그것도 막히면 24시간(429 는 6시간) 쉰다.
    자동 동기화만 이 잠금을 따르고, '지금 동기화'는 잠금 중에도 다시 시도한다. */
 var GARMIN_DETAIL_MAX = 4, GARMIN_DETAIL_GAP = 400;
 var GK_DETAIL = 'garminDetailState';
@@ -6824,7 +6895,215 @@ function garminSplitsOf(json){
   }
   return normSplits(raw);
 }
-/* 심박존·스플릿이 빈 최근 가민 기록 — 최신순 limit 개 */
+
+/* ── 활동 원본(ZIP 안 .fit) → 랩 스플릿 ──────────────────────────────
+   /download-service/files/activity/{id} 는 활동 원본을 ZIP 하나로 준다(안에 .fit 하나).
+   브라우저에 ZIP·FIT 라이브러리가 없으므로 필요한 부분만 직접 읽는다.
+     · ZIP — 중앙 디렉터리(0x02014b50)를 먼저 보고, 없으면 로컬 헤더(0x04034b50)를 따라간다.
+       압축은 stored(0)·deflate(8)만. deflate 는 DecompressionStream('deflate-raw').
+       그게 없는 브라우저(또는 실패)면 null 을 돌려 예전 상세 경로로 내려간다.
+     · FIT — 12/14바이트 헤더 + 레코드. 정의(definition) 메시지를 읽어 두고 데이터 메시지를
+       그 크기만큼 건너뛰며 lap(19) 메시지만 값으로 뽑는다. 압축 타임스탬프 헤더(bit7=1)도
+       정의된 크기만큼 건너뛴다. 숫자는 정의의 엔디언(arch)을 따르고 0xFF…/0x7F… 는 '값 없음'.
+   만든 스플릿은 garminSplitsOf 와 같은 모양({distKm, durSec, avgHr}) — normSplits 가
+   paceSec·cumSec 를 채우고, runDrift 가 그대로 심박 드리프트를 계산한다. */
+var FIT_LAP_MSG = 19, FIT_TIME_SCALE = 1000, FIT_DIST_SCALE = 100;
+var garminInflateHook = null;        /* 테스트에서 zlib.inflateRawSync 로 갈아 끼운다 */
+
+function fitU8(v){
+  if (!v) return null;
+  if (typeof Uint8Array === 'function' && v instanceof Uint8Array) return v;
+  if (typeof v === 'object' && typeof v.length === 'number' && v.length >= 0){
+    try { return new Uint8Array(v); } catch(e){ return null; }
+  }
+  if (typeof ArrayBuffer === 'function' && v instanceof ArrayBuffer) return new Uint8Array(v);
+  return null;
+}
+function fitU16(u8, o, be){
+  return be ? ((u8[o] << 8) | u8[o + 1]) : (u8[o] | (u8[o + 1] << 8));
+}
+function fitU32(u8, o, be){
+  return be
+    ? (((u8[o] << 24) | (u8[o + 1] << 16) | (u8[o + 2] << 8) | u8[o + 3]) >>> 0)
+    : ((u8[o] | (u8[o + 1] << 8) | (u8[o + 2] << 16) | (u8[o + 3] << 24)) >>> 0);
+}
+function zipStr(u8, off, len){
+  var s = '', i, c;
+  for (i = 0; i < len; i++){ c = u8[off + i]; if (c) s += String.fromCharCode(c); }
+  return s;
+}
+/* ZIP 안의 .fit 항목 { name, method, data } — 없으면 null */
+function zipFitEntry(u8){
+  var n = u8.length, i, eocd = -1;
+  for (i = n - 22; i >= 0 && i >= n - 65557; i--){
+    if (u8[i] === 0x50 && u8[i + 1] === 0x4b && u8[i + 2] === 0x05 && u8[i + 3] === 0x06){ eocd = i; break; }
+  }
+  if (eocd >= 0){
+    var count = fitU16(u8, eocd + 10), p = fitU32(u8, eocd + 16);
+    for (i = 0; i < count && p + 46 <= n; i++){
+      if (!(u8[p] === 0x50 && u8[p + 1] === 0x4b && u8[p + 2] === 0x01 && u8[p + 3] === 0x02)) break;
+      var method = fitU16(u8, p + 10), csize = fitU32(u8, p + 20);
+      var nl = fitU16(u8, p + 28), el = fitU16(u8, p + 30), cl = fitU16(u8, p + 32);
+      var lho = fitU32(u8, p + 42), name = zipStr(u8, p + 46, nl);
+      if (/\.fit$/i.test(name) && csize > 0 && lho + 30 <= n &&
+          u8[lho] === 0x50 && u8[lho + 1] === 0x4b && u8[lho + 2] === 0x03 && u8[lho + 3] === 0x04){
+        var d = lho + 30 + fitU16(u8, lho + 26) + fitU16(u8, lho + 28);
+        if (d + csize <= n) return { name: name, method: method, data: u8.subarray(d, d + csize) };
+      }
+      p += 46 + nl + el + cl;
+    }
+  }
+  /* 중앙 디렉터리를 못 읽었을 때 — 로컬 헤더를 따라가며 .fit 을 찾는다 */
+  var q = 0;
+  while (q + 30 <= n){
+    if (u8[q] === 0x50 && u8[q + 1] === 0x4b && u8[q + 2] === 0x03 && u8[q + 3] === 0x04){
+      var m2 = fitU16(u8, q + 8), c2 = fitU32(u8, q + 18);
+      var nl2 = fitU16(u8, q + 26), el2 = fitU16(u8, q + 28);
+      var nm2 = zipStr(u8, q + 30, nl2), d2 = q + 30 + nl2 + el2;
+      if (/\.fit$/i.test(nm2) && c2 > 0 && d2 + c2 <= n) return { name: nm2, method: m2, data: u8.subarray(d2, d2 + c2) };
+      q = (c2 > 0) ? (d2 + c2) : (d2 + 1);
+    } else q++;
+  }
+  return null;
+}
+function garminInflateRaw(u8){
+  if (typeof garminInflateHook === 'function'){
+    try { return Promise.resolve(fitU8(garminInflateHook(u8))); }
+    catch(e){ return Promise.resolve(null); }
+  }
+  if (typeof DecompressionStream === 'function' && typeof Blob === 'function' && typeof Response === 'function'){
+    try {
+      var stream = new Blob([u8]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+      return new Response(stream).arrayBuffer().then(function(b){ return new Uint8Array(b); },
+                                                     function(){ return null; });
+    } catch(e){ return Promise.resolve(null); }
+  }
+  return Promise.resolve(null);                    /* 못 풀면 예전 상세 경로로 */
+}
+/* 기본 타입(하위 5비트) → 크기·종류. 0 enum · 1 sint8 · 2 uint8 · 3 sint16 · 4 uint16 ·
+   5 sint32 · 6 uint32 · 7 string · 8 float32 · 9 float64 · 10 uint8z · 11 uint16z ·
+   12 uint32z · 13 byte · 14 sint64 · 15 uint64 · 16 uint64z */
+var FIT_TYPES = {
+  0: { size: 1, kind: 'u' }, 1: { size: 1, kind: 's' }, 2: { size: 1, kind: 'u' },
+  3: { size: 2, kind: 's' }, 4: { size: 2, kind: 'u' }, 5: { size: 4, kind: 's' },
+  6: { size: 4, kind: 'u' }, 7: { size: 1, kind: 'b' }, 8: { size: 4, kind: 'f' },
+  9: { size: 8, kind: 'f' }, 10: { size: 1, kind: 'z' }, 11: { size: 2, kind: 'z' },
+  12: { size: 4, kind: 'z' }, 13: { size: 1, kind: 'b' }, 14: { size: 8, kind: 's' },
+  15: { size: 8, kind: 'u' }, 16: { size: 8, kind: 'z' }
+};
+function fitTypeOf(bt){ return FIT_TYPES[bt & 0x1F] || null; }
+function fitNumber(u8, off, size, be){
+  var i, v = 0;
+  if (!(size >= 1 && size <= 4)) return null;
+  if (be){ for (i = 0; i < size; i++) v = (v * 256) + u8[off + i]; }
+  else { for (i = size - 1; i >= 0; i--) v = (v * 256) + u8[off + i]; }
+  return v;
+}
+/* 필드 하나의 숫자 — '값 없음'(0xFF…·0x7F…)이면 null */
+function fitFieldValue(u8, off, size, base, be){
+  if (!base || base.kind === 'b' || base.kind === 'f') return null;
+  if (size < base.size) return null;
+  var raw = fitNumber(u8, off, base.size, be);
+  if (raw == null) return null;
+  if (base.kind === 's'){
+    var bits = base.size * 8, half = Math.pow(2, bits - 1);
+    if (raw === half - 1) return null;
+    return raw >= half ? raw - half * 2 : raw;
+  }
+  if (raw === Math.pow(2, base.size * 8) - 1) return null;
+  return raw;
+}
+function fitLapValues(u8, off, def){
+  var p = off, out = {}, i, f, v;
+  for (i = 0; i < def.fields.length; i++){
+    f = def.fields[i];
+    v = fitFieldValue(u8, p, f.size, f.base, def.be);
+    if (v != null) out[f.num] = v;
+    p += f.size;
+  }
+  return out;
+}
+/* lap(19) 값 → 스플릿. 시간은 total_timer_time(8, 1/1000초, 없으면 total_elapsed_time 7),
+   거리는 total_distance(9, 1/100m), 심박은 avg_heart_rate(15) */
+function fitLapOf(v){
+  if (!v || typeof v !== 'object') return null;
+  var sec = num(v[8]) > 0 ? num(v[8]) / FIT_TIME_SCALE : num(v[7]) / FIT_TIME_SCALE;
+  var distM = num(v[9]) / FIT_DIST_SCALE;
+  var hr = num(v[15]);
+  if (!(sec > 0) || !(distM > 0)) return null;
+  var distKm = Math.round(distM) / 1000;
+  if (!(distKm > 0)) return null;
+  return {
+    distKm: distKm,
+    durSec: Math.round(sec),
+    paceSec: Math.round(sec / distKm),
+    avgHr: (hr > 0 && hr < 255) ? Math.round(hr) : 0
+  };
+}
+/* .fit 바이트 → 스플릿 배열(normSplits 모양). lap 이 없으면 null */
+function parseFitLaps(buf){
+  var u8 = fitU8(buf);
+  if (!u8 || u8.length < 14) return null;
+  var hsize = u8[0];
+  if (hsize !== 12 && hsize !== 14) return null;
+  if (!(u8[8] === 0x2E && u8[9] === 0x46 && u8[10] === 0x49 && u8[11] === 0x54)) return null;  /* '.FIT' */
+  var end = hsize + fitU32(u8, 4, false);
+  if (end > u8.length) end = u8.length;
+  var defs = {}, off = hsize, raw = [], guard = 0, local = 0;
+  while (off < end && guard++ < 500000){
+    var hdr = u8[off++], isDef = false, hasDev = false;
+    if (hdr & 0x80){ local = (hdr >> 5) & 0x03; }        /* 압축 타임스탬프 헤더 */
+    else { local = hdr & 0x0F; isDef = !!(hdr & 0x40); hasDev = !!(hdr & 0x20); }
+    if (isDef){
+      if (off + 5 > end) break;
+      var be = u8[off + 1] === 1;                        /* 0 리틀엔디언 · 1 빅엔디언 */
+      var gmsg = fitU16(u8, off + 2, be), nf = u8[off + 4];
+      var p = off + 5, fields = [], total = 0, i;
+      for (i = 0; i < nf && p + 3 <= end; i++){
+        fields.push({ num: u8[p], size: u8[p + 1], base: fitTypeOf(u8[p + 2]) });
+        total += u8[p + 1]; p += 3;
+      }
+      if (hasDev && p < end){
+        var nd = u8[p++];
+        for (i = 0; i < nd && p + 3 <= end; i++){ total += u8[p + 1]; p += 3; }
+      }
+      defs[local] = { gmsg: gmsg, be: be, fields: fields, size: total };
+      off = p;
+      continue;
+    }
+    var def = defs[local];
+    if (!def || !(def.size > 0) || off + def.size > end) break;   /* 정의 없이 온 데이터 — 여기서 멈춘다 */
+    if (def.gmsg === FIT_LAP_MSG) raw.push(fitLapValues(u8, off, def));
+    off += def.size;
+  }
+  var laps = [], j;
+  for (j = 0; j < raw.length; j++){
+    var sp = fitLapOf(raw[j]);
+    if (sp) laps.push(sp);
+  }
+  return laps.length ? normSplits(laps) : null;
+}
+/* ZIP 바이트 → .fit → 스플릿. 랩이 없거나 풀 수 없으면 null(예전 상세 경로로) */
+function parseFitZipLaps(buf){
+  var u8 = fitU8(buf);
+  if (!u8 || u8.length < 30) return Promise.resolve(null);
+  var ent = zipFitEntry(u8);
+  if (!ent) return Promise.resolve(null);
+  if (ent.method === 0){
+    var flat = parseFitLaps(ent.data);
+    return Promise.resolve(flat && flat.length ? flat : null);
+  }
+  if (ent.method !== 8) return Promise.resolve(null);
+  return garminInflateRaw(ent.data).then(function(fit){
+    if (!fit) return null;
+    var laps = parseFitLaps(fit);
+    return (laps && laps.length) ? laps : null;
+  });
+}
+
+/* 스플릿이 아직 없는 최근 가민 기록 — 최신순 limit 개.
+   심박존은 이제 활동 목록에서 바로 채워지므로(garminActivityToRun) 여기서는 스플릿만 본다.
+   존은 있는데 스플릿이 없는 기록도 대상이다. */
 function garminDetailTargets(from, to, limit){
   var out = [], i, r;
   for (i = 0; i < state.runs.length; i++){
@@ -6832,7 +7111,7 @@ function garminDetailTargets(from, to, limit){
     if (!r || String(r.source) !== 'garmin' || !r.garminId) continue;
     if (from && r.date < from) continue;
     if (to && r.date > to) continue;
-    if (normHrZones(r.hrZones) && r.splits && r.splits.length) continue;
+    if (r.splits && r.splits.length) continue;
     out.push(r);
   }
   out.sort(runSort);
@@ -6848,39 +7127,68 @@ function garminDetailNoteErr(e, out){
   }
   out.fails++;
 }
+/* 예전 상세 경로 — /activity-service/activity/{id}/hrTimeInZones · /splits (v52 와 같다).
+   원본 ZIP 경로가 막힌 Personal API 에서만 내려온다. */
+function garminLegacyDetail(r, out, wantZones){
+  var p = Promise.resolve();
+  if (wantZones){
+    p = p.then(function(){
+      if (out.blocked) return null;
+      return garminSleep(GARMIN_DETAIL_GAP).then(function(){
+        return garminGet('/activity-service/activity/' + encodeURIComponent(r.garminId) + '/hrTimeInZones');
+      }).then(function(res){
+        var z = garminHrZonesOf(garminJson(res));
+        if (z){ r.hrZones = z; r.zonesAt = todayStr(); out.zones++; garminDetailOk(); }
+      }).catch(function(e){ garminDetailNoteErr(e, out); });
+    });
+  }
+  return p.then(function(){
+    if (out.blocked) return null;
+    if (r.splits && r.splits.length) return null;
+    return garminSleep(GARMIN_DETAIL_GAP).then(function(){
+      return garminGet('/activity-service/activity/' + encodeURIComponent(r.garminId) + '/splits');
+    }).then(function(res){
+      var sp = garminSplitsOf(garminJson(res));
+      if (sp && sp.length){ r.splits = sp; out.splits++; garminDetailOk(); }
+    }).catch(function(e){ garminDetailNoteErr(e, out); });
+  });
+}
 function garminDetailFetch(from, to, limit){
   var list = garminDetailTargets(from, to, limit);
-  var out = { tried: list.length, zones: 0, splits: 0, fails: 0, blocked: false };
+  var out = { tried: list.length, zones: 0, splits: 0, fits: 0, fails: 0, blocked: false };
   var p = Promise.resolve();
   for (var i = 0; i < list.length; i++){
     (function(r){
       p = p.then(function(){
         if (out.blocked) return null;
-        if (normHrZones(r.hrZones)) return null;
-        return garminSleep(GARMIN_DETAIL_GAP).then(function(){
-          return garminGet('/activity-service/activity/' + encodeURIComponent(r.garminId) + '/hrTimeInZones')
-            .then(function(res){
-              var z = garminHrZonesOf(garminJson(res));
-              if (z){ r.hrZones = z; r.zonesAt = todayStr(); out.zones++; garminDetailOk(); }
-            })
-            .catch(function(e){ garminDetailNoteErr(e, out); });
-        });
-      }).then(function(){
-        if (out.blocked) return null;
         if (r.splits && r.splits.length) return null;
+        var needLegacy = false, wantZones = !normHrZones(r.hrZones);
+        /* ① 활동 원본(ZIP) → .fit → 랩 스플릿 */
         return garminSleep(GARMIN_DETAIL_GAP).then(function(){
-          return garminGet('/activity-service/activity/' + encodeURIComponent(r.garminId) + '/splits')
-            .then(function(res){
-              var sp = garminSplitsOf(garminJson(res));
-              if (sp && sp.length){ r.splits = sp; out.splits++; garminDetailOk(); }
-            })
-            .catch(function(e){ garminDetailNoteErr(e, out); });
+          return garminGetBuf('/download-service/files/activity/' + encodeURIComponent(r.garminId));
+        }).then(function(res){
+          return parseFitZipLaps(res && res.buf);
+        }).then(function(laps){
+          if (laps && laps.length){
+            r.splits = laps;
+            out.splits++; out.fits++;
+            garminDetailOk();
+          } else {
+            needLegacy = true;                 /* ZIP 은 왔는데 .fit/랩이 없다 — 옛 경로로 */
+          }
+        }).catch(function(e){
+          if (garminFatal(e)) throw e;         /* 토큰 문제는 동기화 전체를 멈춘다 */
+          needLegacy = true; out.fitErr = garminFailCode(e);
+        }).then(function(){
+          if (!needLegacy) return null;
+          return garminLegacyDetail(r, out, wantZones);   /* ② 막혀 있으면 예전 상세 경로 */
         });
       });
     })(list[i]);
   }
   return p.then(function(){ return out; }, function(e){ out.err = e; return out; });
 }
+
 function garminFatal(e){
   var c = String(e && e.message || e || '');
   return c === 'NO_KEY' || c === 'KEY' || c === 'TOKEN' || c === 'TOKEN_PARSE' ||
@@ -6926,7 +7234,8 @@ function garminSummaryText(res){
   if (res.dup) s += '(중복 ' + res.dup + '회 건너뜀)';
   if (res.retag) s += ' · 종류 ' + res.retag + '개 다시 맞춤';
   s += ' · 안정시 심박 ' + res.rhr + '일 · 수면 ' + res.sleep + '일 · HRV ' + (res.hrv || 0) + '일';
-  if (res.zones) s += ' · 심박존 ' + res.zones + '회';
+  var zn = (res.zoneRuns || 0) + (res.zones || 0);
+  if (zn) s += ' · 심박존 ' + zn + '회';
   if (res.splits) s += ' · 스플릿 ' + res.splits + '회';
   var bad = garminFailText(res);
   if (bad) s += ' (오류: ' + bad + ')';
@@ -6984,6 +7293,7 @@ function garminSync(opts){
       return garminDetailFetch(start, end, GARMIN_DETAIL_MAX).then(function(dt){
         res.zones = (dt && dt.zones) || 0;
         res.splits = (dt && dt.splits) || 0;
+        res.splitFits = (dt && dt.fits) || 0;
         res.detailTried = (dt && dt.tried) || 0;
         return res;
       });

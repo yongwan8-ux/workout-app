@@ -6766,12 +6766,14 @@ function garminRetag(ex, c, out){
     if (out) out.zones = (out.zones || 0) + 1;
     changed = true;
   }
-  if (ex.typeAuto !== 0 && typeName(c.type) && ex.type !== c.type){
+  /* v56 — 저장된 랩에 회복·휴식이 섞인 인터벌이면 목록 분류보다 '인터벌'을 먼저 본다 */
+  var wantType = garminAutoType(ex, c.type);
+  if (ex.typeAuto !== 0 && typeName(wantType) && ex.type !== wantType){
     var old = ex.type;
-    ex.type = c.type;
+    ex.type = wantType;
     ex.typeAuto = 1;
     var lg = state.logs ? state.logs[ex.date] : null;
-    if (lg && lg.type === old) lg.type = c.type;         /* 그날 일지도 같은 종류였을 때만 함께 */
+    if (lg && lg.type === old) lg.type = wantType;       /* 그날 일지도 같은 종류였을 때만 함께 */
     changed = true;
   }
   return changed;
@@ -6973,11 +6975,15 @@ function garminHrZonesOf(json){
   }
   return any ? out : null;
 }
-/* /splits → { lapDTOs: [{ distance(m), duration(s), averageHR, averageSpeed }] } · 랩 단위
+/* /splits → { lapDTOs: [{ distance(m), duration(s), averageHR, averageSpeed,
+   maxHR, averageRunCadence, intensityType }] } · 랩 단위 (v56 — 종류·최고심박·케이던스까지)
    거리는 m, 시간은 초로 해석한다(가민 활동 서비스의 단위). */
 function garminSplitsOf(json){
   var list = garminList(json, ['lapDTOs', 'splits', 'laps', 'data', 'items']);
   if (!list.length && json && typeof json === 'object' && typeof json.length === 'number') list = json;
+  /* v56 — 랩 성격(intensityType)과 최고 심박·케이던스까지 받아 인터벌을 가려낸다 */
+  var LK = { WARMUP: 'warmup', COOLDOWN: 'cooldown', RECOVERY: 'recovery', REST: 'rest',
+             INTERVAL: 'active', ACTIVE: 'active' };
   var raw = [];
   for (var i = 0; i < list.length; i++){
     var l = list[i];
@@ -6986,7 +6992,11 @@ function garminSplitsOf(json){
     var sec = num(l.duration != null ? l.duration :
               (l.elapsedDuration != null ? l.elapsedDuration : l.movingDuration));
     if (!(m > 0) || !(sec > 0)) continue;
-    raw.push({ distKm: m / 1000, durSec: Math.round(sec), avgHr: Math.round(num(l.averageHR)) });
+    var cd = num(l.averageRunCadence);
+    raw.push({ distKm: m / 1000, durSec: Math.round(sec), avgHr: Math.round(num(l.averageHR)),
+               maxHr: Math.round(num(l.maxHR)),
+               cadence: cd > 0 ? Math.round(cd < 120 ? cd * 2 : cd) : 0,     /* 120 미만이면 한쪽 발 값으로 보고 ×2 */
+               kind: LK[String(l.intensityType || '').toUpperCase()] || '' });
   }
   return normSplits(raw);
 }
@@ -7242,6 +7252,35 @@ function garminDetailNoteErr(e, out){
   }
   out.fails++;
 }
+/* ── v56 — 랩 구성으로 인터벌 자동 판정 ──────────────────────────────
+   가민이 제목에 '인터벌'이라 적지 않아도 랩에 질주 2개 이상·회복/휴식 1개 이상이면
+   인터벌 훈련으로 본다. 템포·롱런·인터벌로 이미 정해진 기록과, 일지에서 직접 고른
+   종류(typeAuto 0)는 건드리지 않는다. */
+function garminIntervalLaps(sp){
+  if (!sp || !sp.length) return false;
+  var act = 0, rec = 0, i, k;
+  for (i = 0; i < sp.length; i++){
+    k = sp[i] && sp[i].kind;
+    if (k === 'active') act++;
+    else if (k === 'recovery' || k === 'rest') rec++;
+  }
+  return act >= 2 && rec >= 1;
+}
+function garminAutoType(ex, want){
+  if (ex && garminIntervalLaps(ex.splits) && want !== '템포' && want !== '롱런' && want !== '인터벌') return '인터벌';
+  return want;
+}
+/* 랩을 새로 받은 기록의 종류를 맞춘다 — 일지에서 직접 고른 종류(typeAuto 0)는 그대로 */
+function garminSplitsRetype(r){
+  if (!r || r.typeAuto === 0) return false;
+  var nt = garminAutoType(r, r.type);
+  if (!nt || nt === r.type || !typeName(nt)) return false;
+  var old = r.type;
+  r.type = nt; r.typeAuto = 1;
+  var lg = state.logs ? state.logs[r.date] : null;
+  if (lg && lg.type === old) lg.type = nt;
+  return true;
+}
 /* 예전 상세 경로 — /activity-service/activity/{id}/hrTimeInZones · /splits (v52 와 같다).
    원본 ZIP 경로가 막힌 Personal API 에서만 내려온다. */
 function garminLegacyDetail(r, out, wantZones){
@@ -7264,7 +7303,7 @@ function garminLegacyDetail(r, out, wantZones){
       return garminGet('/activity-service/activity/' + encodeURIComponent(r.garminId) + '/splits');
     }).then(function(res){
       var sp = garminSplitsOf(garminJson(res));
-      if (sp && sp.length){ r.splits = sp; out.splits++; garminDetailOk(); }
+      if (sp && sp.length){ r.splits = sp; garminSplitsRetype(r); out.splits++; garminDetailOk(); }
     }).catch(function(e){ garminDetailNoteErr(e, out); });
   });
 }
@@ -7287,6 +7326,7 @@ function garminDetailFetch(from, to, limit, forceFit){
           if (laps && laps.length){
             r.splits = laps;
             r.fitV = 54;                         /* v54 — 랩 종류·최고심박·케이던스까지 받은 기록 */
+            garminSplitsRetype(r);               /* v56 — 회복·휴식이 섞인 랩이면 종류를 '인터벌'로 */
             out.splits++; out.fits++;
             garminDetailOk();
           } else {
@@ -11565,8 +11605,8 @@ function openRunDetail(id, from){
   state.view = 'detail';
   save(); render(); window.scrollTo(0, 0); hdrMiniAt(0);
 }
-/* ── v54 — 랩 종류(질주·울업·회복·휴식·쿨다온)와 질주 구간 요약 ── */
-var SPLIT_KIND_LABEL = { active: '질주', rest: '휴식', warmup: '울업', cooldown: '쿨다온', recovery: '회복' };
+/* ── v54 — 랩 종류(질주·웜업·회복·휴식·쿨다운)와 질주 구간 요약 ── */
+var SPLIT_KIND_LABEL = { active: '질주', rest: '휴식', warmup: '웜업', cooldown: '쿨다운', recovery: '회복' };
 function splitKindLabel(k){ return SPLIT_KIND_LABEL[k] || ''; }
 function splitKindTag(k){
   var t = splitKindLabel(k);
@@ -11616,7 +11656,7 @@ function splitActiveHtml(sp){
   var a = splitActiveSummary(sp);
   if (!a) return '';
   var h = '<div class="iact">' +
-    '<div class="iacth"><b>⚡ 질주 구간 평균</b><em>울업·회복·휴식 제외 · ' + a.count + '회</em></div>' +
+    '<div class="iacth"><b>⚡ 질주 구간 평균</b><em>웜업·회복·휴식 제외 · ' + a.count + '회</em></div>' +
     '<div class="iactg">' +
       '<div><span>질주 거리</span><b>' + fmtKm(a.distKm) + '<em>km</em></b></div>' +
       '<div><span>평균 페이스</span><b>' + fmtPace(a.paceSec) + '<em>/km</em></b></div>' +
@@ -11668,14 +11708,47 @@ function cum5Html(sp){
     h += '<div><span>' + rows[i].label + '</span><b>' + fmtClock(rows[i].sec) + '</b><i>' + fmtPace(rows[i].pace) + '/km</i></div>';
   return h + '</div>';
 }
+/* v56 — 랩 길이나 종류가 섞였는지. 섞인 기록에서 Δ초(랩 시간)를 그대로 견주면
+   웜업 2km 다음의 400m 질주가 '-625초' 처럼 보인다 — 그때는 페이스(초/km)로 견준다. */
+function splitPaceDeltaMode(sp){
+  if (!sp || sp.length < 2) return false;
+  if (splitMixed(sp)) return true;
+  var lo = 0, hi = 0, i, d;
+  for (i = 0; i < sp.length; i++){
+    d = num(sp[i] && sp[i].distKm);
+    if (!(d > 0)) continue;
+    if (!lo || d < lo) lo = d;
+    if (d > hi) hi = d;
+  }
+  return lo > 0 && hi > lo * 1.15;          /* 거리 차이 15% 초과 — 자동랩 1km 끼리는 아님 */
+}
+/* 같은 종류의 앞 랩 — 종류가 없는 랩(자동랩·직접 입력)은 바로 앞 랩과 견준다.
+   같은 종류의 앞 랩이 없으면 -1(그 종류의 첫 랩 → '—'). */
+function splitPrevSame(sp, i){
+  var k = sp[i] && sp[i].kind;
+  if (!k) return i - 1;
+  for (var j = i - 1; j >= 0; j--) if (sp[j] && sp[j].kind === k) return j;
+  return -1;
+}
 function splitCompareHtml(sp){
-  var mixed = splitMixed(sp);
-  var h = '<table class="ct"><thead><tr><th>랩</th><th>누적</th><th>구간</th><th>Δ초</th><th>페이스</th><th>심박</th><th>Δbpm</th></tr></thead><tbody>';
+  var mixed = splitMixed(sp), byPace = splitPaceDeltaMode(sp);
+  var h = '<table class="ct"><thead><tr><th>랩</th><th>누적</th><th>구간</th><th>' + (byPace ? 'Δ/km' : 'Δ초') + '</th><th>페이스</th><th>심박</th><th>Δbpm</th></tr></thead><tbody>';
   var prevDur = 0, prevHr = 0;
   for (var i = 0; i < sp.length; i++){
     var s = sp[i], dd = prevDur > 0 ? s.durSec - prevDur : 0;
     var dh = (prevHr > 0 && num(s.avgHr) > 0) ? num(s.avgHr) - prevHr : null;
-    var dCls = i === 0 ? 'mut' : (dd < 0 ? 'up' : (dd > 0 ? 'dn' : 'mut'));
+    var dCls, dTxt;
+    if (byPace){
+      /* v56 — 같은 종류의 앞 랩과 페이스로 견준다(섞인 랩에서 초를 그대로 빼지 않게) */
+      var pj = splitPrevSame(sp, i);
+      var pNow = num(s.paceSec), pPrev = pj >= 0 ? num(sp[pj].paceSec) : 0;
+      var dp = (pj >= 0 && pNow > 0 && pPrev > 0) ? Math.round(pNow - pPrev) : null;
+      dCls = dp == null ? 'mut' : (dp < 0 ? 'up' : (dp > 0 ? 'dn' : 'mut'));
+      dTxt = dp == null ? '—' : ((dp > 0 ? '+' : '') + dp + '"/km');
+    } else {
+      dCls = i === 0 ? 'mut' : (dd < 0 ? 'up' : (dd > 0 ? 'dn' : 'mut'));
+      dTxt = i === 0 ? '—' : ((dd > 0 ? '↑ +' : (dd < 0 ? '↓ ' : '')) + Math.round(dd) + '초');
+    }
     var hCls = dh == null ? 'mut' : (dh < 0 ? 'up' : (dh > 0 ? 'dn' : 'mut'));
     var label = Math.abs(num(s.distKm) - 1) < 0.02 ? ((i + 1) + 'km') : (fmtKm(s.distKm) + 'km');
     /* v54 — 종류가 섞인 기록은 랩 번호 + 실제 거리(자동랩 1km 라벨이 어울리지 않는다) */
@@ -11686,7 +11759,7 @@ function splitCompareHtml(sp){
     h += '<tr><td>' + label + '</td>' +
       '<td>' + fmtClock(s.cumSec || 0) + '</td>' +
       '<td>' + fmtClock(s.durSec) + '</td>' +
-      '<td class="' + dCls + '">' + (i === 0 ? '—' : ((dd > 0 ? '↑ +' : (dd < 0 ? '↓ ' : '')) + Math.round(dd) + '초')) + '</td>' +
+      '<td class="' + dCls + '">' + dTxt + '</td>' +
       '<td>' + fmtPace(s.paceSec) + (cad > 0 ? '<i class="sub2">' + Math.round(cad) + 'spm</i>' : '') + '</td>' +
       '<td>' + (num(s.avgHr) > 0 ? Math.round(num(s.avgHr)) : '—') + (mx > 0 ? '<i class="sub2">최고 ' + Math.round(mx) + '</i>' : '') + '</td>' +
       '<td class="' + hCls + '">' + (dh == null ? '—' : ((dh > 0 ? '↑ +' : (dh < 0 ? '↓ ' : '')) + Math.round(dh))) + '</td></tr>';
@@ -11825,7 +11898,8 @@ function viewDetail(pre){
     h += '<div class="card"><div class="listhead">' + (mixedSp ? '📈 랩 스플릿' : '📈 1km 스플릿') +
       ' <em>' + (mixedSp ? '질주 · 회복 구간' : '추세 · 5km 누적') + '</em></div>' +
       splitActiveHtml(sp) + splitBarsHtml(sp) + cum5Html(sp) + '</div>';
-    h += '<div class="card"><div class="listhead">🔁 랩별 비교 <em>이전 랩 대비</em></div>' +
+    h += '<div class="card"><div class="listhead">🔁 랩별 비교 <em>' +
+      (splitPaceDeltaMode(sp) ? '같은 종류끼리 · 페이스' : '이전 랩 대비') + '</em></div>' +
       splitCompareHtml(sp) + '</div>';
     h += '<div class="card"><div class="listhead">🏅 구간 최고 기록 <em>이 러닝 안에서</em></div>' +
       bestSegHtml(r) + '</div>';

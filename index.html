@@ -896,6 +896,20 @@ body.v-home main,body.v-recovery main{padding-bottom:calc(28px + env(safe-area-i
 .skbadge.taper{color:#c3d6f2;background:rgba(90,150,255,.12);border-color:rgba(120,170,255,.3)}
 .liftrow .up25{color:#8fe8bf;border:1px solid rgba(48,189,118,.34);background:rgba(48,189,118,.12);border-radius:99px;padding:1px 6px;font-size:9.5px;font-weight:800;white-space:nowrap}
 .volwarn.deload{border-color:rgba(120,170,255,.35);background:rgba(90,150,255,.1);color:#c3d6f2}
+/* v55 — 🏁 격주 변속 롱런 안내 · 🗓️ 4주 점검(3칸 · 상한 버튼) */
+.swhint{margin:7px 0 0;padding:6px 8px;border-radius:9px;border:1px solid rgba(48,189,118,.32);
+ background:rgba(48,189,118,.09);color:#8fd8b2;font-size:10px;font-weight:700;line-height:1.45;letter-spacing:-.2px}
+.swhint b{color:#a8f0c8}
+.swhint em{font-style:normal;color:#79b895}
+.kpis.fwk{grid-template-columns:1fr 1fr 1fr}
+.fwrow{display:flex;align-items:center;gap:6px;margin-top:8px}
+.fwrow span{flex:1;min-width:0;font-size:10px;font-weight:700;color:#8b98ab;
+ letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fwrow span b{color:#c8e07d}
+.fwrow span.down b{color:#e9c979}
+.fwbtn{flex:0 0 auto;height:26px;padding:0 8px;border-radius:8px;border:1px solid var(--line);
+ background:#1a212b;color:#a7b4c5;font-size:10.5px;font-weight:800;letter-spacing:-.2px}
+.fwbtn:active{background:#222b37}
 .hrmaxsug{display:flex;align-items:center;gap:7px;margin-top:7px;padding:6px 9px;border-radius:10px;border:1px solid rgba(120,170,255,.3);background:rgba(90,150,255,.09)}
 .hrmaxsug .hs-i{font-size:13px;flex:0 0 auto}
 .hrmaxsug .hs-t{flex:1;min-width:0;line-height:1.3}
@@ -2026,6 +2040,7 @@ function fresh(){
     weekPlan: defaultWeekPlan(),
     planPick: null,                         /* 오늘 훈련 칩을 직접 고른 날 { date, type } */
     longStyle: 'MAF',                       /* 롱런 방식: MAF · 변속 · 빌드업 */
+    longStylePick: null,                    /* 그날 직접 고른 롱런 방식 { date, style } (v55) */
     race: { name: '', date: '', goalSec: 0, raceShoeId: '', checklist: { date: '', done: {} } },
     shoes: [], shoeDraft: null,
     logs: {}, recovery: {}, lifts: {}, injuries: [], injDraft: blankInjDraft(),
@@ -2254,6 +2269,10 @@ function normalize(raw){
       PLAN_TYPES.indexOf(String(raw.planPick.type)) > -1)
     st.planPick = { date: String(raw.planPick.date).slice(0, 10), type: String(raw.planPick.type) };
   if (raw.longStyle === '변속' || raw.longStyle === '빌드업' || raw.longStyle === 'MAF') st.longStyle = raw.longStyle;
+  /* 🏁 v55 — 그날 직접 고른 롱런 방식(격주 변속 자동 추천을 덮는다) */
+  if (raw.longStylePick && typeof raw.longStylePick === 'object' && isYMD(raw.longStylePick.date) &&
+      (raw.longStylePick.style === '변속' || raw.longStylePick.style === '빌드업' || raw.longStylePick.style === 'MAF'))
+    st.longStylePick = { date: String(raw.longStylePick.date).slice(0, 10), style: raw.longStylePick.style };
   /* 🚫🍺 금주 연속 일수 */
   var sb = (raw.sober && typeof raw.sober === 'object') ? raw.sober : null;
   var sbStart = sb ? (sb.start || sb.startDate) : raw.soberStart;
@@ -4029,6 +4048,10 @@ function handleAct(el){
     var ls = String(el.getAttribute('data-style') || '');
     if (ls === 'MAF' || ls === '변속' || ls === '빌드업'){
       state.longStyle = ls;
+      /* 🏁 v55 — 누른 날의 선택으로 기억한다. 격주 변속 자동 추천이 그날만큼은 이 선택을 따르고,
+         다른 날은 다시 자동 추천으로 돌아간다. */
+      var lpd = (planEditOpen && planEditDow >= 0) ? planDateOfDow(todayStr(), planEditDow) : todayStr();
+      state.longStylePick = { date: lpd, style: ls };
       save(); render();
     }
     return;
@@ -4448,6 +4471,12 @@ function handleAct(el){
     flashBad = false;
     save(); render(); return;
   }
+  if (act === 'fw-cap'){
+    var fwd = Math.round(num(el.getAttribute('data-d')));
+    var fg2 = state.goals || (state.goals = { km: 40, strength: 3 });
+    fg2.rampCap = rampCapOf(fwCapNext(fg2.rampCap, fwd));
+    save(); render(); return;
+  }
   if (act === 'ramp-toggle'){
     var rg = state.goals || (state.goals = { km: 40, strength: 3 });
     rg.autoRamp = !rg.autoRamp;
@@ -4541,12 +4570,46 @@ var LONG_STYLES = [
   { id: '빌드업', name: '빌드업 롱런', hint: '점점 올리기' }
 ];
 function longStyleId(v){ return (v === '변속' || v === '빌드업') ? v : 'MAF'; }
-function longStyle(){ return longStyleId(state && state.longStyle); }
-function longStyleName(){
-  var id = longStyle();
+/* 🏁 v55 — 격주 변속 롱런 (대회 D-42~D-22)
+   대회 6~3주 전 롱런은 한 주 걸러 '변속'(후반 대회 페이스)으로 자동 추천한다.
+   주 경계(월요일)로 갈라 같은 주 안에서는 흔들리지 않고, 대회 주와의 주 차이가 홀수인 주가 변속,
+   짝수인 주가 MAF 다 — 이번 주 변속 → 다음 주 MAF → 그다음 주 변속으로 번갈아 온다.
+   그날 롱런 칩을 직접 누르면(longStylePick) 그 선택이 자동 추천을 덮는다. */
+var LONG_SWITCH_FROM = 22, LONG_SWITCH_TO = 42;
+function longSwitchWeeks(ds){
+  ds = isYMD(ds) ? ds : todayStr();
+  if (!state.race || !isYMD(state.race.date)) return null;
+  var days = daysToRaceOn(ds);
+  if (days == null || days < LONG_SWITCH_FROM || days > LONG_SWITCH_TO) return null;
+  return Math.round(ymdDiff(weekStartOf(ds), weekStartOf(state.race.date)) / 7);
+}
+function longSwitchOn(ds){ return longSwitchWeeks(ds) != null; }
+function longSwitchAutoStyle(ds){
+  var w = longSwitchWeeks(ds);
+  return (w != null && Math.abs(w) % 2 === 1) ? '변속' : 'MAF';
+}
+/* 그날 롱런 방식을 직접 고른 기록 — 다른 날까지 덮지 않게 날짜와 함께 둔다 */
+function longPickOf(ds){
+  var p = state.longStylePick;
+  if (!p || !isYMD(p.date) || String(p.date).slice(0, 10) !== ds) return '';
+  /* 알 수 없는 값은 선택으로 치지 않는다 — 자동 추천이 그대로 살아 있게 */
+  if (p.style !== '변속' && p.style !== '빌드업' && p.style !== 'MAF') return '';
+  return p.style;
+}
+function longStyleFor(ds){
+  ds = isYMD(ds) ? ds : todayStr();
+  var pick = longPickOf(ds);
+  if (pick) return pick;
+  if (planTypeOn(ds) === '롱런' && longSwitchOn(ds)) return longSwitchAutoStyle(ds);
+  return longStyleId(state && state.longStyle);
+}
+function longStyle(){ return longStyleFor(todayStr()); }
+function longStyleNameFor(ds){
+  var id = longStyleFor(ds);
   for (var i = 0; i < LONG_STYLES.length; i++) if (LONG_STYLES[i].id === id) return LONG_STYLES[i].name;
   return 'MAF 롱런';
 }
+function longStyleName(){ return longStyleNameFor(todayStr()); }
 function longStyleHint(id){
   for (var i = 0; i < LONG_STYLES.length; i++) if (LONG_STYLES[i].id === id) return LONG_STYLES[i].hint;
   return '';
@@ -4562,9 +4625,9 @@ function mafBandText(){
   var top = mafTop();
   return top > 0 ? 'MAF ' + (top - 10) + '~' + top + ' bpm' : 'MAF 심박';
 }
-/* 롱런 가이드 한 줄 — 방식에 따라 */
-function longRunGuideText(){
-  var maf = mafBandText(), st = longStyle();
+/* 롱런 가이드 한 줄 — 방식에 따라 (ds 를 주면 그 날 방식) */
+function longRunGuideText(ds){
+  var maf = mafBandText(), st = longStyleFor(ds);
   if (st === '변속'){
     var mp = goalPaceSec();
     return '초반 ' + maf + ' → 마지막 5km는 대회 페이스' + (mp > 0 ? ' ' + fmtPace(mp) + '/km' : '') + ' 마무리!';
@@ -4578,8 +4641,8 @@ function longRunGuideText(){
   return maf;
 }
 /* 일지 메모에 널어 줄 짧은 롱런 설명 */
-function longRunNoteText(){
-  var maf = mafBandText(), st = longStyle();
+function longRunNoteText(ds){
+  var maf = mafBandText(), st = longStyleFor(ds);
   if (st === '변속'){
     var mp = goalPaceSec();
     return '변속 롱런 · 초반 ' + maf + (mp > 0 ? ' → 마지막 5km 대회 페이스 ' + fmtPace(mp) + '/km' : ' → 마지막 5km 대회 페이스');
@@ -6310,6 +6373,8 @@ function viewLog(pre){
        (s.hr > 0 ? '평균 심박 ' + s.hr + ' bpm' : '심박 기록 없음') + '</div></div>';
   /* 📋 v42 — 실제 러닝 기록을 맨 위에. 입력칸(상세 일지·직접 기록)은 아래에서 접혀 있다. */
   h += '<div class="card">' + recentHtml() + '</div>';
+  /* 🗓️ v55 — 4주 점검(달성률·MAF 페이스·피로) + 주간 상한 -5/+5 — 기록이 쌓였을 때만 */
+  h += fourWeekCardHtml();
   /* 🎯 주간 목표 · 자동 증량 카드 — v42에 홈에서 이 탭으로 옮겼다 */
   h += weeklyGoalCardHtml();
   /* 🗓️ 오늘 품질훈련이면 4주 순환 세부 메뉴를 여기서도 보여 준다 */
@@ -12173,9 +12238,9 @@ function planWeekStripHtml(ds){
   }
   return h;
 }
-/* 롱런 방식 서브칩 */
-function longStyleChipsHtml(){
-  var cur = longStyle(), h = '';
+/* 롱런 방식 서브칩 (ds 를 주면 그 날 방식 강조) */
+function longStyleChipsHtml(ds){
+  var cur = longStyleFor(ds), h = '';
   for (var i = 0; i < LONG_STYLES.length; i++){
     var s = LONG_STYLES[i];
     h += '<button class="' + (cur === s.id ? 'on' : '') + '" data-act="long-style" data-style="' + s.id + '"' +
@@ -12361,8 +12426,9 @@ function dayLapHtml(rc, indoor){
   if (ty === '롱런'){
     var st = longStyle(), mp0 = goalPaceSec();
     if (st === '변속' && mp0 > 0){
-      text = '롱런 km당 ' + fmtPace(b.fast) + '~' + fmtPace(b.slow) +
-        (mafTopV > 0 ? ' (' + mafTopV + 'bpm 이하)' : '') + ' · 마지막 5km M ' + fmtPace(mp0) + '/km';
+      /* v55 — 초반 MAF → 후반 대회 페이스라는 나눔을 한 줄에서 바로 읽게 */
+      text = '초반 MAF' + (mafTopV > 0 ? ' ' + mafTopV + 'bpm 이하' : '') + ' → 마지막 5km M ' + fmtPace(mp0) + '/km' +
+        ' (km당 ' + fmtPace(b.fast) + '~' + fmtPace(b.slow) + ')';
     } else if (st === '빌드업'){
       var mSec = mp0 > 0 ? mp0 : Math.round(vdotBand(vd, zoneById('marathon')).ref);
       var tSec = Math.round(vdotBand(vd, zoneById('threshold')).ref);
@@ -12448,6 +12514,18 @@ function longOffHintHtml(ds){
     '<b>휴무일로 지정하면 ' + fmtKm(offCap) + 'km까지</b> 배정돼요.</span>' +
     '<button class="offon" data-act="go-offdays" data-off="1">🏖️ 휴무일 켜기 →</button></div>';
 }
+/* 🏁 v55 — 대회 D-42~D-22 롱런에 격주 변속이 자동으로 걸린 주를 알린다.
+   칩을 직접 고른 날(longStylePick)은 자동 추천이 아니므로 띄우지 않는다.
+   페이스·심박 숫자는 🏁 페이스 줄이 이미 보여 주므로 여기서는 '이번 주/다음 주 방식'만 적는다. */
+function longSwitchHintHtml(rc, ds){
+  ds = isYMD(ds) ? ds : todayStr();
+  if (!rc || rc.rest || rc.type !== '롱런') return '';
+  if (!longSwitchOn(ds) || longPickOf(ds)) return '';
+  var auto = longSwitchAutoStyle(ds), days = daysToRaceOn(ds);
+  return '<div class="swhint" id="longSwitchHint">🔁 대회 ' + (days > 0 ? 'D-' + days : 'D-DAY') + ' · 격주 변속 주간 — <b>' +
+    (auto === '변속' ? '이번 주 변속 롱런' : '이번 주 MAF 롱런') + '</b> <em>· 다음 주 ' +
+    (auto === '변속' ? 'MAF' : '변속') + ' 롱런</em></div>';
+}
 function planCardHtml(){
   var t = todayStr(), rc = planReco(t), dow = planDowOf(t);
   var raceDay = !!(rc.taper && rc.taper.raceDay);   /* 🏁 대회 당일이면 주간 목표 줄·종류 칩을 감춘다 */
@@ -12506,6 +12584,7 @@ function planCardHtml(){
     var qm = qualityMenu(rc);
     if (!raceDayNow && !qTaper && !qm) h += goalPaceHintHtml(rc);
     h += longOffHintHtml(t);                    /* 🏖️ 대회 12~3주 전 일요일 롱런 — 휴무일 켜기 */
+    h += longSwitchHintHtml(rc, t);             /* 🏁 v55 — 격주 변속 롱런 주간 안내 */
     h += qualityMenuHtml(rc, false);        /* 🗓️ 품질훈련이면 4주 순환 세부 메뉴 — 실내라도 400m 랩 그대로 */
     /* 🏃 트레드밀 카드는 오늘 종류가 트레드밀일 때 딱 하나 — 그때만 랩/페이스 줄을 따로 두지 않는다 */
     if (!raceDayNow && !tmDay) h += dayLapHtml(rc, false);             /* 🏁 페이스 한 줄 — MAF·이지런·회복주·롱런 */
@@ -12588,8 +12667,8 @@ function planChipsFoldHtml(t, editDow, dow){
   /* 롱런일 때만 — MAF · 변속 · 빌드업 서브칩 */
   var editDate = planDateOfDow(t, editDow);
   if (planTypeName((state.weekPlan || PLAN_DEFAULT)[editDow]) === '롱런'){
-    h += '<div class="frow" style="margin-top:8px"><span class="flbl">롱런</span><div class="qmode">' + longStyleChipsHtml() + '</div></div>';
-    if (editDate !== t) h += '<div class="vdhint" id="longStyleHint" style="padding:6px 1px 0">🏃 ' + esc(longRunGuideText()) + '</div>';
+    h += '<div class="frow" style="margin-top:8px"><span class="flbl">롱런</span><div class="qmode">' + longStyleChipsHtml(editDate) + '</div></div>';
+    if (editDate !== t) h += '<div class="vdhint" id="longStyleHint" style="padding:6px 1px 0">🏃 ' + esc(longRunGuideText(editDate)) + '</div>';
   }
   h += '<div class="frow" style="margin-top:8px">' +
     '<button class="btn-ghost2" style="flex:1" data-act="plan-edit">' + (planEditOpen ? '주간 계획 접기' : '주간 계획 설정') + '</button></div>';
@@ -13322,6 +13401,100 @@ function viewHome(){
      추천 카드 안 한 줄(wkProg)만 남긴다. 같은 값을 세 번(문장·막대·KPI) 보이지 않게. */
   h += homeInjuryHtml();
   $('#main').innerHTML = h;
+}
+
+/* ═════════ 🗓️ v55 — 4주 점검 (최근 28일) · 주간 상한 조정 ═════════
+   · 달성률 = 최근 28일 실제 거리 / 그 4주에 계획된 거리(현재 목표·플랜·회복 주간·테이퍼 반영)
+   · MAF 페이스 = 최근 2주 vs 그 앞 2주, MAF 심박으로 뛴 기록의 거리 가중 평균 페이스
+   · 피로 = calcTodayFatigue(오늘).level
+   기록이 4회 미만이거나 하루에 몰려 있으면 카드를 띄우지 않는다(빈 화면을 늘리지 않게). */
+var FW_DAYS = 28, FW_CAP_MIN = 40, FW_CAP_MAX = 80;
+/* 그 4주에 계획된 거리 — 주간 목표 × 창에 걸친 주 비율.
+   일별 배분(planWeekAlloc)은 주간 합계를 바꾸지 않으므로 목표만 세면 된다.
+   그래서 28일 창은 어느 요일에 열어도 꼭 4×주간 목표이고, 요일에 따라 부풀지 않는다.
+   회복(디로드) 주간은 25% 감량, 테이퍼 주는 그 주 훈련일 평균 볼륨 비율을 곱한다. */
+function fwPlannedKm(a, b){
+  var s = 0, ws = weekStartOf(a), guard = 0, i, d, n, tp;
+  var goal = Math.max(0, num(state.goals && state.goals.km) || 40);
+  while (ws <= b && guard++ < 8){
+    n = 0; tp = 0;
+    for (i = 0; i < 7; i++){
+      d = addDays(ws, i);
+      if (d < a || d > b) continue;
+      n++;
+      var ti = taperInfo(d);
+      tp += (ti && !ti.raceDay) ? ti.pct : 1;
+    }
+    if (n > 0){
+      var wk = goal * (n / 7) * (tp / n);
+      if (deloadWeekOf() && deloadWeekOf() === ws) wk *= DELOAD_PCT;
+      s += wk;
+    }
+    ws = addDays(ws, 7);
+  }
+  return s;
+}
+function fwMafAvg(a, b){
+  var all = mafRuns(), sec = 0, km = 0, n = 0, i, k, p;
+  for (i = 0; i < all.length; i++){
+    if (all[i].date < a || all[i].date > b) continue;
+    k = num(all[i].distanceKm); p = runPaceSec(all[i]);
+    if (!(k > 0) || !(p > 0)) continue;
+    km += k; sec += p * k; n++;
+  }
+  return { n: n, km: Math.round(km * 10) / 10, avg: km > 0 ? sec / km : 0 };
+}
+function fourWeekRec(pct, level, enough){
+  if (!enough) return { cls: '', txt: '' };
+  if (pct < 75 || level >= 2) return { cls: 'down', txt: '상한 유지 · 하향 권장' };
+  if (pct >= 90 && level <= 1) return { cls: 'up', txt: '순조로움 · 상한 유지' };
+  return { cls: '', txt: '상한 유지' };
+}
+function fourWeekCheck(ds){
+  ds = isYMD(ds) ? ds : todayStr();
+  var start = addDays(ds, -(FW_DAYS - 1)), end = ds;
+  var runs = runsBetween(start, end), n = runs.length;
+  var km = Math.round(sumKm(runs) * 10) / 10, target = Math.round(fwPlannedKm(start, end) * 10) / 10;
+  var pct = target > 0 ? Math.round(km / target * 100) : 0;
+  var wkSet = {}, weeks = 0, i, k;
+  for (i = 0; i < n; i++){ k = weekStartOf(runs[i].date); if (!wkSet[k]){ wkSet[k] = 1; weeks++; } }
+  var enough = n >= 4 && weeks >= 2;
+  var mNow = fwMafAvg(addDays(ds, -13), ds), mPrev = fwMafAvg(addDays(ds, -27), addDays(ds, -14));
+  var mafOk = mNow.n >= 2 && mPrev.n >= 2 && mNow.avg > 0 && mPrev.avg > 0;
+  var f = calcTodayFatigue(ds);
+  return {
+    start: start, end: end, runs: n, weeks: weeks, km: km, target: target, pct: pct, enough: enough,
+    mafOk: mafOk, mafNow: Math.round(mNow.avg), mafPrev: Math.round(mPrev.avg),
+    mafN: mNow.n, mafPrevN: mPrev.n, mafDelta: mafOk ? Math.round(mPrev.avg - mNow.avg) : 0,
+    fatigue: { level: f.level, label: f.label, icon: f.icon },
+    rec: fourWeekRec(pct, f.level, enough),
+    cap: rampCapOf(state.goals && state.goals.rampCap)
+  };
+}
+function fwCapNext(cur, d){
+  var n = rampCapOf(cur) + Math.round(num(d));
+  if (n < FW_CAP_MIN) n = FW_CAP_MIN;
+  if (n > FW_CAP_MAX) n = FW_CAP_MAX;
+  return n;
+}
+function fourWeekCardHtml(){
+  var c = fourWeekCheck(todayStr());
+  if (!c.enough) return '';
+  var mafSub = c.mafOk
+    ? ('2주 전 ' + fmtPace(c.mafPrev) + ' · ' + (c.mafDelta === 0 ? '그대로'
+        : (c.mafDelta > 0 ? c.mafDelta + '초 빠름' : Math.abs(c.mafDelta) + '초 느림')))
+    : '비교 기록 부족';
+  return '<div class="card" id="fourWeekChk"><div class="listhead">🗓️ 4주 점검 <em>' +
+    mdKr(c.start) + ' ~ ' + mdKr(c.end) + ' · ' + c.runs + '회</em></div>' +
+    '<div class="kpis fwk">' +
+      kpiHtml('달성률', String(c.pct), '%', fmtKm(c.km) + ' / ' + fmtKm(c.target) + 'km') +
+      kpiHtml('MAF 페이스', c.mafOk ? fmtPace(c.mafNow) : '—', c.mafOk ? '/km' : '', mafSub) +
+      kpiHtml('피로', c.fatigue.label, '', c.fatigue.icon + ' 오늘') +
+    '</div>' +
+    '<div class="fwrow"><span class="' + c.rec.cls + '">📈 <b>' + esc(c.rec.txt) + '</b> · 현재 ' + fmtW(c.cap) + 'km</span>' +
+      '<button class="fwbtn" data-act="fw-cap" data-d="-5">-5km</button>' +
+      '<button class="fwbtn" data-act="fw-cap" data-d="5">+5km</button></div>' +
+    '</div>';
 }
 
 /* 🎯 이번 주 목표 · 운동량 (v42 — 홈에서 🏃 러닝 탭으로 옮김)

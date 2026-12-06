@@ -6771,7 +6771,8 @@ function garminApply(acts, rhrs, sleeps, hrvs){
    활동 목록에는 존 체류시간과 스플릿이 없어 기록마다 하나씩 더 받아 온다.
    가민은 읽기를 몰아치면 429를 주므로 동기화 한 번에 최대 GARMIN_DETAIL_MAX 개만,
    요청 사이에 GARMIN_DETAIL_GAP ms 를 두고 하나씩 받는다. 이미 채운 기록은 다시 부르지 않고,
-   403·404 면 24시간, 429 면 6시간 쉰다(개인용 API가 이 경로를 안 열어 둘 수도 있다). */
+   403·404 면 24시간, 429 면 6시간 쉰다(개인용 API가 이 경로를 안 열어 둘 수도 있다).
+   자동 동기화만 이 잠금을 따르고, '지금 동기화'는 잠금 중에도 다시 시도한다. */
 var GARMIN_DETAIL_MAX = 4, GARMIN_DETAIL_GAP = 400;
 var GK_DETAIL = 'garminDetailState';
 function garminSleep(ms){ return new Promise(function(res){ setTimeout(res, Math.max(0, ms)); }); }
@@ -6975,8 +6976,11 @@ function garminSync(opts){
       res.hrvFails = hrvFails;
       res.bad = bad;
       res.from = start; res.to = end;
-      /* 심박존·스플릿은 기록마다 하나씩 더 — 실패해도 동기화는 성공으로 둔다 */
-      if (garminDetailSkip()) return res;
+      /* 심박존·스플릿은 기록마다 하나씩 더 — 실패해도 동기화는 성공으로 둔다.
+         쉬는 중(403·404 24시간, 429 6시간)에는 자동 동기화(silent)만 건너뛰고,
+         사용자가 직접 누른 '지금 동기화'는 다시 시도한다 — 프록시를 고친 뒤 바로 풀리게.
+         성공하면 garminDetailOk()가 잠금을 풀고, 또 실패하면 noteErr가 다시 잠근다. */
+      if (opts.silent && garminDetailSkip()) return res;
       return garminDetailFetch(start, end, GARMIN_DETAIL_MAX).then(function(dt){
         res.zones = (dt && dt.zones) || 0;
         res.splits = (dt && dt.splits) || 0;

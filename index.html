@@ -12732,9 +12732,10 @@ function setViewClass(){
   hdrMiniAt(scrollTopNow());
 }
 
-/* ═════ v46 — 좌우 스와이프로 상단 5탭 이동 ═════
+/* ═════ v47 — 좌우 스와이프로 상단 5탭 이동 (양 끝 순환) ═════
    손가락을 가로로 밀면 이웃 탭으로 간다: 왼쪽으로 밀면 다음 탭,
-   오른쪽으로 밀면 이전 탭. 양 끝(홈·통계)에서는 더 넘어가지 않는다.
+   오른쪽으로 밀면 이전 탭. 양 끝에서 막히지 않고 이어진다 —
+   통계에서 왼쪽으로 한 번 더 밀면 홈, 홈에서 오른쪽으로 밀면 통계.
    헬스 목록(list)·러닝 일지/페이스 같은 하위 화면은 속한 탭으로 보고 넘긴다.
    세로 스크롤, 입력칸(글자 선택·커서), 가로로 넘치는 위젯(칩 줄·주간 칩·표),
    기록 상세(detail), 열린 팝업(자세 크게 보기)에서는 탭이 바뀌지 않는다. */
@@ -12804,13 +12805,14 @@ function swipeFx(dir){
 function swipeTo(step){
   var i = swipeTabIndex();
   if (i < 0) return false;
-  var j = i + (step > 0 ? 1 : -1);
-  if (j < 0 || j >= SWIPE_TABS.length) return false;     /* 홈 왼쪽·통계 오른쪽은 없음 */
+  var n = SWIPE_TABS.length;
+  /* v47 — 양 끝에서도 순환한다: 통계에서 왼쪽 → 홈, 홈에서 오른쪽 → 통계 */
+  var j = ((i + (step > 0 ? 1 : -1)) % n + n) % n;
   var v = SWIPE_TABS[j];
   if (!v || v === activeTabOf(state.view)) return false;
   state.view = v;                       /* 헬스 Day·러닝 일지/페이스 선택은 그대로 기억 */
   save(); render(); window.scrollTo(0, 0); hdrMiniAt(0);
-  swipeFx(step > 0 ? 'n' : 'p');
+  swipeFx(step > 0 ? 'n' : 'p');        /* 순환해도 새 화면은 미는 쪽에서 들어온다 */
   return true;
 }
 

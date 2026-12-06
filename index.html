@@ -1294,6 +1294,13 @@ body.v-detail main{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
 .sizewarn .swb{flex:0 0 auto;margin-left:auto;border:1px solid rgba(233,188,87,.45);background:rgba(233,188,87,.16);color:#ffe1a1;font-size:10px;font-weight:800;padding:4px 8px;border-radius:8px;white-space:nowrap;line-height:1.2}
 .sizetag{display:inline-block;padding:0 5px;border-radius:6px;background:rgba(233,188,87,.16);color:#e9c579;font-size:9px;font-weight:800;font-variant-numeric:tabular-nums}
 
+/* ═════ v49 — 일요일 롱런 '휴무일 켜기' 안내 ═════ */
+.offhint{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;margin:7px 0 2px;padding:8px 10px;border-radius:11px;
+  border:1px solid rgba(120,180,255,.32);background:rgba(120,180,255,.1);color:#b9d2f2;font-size:10.5px;font-weight:700;line-height:1.55}
+.offhint b{color:#e6f1ff}
+.offhint .offon{flex:0 0 auto;margin-left:auto;border:1px solid rgba(120,180,255,.45);background:rgba(120,180,255,.16);
+  color:#dcebff;font-family:inherit;font-size:10px;font-weight:800;padding:4px 8px;border-radius:8px;white-space:nowrap;line-height:1.2}
+
 /* ═════ v42 — 390px 레이아웃 정리 ═════
    · 휴식 바는 세트를 체크하거나 운동(휴식) 타이머를 직접 시작하기 전에는 숨긴다 — 화면 아래 190px 를 비워 둔다.
    · 홈 추천 카드의 주간 진행은 한 줄(막대 하나), 7일 칸·종류 칩은 '훈련 바꾸기'로 접는다. */
@@ -1982,7 +1989,7 @@ function fresh(){
     runTab: 'log',
     calc: { paceSec: 240, lane: 1 },
     stat: { mode: 'week', w: '', m: '', sel: '', years: {} },
-    goals: { km: 40, strength: 3, autoRamp: false, rampCap: 70, lastRampWeek: '', rampNote: '',
+    goals: { km: 40, strength: 3, autoRamp: false, rampCap: 65, lastRampWeek: '', rampNote: '',
              rampBuild: 0, deloadWeek: '', rampPeak: 0 },
     sober: { start: '', log: {}, best: 0, lastDays: 0, lastEnd: '' },
     weekPlan: defaultWeekPlan(),
@@ -2489,7 +2496,15 @@ function saveSoon(){
      그래서 콘솔 오류·배너 없이 지금처럼 localStorage 만으로 동작한다.
    · 저장한 뒤 4초 모아 한 번 POST, 앱을 열 때 이 기기에 기록이 없고 서버 사본이 있으면 한 번 되샐린다. */
 var GK_CLOUD = 'workoutCloudBackup', CL_SAFE = 180000;   /* 미니앱 요청 본문 상한(192KB)보다 작게 */
+var CL_WARN = 150000;            /* 이 이상이면 '오래된 스플릿은 빼고 저장' 안내 — 180KB 한계 전에 미리 */
+var CLOUD_TRIM_DAYS = 90;        /* 이보다 오래된 러닝의 splits·hrZones 는 사본에서 뺀다 */
 var cloudTimer = 0, cloudBusy = false, cloudStop = false, cloudFail = 0, cloudRouteMemo = null;
+/* ☁️ v49 — 첫 확인(GET api/state)이 끝나기 전에는 절대 올리지 않는다.
+   새 기기에서 앱을 처음 열면 기록이 비어 있는데, 되살리기가 끝나기 전에 그 빈 상태를 올리면
+   서버의 멀쩡한 사본을 덮어쓴다. cloudReady 는 cloudBoot 가 확인을 마친 뒤에만 true 가 된다. */
+var cloudReady = false, cloudRestoring = false;
+/* 📦 v49 — 자동 사본 용량 안내(150KB 근접) · 경고(180KB 초과)를 백업 카드에 그린다 */
+var cloudSizeBytes = 0, cloudRawBytes = 0, cloudWarnOn = false, cloudOverLimit = false, cloudTrimmedN = 0;
 function cloudRoute(){
   if (cloudRouteMemo != null) return cloudRouteMemo;
   var v = '';
@@ -2499,6 +2514,7 @@ function cloudRoute(){
 }
 function cloudSetRoute(on){
   cloudRouteMemo = on ? '1' : '0';
+  if (on) cloudReady = true;      /* 200 확인 = 첫 확인이 끝난 것 — 이후 저장부터 사본을 올린다 */
   try { localStorage.setItem(GK_CLOUD, cloudRouteMemo); } catch(e){}
 }
 function cloudReq(url, init){
@@ -2522,13 +2538,69 @@ function cloudReq(url, init){
 }
 function cloudSaveSoon(delay){
   if (cloudStop || cloudRoute() !== '1' || cloudTimer) return;
+  if (!cloudReady || cloudRestoring) return;   /* 🛡️ v49 — 첫 확인 전에는 올리지 않는다 */
   cloudTimer = setTimeout(function(){ cloudTimer = 0; cloudPush(); }, num(delay) > 0 ? num(delay) : 4000);
+}
+/* 오래된 러닝에서 무거운 배열만 뺀 사본 — 라이브 state·localStorage 는 건드리지 않는다 */
+function cloudSlimState(){
+  var cut = addDays(todayStr(), -CLOUD_TRIM_DAYS), out = {}, slim = [], runs = state.runs || [];
+  var k, i, r, c, n = 0;
+  for (k in state) if (Object.prototype.hasOwnProperty.call(state, k)) out[k] = state[k];
+  for (i = 0; i < runs.length; i++){
+    r = runs[i];
+    if (r && String(r.date || '') < cut && ((r.splits && r.splits.length) || (r.hrZones && r.hrZones.length))){
+      c = {};
+      for (k in r) if (Object.prototype.hasOwnProperty.call(r, k)) c[k] = r[k];
+      delete c.splits; delete c.hrZones;
+      slim.push(c); n++;
+    } else slim.push(r);
+  }
+  out.runs = slim;
+  return { state: out, trimmed: n };
+}
+function cloudNoteHtml(){
+  if (cloudOverLimit)
+    return '<div class="sizewarn" id="cloudNote" data-over="1">⛔ <span>미니앱 자동 사본 한계(180KB) 초과 · JSON 파일 백업을 내려받아 두세요. 지금 사본 <b>' +
+      fmtBytes(cloudSizeBytes) + '</b> — 서버 사본이 최신이 아닐 수 있어요.</span>' +
+      '<button class="swb" data-act="export">💾 JSON 백업</button></div>';
+  if (cloudWarnOn)
+    return '<div class="sizewarn" id="cloudNote">☁️ <span>자동 사본 <b>' + fmtBytes(cloudSizeBytes) + '</b>' +
+      (cloudRawBytes > cloudSizeBytes ? ' (기기 기록 ' + fmtBytes(cloudRawBytes) + ')' : '') +
+      ' — 한계(180KB)에 가까워요. ' +
+      (cloudTrimmedN > 0 ? '90일 지난 러닝 <b>' + cloudTrimmedN + '건</b>은 스플릿·심박존을 빼고 올렸어요(이 기기 기록은 그대로, JSON 백업에는 전부 담김).'
+                        : '오래된 기록을 정리하면 여유가 생겨요.') +
+      '</span><button class="swb" data-act="export">💾 JSON 백업</button></div>';
+  return '';
+}
+function cloudNoteSync(){
+  if (typeof document === 'undefined' || !document.getElementById) return;
+  var box = document.getElementById('cloudNoteBox');
+  if (!box) return;
+  var sig = (cloudOverLimit ? '2' : (cloudWarnOn ? '1' : '0')) + ':' + Math.round(cloudSizeBytes / 1024) + ':' + cloudTrimmedN;
+  if (box.getAttribute('data-cn') === sig) return;
+  box.setAttribute('data-cn', sig);
+  box.setAttribute('data-on', (cloudOverLimit || cloudWarnOn) ? '1' : '0');
+  box.innerHTML = cloudNoteHtml();
 }
 function cloudPush(){
   if (cloudStop || cloudBusy || cloudRoute() !== '1') return;
+  if (!cloudReady || cloudRestoring) return;   /* 🛡️ v49 — 첫 확인 전·되살리는 중에는 올리지 않는다 */
   var body;
   try { body = JSON.stringify({ state: state }); } catch(e){ return; }
-  if (utf8Bytes(body) > CL_SAFE) return;       /* 미니앱 요청 상한보다 크면 조용히 건너뜨린다 */
+  var size = utf8Bytes(body);
+  cloudRawBytes = size;
+  cloudTrimmedN = 0;
+  if (size > CL_WARN){
+    /* 180KB 상한에 닿기 전에 오래된 러닝(90일 초과)의 splits·hrZones 만 빼고 다시 잰다 */
+    var sl = cloudSlimState(), body2 = null, size2 = 0;
+    try { body2 = JSON.stringify({ state: sl.state }); } catch(e){ body2 = null; }
+    if (body2){ size2 = utf8Bytes(body2); if (size2 < size){ body = body2; size = size2; cloudTrimmedN = sl.trimmed; } }
+  }
+  cloudSizeBytes = size;
+  cloudWarnOn = (cloudRawBytes >= CL_WARN) || (size >= CL_WARN);   /* 추림 여부와 무관하게 150KB 이상이면 안내 */
+  cloudOverLimit = size > CL_SAFE;
+  cloudNoteSync();
+  if (cloudOverLimit) return;                  /* 조용히 건너뛰지 않고 백업 카드에 경고(v49) */
   cloudBusy = true;
   cloudReq('api/state', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body })
     .then(function(res){
@@ -2573,17 +2645,26 @@ function cloudBoot(){
   if (r === '0') return;                        /* 깃허브 페이지 — 백엔드 없음으로 기억됨 */
   var empty = cloudLocalEmpty();
   cloudReq('api/state', { method: 'GET', cache: 'no-store' }).then(function(res){
-    if (!res || !res.ok || !res.json){ if (!r) cloudSetRoute(false); return; }
-    if (!r) cloudSetRoute(true);
+    if (!res || !res.ok || !res.json){
+      /* 확인은 실패했지만 이 기기에 기록이 있으면 올려도 안전 — 빈 기기만 올리지 않는다 */
+      if (!r) cloudSetRoute(false); else if (!empty) cloudReady = true;
+      return;
+    }
     var st = res.json.state;
-    if (empty && cloudHasRecords(st) && !cloudRestoredOnce()){
-      try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e){ return; }
+    var restore = !!(empty && cloudHasRecords(st) && !cloudRestoredOnce());
+    cloudSetRoute(true);                       /* 200 — 백엔드 있음으로 기억(첫 확인 완료) */
+    if (restore){
+      cloudRestoring = true;                   /* 되살리고 새로 고치는 동안은 사본을 올리지 않는다 */
+      try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e){ cloudRestoring = false; return; }
       try { sessionStorage.setItem(GK_CLOUD + '.done', '1'); } catch(e){}
       try { location.reload(); } catch(e){}
       return;
     }
+    cloudReady = true;                         /* 🛡️ 첫 확인 끝 — 이제부터 저장하면 사본을 올린다 */
     if (!empty) cloudSaveSoon(2000);           /* 서버 사본이 비었거나 뒤졌으면 지금 사본을 올린다 */
-  }, function(){ if (!r) cloudSetRoute(false); });
+  }, function(){
+    if (!r) cloudSetRoute(false); else if (!empty) cloudReady = true;   /* 첫 확인 실패 · 기록 있는 기기만 허용 */
+  });
 }
 function loadState(){
   var raw = null;
@@ -4054,6 +4135,12 @@ function handleAct(el){
     return;
   }
   if (act === 'go-offdays'){
+    /* v49 — 홈 롱런 카드의 [휴무일 켜기] — 그 자리에서 오늘을 휴무일로 (통계 캘린더와 별개) */
+    if (el.getAttribute('data-off') === '1'){
+      setOffDay(todayStr(), true);
+      save(); render();
+      return;
+    }
     state.stat.mode = 'month';
     state.stat.m = monthKeyOf(todayStr());
     setRunTab('stats');
@@ -4492,8 +4579,8 @@ function longBoostOn(ds){
   if (!isOffDay(d)) return false;
   var days = daysToRaceOn(d);
   if (days == null || days <= LONG_PEAK_FROM || days > LONG_PEAK_TO) return false;
-  var dw = deloadWeekOf();
-  if (dw && dw === weekStartOf(d)) return false;      /* 회복 주간은 줄인 볼륨 그대로 */
+  /* v49 — 회복(디로드) 주간에도 55% 를 유지한다. 주간 목표가 이미 75% 로 줄어 있어
+     여기서 35% 로 되돌리면 -53% 이중 감소가 됐다(45km × 55% ≈ 25km = -25%). */
   return true;
 }
 function longShareMax(ds){ return longBoostOn(ds) ? LONG_SHARE_PEAK : LONG_SHARE; }
@@ -4690,10 +4777,22 @@ function qualityMenu(ds, type, targetKm){
     detail = wuTxt;
   } else if (m.id === 'tempo'){
     pace = planBandText(vd, 'threshold') ? 'T ' + planBandText(vd, 'threshold') : 'T 역치 페이스';
-    /* 템포 거리는 본운동 거리에서 — 3~12km */
-    var tkm = Math.max(3, Math.min(12, Math.round(body * 2) / 2));
+    /* v49 — 템포 본운동은 최대 7km. 예전엔 목표가 큰 날 '템포런 10km' 처럼 본운동이
+       길어져 템포 지속력보다 지구력 훈련이 됐다. 7km 를 넘는 거리는 웜업·쿨다운 조깅으로
+       0.5km 단위로 나눠 총거리는 그대로 맞춘다. */
+    var tkm = Math.max(3, Math.min(7, Math.round(body * 2) / 2));
+    var extra = Math.round((body - tkm) * 2) / 2;
+    if (extra < 0) extra = 0;
+    var wuKm = wu, cdKm = cd;
+    if (extra > 0){
+      var half = Math.round(extra / 2 * 2) / 2;            /* 0.5 단위로 나눠 웜업·쿨다운에 */
+      wuKm = wu + half;
+      cdKm = wu + cd + extra - wuKm;
+    }
     m = { id: m.id, icon: m.icon, name: '템포런 ' + fmtKm(tkm) + 'km', zone: m.zone, rec: m.rec, weekTxt: m.weekTxt };
-    detail = wuTxt;
+    detail = (extra > 0)
+      ? '웜업 ' + fmtKm(wuKm) + 'km · 템포 ' + fmtKm(tkm) + 'km · 쿨다운 ' + fmtKm(cdKm) + 'km'
+      : wuTxt;
   } else if (m.id === '1k'){
     pace = (planBandText(vd, 'interval') ? 'I ' + planBandText(vd, 'interval') : 'I 페이스') +
       (planBandText(vd, 'easy') ? ' · 회복 ' + planBandText(vd, 'easy') : '');
@@ -5274,16 +5373,19 @@ function planGuideText(type){
 /* ── 주행량 10% 룰 · 급증 가드 ── */
 function volumeGuard(){
   var w = weekStats(todayStr());
-  var prev = weekStats(addDays(w.a, -7)).km, sum = 0, n = 0, i, k;
+  var prev = weekStats(addDays(w.a, -7)).km, sum = 0, n = 0, i, k, max4 = 0;
   for (i = 1; i <= 4; i++){
     k = weekStats(addDays(w.a, -7 * i)).km;
-    if (k > 0){ sum += k; n++; }
+    if (k > 0){ sum += k; n++; if (k > max4) max4 = k; }
   }
-  var avg = n > 0 ? sum / n : 0, ref = Math.max(prev, avg);
+  var avg = n > 0 ? sum / n : 0;
+  /* v49 — 회복 주간 뒤 100% 복귀는 10% 룰 위반이 아니다. 기준을 최근 4주 최대치로 두어
+     '회복 전 최고치로 돌아오는 것'이 가짜 ⚠ 경고로 뜨지 않게 한다. */
+  var ref = Math.max(prev, avg, max4);
   var pct = (ref > 0 && w.km > 0) ? (w.km - ref) / ref * 100 : 0;
   var goal = Math.max(0, num(state.goals.km) || 40);
   var goalPct = avg > 0 ? (goal - avg) / avg * 100 : 0;
-  return { km: w.km, prev: prev, avg: avg, ref: ref, pct: pct, weeks: n, goal: goal, goalPct: goalPct };
+  return { km: w.km, prev: prev, avg: avg, max4: max4, ref: ref, pct: pct, weeks: n, goal: goal, goalPct: goalPct };
 }
 function volumeGuardHtml(){
   var g = volumeGuard(), h = '';
@@ -5305,7 +5407,7 @@ function volumeGuardHtml(){
    · 달성률이 90% 미만이면 목표를 유지하고, 빌드 3주 뒤 4주째는 75%(25% 감량) 회복 주간을 끼운다.
    · 통증 부상 중이거나 대회 D-21 테이퍼 기간이면 목표를 올리지 않는다.
    · 상한(rampCap)을 넘지 않는다. */
-var RAMP_CAP_DEF = 70;
+var RAMP_CAP_DEF = 65;
 function rampCapOf(v){
   var n = Math.round(num(v));
   if (!(n > 0)) n = RAMP_CAP_DEF;
@@ -5405,12 +5507,11 @@ function rampCheck(){
     g.deloadWeek = cur;
     g.rampNote = '🔄 3:1 회복 주간 · 25% 감량 (' + fmtW(goal) + '→' + fmtW(nxt) + 'km)';
   } else if (peak > 0 && deloadPrev && deloadPrev < cur){
-    /* 🔄 회복 주간을 지나온 첫 주(v41) — 줄어든 회복 주간 거리(prevActual)가 아니라
-       회복 전 최고치(rampPeak)에서 다시 빌드한다. 그래야 볼륨이 낮은 채로 머물지 않는다.
-       · 회복 주간을 90% 이상 채웠으면 5% 더 — 다음 3주 블록의 시작점
-       · 못 채웠으면 회복 전 최고치 그대로 */
-    var hit = goal > 0 ? prevActual / goal : 0;
-    nxt = hit >= RAMP_GATE ? Math.round(peak * 1.05 * 2) / 2 : peak;
+    /* 🔄 회복 주간을 지나온 첫 주(v41, v49) — 줄어든 회복 주간 거리(prevActual)가 아니라
+       회복 전 최고치(rampPeak)에서 그대로 돌아온다. 그래야 볼륨이 낮은 채로 머물지 않는다.
+       v49 — 100% 복귀(회복 전 최고치 그대로). 예전 105% 는 회복 주간 보상 증량이라
+       '주 10% 룰' 가드가 가짜 경고를 냈고, 회복 뒤 첫 주부터 또 올리는 셈이 됐다. */
+    nxt = peak;
     if (nxt > cap) nxt = cap;
     if (nxt > 0) g.km = nxt;
     g.deloadWeek = '';
@@ -7305,6 +7406,7 @@ function backupHtml(){
       '<span id="sizeTagBox">' + sizeTagHtml() + '</span>' +
       (saveFail ? ' · <b style="color:#ff9d9d">⚠ 저장 실패 중</b>' : '') + '</div>' +
     '<div id="sizeWarnBox" data-on="' + (saveSizeWarnOn() ? '1' : '0') + '">' + sizeWarnHtml() + '</div>' +
+    '<div id="cloudNoteBox" data-on="' + ((cloudOverLimit || cloudWarnOn) ? '1' : '0') + '">' + cloudNoteHtml() + '</div>' +
     '<div class="frow">' +
       '<button class="btn-ghost2" data-act="backup-copy">📋 클립보드에 복사</button>' +
       '<button class="btn-ghost2" data-act="backup-share">📤 공유하기</button>' +
@@ -11851,6 +11953,19 @@ function goalPaceHintHtml(rc){
   return '<div class="vdhint" id="goalPaceHint" style="padding:0 1px 7px">' + esc(goalPaceTag()) + '</div>';
 }
 /* 🎯 대회 테이퍼 — 오늘 추천 카드에 왜 거리가 줄었는지 한 줄 (대회 당일은 카드가 D-DAY 로 바뀐다) */
+/* 🏖️ v49 — 마라톤 12~3주 전(D-84~D-22) 일요일 롱런인데 휴무일이 아니면
+   출근일 상한 22km 에서 막힌다. 그 자리에서 휴무일로 바꿀 수 있게 홈 롱런 카드에 한 줄 둔다. */
+function longOffHintHtml(ds){
+  ds = isYMD(ds) ? ds : todayStr();
+  if (parseYMD(ds).getDay() !== 0) return '';
+  if (planTypeOn(ds) !== '롱런') return '';
+  if (isOffDay(ds)) return '';
+  var days = daysToRaceOn(ds);
+  if (days == null || days <= LONG_PEAK_FROM || days > LONG_PEAK_TO) return '';
+  return '<div class="offhint" id="longOffHint"><span>🏖️ 일요일 롱런인데 휴무일이 아니라 <b>22km</b>까지만 배정돼요. ' +
+    '<b>휴무일로 지정하면 35km까지</b> 배정돼요.</span>' +
+    '<button class="offon" data-act="go-offdays" data-off="1">🏖️ 휴무일 켜기 →</button></div>';
+}
 function planCardHtml(){
   var t = todayStr(), rc = planReco(t), dow = planDowOf(t);
   var raceDay = !!(rc.taper && rc.taper.raceDay);   /* 🏁 대회 당일이면 주간 목표 줄·종류 칩을 감춘다 */
@@ -11908,6 +12023,7 @@ function planCardHtml(){
     var qTaper = !!(rc.taper && !rc.taper.raceDay && (isQualityType(rc.type) || rc.type === '트랙'));
     var qm = qualityMenu(rc);
     if (!raceDayNow && !qTaper && !qm) h += goalPaceHintHtml(rc);
+    h += longOffHintHtml(t);                    /* 🏖️ 대회 12~3주 전 일요일 롱런 — 휴무일 켜기 */
     h += qualityMenuHtml(rc, false);        /* 🗓️ 품질훈련이면 4주 순환 세부 메뉴 — 실내라도 400m 랩 그대로 */
     /* 🏃 트레드밀 카드는 오늘 종류가 트레드밀일 때 딱 하나 — 그때만 랩/페이스 줄을 따로 두지 않는다 */
     if (!raceDayNow && !tmDay) h += dayLapHtml(rc, false);             /* 🏁 페이스 한 줄 — MAF·이지런·회복주·롱런 */

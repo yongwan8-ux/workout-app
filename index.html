@@ -7796,7 +7796,7 @@ function raceChkItem(id){
   return null;
 }
 /* 저장된 체크리스트 — { date: 'YYYY-MM-DD', done: { bib:1, ... } } 로 정리한다.
-   배열(["bib","gel"])로 글어와도 알아본다. */
+   배열(["bib","gel"])로 들어와도 알아본다. */
 function cleanRaceChk(v){
   var out = { date: '', done: {} }, i;
   if (!v || typeof v !== 'object') return out;

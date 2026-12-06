@@ -30,7 +30,12 @@
   st.vdot = { raceDist: 21097.5, raceH: 1, raceM: 29, raceS: 0 };
   st.offDays = [];
   delete st.weekPlan;                         /* 기본 계획(일 롱런 · 월 휴식 · 수 템포) */
-  st.planPick = { date: ymd(0), type: '롱런' };  /* 오늘 종류를 롱런으로 직접 고른 날 */
+  var ty = new URLSearchParams(location.search).get('type') || '롱런';
+  if (ty !== '롱런'){                           /* ?type=템포 처럼 다른 종류 카드도 본다 */
+    st.weekPlan = ['MAF','MAF','MAF','MAF','MAF','MAF','MAF'];
+    st.weekPlan[new Date().getDay()] = ty;
+  }
+  st.planPick = { date: ymd(0), type: ty };     /* 오늘 종류를 직접 고른 날 */
   st.runs = [
     { date: ymd(-26), type: 'MAF', distanceKm: 10, durSec: 3500, avgHr: 127 },
     { date: ymd(-5),  type: '이지런', distanceKm: 11.1, durSec: 3800, avgHr: 130 },

@@ -2505,6 +2505,9 @@ var cloudTimer = 0, cloudBusy = false, cloudStop = false, cloudFail = 0, cloudRo
 var cloudReady = false, cloudRestoring = false;
 /* 📦 v49 — 자동 사본 용량 안내(150KB 근접) · 경고(180KB 초과)를 백업 카드에 그린다 */
 var cloudSizeBytes = 0, cloudRawBytes = 0, cloudWarnOn = false, cloudOverLimit = false, cloudTrimmedN = 0;
+/* 🛡️ v50 — 서버 사본이 한계(180KB)를 넘어 GET 이 state 대신 too_large 만 돌려준 상태.
+   이 기기에서는 새 사본을 올리지 않고(빈 기록으로 덮어쓰지 않는다) 백업 카드에 이유를 적는다. */
+var cloudTooLarge = false;
 function cloudRoute(){
   if (cloudRouteMemo != null) return cloudRouteMemo;
   var v = '';
@@ -2559,6 +2562,10 @@ function cloudSlimState(){
   return { state: out, trimmed: n };
 }
 function cloudNoteHtml(){
+  if (cloudTooLarge)
+    return '<div class="sizewarn" id="cloudNote">☁️ <span>서버 사본이 한계(180KB)를 넘어 이 기기에서 새 사본을 올리지 않았어요. ' +
+      '기록은 이 기기에 그대로 있고, JSON 파일로 백업해 두세요.</span>' +
+      '<button class="swb" data-act="export">💾 JSON 백업</button></div>';
   if (cloudOverLimit)
     return '<div class="sizewarn" id="cloudNote" data-over="1">⛔ <span>미니앱 자동 사본 한계(180KB) 초과 · JSON 파일 백업을 내려받아 두세요. 지금 사본 <b>' +
       fmtBytes(cloudSizeBytes) + '</b> — 서버 사본이 최신이 아닐 수 있어요.</span>' +
@@ -2576,10 +2583,10 @@ function cloudNoteSync(){
   if (typeof document === 'undefined' || !document.getElementById) return;
   var box = document.getElementById('cloudNoteBox');
   if (!box) return;
-  var sig = (cloudOverLimit ? '2' : (cloudWarnOn ? '1' : '0')) + ':' + Math.round(cloudSizeBytes / 1024) + ':' + cloudTrimmedN;
+  var sig = (cloudTooLarge ? '3' : (cloudOverLimit ? '2' : (cloudWarnOn ? '1' : '0'))) + ':' + Math.round(cloudSizeBytes / 1024) + ':' + cloudTrimmedN;
   if (box.getAttribute('data-cn') === sig) return;
   box.setAttribute('data-cn', sig);
-  box.setAttribute('data-on', (cloudOverLimit || cloudWarnOn) ? '1' : '0');
+  box.setAttribute('data-on', (cloudTooLarge || cloudOverLimit || cloudWarnOn) ? '1' : '0');
   box.innerHTML = cloudNoteHtml();
 }
 function cloudPush(){
@@ -2605,6 +2612,10 @@ function cloudPush(){
   cloudReq('api/state', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body })
     .then(function(res){
       cloudBusy = false;
+      /* 🛡️ v50 — 서버가 413(too_large)으로 거절하면 자동 사본을 멈추고 백업 카드에 경고한다 */
+      if (res && (num(res.status) === 413 || (res.json && res.json.error === 'too_large'))){
+        cloudOverLimit = true; cloudNoteSync(); cloudFail = 0; return;
+      }
       if (!res || !res.ok){ cloudFail++; if (cloudFail >= 3) cloudStop = true; return; }
       cloudFail = 0;
     }, function(){
@@ -2651,6 +2662,16 @@ function cloudBoot(){
       return;
     }
     var st = res.json.state;
+    /* 🛡️ v50 — 서버 사본이 180KB 를 넘어 state 대신 too_large 만 왔다면, 이 기기의 빈/작은
+       기록으로 그 사본을 덮어쓰지 않는다. cloudReady 를 켜지 않으므로 이후 저장도 올리지 않고,
+       백업 카드가 '이 기기에서 올리지 않았어요 · JSON 파일로 백업' 을 안내한다. */
+    if (res.json.too_large === true){
+      cloudSetRoute(true);                     /* 백엔드 있음으로 기억 — 하지만 cloudReady 는 끈다 */
+      cloudReady = false;                      /* cloudSetRoute 가 켜 두므로 다시 끈다 */
+      cloudTooLarge = true;
+      cloudNoteSync();
+      return;
+    }
     var restore = !!(empty && cloudHasRecords(st) && !cloudRestoredOnce());
     cloudSetRoute(true);                       /* 200 — 백엔드 있음으로 기억(첫 확인 완료) */
     if (restore){
@@ -5379,13 +5400,16 @@ function volumeGuard(){
     if (k > 0){ sum += k; n++; if (k > max4) max4 = k; }
   }
   var avg = n > 0 ? sum / n : 0;
-  /* v49 — 회복 주간 뒤 100% 복귀는 10% 룰 위반이 아니다. 기준을 최근 4주 최대치로 두어
-     '회복 전 최고치로 돌아오는 것'이 가짜 ⚠ 경고로 뜨지 않게 한다. */
-  var ref = Math.max(prev, avg, max4);
+  /* v50 — 최근 4주 최대치는 '회복(디로드) 주간 바로 다음 주'에만 기준에 넣는다.
+     회복 주간 뒤 100% 복귀는 10% 룰 위반이 아니라서 그 주만 예외로 두고(v49),
+     그 밖의 주에까지 최대치를 두면 한 번 튄 주가 이후 몇 주의 기준이 되어 진짜 급증을 가린다. */
+  var deloadPrev = !!(deloadWeekOf() && deloadWeekOf() === addDays(w.a, -7));
+  var ref = deloadPrev ? Math.max(prev, avg, max4) : Math.max(prev, avg);
   var pct = (ref > 0 && w.km > 0) ? (w.km - ref) / ref * 100 : 0;
   var goal = Math.max(0, num(state.goals.km) || 40);
   var goalPct = avg > 0 ? (goal - avg) / avg * 100 : 0;
-  return { km: w.km, prev: prev, avg: avg, max4: max4, ref: ref, pct: pct, weeks: n, goal: goal, goalPct: goalPct };
+  return { km: w.km, prev: prev, avg: avg, max4: max4, ref: ref, refBasis: deloadPrev ? 'deload' : 'normal',
+           pct: pct, weeks: n, goal: goal, goalPct: goalPct };
 }
 function volumeGuardHtml(){
   var g = volumeGuard(), h = '';
@@ -5514,7 +5538,8 @@ function rampCheck(){
     nxt = peak;
     if (nxt > cap) nxt = cap;
     if (nxt > 0) g.km = nxt;
-    g.deloadWeek = '';
+    /* v50 — 회복 주간 표시는 이번 주까지 남겨 둔다. 지난주가 회복 주간이었다는 것을
+       volumeGuard 가 알아보고 4주 최대치를 경고 기준에 넣을 수 있게. (다음 월요일 rampCheck 가 지운다) */
     g.rampPeak = 0;
     g.rampBuild = build + 1;
     g.rampNote = '🔄 회복 주간 뒤 다시 빌드 (' + fmtW(goal) + '→' + fmtW(nxt) + 'km · 회복 전 ' + fmtW(peak) + 'km)';
@@ -7406,7 +7431,7 @@ function backupHtml(){
       '<span id="sizeTagBox">' + sizeTagHtml() + '</span>' +
       (saveFail ? ' · <b style="color:#ff9d9d">⚠ 저장 실패 중</b>' : '') + '</div>' +
     '<div id="sizeWarnBox" data-on="' + (saveSizeWarnOn() ? '1' : '0') + '">' + sizeWarnHtml() + '</div>' +
-    '<div id="cloudNoteBox" data-on="' + ((cloudOverLimit || cloudWarnOn) ? '1' : '0') + '">' + cloudNoteHtml() + '</div>' +
+    '<div id="cloudNoteBox" data-on="' + ((cloudTooLarge || cloudOverLimit || cloudWarnOn) ? '1' : '0') + '">' + cloudNoteHtml() + '</div>' +
     '<div class="frow">' +
       '<button class="btn-ghost2" data-act="backup-copy">📋 클립보드에 복사</button>' +
       '<button class="btn-ghost2" data-act="backup-share">📤 공유하기</button>' +
@@ -12870,7 +12895,8 @@ function setViewClass(){
    통계에서 왼쪽으로 한 번 더 밀면 홈, 홈에서 오른쪽으로 밀면 통계.
    헬스 목록(list)·러닝 일지/페이스 같은 하위 화면은 속한 탭으로 보고 넘긴다.
    세로 스크롤, 입력칸(글자 선택·커서), 가로로 넘치는 위젯(칩 줄·주간 칩·표),
-   기록 상세(detail), 열린 팝업(자세 크게 보기)에서는 탭이 바뀌지 않는다. */
+   기록 상세(detail), 열린 팝업(자세 크게 보기)에서는 탭이 바뀌지 않는다.
+   v50 — 헬스 탭에서 휴식 타이머가 도는 동안에도 넘기지 않는다(운동 중 손이 흘러 탭이 바뀌는 것 방지). */
 var SWIPE_TABS = ['home', 'run', 'gym', 'recovery', 'stats'];
 var swipe = { on: false, x: 0, y: 0, t: 0 };
 function swipeTabIndex(){
@@ -12897,11 +12923,21 @@ function swipeHScroll(el){
   }
   return false;
 }
+function swipeRestLocked(){
+  /* 🛡️ v50 — 헬스 탭에서 휴식 타이머가 도는 동안에는 좌우 스와이프로 탭을 넘기지 않는다.
+     세트를 마친 뒤 손가락이 옆으로 흘러 다른 탭으로 넘어가면 휴식 바·다음 세트를 놓친다.
+     (사용자가 요청한 헬스→러닝 스와이프 자체는 휴식 중이 아닐 때 그대로 둔다) */
+  if (typeof state === 'undefined' || !state) return false;
+  if (activeTabOf(state.view) !== 'gym') return false;
+  var r = state.rest || {};
+  return !!(num(r.endAt) > 0 && !r.done && num(r.endAt) > Date.now());
+}
 function swipeStart(ev){
   swipe.on = false;
   if (!ev || !ev.touches || ev.touches.length !== 1) return;   /* 두 손가락 확대 등은 무시 */
   if (swipeTabIndex() < 0) return;
   if (swipeModalOpen()) return;
+  if (swipeRestLocked()) return;                               /* 🛡️ v50 — 운동 중 휴식 타이머 */
   var t = ev.target;
   if (t && t.nodeType === 3) t = t.parentNode;
   if (t && t.closest){
@@ -12915,6 +12951,7 @@ function swipeStart(ev){
 function swipeEnd(ev){
   if (!swipe.on) return;
   swipe.on = false;
+  if (swipeRestLocked()) return;                         /* 🛡️ v50 — 휴식 타이머가 도는 헬스 탭에 머문다 */
   var t = (ev && ev.changedTouches && ev.changedTouches[0]) || null;
   if (!t) return;
   var dx = num(t.clientX) - swipe.x, dy = num(t.clientY) - swipe.y, dt = Date.now() - swipe.t;

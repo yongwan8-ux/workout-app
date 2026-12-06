@@ -1,6 +1,6 @@
 /* 운동 앱 오프라인 캐시 — 헬스장처럼 신호가 약한 곳에서도 화면과 기록이 열리게 한다.
    앱을 새로 올릴 때는 CACHE 이름의 v 숫자를 올리면 예전 캐시가 지워진다. */
-var CACHE = 'workout-app-v49';
+var CACHE = 'workout-app-v50';
 var ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', function (e) {

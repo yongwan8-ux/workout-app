@@ -11962,8 +11962,11 @@ function longOffHintHtml(ds){
   if (isOffDay(ds)) return '';
   var days = daysToRaceOn(ds);
   if (days == null || days <= LONG_PEAK_FROM || days > LONG_PEAK_TO) return '';
+  var goal = Math.max(0, num(state.goals && state.goals.km) || 40);
+  var offCap = Math.min(36, Math.max(10, Math.round(goal * LONG_SHARE_PEAK * 2) / 2));   /* 휴무일이면 55% 적용 */
+  if (!(offCap > 22.5)) return '';      /* 휴무일로 바꿔도 22km 상한이 걸리지 않으면 안내하지 않는다 */
   return '<div class="offhint" id="longOffHint"><span>🏖️ 일요일 롱런인데 휴무일이 아니라 <b>22km</b>까지만 배정돼요. ' +
-    '<b>휴무일로 지정하면 35km까지</b> 배정돼요.</span>' +
+    '<b>휴무일로 지정하면 ' + fmtKm(offCap) + 'km까지</b> 배정돼요.</span>' +
     '<button class="offon" data-act="go-offdays" data-off="1">🏖️ 휴무일 켜기 →</button></div>';
 }
 function planCardHtml(){

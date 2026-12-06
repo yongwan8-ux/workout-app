@@ -12,6 +12,8 @@ html,body{margin:0;background:#15181d;color:#9aa;font:11px/1.4 monospace}
 (function(){
   var q = new URLSearchParams(location.search);
   var y = +(q.get('y') || 0);
+  var y2 = q.has('y2') ? +(q.get('y2') || 0) : null;
+  var tap = q.get('tap') || '';
   var m = q.get('m') || 'gym';
   var p = function(n){ return String(n).padStart(2,'0'); };
   var ymd = function(d){ return d.getFullYear() + '-' + p(d.getMonth()+1) + '-' + p(d.getDate()); };
@@ -34,14 +36,22 @@ html,body{margin:0;background:#15181d;color:#9aa;font:11px/1.4 monospace}
       if (tab) tab.click();
       w.scrollTo(0, y);
       setTimeout(function(){
+        if (tap){
+          var mt = d.querySelector('#mTabs .m-tab[data-view="' + tap + '"]');
+          if (mt) mt.click();
+        }
+        if (y2 !== null) w.scrollTo(0, y2);
+        setTimeout(function(){
         var h = d.querySelector('header.hdr'), mb = d.getElementById('miniHdr');
         document.getElementById('info').textContent =
           'v44 · ' + m + ' · y=' + Math.round(w.pageYOffset) +
           ' · hdrH=' + (h ? h.offsetHeight : '?') +
           ' · mini=' + (mb && mb.classList.contains('show') ? 'ON' : 'off') +
           ' · miniTop=' + (mb ? mb.getBoundingClientRect().top.toFixed(1) : '?') +
-          ' · daySelTop=' + (function(){ var e=d.querySelector('.dayhead'); return e? e.getBoundingClientRect().top.toFixed(1):'?'; })();
+          ' · daySelTop=' + (function(){ var e=d.querySelector('.dayhead'); return e? e.getBoundingClientRect().top.toFixed(1):'?'; })() +
+          ' · body=' + d.body.className;
         document.title = 'v44 y=' + y;
+        }, 450);
       }, 400);
     } catch(e){ document.title = 'ERR ' + e.message; }
   };

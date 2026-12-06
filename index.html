@@ -1086,6 +1086,10 @@ body.v-detail main{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
 .spbar .st2 i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,rgba(48,189,118,.5),rgba(48,189,118,.95))}
 .spbar.slow .st2 i{background:linear-gradient(90deg,rgba(233,188,87,.45),rgba(233,188,87,.9))}
 .spbar .sp2{text-align:right;font-weight:800;color:#c2cbd8}
+/* v54 — 랩 성격이 섞인 기록: 질주가 아닌 랩은 차분한 청회색으로 */
+.spbar.k-warmup .st2 i,.spbar.k-cooldown .st2 i{background:linear-gradient(90deg,rgba(92,150,200,.35),rgba(92,150,200,.8))}
+.spbar.k-recovery .st2 i{background:linear-gradient(90deg,rgba(128,146,170,.3),rgba(128,146,170,.72))}
+.spbar.k-rest .st2 i{background:linear-gradient(90deg,rgba(112,124,142,.26),rgba(112,124,142,.6))}
 .sp5{display:flex;gap:5px;overflow-x:auto;margin-top:9px;padding-bottom:2px;-webkit-overflow-scrolling:touch}
 .sp5 div{flex:0 0 auto;background:#121821;border:1px solid var(--line);border-radius:9px;padding:5px 8px;line-height:1.35;min-width:62px}
 .sp5 span{display:block;font-size:8.5px;color:#7c8a9d;font-weight:700}
@@ -1099,6 +1103,27 @@ body.v-detail main{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
 .ct .up{color:var(--accent);font-weight:800}
 .ct .dn{color:var(--amber);font-weight:800}
 .ct .mut{color:#5d6b7f}
+/* v54 — 랩 종류 태그·아랫줄(최고심박·케이던스) — 열을 늘리지 않아 390px 에서 넘지 않는다 */
+.ktag{display:inline-block;margin-left:4px;padding:0 4px;border-radius:4px;font-size:8px;font-style:normal;
+  font-weight:800;line-height:12px;letter-spacing:-.2px;vertical-align:1px;white-space:nowrap;
+  background:rgba(255,255,255,.055);color:#93a1b3}
+.ktag.k-active{background:rgba(48,189,118,.17);color:#57dd99}
+.ktag.k-warmup,.ktag.k-cooldown{background:rgba(92,160,225,.15);color:#8ec9f2}
+.ktag.k-recovery{background:rgba(126,139,157,.17);color:#aab6c7}
+.ktag.k-rest{background:rgba(255,255,255,.07);color:#8b98aa}
+.ct td .sub2{display:block;font-size:8px;font-weight:700;color:#6b7a8d;line-height:1.3;margin-top:1px;letter-spacing:-.2px}
+/* v54 — 질주 구간 요약 상자 */
+.iact{margin:1px 0 9px;padding:9px 10px 9px;border-radius:12px;border:1px solid rgba(48,189,118,.3);
+  background:linear-gradient(180deg,rgba(48,189,118,.13),rgba(48,189,118,.035))}
+.iacth{display:flex;align-items:baseline;gap:6px;margin-bottom:7px}
+.iacth b{font-size:11.5px;font-weight:800;color:#dbe4ef;letter-spacing:-.3px;white-space:nowrap}
+.iacth em{margin-left:auto;font-style:normal;font-size:8.5px;font-weight:700;color:#6f7d90;letter-spacing:-.2px;white-space:nowrap}
+.iactg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px}
+.iactg>div{min-width:0}
+.iactg span{display:block;font-size:8.5px;font-weight:700;color:#7c8a9d;letter-spacing:-.2px}
+.iactg b{display:block;font-size:14px;font-weight:800;letter-spacing:-.5px;color:#e5edf7;
+  font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}
+.iactg b em{font-style:normal;font-size:8.5px;font-weight:600;color:#8b98ab;margin-left:1px}
 .bsg{display:flex;align-items:baseline;gap:6px;padding:6px 0;border-top:1px solid rgba(255,255,255,.05);font-size:11.5px}
 .bsg:first-of-type{border-top:0;padding-top:2px}
 .bsg .bl{flex:0 0 42px;font-weight:800;color:#bfcad8}
@@ -5721,6 +5746,7 @@ function cleanRun(r){
     best: normBest(r.best),
     hrZones: normHrZones(r.hrZones),
     zonesAt: String(r.zonesAt == null ? '' : r.zonesAt).slice(0, 10),
+    fitV: Math.max(0, Math.round(num(r.fitV))),
     ts: Math.round(num(r.ts))
   };
 }
@@ -7023,8 +7049,19 @@ function fitLapValues(u8, off, def){
   }
   return out;
 }
+/* lap.intensity(23) — 가민이 붙인 구간 성격. 0 active · 1 rest · 2 warmup · 3 cooldown ·
+   4 recovery · 5 interval(질주로 본다). 그 밖의 값·값 없음은 빈 문자열 */
+var FIT_LAP_KINDS = ['active', 'rest', 'warmup', 'cooldown', 'recovery', 'active'];
+function fitLapKind(v){
+  if (typeof v !== 'number') return '';
+  var i = Math.round(v);
+  if (!(i >= 0 && i <= 5)) return '';
+  return FIT_LAP_KINDS[i] || '';
+}
 /* lap(19) 값 → 스플릿. 시간은 total_timer_time(8, 1/1000초, 없으면 total_elapsed_time 7),
-   거리는 total_distance(9, 1/100m), 심박은 avg_heart_rate(15) */
+   거리는 total_distance(9, 1/100m), 평균 심박은 avg_heart_rate(15), 최고 심박은
+   max_heart_rate(16), 케이던스는 avg_running_cadence(17, 한쪽 발) + avg_fractional_cadence(80)/128
+   → 두 발 값(spm)으로 바꾼다. 구간 성격은 intensity(23). */
 function fitLapOf(v){
   if (!v || typeof v !== 'object') return null;
   var sec = num(v[8]) > 0 ? num(v[8]) / FIT_TIME_SCALE : num(v[7]) / FIT_TIME_SCALE;
@@ -7033,12 +7070,18 @@ function fitLapOf(v){
   if (!(sec > 0) || !(distM > 0)) return null;
   var distKm = Math.round(distM) / 1000;
   if (!(distKm > 0)) return null;
-  return {
+  var out = {
     distKm: distKm,
     durSec: Math.round(sec),
     paceSec: Math.round(sec / distKm),
     avgHr: (hr > 0 && hr < 255) ? Math.round(hr) : 0
   };
+  var kind = fitLapKind(v[23]), mx = num(v[16]), cad = num(v[17]), frac = num(v[80]);
+  if (kind) out.kind = kind;
+  if (mx > 0 && mx < 255) out.maxHr = Math.round(mx);
+  if (cad > 0 && cad < 255)
+    out.cadence = Math.round((cad + (frac > 0 && frac < 255 ? frac / 128 : 0)) * 2);
+  return out;
 }
 /* .fit 바이트 → 스플릿 배열(normSplits 모양). lap 이 없으면 null */
 function parseFitLaps(buf){
@@ -7103,15 +7146,18 @@ function parseFitZipLaps(buf){
 
 /* 스플릿이 아직 없는 최근 가민 기록 — 최신순 limit 개.
    심박존은 이제 활동 목록에서 바로 채워지므로(garminActivityToRun) 여기서는 스플릿만 본다.
-   존은 있는데 스플릿이 없는 기록도 대상이다. */
-function garminDetailTargets(from, to, limit){
+   존은 있는데 스플릿이 없는 기록도 대상이다.
+   forceFit(직접 누른 '지금 동기화')일 때는 v53 예전 기록(스플릿은 있지만 fitV < 54)도 대상에 넣어
+   랩 종류·최고심박·케이던스를 다시 받는다 — fitV 54 가 되면 그 기록은 다시 대상이 아니다. */
+function garminDetailTargets(from, to, limit, forceFit){
   var out = [], i, r;
   for (i = 0; i < state.runs.length; i++){
     r = state.runs[i];
     if (!r || String(r.source) !== 'garmin' || !r.garminId) continue;
     if (from && r.date < from) continue;
     if (to && r.date > to) continue;
-    if (r.splits && r.splits.length) continue;
+    var hasSp = !!(r.splits && r.splits.length);
+    if (hasSp && !(forceFit && !(num(r.fitV) >= 54))) continue;
     out.push(r);
   }
   out.sort(runSort);
@@ -7153,15 +7199,15 @@ function garminLegacyDetail(r, out, wantZones){
     }).catch(function(e){ garminDetailNoteErr(e, out); });
   });
 }
-function garminDetailFetch(from, to, limit){
-  var list = garminDetailTargets(from, to, limit);
+function garminDetailFetch(from, to, limit, forceFit){
+  var list = garminDetailTargets(from, to, limit, forceFit);
   var out = { tried: list.length, zones: 0, splits: 0, fits: 0, fails: 0, blocked: false };
   var p = Promise.resolve();
   for (var i = 0; i < list.length; i++){
     (function(r){
       p = p.then(function(){
         if (out.blocked) return null;
-        if (r.splits && r.splits.length) return null;
+        if (r.splits && r.splits.length && !forceFit) return null;
         var needLegacy = false, wantZones = !normHrZones(r.hrZones);
         /* ① 활동 원본(ZIP) → .fit → 랩 스플릿 */
         return garminSleep(GARMIN_DETAIL_GAP).then(function(){
@@ -7171,6 +7217,7 @@ function garminDetailFetch(from, to, limit){
         }).then(function(laps){
           if (laps && laps.length){
             r.splits = laps;
+            r.fitV = 54;                         /* v54 — 랩 종류·최고심박·케이던스까지 받은 기록 */
             out.splits++; out.fits++;
             garminDetailOk();
           } else {
@@ -7290,7 +7337,7 @@ function garminSync(opts){
          사용자가 직접 누른 '지금 동기화'는 다시 시도한다 — 프록시를 고친 뒤 바로 풀리게.
          성공하면 garminDetailOk()가 잠금을 풀고, 또 실패하면 noteErr가 다시 잠근다. */
       if (opts.silent && garminDetailSkip()) return res;
-      return garminDetailFetch(start, end, GARMIN_DETAIL_MAX).then(function(dt){
+      return garminDetailFetch(start, end, GARMIN_DETAIL_MAX, !opts.silent).then(function(dt){
         res.zones = (dt && dt.zones) || 0;
         res.splits = (dt && dt.splits) || 0;
         res.splitFits = (dt && dt.fits) || 0;
@@ -11275,6 +11322,8 @@ function normHrZones(v){
   }
   return any ? out : null;
 }
+/* 랩 성격 값 — 이 다섯 가지만 인정한다(그 밖의 값은 버린다) */
+var SPLIT_KINDS = { active: 1, rest: 1, warmup: 1, cooldown: 1, recovery: 1 };
 function normSplits(src){
   var out = [];
   if (!src || !src.length) return out;
@@ -11283,13 +11332,20 @@ function normSplits(src){
     if (!s || typeof s !== 'object') continue;
     var d = num(s.distKm), t = Math.round(num(s.durSec));
     if (!(d > 0) || !(t > 0)) continue;
-    out.push({
+    var sp = {
       distKm: Math.round(d * 1000) / 1000,
       durSec: t,
       paceSec: Math.round(num(s.paceSec) > 0 ? num(s.paceSec) : t / d),
       avgHr: Math.max(0, Math.round(num(s.avgHr))),
       cumSec: Math.max(0, Math.round(num(s.cumSec)))
-    });
+    };
+    /* v54 — 값이 있을 때만 붙여 예전 기록·서버 사본 크기를 그대로 둔다 */
+    var mx = Math.round(num(s.maxHr));
+    if (mx > 0) sp.maxHr = mx;
+    var cd = Math.round(num(s.cadence));
+    if (cd > 0) sp.cadence = cd;
+    if (s.kind && SPLIT_KINDS[s.kind]) sp.kind = s.kind;
+    out.push(sp);
   }
   var acc = 0;
   for (var j = 0; j < out.length; j++){ acc += out[j].durSec; if (!(out[j].cumSec > 0)) out[j].cumSec = acc; }
@@ -11440,6 +11496,72 @@ function openRunDetail(id, from){
   state.view = 'detail';
   save(); render(); window.scrollTo(0, 0); hdrMiniAt(0);
 }
+/* ── v54 — 랩 종류(질주·울업·회복·휴식·쿨다온)와 질주 구간 요약 ── */
+var SPLIT_KIND_LABEL = { active: '질주', rest: '휴식', warmup: '울업', cooldown: '쿨다온', recovery: '회복' };
+function splitKindLabel(k){ return SPLIT_KIND_LABEL[k] || ''; }
+function splitKindTag(k){
+  var t = splitKindLabel(k);
+  return t ? ('<i class="ktag k-' + esc(k) + '">' + esc(t) + '</i>') : '';
+}
+/* 랩 종류가 섞였는지 — 질주(active)가 있고 질주가 아닌 랩도 하나 이상 */
+function splitMixed(sp){
+  if (!sp || !sp.length) return false;
+  var act = false, other = false;
+  for (var i = 0; i < sp.length; i++){
+    var k = sp[i] && sp[i].kind;
+    if (k === 'active') act = true;
+    else if (k && SPLIT_KINDS[k]) other = true;
+  }
+  return act && other;
+}
+/* 질주 구간만 모은 평균 — 섞인 기록이 아니면 null.
+   심박·케이던스는 시간 가중 평균(값이 있는 랩만), 최고 심박은 그중 가장 높은 값. */
+function splitActiveSummary(sp){
+  if (!splitMixed(sp)) return null;
+  var n = 0, dist = 0, dur = 0, hrW = 0, hrS = 0, cadW = 0, cadS = 0, mx = 0;
+  for (var i = 0; i < sp.length; i++){
+    var s = sp[i];
+    if (!s || s.kind !== 'active') continue;
+    var d = num(s.distKm), t = num(s.durSec);
+    if (!(d > 0) || !(t > 0)) continue;
+    n++; dist += d; dur += t;
+    var hr = num(s.avgHr);
+    if (hr > 0){ hrW += t; hrS += hr * t; }
+    var cd = num(s.cadence);
+    if (cd > 0){ cadW += t; cadS += cd * t; }
+    var m = num(s.maxHr);
+    if (m > mx) mx = m;
+  }
+  if (!n || !(dist > 0) || !(dur > 0)) return null;
+  return {
+    count: n,
+    distKm: Math.round(dist * 100) / 100,
+    durSec: Math.round(dur),
+    paceSec: Math.round(dur / dist),
+    avgHr: hrW > 0 ? Math.round(hrS / hrW) : 0,
+    maxHr: Math.round(mx),
+    cadence: cadW > 0 ? Math.round(cadS / cadW) : 0
+  };
+}
+function splitActiveHtml(sp){
+  var a = splitActiveSummary(sp);
+  if (!a) return '';
+  var h = '<div class="iact">' +
+    '<div class="iacth"><b>⚡ 질주 구간 평균</b><em>울업·회복·휴식 제외 · ' + a.count + '회</em></div>' +
+    '<div class="iactg">' +
+      '<div><span>질주 거리</span><b>' + fmtKm(a.distKm) + '<em>km</em></b></div>' +
+      '<div><span>평균 페이스</span><b>' + fmtPace(a.paceSec) + '<em>/km</em></b></div>' +
+      '<div><span>질주 시간</span><b>' + fmtClock(a.durSec) + '</b></div>' +
+    '</div>';
+  if (a.avgHr > 0 || a.maxHr > 0 || a.cadence > 0){
+    h += '<div class="iactg" style="margin-top:6px">' +
+      '<div><span>평균 심박</span><b>' + (a.avgHr > 0 ? a.avgHr + '<em>bpm</em>' : '—') + '</b></div>' +
+      '<div><span>최고 심박</span><b>' + (a.maxHr > 0 ? a.maxHr + '<em>bpm</em>' : '—') + '</b></div>' +
+      '<div><span>케이던스</span><b>' + (a.cadence > 0 ? a.cadence + '<em>spm</em>' : '—') + '</b></div>' +
+    '</div>';
+  }
+  return h + '</div>';
+}
 function splitBarsHtml(sp){
   var maxP = 0, minP = 0, sum = 0, i;
   for (i = 0; i < sp.length; i++){
@@ -11447,11 +11569,13 @@ function splitBarsHtml(sp){
     if (!minP || sp[i].paceSec < minP) minP = sp[i].paceSec;
     sum += sp[i].paceSec;
   }
-  var avg = sp.length ? sum / sp.length : 0, h = '<div class="spbars">';
+  var avg = sp.length ? sum / sp.length : 0, mixed = splitMixed(sp), h = '<div class="spbars">';
   for (i = 0; i < sp.length; i++){
     var x = sp[i], w = maxP > 0 ? Math.max(8, Math.round(x.paceSec / maxP * 100)) : 0;
     var slow = avg > 0 && x.paceSec > avg * 1.03;
-    h += '<div class="spbar' + (slow ? ' slow' : '') + '"><span class="si">' + (i + 1) + '</span>' +
+    /* v54 — 랩 성격이 섞인 기록이면 질주가 아닌 랩 막대를 차분한 색으로 */
+    var kc = (mixed && x.kind && x.kind !== 'active') ? (' k-' + x.kind) : '';
+    h += '<div class="spbar' + (slow ? ' slow' : '') + kc + '"><span class="si">' + (i + 1) + '</span>' +
       '<span class="st2"><i style="width:' + w + '%"></i></span>' +
       '<span class="sp2">' + fmtPace(x.paceSec) + '</span></div>';
   }
@@ -11476,6 +11600,7 @@ function cum5Html(sp){
   return h + '</div>';
 }
 function splitCompareHtml(sp){
+  var mixed = splitMixed(sp);
   var h = '<table class="ct"><thead><tr><th>랩</th><th>누적</th><th>구간</th><th>Δ초</th><th>페이스</th><th>심박</th><th>Δbpm</th></tr></thead><tbody>';
   var prevDur = 0, prevHr = 0;
   for (var i = 0; i < sp.length; i++){
@@ -11484,12 +11609,15 @@ function splitCompareHtml(sp){
     var dCls = i === 0 ? 'mut' : (dd < 0 ? 'up' : (dd > 0 ? 'dn' : 'mut'));
     var hCls = dh == null ? 'mut' : (dh < 0 ? 'up' : (dh > 0 ? 'dn' : 'mut'));
     var label = Math.abs(num(s.distKm) - 1) < 0.02 ? ((i + 1) + 'km') : (fmtKm(s.distKm) + 'km');
+    if (mixed && s.kind) label += splitKindTag(s.kind);       /* v54 — 질주·웜업·회복… */
+    /* v54 — 최고 심박·케이던스는 열을 늘리지 않고 작은 아랫줄로(390px 가로 넘침 방지) */
+    var cad = num(s.cadence), mx = num(s.maxHr);
     h += '<tr><td>' + label + '</td>' +
       '<td>' + fmtClock(s.cumSec || 0) + '</td>' +
       '<td>' + fmtClock(s.durSec) + '</td>' +
       '<td class="' + dCls + '">' + (i === 0 ? '—' : ((dd > 0 ? '↑ +' : (dd < 0 ? '↓ ' : '')) + Math.round(dd) + '초')) + '</td>' +
-      '<td>' + fmtPace(s.paceSec) + '</td>' +
-      '<td>' + (num(s.avgHr) > 0 ? Math.round(num(s.avgHr)) : '—') + '</td>' +
+      '<td>' + fmtPace(s.paceSec) + (cad > 0 ? '<i class="sub2">' + Math.round(cad) + 'spm</i>' : '') + '</td>' +
+      '<td>' + (num(s.avgHr) > 0 ? Math.round(num(s.avgHr)) : '—') + (mx > 0 ? '<i class="sub2">최고 ' + Math.round(mx) + '</i>' : '') + '</td>' +
       '<td class="' + hCls + '">' + (dh == null ? '—' : ((dh > 0 ? '↑ +' : (dh < 0 ? '↓ ' : '')) + Math.round(dh))) + '</td></tr>';
     prevDur = s.durSec;
     if (num(s.avgHr) > 0) prevHr = num(s.avgHr);
@@ -11623,7 +11751,7 @@ function viewDetail(pre){
   h += runAnalyticsHtml(r);
   if (sp.length){
     h += '<div class="card"><div class="listhead">📈 1km 스플릿 <em>추세 · 5km 누적</em></div>' +
-      splitBarsHtml(sp) + cum5Html(sp) + '</div>';
+      splitActiveHtml(sp) + splitBarsHtml(sp) + cum5Html(sp) + '</div>';
     h += '<div class="card"><div class="listhead">🔁 랩별 비교 <em>이전 랩 대비</em></div>' +
       splitCompareHtml(sp) + '</div>';
     h += '<div class="card"><div class="listhead">🏅 구간 최고 기록 <em>이 러닝 안에서</em></div>' +

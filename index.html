@@ -1112,6 +1112,8 @@ body.v-detail main{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
 .ktag.k-recovery{background:rgba(126,139,157,.17);color:#aab6c7}
 .ktag.k-rest{background:rgba(255,255,255,.07);color:#8b98aa}
 .ct td .sub2{display:block;font-size:8px;font-weight:700;color:#6b7a8d;line-height:1.3;margin-top:1px;letter-spacing:-.2px}
+.ct .lapno{display:inline-block;min-width:9px;margin-right:3px;font-style:normal;font-size:8px;
+  font-weight:800;color:#5f6d80;vertical-align:1px}
 /* v54 — 질주 구간 요약 상자 */
 .iact{margin:1px 0 9px;padding:9px 10px 9px;border-radius:12px;border:1px solid rgba(48,189,118,.3);
   background:linear-gradient(180deg,rgba(48,189,118,.13),rgba(48,189,118,.035))}
@@ -11609,6 +11611,8 @@ function splitCompareHtml(sp){
     var dCls = i === 0 ? 'mut' : (dd < 0 ? 'up' : (dd > 0 ? 'dn' : 'mut'));
     var hCls = dh == null ? 'mut' : (dh < 0 ? 'up' : (dh > 0 ? 'dn' : 'mut'));
     var label = Math.abs(num(s.distKm) - 1) < 0.02 ? ((i + 1) + 'km') : (fmtKm(s.distKm) + 'km');
+    /* v54 — 종류가 섞인 기록은 랩 번호 + 실제 거리(자동랩 1km 라벨이 어울리지 않는다) */
+    if (mixed) label = '<i class="lapno">' + (i + 1) + '</i>' + fmtKm(s.distKm) + 'km';
     if (mixed && s.kind) label += splitKindTag(s.kind);       /* v54 — 질주·웜업·회복… */
     /* v54 — 최고 심박·케이던스는 열을 늘리지 않고 작은 아랫줄로(390px 가로 넘침 방지) */
     var cad = num(s.cadence), mx = num(s.maxHr);
@@ -11750,7 +11754,9 @@ function viewDetail(pre){
   /* 📐 효율(EF) · 심박 드리프트 · 심박존 */
   h += runAnalyticsHtml(r);
   if (sp.length){
-    h += '<div class="card"><div class="listhead">📈 1km 스플릿 <em>추세 · 5km 누적</em></div>' +
+    var mixedSp = splitMixed(sp);
+    h += '<div class="card"><div class="listhead">' + (mixedSp ? '📈 랩 스플릿' : '📈 1km 스플릿') +
+      ' <em>' + (mixedSp ? '질주 · 회복 구간' : '추세 · 5km 누적') + '</em></div>' +
       splitActiveHtml(sp) + splitBarsHtml(sp) + cum5Html(sp) + '</div>';
     h += '<div class="card"><div class="listhead">🔁 랩별 비교 <em>이전 랩 대비</em></div>' +
       splitCompareHtml(sp) + '</div>';

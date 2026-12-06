@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=390">
+<title>v41 390px 확인</title>
+<style>
+  html,body{margin:0;background:#15181d}
+  .wrap{width:390px;margin:0 auto;background:#0b0d12}
+  iframe{width:390px;height:1700px;border:0;display:block}
+</style></head>
+<body>
+<div class="wrap"><iframe id="f"></iframe></div>
+<script>
+/* v41 확인용(임시) — 390px에서 오늘 카드가 어떻게 보이는지 본다. 확인이 끝나면 이 파일은 지운다.
+   ?m=home  목표 2:59:00 · 주간 42km · 오늘 롱런 (🎯 목표 줄 + 롱런 카드 + 주간 칸)
+   ?m=peak  대회 D-63 · 주간 60km · 오늘 롱런 (마라톤 12~3주 전 휴무일 롱런 55% → 32.5km)
+   ?m=tempo 목표 2:59:00 · 오늘 템포 (품질 메뉴가 약 8.5km 에 맞춰 웜업·반복 수를 줄인다) */
+(async function(){
+  var now = Date.now();
+  var m = (location.search.match(/m=(\w+)/) || [])[1] || 'home';
+  var W = { at: now, temp: 3, feels: 1, sunrise: '07:32', sunset: '17:12', wind: 4,
+            code: 3, dcode: 3, pm10: 18, pm25: 9, region: 'ilsan' };
+  localStorage.setItem('workout3split.wx.v1', JSON.stringify(W));
+
+  function ymd(n){
+    var d = new Date(); d.setDate(d.getDate() + n);
+    return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+  }
+  var key = 'workout3split.v1', st = {};
+  try { st = JSON.parse(localStorage.getItem(key) || '{}') || {}; } catch(e){ st = {}; }
+  var goalKm = (m === 'peak') ? 60 : 42;
+  st.wxOut = null;
+  st.goals = { km: goalKm, strength: 3 };
+  st.hr = { age: 51, adj: 0 };
+  st.c2 = { goal: 42195, gh: '3', gm: '20', gs: '00' };      /* 옛 3:20 — 🏆 기록이 이긴다 */
+  st.race = { name: '2027 동아마라톤', date: (m === 'peak' ? '2027-02-07' : '2027-03-21'), goalSec: 10740 };
+  st.vdot = { raceDist: 21097.5, raceH: '1', raceM: '29', raceS: '00' };
+  st.offDays = [];
+  delete st.weekPlan;                                          /* 기본 계획(일 롱런 · 월 휴식 · 수 템포) */
+  st.planPick = { date: ymd(0), type: (m === 'tempo' ? '템포' : '롱런') };
+  st.runs = [
+    { date: ymd(-26), type: 'MAF', distanceKm: 10, durSec: 3500, avgHr: 127 },
+    { date: ymd(-5),  type: '이지런', distanceKm: 11.1, durSec: 3800, avgHr: 130 },
+    { date: ymd(-3),  type: '트레드밀', distanceKm: 6, durSec: 2100, avgHr: 133 }
+  ];
+  st.logs = {};
+  st.recovery = {};
+  st.injuries = [];
+  localStorage.setItem(key, JSON.stringify(st));
+
+  var res = await fetch('./index.html?_=' + now);
+  var html = await res.text();
+  html = html.replace(/wxSync\((?:false|moved|true)\);/g, 'void 0;');
+  document.getElementById('f').srcdoc = html;
+})();
+</script>
+</body>
+</html>

@@ -2948,21 +2948,40 @@ function testAlarm(){
   }
 }
 
-/* 화면 꺼짐 방지 (지원 기기만) — 앱이 화면에 떠 있는 동안은 늘 켜 둡니다.
-   휴식 타이머와 무관하게 유지되고, 탭이 가려졌을 때만 놓아줍니다(브라우저가 자동 해제하는 것도 여기서 다시 잡음). */
-var wakeLock = null;
+/* 화면 꺼짐 방지 (지원 기기만) — v45: 🏋️ 헬스 탭에서만 켜 둡니다.
+   세트·휴식 타이머를 보려고 화면을 붙잡는 것은 헬스 탭의 쓰임새이고,
+   홈·러닝·회복·통계 등 다른 탭에서는 잡지 않아 폰의 기본 화면 꺼짐(약 30초)이 그대로 돌아옵니다.
+   탭을 옮기면 그 즉시 놓고, 화면이 가려졌다 돌아오면 헬스 탭일 때만 다시 잡습니다. */
+var wakeLock = null, wakePending = false;
+function gymViewOn(){
+  var v = (typeof state !== 'undefined' && state) ? state.view : '';
+  return (v === 'gym' || v === 'day' || v === 'list');   /* day · list 도 헬스 화면 */
+}
 function keepAwake(){
   try {
-    if (navigator.wakeLock && document.visibilityState === 'visible' && !wakeLock){
+    if (!gymViewOn()){ releaseAwake(); return; }        /* 헬스 탭이 아니면 잡지 않는다 */
+    if (navigator.wakeLock && document.visibilityState === 'visible' && !wakeLock && !wakePending){
+      wakePending = true;
       navigator.wakeLock.request('screen').then(function(l){
+        wakePending = false;
+        /* 잡는 사이 탭을 옮겼거나 화면이 가려졌으면, 늦게 온 잠금도 바로 놓는다 */
+        if (!gymViewOn() || document.visibilityState !== 'visible' || wakeLock){
+          try { l.release(); } catch(e){}
+          return;
+        }
         wakeLock = l;
-        l.addEventListener('release', function(){ wakeLock = null; });
-      })['catch'](function(){});
+        l.addEventListener('release', function(){ if (wakeLock === l) wakeLock = null; });
+      })['catch'](function(){ wakePending = false; });
     }
   } catch(e){}
 }
 function releaseAwake(){
   try { if (wakeLock){ wakeLock.release(); wakeLock = null; } } catch(e){}
+  /* 아직 잡는 중(pending)이면 위 .then 이 지금 탭을 보고 스스로 놓는다 */
+}
+/* 화면(탭)이 바뀔 때마다 부른다 — 헬스 탭이면 잡고, 아니면 놓는다 */
+function syncAwake(){
+  if (gymViewOn()) keepAwake(); else releaseAwake();
 }
 
 /* ───────── 휴식 타이머 ───────── */
@@ -12701,6 +12720,8 @@ function setViewClass(){
     b.classList.add('v-run', 'v-run-' + rt);
     if (rt === 'stats') b.classList.add('v-stats');   /* 기존 .v-stats 스타일 재사용 */
   } else b.classList.add('v-gym', 'v-gym-d' + state.day);
+  /* v45 — 헬스 탭에서만 화면을 켜 두고, 다른 탭으로 옮기면 바로 놓는다 */
+  syncAwake();
   /* v44 — 스크롤 위치에 맞춰 미니 바 상태를 다시 맞춘다(탭 이동은 맨 위로) */
   hdrMiniAt(scrollTopNow());
 }
@@ -13127,8 +13148,8 @@ document.addEventListener('keydown', function(ev){
 });
 
 document.addEventListener('visibilitychange', function(){
-  if (document.visibilityState === 'visible'){ unlockAudio(); keepAwake(); tick(); }
-  else releaseAwake();          /* 화면이 가려졌을 때만 놓아줌 — 다시 보이면 위에서 바로 다시 잡음 */
+  if (document.visibilityState === 'visible'){ unlockAudio(); keepAwake(); tick(); }   /* 헬스 탭일 때만 다시 잡음 */
+  else releaseAwake();          /* 화면이 가려지면 놓아줌 */
 });
 
 /* v44 — 스크롤이 지나가면 한 줄 미니 바(전체 헤더는 같이 올라간다) */
@@ -13172,7 +13193,7 @@ garminAutoSyncRun();         /* ⌚ 앱을 열 때 가민 기록을 조용히 �
 document.addEventListener('visibilitychange', function(){
   if (document.visibilityState === 'visible'){ cloudStop = false; wxSync(false); wxAutoLocate(); garminAutoSyncRun(); }
 });
-keepAwake();                 /* 앱을 열면 바로 화면 꺼짐 방지(지원 기기) */
+syncAwake();                 /* v45 — 앱을 열면(홈부터) 헬스 탭이 아니므로 화면 꺼짐 방지를 잡지 않는다 */
 setInterval(tick, 250);
 
 /* 저장 안 됐을 때(사생활 보호 모드 등) 안내 */

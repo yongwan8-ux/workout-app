@@ -77,6 +77,12 @@ input{font-family:inherit}
 
 /* ── main ── */
 main{padding:12px 12px calc(28px + env(safe-area-inset-bottom))}
+/* v46 — 좌우 스와이프로 탭을 넘길 때 새 화면이 미는 쪽에서 살짝 들어온다(짧고 가볍게) */
+@keyframes swInN{from{opacity:.55;transform:translateX(18px)}to{opacity:1;transform:none}}
+@keyframes swInP{from{opacity:.55;transform:translateX(-18px)}to{opacity:1;transform:none}}
+main.sw-n{animation:swInN .17s ease-out}
+main.sw-p{animation:swInP .17s ease-out}
+@media (prefers-reduced-motion:reduce){main.sw-n,main.sw-p{animation:none}}
 .dayhead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin:2px 2px 10px}
 .dayhead h2{margin:0;font-size:17px;font-weight:800;letter-spacing:-.5px}
 .dayhead .sum{font-size:10.5px;color:#7c8a9d;text-align:right;line-height:1.5;padding-top:2px;white-space:nowrap}
@@ -12726,6 +12732,88 @@ function setViewClass(){
   hdrMiniAt(scrollTopNow());
 }
 
+/* ═════ v46 — 좌우 스와이프로 상단 5탭 이동 ═════
+   손가락을 가로로 밀면 이웃 탭으로 간다: 왼쪽으로 밀면 다음 탭,
+   오른쪽으로 밀면 이전 탭. 양 끝(홈·통계)에서는 더 넘어가지 않는다.
+   헬스 목록(list)·러닝 일지/페이스 같은 하위 화면은 속한 탭으로 보고 넘긴다.
+   세로 스크롤, 입력칸(글자 선택·커서), 가로로 넘치는 위젯(칩 줄·주간 칩·표),
+   기록 상세(detail), 열린 팝업(자세 크게 보기)에서는 탭이 바뀌지 않는다. */
+var SWIPE_TABS = ['home', 'run', 'gym', 'recovery', 'stats'];
+var swipe = { on: false, x: 0, y: 0, t: 0 };
+function swipeTabIndex(){
+  var v = (typeof state !== 'undefined' && state) ? state.view : 'home';
+  if (v === 'detail') return -1;               /* 기록 상세는 그 자체로 한 화면 — 넘기지 않는다 */
+  var tab = activeTabOf(v);
+  for (var i=0;i<SWIPE_TABS.length;i++) if (SWIPE_TABS[i] === tab) return i;
+  return -1;
+}
+function swipeModalOpen(){
+  var m = document.getElementById('artmodal');
+  if (m && m.classList && m.classList.contains('on')) return true;
+  return !!(document.body && document.body.classList && document.body.classList.contains('lock'));
+}
+/* 손가락이 닿은 곳에서 위로 올라가며 가로로 넘치는(scrollWidth > clientWidth) 위젯이 있으면
+   그 위젯의 가로 스크롤을 살린다 — 탭이 바뀌면 안 된다 */
+function swipeHScroll(el){
+  var n = 0;
+  while (el && el.nodeType === 1 && n++ < 16){
+    var tag = String(el.tagName || '').toUpperCase();
+    if (tag === 'BODY' || tag === 'HTML') return false;
+    if (num(el.scrollWidth) > num(el.clientWidth) + 2) return true;
+    el = el.parentElement || el.parentNode;
+  }
+  return false;
+}
+function swipeStart(ev){
+  swipe.on = false;
+  if (!ev || !ev.touches || ev.touches.length !== 1) return;   /* 두 손가락 확대 등은 무시 */
+  if (swipeTabIndex() < 0) return;
+  if (swipeModalOpen()) return;
+  var t = ev.target;
+  if (t && t.nodeType === 3) t = t.parentNode;
+  if (t && t.closest){
+    if (t.closest('input, textarea, select, [contenteditable="true"]')) return;
+    if (swipeHScroll(t)) return;
+  }
+  var p = ev.touches[0];
+  swipe.on = true;
+  swipe.x = num(p.clientX); swipe.y = num(p.clientY); swipe.t = Date.now();
+}
+function swipeEnd(ev){
+  if (!swipe.on) return;
+  swipe.on = false;
+  var t = (ev && ev.changedTouches && ev.changedTouches[0]) || null;
+  if (!t) return;
+  var dx = num(t.clientX) - swipe.x, dy = num(t.clientY) - swipe.y, dt = Date.now() - swipe.t;
+  if (dt < 0 || dt >= 700) return;                       /* 천천히 끌었으면 스크롤로 본다 */
+  if (Math.abs(dx) < 60) return;                         /* 짧은 움직임은 탭·터치 */
+  if (Math.abs(dx) < Math.abs(dy) * 1.6) return;         /* 비스듬하면 세로 스크롤 */
+  if (swipeModalOpen()) return;
+  swipeTo(dx < 0 ? 1 : -1);
+}
+function swipeCancel(){ swipe.on = false; }
+function swipeFx(dir){
+  var mn = document.getElementById('main');
+  if (!mn || !mn.classList) return;
+  mn.classList.remove('sw-n', 'sw-p');
+  void mn.offsetWidth;                  /* 같은 방향으로 연달아 넘겨도 매번 처음부터 */
+  mn.classList.add(dir === 'n' ? 'sw-n' : 'sw-p');
+  if (mn.__swT) clearTimeout(mn.__swT);
+  mn.__swT = setTimeout(function(){ mn.classList.remove('sw-n', 'sw-p'); mn.__swT = 0; }, 240);
+}
+function swipeTo(step){
+  var i = swipeTabIndex();
+  if (i < 0) return false;
+  var j = i + (step > 0 ? 1 : -1);
+  if (j < 0 || j >= SWIPE_TABS.length) return false;     /* 홈 왼쪽·통계 오른쪽은 없음 */
+  var v = SWIPE_TABS[j];
+  if (!v || v === activeTabOf(state.view)) return false;
+  state.view = v;                       /* 헬스 Day·러닝 일지/페이스 선택은 그대로 기억 */
+  save(); render(); window.scrollTo(0, 0); hdrMiniAt(0);
+  swipeFx(step > 0 ? 'n' : 'p');
+  return true;
+}
+
 /* ═════ v44 — 헤더가 지나간 뒤 한 줄 미니 바 ═════
    전체 헤더는 흐름(position:relative)대로 같이 올라가므로 높이가 변하지 않고,
    헤더가 다 보이지 않게 된 뒤에야 위에서 미니 바가 내려온다(다시 맨 위로 오면 올라간다).
@@ -13154,6 +13242,11 @@ document.addEventListener('visibilitychange', function(){
 
 /* v44 — 스크롤이 지나가면 한 줄 미니 바(전체 헤더는 같이 올라간다) */
 window.addEventListener('scroll', hdrMiniSync, { passive: true });
+
+/* v46 — 좌우 스와이프로 탭 넘기기. 스크롤 성능을 해치지 않게 passive 로 붙인다 */
+document.addEventListener('touchstart', swipeStart, { passive: true });
+document.addEventListener('touchend', swipeEnd, { passive: true });
+document.addEventListener('touchcancel', swipeCancel, { passive: true });
 
 /* ───────── 시계 ───────── */
 var lastPersist = 0, lastDayProbe = 0;

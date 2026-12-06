@@ -12719,7 +12719,7 @@ function scrollTopNow(){
 function hdrFullH(){
   var h = document.querySelector('header.hdr');
   var hh = h ? num(h.offsetHeight) : 0;
-  return hh > 80 ? hh : 168;
+  return hh > 0 ? hh : 168;
 }
 function hdrMiniAt(y){
   var m = document.getElementById('miniHdr');

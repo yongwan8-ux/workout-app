@@ -1914,7 +1914,7 @@ function fresh(){
     calc: { paceSec: 240, lane: 1 },
     stat: { mode: 'week', w: '', m: '', sel: '', years: {} },
     goals: { km: 40, strength: 3, autoRamp: false, rampCap: 70, lastRampWeek: '', rampNote: '',
-             rampBuild: 0, deloadWeek: '' },
+             rampBuild: 0, deloadWeek: '', rampPeak: 0 },
     sober: { start: '', log: {}, best: 0, lastDays: 0, lastEnd: '' },
     weekPlan: defaultWeekPlan(),
     planPick: null,                         /* 오늘 훈련 칩을 직접 고른 날 { date, type } */
@@ -2136,6 +2136,9 @@ function normalize(raw){
     if (typeof raw.goals.rampNote === 'string') st.goals.rampNote = String(raw.goals.rampNote).slice(0, 140);
     st.goals.rampBuild = Math.max(0, Math.min(99, Math.round(num(raw.goals.rampBuild))));
     if (isYMD(raw.goals.deloadWeek)) st.goals.deloadWeek = String(raw.goals.deloadWeek).slice(0,10);
+    /* 🔄 회복 주간 전 최고 주간 거리 — 회복 주간을 거친 뒤 이 값에서 다시 빌드한다(v41) */
+    var gpk = num(raw.goals.rampPeak);
+    if (gpk > 0) st.goals.rampPeak = Math.min(500, Math.round(gpk * 10) / 10);
   }
   var nwp = normalizeWeekPlan(raw.weekPlan);
   if (nwp) st.weekPlan = nwp;
@@ -2397,10 +2400,114 @@ function save(){
   }
   saveWarnSync();
   sizeNoteSync();
+  cloudSaveSoon();             /* ☁️ 미니앱이면 서버 사본도 조용히 따라온다(4초 모아 한 번) */
 }
 function saveSoon(){
   if (saveTimer) return;
   saveTimer = setTimeout(function(){ saveTimer = 0; save(); }, 400);
+}
+
+/* ═══ ☁️ 미니앱 자동 백업 (v41) ═══
+   미니앱 백엔드(workout-app/app.py 의 api/state)가 있을 때만 사본을 남긴다.
+   · 깃허브 페이지·폰 파일: 첫 확인(GET api/state → 404)에서 '없음'을 기억하고 다시 부르지 않는다.
+     그래서 콘솔 오류·배너 없이 지금처럼 localStorage 만으로 동작한다.
+   · 저장한 뒤 4초 모아 한 번 POST, 앱을 열 때 이 기기에 기록이 없고 서버 사본이 있으면 한 번 되샐린다. */
+var GK_CLOUD = 'workoutCloudBackup', CL_SAFE = 180000;   /* 미니앱 요청 본문 상한(192KB)보다 작게 */
+var cloudTimer = 0, cloudBusy = false, cloudStop = false, cloudFail = 0, cloudRouteMemo = null;
+function cloudRoute(){
+  if (cloudRouteMemo != null) return cloudRouteMemo;
+  var v = '';
+  try { v = String(localStorage.getItem(GK_CLOUD) || ''); } catch(e){}
+  cloudRouteMemo = (v === '1' || v === '0') ? v : '';
+  return cloudRouteMemo;
+}
+function cloudSetRoute(on){
+  cloudRouteMemo = on ? '1' : '0';
+  try { localStorage.setItem(GK_CLOUD, cloudRouteMemo); } catch(e){}
+}
+function cloudReq(url, init){
+  if (typeof fetch !== 'function') return Promise.reject(new Error('NO_FETCH'));
+  init = init || {};
+  if (typeof AbortController === 'function'){
+    try {
+      var ac = new AbortController();
+      init.signal = ac.signal;
+      setTimeout(function(){ try { ac.abort(); } catch(e){} }, 8000);
+    } catch(e){}
+  }
+  return fetch(url, init).then(function(res){
+    if (!res || res.ok === false) return { ok: false, status: num(res && res.status) };
+    return res.text().then(function(t){
+      var j = null;
+      try { j = JSON.parse(t); } catch(e){}
+      return { ok: !!(j && j.ok !== false), status: num(res.status), json: j };
+    });
+  });
+}
+function cloudSaveSoon(delay){
+  if (cloudStop || cloudRoute() !== '1' || cloudTimer) return;
+  cloudTimer = setTimeout(function(){ cloudTimer = 0; cloudPush(); }, num(delay) > 0 ? num(delay) : 4000);
+}
+function cloudPush(){
+  if (cloudStop || cloudBusy || cloudRoute() !== '1') return;
+  var body;
+  try { body = JSON.stringify({ state: state }); } catch(e){ return; }
+  if (utf8Bytes(body) > CL_SAFE) return;       /* 미니앱 요청 상한보다 크면 조용히 건너뜨린다 */
+  cloudBusy = true;
+  cloudReq('api/state', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body })
+    .then(function(res){
+      cloudBusy = false;
+      if (!res || !res.ok){ cloudFail++; if (cloudFail >= 3) cloudStop = true; return; }
+      cloudFail = 0;
+    }, function(){
+      cloudBusy = false;
+      cloudFail++;
+      if (cloudFail >= 3) cloudStop = true;
+    });
+}
+function cloudLocalEmpty(){
+  /* 이 기기 저장소에 '기록'이 없나 — 새로 연 앱은 빈 상태를 한 번 저장하므로 키 유무로는 알 수 없다 */
+  return !cloudHasRecords(state);
+}
+function cloudHasRecords(st){
+  if (!st || typeof st !== 'object') return false;
+  if (st.runs && st.runs.length) return true;
+  if (st.shoes && st.shoes.length) return true;
+  var k, i;
+  if (st.history) for (k in st.history) if (st.history.hasOwnProperty(k)){
+    var h = st.history[k] || {}, ws = h.workouts || [];
+    if (num(h.min) > 0) return true;
+    for (i = 0; i < ws.length; i++)
+      if (num(ws[i].done) > 0 || (ws[i].ex && ws[i].ex.length)) return true;
+  }
+  if (st.logs) for (k in st.logs) if (st.logs.hasOwnProperty(k) && st.logs[k] && Object.keys(st.logs[k]).length) return true;
+  if (st.recovery) for (k in st.recovery) if (st.recovery.hasOwnProperty(k) && st.recovery[k] && Object.keys(st.recovery[k]).length) return true;
+  if (st.inbody && Object.keys(st.inbody).length) return true;
+  if (st.lifts) for (k in st.lifts) if (st.lifts.hasOwnProperty(k) && st.lifts[k] && (st.lifts[k].hist || []).length) return true;
+  return false;
+}
+function cloudRestoredOnce(){
+  try { return sessionStorage.getItem(GK_CLOUD + '.done') === '1'; } catch(e){ return true; }
+}
+function cloudBoot(){
+  if (cloudStop || typeof fetch !== 'function') return;
+  var proto = String((typeof location !== 'undefined' && location.protocol) || '');
+  if (proto === 'file:' || proto === 'blob:' || proto === 'data:') return;   /* 폰 파일·미리보기 */
+  var r = cloudRoute();
+  if (r === '0') return;                        /* 깃허브 페이지 — 백엔드 없음으로 기억됨 */
+  var empty = cloudLocalEmpty();
+  cloudReq('api/state', { method: 'GET', cache: 'no-store' }).then(function(res){
+    if (!res || !res.ok || !res.json){ if (!r) cloudSetRoute(false); return; }
+    if (!r) cloudSetRoute(true);
+    var st = res.json.state;
+    if (empty && cloudHasRecords(st) && !cloudRestoredOnce()){
+      try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e){ return; }
+      try { sessionStorage.setItem(GK_CLOUD + '.done', '1'); } catch(e){}
+      try { location.reload(); } catch(e){}
+      return;
+    }
+    if (!empty) cloudSaveSoon(2000);           /* 서버 사본이 비었거나 뒤졌으면 지금 사본을 올린다 */
+  }, function(){ if (!r) cloudSetRoute(false); });
 }
 function loadState(){
   var raw = null;
@@ -4200,6 +4307,43 @@ function planWeight(t){
   if (t === '휴식') return 0;
   return 1.0;                       /* MAF · 이지런 · 트레드밀 */
 }
+/* ── 🏃 롱런 비중 상한 (v41) ──
+   평소에는 주간 목표의 35%(휴무일 36km·근무일 22km 상한은 그대로)를 넘지 않게 나누고,
+   마라톤 12~3주 전(테이퍼·회복 주간 밖)의 휴무일 롱런만 55%까지 키운다 — 목표 60km 에서도
+   롱런이 18.5km(31%)에 그쳐 '35km 롱런'에 닿지 못했다(2026-12-06). 올린 비중만큼 다른
+   러닝일이 조금씩 줄어 주간 합계는 목표 그대로다. */
+var LONG_SHARE = 0.35, LONG_SHARE_PEAK = 0.55, LONG_PEAK_FROM = 21, LONG_PEAK_TO = 84;
+function longBoostOn(ds){
+  var d = isYMD(ds) ? ds : todayStr();
+  if (!isOffDay(d)) return false;
+  var days = daysToRaceOn(d);
+  if (days == null || days <= LONG_PEAK_FROM || days > LONG_PEAK_TO) return false;
+  var dw = deloadWeekOf();
+  if (dw && dw === weekStartOf(d)) return false;      /* 회복 주간은 줄인 볼륨 그대로 */
+  return true;
+}
+function longShareMax(ds){ return longBoostOn(ds) ? LONG_SHARE_PEAK : LONG_SHARE; }
+function planWeekOtherW(ds){
+  var s = 0, ws = weekStartOf(isYMD(ds) ? ds : todayStr()), i;
+  for (i = 0; i < 7; i++){
+    var t = planTypeOn(addDays(ws, i));
+    if (t !== '롱런') s += planWeight(t);
+  }
+  return s;
+}
+/* 그 날의 배분 가중치 — 롱런 강화 주간에는 롱런이 주간의 55%가 되도록 가중치를 올린다
+   (롱런이 주 2회면 나눠 가진다) */
+function planWeightOn(ds, type){
+  var t = planTypeName(type), w = planWeight(t);
+  if (t !== '롱런' || !(w > 0) || !longBoostOn(ds)) return w;
+  var others = planWeekOtherW(ds), share = longShareMax(ds), ws = weekStartOf(isYMD(ds) ? ds : todayStr());
+  var n = 0, i;
+  for (i = 0; i < 7; i++) if (planTypeOn(addDays(ws, i)) === '롱런') n++;
+  if (n > 1) share = share / n;
+  if (!(others > 0) || !(share > 0 && share < 1)) return w;
+  var want = share / (1 - share) * others;
+  return want > w ? want : w;
+}
 /* 계획 훈련 종류 → 러닝 일지의 훈련 구분 (이름이 통일되어 그대로 대응) */
 function planRunType(t){
   return planTypeName(t);
@@ -4284,25 +4428,58 @@ function qualityWeekIdx(ds){
   if (!(n >= 0)) n = ((n % 4) + 4) % 4;
   return n;
 }
-function qualityMenu(ds, type){
+/* ── 🏁 품질세션을 그날 추천 거리에 맞춘다(v41) ──
+   예전에는 목표 5km 인 날에도 '웜업 2km + 쿨다운 2km + 400m × 8~10' 으로 9~12km 가 나왔다.
+   웜업·쿨다운은 총거리에 따라 1~2km, 본운동(반복 수·템포 거리)은 남은 거리에서 역산한다. */
+function qWarmCool(total){
+  var t = num(total);
+  if (!(t > 0)) return { wu: 2, cd: 2 };
+  if (t < 6) return { wu: 1, cd: 1 };
+  if (t < 11) return { wu: 1.5, cd: 1.5 };
+  return { wu: 2, cd: 2 };
+}
+/* 남은 본운동 거리 → 400m 인터벌 반복 수(200m 조깅 포함 0.6km/회) */
+function qReps400(body){
+  var n = Math.round(num(body) / 0.6);
+  return Math.max(4, Math.min(12, n));
+}
+/* 남은 본운동 거리 → 1km 인터벌 반복 수(400m 조깅 포함 1.4km/회) */
+function qReps1k(body){
+  var n = Math.round(num(body) / 1.4);
+  return Math.max(2, Math.min(8, n));
+}
+function qMenuTarget(km, ds){
+  var t = num(km);
+  if (t > 0) return t;
+  var rc = planReco(isYMD(ds) ? ds : todayStr());
+  return (rc && num(rc.km) > 0) ? num(rc.km) : 0;
+}
+function qualityMenu(ds, type, targetKm){
   ds = isYMD(ds) ? ds : todayStr();
   var ty = type || planTypeOn(ds);
   if (!(isQualityType(ty) || ty === '트랙')) return null;
   var vd = qualityVdotNum(), mp = goalPaceSec(), tp = taperInfo(ds);
+  var tgt = qMenuTarget(targetKm, ds);              /* 오늘 추천 거리(rc.km) — 없으면 planReco */
+  var wc = qWarmCool(tgt), wu = wc.wu, cd = wc.cd;
+  var wuTxt = '웜업 ' + fmtKm(wu) + 'km · 쿨다운 ' + fmtKm(cd) + 'km';
   /* 🎯 대회 3주 전 — 인테벌 대신 짧고 가벼운 대회 감각 유지 */
   if (tp){
     var fast = (ty === '인터벌' || ty === '트랙');
     var ib = planBandText(vd, 'interval');
     var ivRef = vd > 0 ? Math.round(vdotBand(vd, zoneById('interval')).ref) : 0;
-    if (fast)
+    if (fast){
+      /* 스트라이드는 6회 그대로 두고, 남는 거리는 가벼운 조깅으로 — 테이퍼에는 다리를 아낀다 */
+      var easy = Math.max(0, Math.round((tgt - wu - cd - 1.2) * 2) / 2);
       return { id:'taper-stride', taper:true, icon:'💨', name:'가벼운 스트라이드 100m × 6',
         weekTxt: '대회 ' + tp.label + ' 테이퍼',
-        detail: '웜업 1.5km · 100m × 6 (전력 80%) / 100m 걷기 · 쿨다운 1km',
+        detail: (easy > 0 ? '조깅 ' + fmtKm(easy) + 'km · ' : '') + wuTxt + ' · 100m × 6 (전력 80%) / 100m 걷기',
         lap: (ivRef > 0 ? '100m 약 ' + Math.round(lap400Sec(ivRef) / 4) + '초 (힘 80%)' : ''),
         pace: (ib ? 'I 페이스 보다 느리게 체크 · 참고 ' + ib : '숨이 턱에 찰 정도는 아니게') };
-    return { id:'taper-mp', taper:true, icon:'🎯', name:'MP 감각 유지 5km',
+    }
+    var mpKm = Math.max(1, Math.round((tgt - wu - cd) * 2) / 2);
+    return { id:'taper-mp', taper:true, icon:'🎯', name:'MP 감각 유지 ' + fmtKm(mpKm) + 'km',
       weekTxt: '대회 ' + tp.label + ' 테이퍼',
-      detail: '웜업 2km · MP 5km · 쿨다운 2km',
+      detail: '웜업 ' + fmtKm(wu) + 'km · MP ' + fmtKm(mpKm) + 'km · 쿨다운 ' + fmtKm(cd) + 'km',
       lap: (mp > 0 ? '400m당 ' + lap400Sec(mp) + '초 (MP ' + fmtPace(mp) + '/km)' : ''),
       pace: (mp > 0 ? 'M ' + fmtPace(mp) + '/km' : '대회 페이스감으로 천천히') };
   }
@@ -4326,26 +4503,37 @@ function qualityMenu(ds, type){
     }
   }
   var m = Q_ROT[idx], pace = '', detail = '', lap = '', weekTxt = m.weekTxt;
+  var body = Math.max(0, tgt - wu - cd);        /* 본운동 거리 */
   /* 고른 종류로 메뉴가 정해진 날은 4주 순환 주차 대신 그 세션이 무엇을 키우는지 한 마디 */
   if (tempoDay) weekTxt = isDeload ? '회복 주간 · 가볍게' : '역치 지속력';
   else if (intervalDay) weekTxt = (m.id === '1k') ? 'VO2max · I 페이스' : '스피드 · I 페이스';
   if (m.id === '400'){
     pace = (planBandText(vd, 'interval') ? 'I ' + planBandText(vd, 'interval') : 'I 페이스') +
       (planBandText(vd, 'easy') ? ' · 회복 ' + planBandText(vd, 'easy') : '');
-    /* 반복 수·조깅은 메뉴 이름과 🏁 랩 줄에 있다 — 여기서는 웜업·쿨다운만 */
-    detail = '웜업 2km · 쿨다운 2km';
+    /* 반복 수는 오늘 거리에 맞춰 (400m + 200m 조깅 0.6km/회), 웜업·쿨다운도 같이 준다 */
+    var r400 = qReps400(body);
+    m = { id: m.id, icon: m.icon, name: '400m × ' + r400 + ' 인터벌', zone: m.zone, rec: m.rec, weekTxt: m.weekTxt };
+    detail = wuTxt;
   } else if (m.id === 'tempo'){
     pace = planBandText(vd, 'threshold') ? 'T ' + planBandText(vd, 'threshold') : 'T 역치 페이스';
-    /* 6~8km 는 메뉴 이름에 있다 */
-    detail = '웜업 2km · 쿨다운 2km';
+    /* 템포 거리는 본운동 거리에서 — 3~12km */
+    var tkm = Math.max(3, Math.min(12, Math.round(body * 2) / 2));
+    m = { id: m.id, icon: m.icon, name: '템포런 ' + fmtKm(tkm) + 'km', zone: m.zone, rec: m.rec, weekTxt: m.weekTxt };
+    detail = wuTxt;
   } else if (m.id === '1k'){
     pace = (planBandText(vd, 'interval') ? 'I ' + planBandText(vd, 'interval') : 'I 페이스') +
       (planBandText(vd, 'easy') ? ' · 회복 ' + planBandText(vd, 'easy') : '');
-    detail = '웜업 2km · 쿨다운 2km';
+    var r1k = qReps1k(body);
+    m = { id: m.id, icon: m.icon, name: '1km × ' + r1k + ' 인터벌', zone: m.zone, rec: m.rec, weekTxt: m.weekTxt };
+    detail = wuTxt;
   } else {
     var maf = mafBandText(), th = planBandText(vd, 'threshold');
+    /* 빌드업 — 본운동을 MAF 40% · M 35% · T 25% 로 나눈다 */
+    var bMaf = Math.max(1, Math.round(body * 0.4 * 2) / 2);
+    var bM = Math.max(1, Math.round(body * 0.35 * 2) / 2);
+    var bT = Math.max(0.5, Math.round(body * 0.25 * 2) / 2);
     pace = (maf || 'MAF 심박') + (mp > 0 ? ' → M ' + fmtPace(mp) + '/km' : '') + (th ? ' → T ' + th : '');
-    detail = 'MAF 4km → M 3km → T 2km (km당 5~10초씩 올리기)';
+    detail = wuTxt + ' · MAF ' + fmtKm(bMaf) + 'km → M ' + fmtKm(bM) + 'km → T ' + fmtKm(bT) + 'km (km당 5~10초씩 올리기)';
   }
   lap = qualityLapText(m.id, vd, mp);
   return { id:m.id, taper:false, icon:m.icon, name:m.name, weekTxt:weekTxt, detail:detail, pace:pace, lap:lap };
@@ -4362,7 +4550,8 @@ function treadmillSessionSpeedText(rc){
 /* 🗓️ 품질세션 카드 — 고른 종류(인터벌·템포)의 400m 랩·페이스는 그대로 두고,
    트레드밀 속도로 바꾸지 않는다(2026-12-06 사용자: "인터벌하면 인터벌만"). */
 function qualityMenuHtml(rc, indoor){
-  var m = qualityMenu(rc && rc.date ? rc.date : todayStr(), rc && rc.type);
+  /* 오늘 추천 거리(rc.km)를 넘겨 메뉴 전체 거리가 그날 계획과 맞도록 (v41) */
+  var m = qualityMenu(rc && rc.date ? rc.date : todayStr(), rc && rc.type, rc && rc.km);
   if (!m) return '';
   var lap = m.lap;
   /* 실내(트레드밀) 전환 · 트레드밀 선택이면 옆에 야외 400m 카드를 같이 두지 않는다 */
@@ -4675,7 +4864,7 @@ function planReco(ds){
   var f = calcTodayFatigue(ds), manual = planPickOf(ds), type = planType;
   if (planWeight(planType) > 0 && !manual) type = fatigueAdjustType(planType, f);
   var wsum = 0, d = ds;
-  while (d <= ws.b){ wsum += planWeight(planTypeOn(d)); d = addDays(d, 1); }
+  while (d <= ws.b){ wsum += planWeightOn(d, planTypeOn(d)); d = addDays(d, 1); }
   /* 🛡️ 어제 품질훈련·롱런 다음 날 — 질주계·롱런을 연달아 두지 않는다(직접 고른 날은 그대로) */
   var yHard = dayHardKind(addDays(ds, -1)), legI = fatLegInfo(addDays(ds, -1)), guard = '', legGuard = false;
   var hardPick = isQualityType(planType) || planType === '롱런' || isQualityType(type) || type === '롱런';
@@ -4691,9 +4880,11 @@ function planReco(ds){
     if (!yHard) yHard = '하체 웨이트';
     legGuard = true;
   }
-  var w = planWeight(type), km = 0;
+  var w = planWeightOn(ds, type), km = 0;
   if (w > 0 && wsum > 0 && remain > 0) km = remain * w / wsum;
-  var cap = (type === '롱런') ? Math.min(isOffDay(ds) ? 36 : 22, Math.max(10, Math.round(goal * 0.7) / 2)) : Math.max(5, Math.round(goal * 0.5) / 2);
+  var cap;
+  if (type === '롱런') cap = Math.min(isOffDay(ds) ? 36 : 22, Math.max(10, Math.round(goal * longShareMax(ds) * 2) / 2));
+  else cap = Math.max(5, Math.round(goal * 0.5) / 2);
   if (km > cap) km = cap;
   km = Math.round(km * 2) / 2;
   var plannedKm = km;
@@ -4744,7 +4935,7 @@ function planWeekAlloc(ds){
   var start = weekStartOf(ds), goal = Math.max(0, num(state.goals.km) || 40);
   var days = [], i, wsum = 0;
   for (i = 0; i < 7; i++){
-    var d = addDays(start, i), ty = planTypeOn(d), w = planWeight(ty);
+    var d = addDays(start, i), ty = planTypeOn(d), w = planWeightOn(d, ty);
     days.push({ date: d, dow: i, type: ty, w: w, units: 0, km: 0 });
     wsum += w;
   }
@@ -5018,6 +5209,7 @@ function rampCheck(){
   var build = rampBuildOf();
   var cap = rampCapOf(g.rampCap);
   var tp = taperInfo(cur);
+  var peak = num(g.rampPeak), deloadPrev = deloadWeekOf();
   var nxt = 0;
   if (rampInjured()){
     g.deloadWeek = '';
@@ -5028,14 +5220,29 @@ function rampCheck(){
     g.rampBuild = build;
     g.rampNote = '🎯 대회 테이퍼 중이라 주간 목표 유지 (' + tp.label + ' · ' + fmtW(goal) + 'km)';
   } else if (build >= DELOAD_EVERY - 1){
-    /* 🔄 3:1 디로드 — 빌드 3주 맨 뒤 4주째는 지난주 실제 거리의 75%(25% 감량) */
+    /* 🔄 3:1 디로드 — 빌드 3주 맨 뒤 4주째는 지난주 실제 거리의 75%(25% 감량)
+       줄이기 전 최고치를 rampPeak 에 남겨 둔다 — 다음 주에 그 값에서 다시 빌드한다(v41). */
     var base = prevActual > 0 ? prevActual : goal;
+    g.rampPeak = Math.max(goal, prevActual);
     nxt = Math.round(base * DELOAD_PCT * 2) / 2;
     if (nxt > cap) nxt = cap;
     if (nxt > 0) g.km = nxt;
     g.rampBuild = 0;
     g.deloadWeek = cur;
     g.rampNote = '🔄 3:1 회복 주간 · 25% 감량 (' + fmtW(goal) + '→' + fmtW(nxt) + 'km)';
+  } else if (peak > 0 && deloadPrev && deloadPrev < cur){
+    /* 🔄 회복 주간을 지나온 첫 주(v41) — 줄어든 회복 주간 거리(prevActual)가 아니라
+       회복 전 최고치(rampPeak)에서 다시 빌드한다. 그래야 볼륨이 낮은 채로 머물지 않는다.
+       · 회복 주간을 90% 이상 채웠으면 5% 더 — 다음 3주 블록의 시작점
+       · 못 채웠으면 회복 전 최고치 그대로 */
+    var hit = goal > 0 ? prevActual / goal : 0;
+    nxt = hit >= RAMP_GATE ? Math.round(peak * 1.05 * 2) / 2 : peak;
+    if (nxt > cap) nxt = cap;
+    if (nxt > 0) g.km = nxt;
+    g.deloadWeek = '';
+    g.rampPeak = 0;
+    g.rampBuild = build + 1;
+    g.rampNote = '🔄 회복 주간 뒤 다시 빌드 (' + fmtW(goal) + '→' + fmtW(nxt) + 'km · 회복 전 ' + fmtW(peak) + 'km)';
   } else if (rate < RAMP_GATE){
     g.deloadWeek = '';
     g.rampBuild = build + 1;
@@ -7656,6 +7863,17 @@ function openRaceEdit(){
                 goalS: g > 0 ? pad(g % 60) : '' };
   render();
 }
+/* 🏆 목표 대회의 기록을 📋 목표 기록(state.c2)에도 그대로 적어 두 카드가 같은 값을 보게 한다 (v41) */
+function syncC2FromRace(){
+  var sec = raceGoalSec();
+  if (!(sec > 0)) return false;
+  var c = state.c2 = state.c2 || {};
+  c.goal = 42195;
+  c.gh = String(Math.floor(sec / 3600));
+  c.gm = pad(Math.floor((sec % 3600) / 60));
+  c.gs = pad(sec % 60);
+  return true;
+}
 function saveRace(){
   var d = raceDraft, errEl = document.getElementById('raceErr');
   if (!d) return;
@@ -7664,11 +7882,13 @@ function saveRace(){
   var goal = Math.max(0, Math.min(86400, Math.round(num(d.goalH) * 3600 + num(d.goalM) * 60 + num(d.goalS))));
   state.race = cleanRace({ name: d.name, date: d.date, goalSec: goal }) ||
                { name: '목표 대회', date: d.date, goalSec: 0 };
+  syncC2FromRace();               /* 목표 기록을 바꾸면 🎯 홈 목표 줄·품질 VDOT·목표 페이스가 함께 바뀐다 */
   raceDraft = null;
   save(); render();
 }
 function applyRacePreset(){
   state.race = { name: RACE_PRESET.name, date: RACE_PRESET.date, goalSec: raceGoalSec() };
+  syncC2FromRace();
   raceDraft = null;
   save(); render();
 }
@@ -9685,7 +9905,11 @@ function raceSecOf(v){
    ※ 이지런·회복런·MAF 는 목표 페이스가 아니라 지금 체력(VDOT)/MAF 심박을 그대로 쓴다. */
 function goalRaceOf(){
   var c = state.c2 || {}, dist = num(c.goal), sec = num(c.gh) * 3600 + num(c.gm) * 60 + num(c.gs);
-  if (!(dist > 0) || !(sec > 0)){ dist = 42195; sec = raceGoalSec(); }
+  var rsec = raceGoalSec();
+  /* 🏆 목표 대회 카드에 기록이 있으면 그것이 최우선(v41) — 카드에서 목표 기록을 바꾸면
+     홈 🎯 목표 줄·품질 VDOT·목표 페이스가 바로 따라온다. 대회 기록이 없을 때만 📋(state.c2)를 쓴다. */
+  if (rsec > 0){ dist = 42195; sec = rsec; }
+  else if (!(dist > 0) || !(sec > 0)){ dist = 42195; sec = 0; }
   if (!(dist > 0) || !(sec > 0)) return null;
   var vd = vdotFromRace(dist, sec);
   if (!(vd >= 20 && vd <= 85)) return null;
@@ -10857,6 +11081,7 @@ function mergeImport(raw){
       if (typeof mg.rampNote === 'string') state.goals.rampNote = String(mg.rampNote).slice(0, 140);
       state.goals.rampBuild = Math.max(0, Math.min(99, Math.round(num(mg.rampBuild))));
       if (isYMD(mg.deloadWeek)) state.goals.deloadWeek = String(mg.deloadWeek).slice(0,10);
+      if (num(mg.rampPeak) > 0) state.goals.rampPeak = Math.min(500, Math.round(num(mg.rampPeak) * 10) / 10);
     }
     if (num(mg.rampCap) > 0) state.goals.rampCap = rampCapOf(mg.rampCap);
   }
@@ -12539,11 +12764,12 @@ function tick(){
 }
 
 render();
+cloudBoot();                 /* ☁️ 미니앱 백엔드가 있으면 서버 사본 확인·되샐리기 (깃허브 페이지·파일은 조용히 건너뛴다) */
 wxSync(false);               /* 홈 상단 날씨 · 미세먼지 — 10분 지났으면 새로 (실패해도 조용히 캐시 표시) */
 wxAutoLocate();              /* 권한이 이미 허락돼 있으면 지금 위치로 조용히 다시 찾는다 */
 garminAutoSyncRun();         /* ⌚ 앱을 열 때 가민 기록을 조용히 맞춤 (키가 있고 1시간 지났을 때만) */
 document.addEventListener('visibilitychange', function(){
-  if (document.visibilityState === 'visible'){ wxSync(false); wxAutoLocate(); garminAutoSyncRun(); }
+  if (document.visibilityState === 'visible'){ cloudStop = false; wxSync(false); wxAutoLocate(); garminAutoSyncRun(); }
 });
 keepAwake();                 /* 앱을 열면 바로 화면 꺼짐 방지(지원 기기) */
 setInterval(tick, 250);

@@ -1,0 +1,80 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>v46 확인 (임시)</title>
+<body style="font:12px monospace;white-space:pre;background:#0b0d12;color:#cfd8e3">
+<pre id="out">running…</pre>
+<iframe id="f" style="position:absolute;left:-1000px;top:0;width:390px;height:844px;border:0" src="./index.html"></iframe>
+<script>
+const log = t => { document.getElementById('out').textContent += t + '\n'; };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const f = document.getElementById('f');
+f.onload = async () => {
+  try {
+    const w = f.contentWindow, d = w.document;
+    await sleep(500);
+    const tabs = ['home', 'run', 'gym', 'recovery', 'stats'];
+    for (const v of tabs) {
+      d.querySelector('#tabs .tab[data-view="' + v + '"]').click();
+      await sleep(220);
+      const main = d.getElementById('main');
+      const over = [];
+      (function walk(el){
+        for (const c of el.children){
+          if (c.scrollWidth > c.clientWidth + 2) over.push(c.tagName + '.' + String(c.className || '').slice(0, 28) + ' ' + c.clientWidth + '→' + c.scrollWidth);
+          walk(c);
+        }
+      })(main);
+      log('VIEW ' + v + ' body=' + d.body.className + ' main=' + main.clientWidth + '/' + main.scrollWidth +
+          ' doc=' + d.documentElement.clientWidth + '/' + d.documentElement.scrollWidth +
+          ' over=' + over.length + (over.length ? ' [' + over.slice(0, 6).join(' | ') + ']' : ''));
+    }
+
+    const T = (x, y) => new w.Touch({ identifier: 1, target: d.getElementById('main'), clientX: x, clientY: y, pageX: x, pageY: y });
+    function fire(type, touches, changed) {
+      d.dispatchEvent(new w.TouchEvent(type, { bubbles: true, cancelable: true, touches: touches, changedTouches: changed, targetTouches: changed }));
+    }
+    async function swipe(dx, dy) {
+      const x0 = 200, y0 = 400;
+      fire('touchstart', [T(x0, y0)], [T(x0, y0)]);
+      await sleep(40);
+      fire('touchend', [], [T(x0 + dx, y0 + (dy || 0))]);
+      await sleep(180);
+    }
+
+    d.querySelector('#tabs .tab[data-view="home"]').click();
+    await sleep(200);
+    const left = [];
+    for (let i = 0; i < 5; i++) { await swipe(-120, 0); left.push(d.body.className); }
+    log('SWIPE LEFT x5 → ' + left.join(' > '));
+
+    const right = [];
+    for (let i = 0; i < 6; i++) { await swipe(120, 0); right.push(d.body.className); }
+    log('SWIPE RIGHT x6 → ' + right.join(' > '));
+
+    d.querySelector('#tabs .tab[data-view="run"]').click();
+    await sleep(200);
+    await swipe(-40, 0);  log('SHORT 40 → ' + d.body.className);
+    await swipe(-90, 80); log('DIAGONAL → ' + d.body.className);
+    await swipe(-20, 200);log('VERTICAL → ' + d.body.className);
+    await swipe(-150, 0); log('CLEAN LEFT → ' + d.body.className + ' class=' + JSON.stringify(d.getElementById('main').className));
+    await sleep(300);
+    log('AFTER 300ms class=' + JSON.stringify(d.getElementById('main').className));
+
+    /* 입력칸 위에서는 넘어가지 않는다 */
+    d.querySelector('#tabs .tab[data-view="stats"]').click();
+    await sleep(200);
+    const inp = d.querySelector('#main input');
+    if (inp) {
+      const ev = t => new w.TouchEvent(t, { bubbles: true, cancelable: true, touches: t.endsWith('end') ? [] : [T(200, 400)], changedTouches: [T(200, 400)] });
+      inp.dispatchEvent(ev('touchstart'));
+      await sleep(30);
+      inp.dispatchEvent(ev('touchend'));
+      await sleep(150);
+      log('INPUT SWIPE → ' + d.body.className);
+    } else log('INPUT not found');
+
+    log('DONE');
+  } catch (e) { log('ERROR ' + (e && e.message)); }
+};
+</script>

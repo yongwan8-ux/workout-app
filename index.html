@@ -7331,7 +7331,9 @@ function garminAutoSyncRun(){
   /* 시도 시각은 garminStoreMsg 가 남긴다 — 여기서 미리 잠그면 실패해도 1시간 막혔다 */
   garminSync({ days: 7, silent: true }).then(function(res){
     if (!res) return;
-    var changed = (res.added + res.retag + res.rhr + res.sleep + res.hrv) > 0;
+    /* 심박존·스플릿만 새로 채워진 경우에도 화면을 다시 그린다(이미 넣어 둔 기록의 상세가 늦게 채워짐) */
+    var changed = (res.added + res.retag + res.rhr + res.sleep + res.hrv +
+                   (res.zones || 0) + (res.splits || 0)) > 0;
     var ae = document.activeElement;
     var typing = !!(ae && /^(INPUT|TEXTAREA|SELECT)$/.test(String(ae.tagName || '')));
     if (changed && !typing) render();      /* 새 기록이 왔을 때만 — 입력 중이면 방해하지 않는다 */

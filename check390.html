@@ -35,6 +35,7 @@
   st.vdot = { raceDist: 21097.5, raceH: '1', raceM: '29', raceS: '00' };
   st.offDays = (m === 'peak') ? [ymd(0)] : [];   /* peak: 오늘을 휴무일로 — 휴무일 롱런 55% 확인 */
   delete st.weekPlan;                                          /* 기본 계획(일 롱런 · 월 휴식 · 수 템포) */
+  if (m === 'tempo') st.weekPlan = ['템포','휴식','MAF','MAF','MAF','MAF','MAF'];   /* 오늘(일)을 템포로 */
   st.planPick = { date: ymd(0), type: (m === 'tempo' ? '템포' : '롱런') };
   st.runs = [
     { date: ymd(-26), type: 'MAF', distanceKm: 10, durSec: 3500, avgHr: 127 },

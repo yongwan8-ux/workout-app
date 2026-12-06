@@ -4898,7 +4898,7 @@ function planGuideText(type){
   if (type === '휴식') return '걷기·스트레칭으로 회복';
   /* 품질세션은 📋 목표 기록 페이스(goal VDOT), 이지런·회복주는 지금 체력(VDOT) */
   var vd = vdotNum(), qvd = qualityVdotNum() || vd;
-  if (type === '템포') return qvd > 0 ? '숨찬 걸 버티기' : '역치 페이스 — VDOT를 넣어 주세요';
+  if (type === '템포') return qvd > 0 ? '대화는 어려운 정도' : '역치 페이스 — VDOT를 넣어 주세요';
   if (type === '인터벌') return qvd > 0 ? '질주·회복 반복' : '인터벌 페이스 — VDOT를 넣어 주세요';
   if (type === '품질훈련') return (vd > 0 || qvd > 0) ? '이지 → 역치' : 'VDOT를 넣어 주세요';
   if (type === '롱런') return longStyleName();          /* MAF 롱런 · 변속 롱런 · 빌드업 롱런 */

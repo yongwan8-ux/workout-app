@@ -36,7 +36,7 @@ input{font-family:inherit}
 
 /* ── header ── */
 .hdr{
-  position:sticky;top:0;z-index:20;padding:calc(9px + env(safe-area-inset-top)) 12px 0;
+  position:relative;z-index:20;padding:calc(9px + env(safe-area-inset-top)) 12px 0;
   background:rgba(7,9,13,.93);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
   border-bottom:1px solid var(--line);
 }
@@ -1281,28 +1281,7 @@ body.v-detail main{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
 .whyline.guard{border-color:rgba(233,188,87,.32);background:rgba(233,188,87,.1);color:#e9c979}
 .maftrow .mef{color:#9fc1e8;font-weight:800;text-align:right;font-size:10px}
 
-/* ═════ v31 — 스크롤 헤더 1줄 압축 · 저장 용량 경고 ═════ */
-/* 헬스 화면을 내리면 브랜드 줄을 접고 시계·진행·탭만 한 줄로 남긴다 (위로 올리면 원래대로) */
-.hdr{transition:padding-top .16s ease}
-.hdr.compact{
-  padding-top:calc(4px + env(safe-area-inset-top));padding-bottom:1px;
-  display:grid;grid-template-columns:auto minmax(24px,1fr) auto;grid-template-areas:"clock bar prog" "tabs tabs tabs";
-  align-items:center;column-gap:7px;row-gap:0;
-}
-.hdr.compact .hdr-row{display:none}
-.hdr.compact .clock{grid-area:clock;margin:0;gap:4px;align-items:baseline;line-height:1}
-.hdr.compact #elapsed{font-size:17px;letter-spacing:-.7px}
-.hdr.compact .target{padding-bottom:0;font-size:10px}
-.hdr.compact .clock-right{margin-left:1px;padding-bottom:0;display:flex;align-items:baseline;gap:4px;line-height:1}
-.hdr.compact #remain{display:inline;font-size:10px}
-.hdr.compact #endat{display:none}
-.hdr.compact .bar{grid-area:bar;margin:0;height:4px}
-.hdr.compact .prog{grid-area:prog;min-height:0;gap:5px;font-size:9.5px;margin:0}
-.hdr.compact #progText{max-width:94px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hdr.compact #btnTimer{height:22px;padding:0 8px;font-size:9.5px;border-radius:99px}
-.hdr.compact .tabs{grid-area:tabs;padding:3px 0 4px;gap:2px}
-.hdr.compact .tab{flex-direction:row;gap:3px;padding:4px 1px;font-size:9.5px;border-radius:8px}
-.hdr.compact .tab span{display:none}
+/* ═════ v31 — 저장 용량 경고 ═════ */
 .sizewarn{display:flex;align-items:flex-start;flex-wrap:wrap;gap:6px 8px;margin:7px 0 2px;padding:8px 10px;border-radius:11px;
   border:1px solid rgba(233,188,87,.34);background:rgba(233,188,87,.1);color:#e9c979;font-size:10.5px;font-weight:700;line-height:1.5}
 .sizewarn b{color:#ffe1a1}
@@ -1329,6 +1308,35 @@ body.v-gym.rest-on main{padding-bottom:calc(176px + env(safe-area-inset-bottom))
 .dlfold{display:flex;align-items:center;gap:8px;margin-top:8px;padding-top:8px;border-top:1px dashed rgba(255,255,255,.08)}
 .dlfold b{flex:1;min-width:0;font-size:11px;font-weight:700;color:#b6c2d1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dlfold button{flex:0 0 auto;height:30px;padding:0 10px;border-radius:9px;border:1px solid rgba(255,255,255,.1);background:transparent;color:#9fb0c4;font-size:10.5px;font-weight:800;font-family:inherit}
+
+/* ═════ v44 — 스크롤 내려가면 한 줄 미니 바 ═════
+   v31의 'sticky 헤더 + compact(높이 177→57px)' 는 높이가 바뀔 때마다 문서가 120px 씩
+   튀고, 작게 내린 상태에서는 177px 짜리 헤더가 Day 선택·카드 위쪽을 가렸다.
+   이제 전체 헤더는 화면과 함께 그대로 올라가고(position:relative),
+   헤더가 다 지나가면 시계·탭·타이머만 있는 34px 미니 바가 위에서 내려온다.
+   헤더 높이는 절대 바뀌지 않으므로 스크롤이 튀지 않는다. */
+.minihdr{
+  position:fixed;left:0;right:0;top:0;z-index:30;
+  display:flex;align-items:center;gap:6px;
+  padding:calc(4px + env(safe-area-inset-top)) 8px 5px;
+  background:rgba(7,9,13,.95);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);
+  transform:translateY(-100%);opacity:0;visibility:hidden;pointer-events:none;
+  transition:transform .18s ease,opacity .16s ease,visibility .18s;
+}
+.minihdr.show{transform:none;opacity:1;visibility:visible;pointer-events:auto}
+.minihdr .m-elapsed{flex:0 0 auto;font-size:15px;font-weight:800;letter-spacing:-.6px;color:#e6edf6;font-variant-numeric:tabular-nums;line-height:1}
+.minihdr .m-tabs{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:2px}
+.minihdr .m-tab{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:2px;height:27px;padding:0 2px;
+  border:1px solid transparent;border-radius:8px;background:transparent;color:#a7b4c5;
+  font-size:9.5px;font-weight:800;letter-spacing:-.3px;line-height:1;white-space:nowrap;overflow:hidden}
+.minihdr .m-tab.on{background:rgba(48,189,118,.13);border-color:rgba(48,189,118,.36);color:var(--accent)}
+.minihdr .m-tab span{font-size:8.5px;font-weight:600;color:#66748a;letter-spacing:-.3px}
+.minihdr .m-tab.on span{color:rgba(48,189,118,.72)}
+.minihdr .m-timer{flex:0 0 auto;width:30px;height:27px;border-radius:8px;border:1px solid rgba(48,189,118,.32);background:rgba(48,189,118,.1);color:var(--accent);font-size:12px;line-height:1;padding:0}
+.minihdr .m-timer.run{border-color:rgba(233,188,87,.34);background:rgba(233,188,87,.12);color:var(--amber)}
+.minihdr .m-bar{position:absolute;left:0;right:0;bottom:0;height:2px;background:rgba(255,255,255,.07)}
+.minihdr .m-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent2),var(--accent));transition:width .3s ease}
 
 </style>
 </head>
@@ -1359,6 +1367,20 @@ body.v-gym.rest-on main{padding-bottom:calc(176px + env(safe-area-inset-bottom))
     <button class="tab" data-view="stats">📊 통계<span>캘린더</span></button>
   </nav>
 </header>
+
+<!-- v44 — 헤더가 완전히 지나간 뒤 위에 내려오는 한 줄 미니 바 -->
+<div class="minihdr" id="miniHdr" aria-hidden="true">
+  <b class="m-elapsed" id="mElapsed">00:00</b>
+  <nav class="m-tabs" id="mTabs">
+    <button class="m-tab" data-view="home" aria-label="홈">🏠<span>홈</span></button>
+    <button class="m-tab" data-view="run" aria-label="러닝">🏃<span>러닝</span></button>
+    <button class="m-tab" data-view="gym" aria-label="헬스">🏋️<span>헬스</span></button>
+    <button class="m-tab" data-view="recovery" aria-label="회복">🧘<span>회복</span></button>
+    <button class="m-tab" data-view="stats" aria-label="통계">📊<span>통계</span></button>
+  </nav>
+  <button class="m-timer" id="mTimer" aria-label="운동 타이머 시작·정지">▶</button>
+  <div class="m-bar"><i id="mFill"></i></div>
+</div>
 
 <main id="main"></main>
 
@@ -3019,7 +3041,10 @@ function currentRestSec(){
 /* ───────── 렌더: 헤더 ───────── */
 function renderHeader(){
   var e = elapsed(), t = state.timer;
-  $('#elapsed').textContent = fmtMs(e);
+  var eTxt = fmtMs(e);
+  $('#elapsed').textContent = eTxt;
+  var mEl = document.getElementById('mElapsed');
+  if (mEl) mEl.textContent = eTxt;
 
   var tgt = targetMs();
   var rem = $('#remain'), end = $('#endat'), diff = tgt - e;
@@ -3039,19 +3064,32 @@ function renderHeader(){
   /* 건너뛴 세트는 오늘 정리된 것으로 쳐서 진행도가 끝까지 찬다 */
   var pct = total ? Math.round((done + skipN) / total * 100) : 0;
   $('#fill').style.width = pct + '%';
+  var mFill = document.getElementById('mFill');
+  if (mFill) mFill.style.width = pct + '%';
   $('#progText').textContent = skipN
     ? (done + '완료 · ' + skipN + '건너뜀 / ' + total + '세트 · ' + pct + '%')
     : (done + ' / ' + total + ' 세트 · ' + pct + '%');
 
-  var btn = $('#btnTimer');
+  var btn = $('#btnTimer'), mBtn = document.getElementById('mTimer');
   if (!t.started){ btn.textContent = '▶ 운동 시작'; btn.className = 'pill'; }
   else if (t.running){ btn.textContent = '⏸ 일시정지'; btn.className = 'pill run'; }
   else { btn.textContent = '▶ 계속'; btn.className = 'pill'; }
+  if (mBtn){
+    mBtn.textContent = t.running ? '⏸' : '▶';
+    mBtn.className = 'm-timer' + (t.started && t.running ? ' run' : '');
+    mBtn.setAttribute('aria-label', t.running ? '운동 타이머 일시정지' : (t.started ? '운동 타이머 계속' : '운동 타이머 시작'));
+  }
 
-  var tabs = document.querySelectorAll('#tabs .tab'), act = activeTabOf(state.view);
+  var act = activeTabOf(state.view);
+  var tabs = document.querySelectorAll('#tabs .tab');
   for (var i=0;i<tabs.length;i++){
     var tb = tabs[i];
     tb.className = 'tab' + (tb.getAttribute('data-view') === act ? ' on' : '');
+  }
+  var mtabs = document.querySelectorAll('#mTabs .m-tab');
+  for (var j=0;j<mtabs.length;j++){
+    var mb = mtabs[j];
+    mb.className = 'm-tab' + (mb.getAttribute('data-view') === act ? ' on' : '');
   }
   var lb = $('#btnList');
   if (lb) lb.className = state.view === 'list' ? 'ghost txt on' : 'ghost txt';
@@ -3073,19 +3111,19 @@ function setGymDay(day){
     var nd = dayById(state.day);
     state.rest.idle = (nd.ex[0] && nd.ex[0].rest) || 180;
   }
-  save(); render(); window.scrollTo(0, 0);
+  save(); render(); window.scrollTo(0, 0); hdrMiniAt(0);
 }
 /* 러닝 하위 탭 이동 — 일지 · 페이스 (통계는 상단 독립 탭으로 분리) */
 function setRunTab(sub){
   var s = String(sub || 'log');
   if (s === 'stats'){
     state.view = 'stats';
-    save(); render(); window.scrollTo(0, 0);
+    save(); render(); window.scrollTo(0, 0); hdrMiniAt(0);
     return;
   }
   state.runTab = (s === 'pace' || s === 'calc') ? 'pace' : 'log';
   state.view = 'run';
-  save(); render(); window.scrollTo(0, 0);
+  save(); render(); window.scrollTo(0, 0); hdrMiniAt(0);
 }
 
 function countDone(ds){
@@ -3695,13 +3733,13 @@ function handleAct(el){
     var srd = el.getAttribute('data-date');
     if (!isYMD(srd)) return;
     state.recDate = String(srd).slice(0, 10);
-    state.view = 'recovery'; save(); render(); window.scrollTo(0, 0); return;
+    state.view = 'recovery'; save(); render(); window.scrollTo(0, 0); hdrMiniAt(0); return;
   }
   if (act === 'stat-inb'){
     var sid = el.getAttribute('data-date');
     if (!isYMD(sid)) return;
     state.inbDate = String(sid).slice(0, 10);
-    state.view = 'recovery'; save(); render(); window.scrollTo(0, 0); return;
+    state.view = 'recovery'; save(); render(); window.scrollTo(0, 0); hdrMiniAt(0); return;
   }
   /* 🏖️ 휴무일 1탭 지정/해제 (통계 캘린더 · 날짜 상세) */
   if (act === 'offday-toggle'){
@@ -3763,7 +3801,7 @@ function handleAct(el){
       var zT = zoneById(zidT);
       flashMsg = '트랙 페이스에 ' + fmtPace(zsecT) + '/km' + (zT ? ' (' + zT.name + ')' : '') + '를 넣었어요';
       flashBad = false;
-      save(); render(); window.scrollTo(0, 0);
+      save(); render(); window.scrollTo(0, 0); hdrMiniAt(0);
     }
     return;
   }
@@ -3882,7 +3920,7 @@ function handleAct(el){
       state.view = 'run'; state.runTab = 'log';
       runFormOpen = true;
       logMore = true;
-      save(); render(); window.scrollTo(0, 0);
+      save(); render(); window.scrollTo(0, 0); hdrMiniAt(0);
     }
     return;
   }
@@ -3982,7 +4020,7 @@ function handleAct(el){
     }
     return;
   }
-  if (act === 'go-rec'){ state.view = 'recovery'; save(); render(); window.scrollTo(0, 0); return; }
+  if (act === 'go-rec'){ state.view = 'recovery'; save(); render(); window.scrollTo(0, 0); hdrMiniAt(0); return; }
   if (act === 'go-stats'){ setRunTab('stats'); return; }
   if (act === 'go-backup'){
     var bc = document.getElementById('backupCard');
@@ -10928,7 +10966,7 @@ function openRunDetail(id, from){
   state.detailId = r.id;
   state.detailFrom = (from === 'stats') ? 'stats' : 'log';
   state.view = 'detail';
-  save(); render(); window.scrollTo(0, 0);
+  save(); render(); window.scrollTo(0, 0); hdrMiniAt(0);
 }
 function splitBarsHtml(sp){
   var maxP = 0, minP = 0, sum = 0, i;
@@ -12662,36 +12700,43 @@ function setViewClass(){
     b.classList.add('v-run', 'v-run-' + rt);
     if (rt === 'stats') b.classList.add('v-stats');   /* 기존 .v-stats 스타일 재사용 */
   } else b.classList.add('v-gym', 'v-gym-d' + state.day);
-  /* v31 — 스크롤 위치에 맞춰 헤더 압축 상태를 다시 맞춘다(탭 이동은 맨 위로) */
-  hdrCompactAt(scrollTopNow());
+  /* v44 — 스크롤 위치에 맞춰 미니 바 상태를 다시 맞춘다(탭 이동은 맨 위로) */
+  hdrMiniAt(scrollTopNow());
 }
 
-/* ═════ v31 — 헬스 화면 스크롤 시 상단 헤더 1줄 압축 ═════
-   내리면(scrollY > 60) 브랜드 줄을 접고 시계·진행·탭만 남기고,
-   맨 위로 돌아오면(< 24) 부드럽게 펴진다. 24~60 은 흔들림 방지 구간이다. */
+/* ═════ v44 — 헤더가 지나간 뒤 한 줄 미니 바 ═════
+   전체 헤더는 흐름(position:relative)대로 같이 올라가므로 높이가 변하지 않고,
+   헤더가 다 보이지 않게 된 뒤에야 위에서 미니 바가 내려온다(다시 맨 위로 오면 올라간다).
+   경계에서 떨리지 않도록 18px 히스테리시스를 둔다. */
 function scrollTopNow(){
   try {
     return num(window.pageYOffset) || num(document.documentElement && document.documentElement.scrollTop) ||
            num(document.body && document.body.scrollTop) || 0;
   } catch(e){ return 0; }
 }
-function hdrCompactAt(y){
+/* 헤더 높이 — 실기기에서는 실제 높이, 레이아웃이 없는 곳(테스트)에서는 기본값 */
+function hdrFullH(){
   var h = document.querySelector('header.hdr');
-  if (!h) return false;
-  var cls = ' ' + String((document.body && document.body.className) || '') + ' ';
-  var gym = cls.indexOf(' v-gym ') >= 0;
-  var yy = num(y);
-  if (gym && yy > 60) h.classList.add('compact');
-  else if (!gym || yy < 24) h.classList.remove('compact');
-  return h.classList.contains('compact');
+  var hh = h ? num(h.offsetHeight) : 0;
+  return hh > 80 ? hh : 168;
+}
+function hdrMiniAt(y){
+  var m = document.getElementById('miniHdr');
+  if (!m) return false;
+  var yy = num(y), hh = hdrFullH(), on = m.classList.contains('show');
+  if (!on && yy > hh + 6) on = true;        /* 헤더가 완전히 지나간 뒤에만 */
+  else if (on && yy < hh - 12) on = false;  /* 다시 헤더가 보이면 내린다 */
+  m.classList.toggle('show', on);
+  m.setAttribute('aria-hidden', on ? 'false' : 'true');
+  return on;
 }
 var hdrRaf = 0;
-function hdrCompactSync(){
+function hdrMiniSync(){
   if (typeof window === 'undefined' || hdrRaf) return;
   try {
     var raf = window.requestAnimationFrame || function(f){ return window.setTimeout(f, 60); };
-    hdrRaf = raf(function(){ hdrRaf = 0; hdrCompactAt(scrollTopNow()); });
-  } catch(e){ hdrRaf = 0; hdrCompactAt(scrollTopNow()); }
+    hdrRaf = raf(function(){ hdrRaf = 0; hdrMiniAt(scrollTopNow()); });
+  } catch(e){ hdrRaf = 0; hdrMiniAt(scrollTopNow()); }
 }
 
 /* ───────── 이벤트 ───────── */
@@ -12717,12 +12762,12 @@ document.addEventListener('click', function(ev){
   var cur = document.activeElement;
   if (cur && cur !== t && String(cur.tagName || '') === 'INPUT' && cur.blur && !t.closest('.sn')) cur.blur();
 
-  var tab = t.closest('#tabs .tab');
+  var tab = t.closest('#tabs .tab, #mTabs .m-tab');
   if (tab){
     var v = tab.getAttribute('data-view');
     if (v === 'home' || v === 'recovery' || v === 'run' || v === 'gym' || v === 'stats'){
       state.view = v;
-      save(); render(); window.scrollTo(0, 0);
+      save(); render(); window.scrollTo(0, 0); hdrMiniAt(0);
     }
     return;
   }
@@ -12736,12 +12781,12 @@ document.addEventListener('click', function(ev){
     setRunTab(rsub.getAttribute('data-sub')); return;
   }
 
-  if (t.closest('#btnTimer')){
+  if (t.closest('#btnTimer, #mTimer')){
     if (state.timer.running) pauseTimer(); else startTimer();
     return;
   }
   if (t.closest('#btnList')){
-    state.view = 'list'; save(); render(); window.scrollTo(0, 0);
+    state.view = 'list'; save(); render(); window.scrollTo(0, 0); hdrMiniAt(0);
     return;
   }
   if (t.closest('#btnSound')){
@@ -13085,8 +13130,8 @@ document.addEventListener('visibilitychange', function(){
   else releaseAwake();          /* 화면이 가려졌을 때만 놓아줌 — 다시 보이면 위에서 바로 다시 잡음 */
 });
 
-/* v31 — 스크롤에 따라 헤더 압축(헬스 화면) */
-window.addEventListener('scroll', hdrCompactSync, { passive: true });
+/* v44 — 스크롤이 지나가면 한 줄 미니 바(전체 헤더는 같이 올라간다) */
+window.addEventListener('scroll', hdrMiniSync, { passive: true });
 
 /* ───────── 시계 ───────── */
 var lastPersist = 0, lastDayProbe = 0;

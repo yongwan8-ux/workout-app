@@ -754,6 +754,8 @@ body.v-home main,body.v-recovery main{padding-bottom:calc(28px + env(safe-area-i
 .dlchips.wx button.on{border-color:rgba(233,188,87,.45);background:rgba(233,188,87,.13);color:#f0c96b}
 .dlchips.feel button.on{border-color:rgba(92,200,255,.45);background:rgba(92,200,255,.12);color:#8ad7ff}
 .dlchips.shoe button.on{border-color:rgba(48,189,118,.45);background:rgba(48,189,118,.12);color:var(--accent)}
+.dlchips.gel button.on{border-color:rgba(233,188,87,.45);background:rgba(233,188,87,.13);color:#f0c96b}
+.dlchips.fuel button.on{border-color:rgba(92,200,255,.45);background:rgba(92,200,255,.12);color:#8ad7ff}
 .dlchips.winddir{gap:3px}
 .dlchips.winddir button{padding:0 6px;font-size:10px}
 .dlchips.winddir button.on{border-color:rgba(146,166,255,.5);background:rgba(146,166,255,.13);color:#aab8ff}
@@ -1150,6 +1152,20 @@ body.v-detail main{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
 .race-hint.est{color:#b99a5c}
 .race-hint.est b{color:#e9c979}
 .race-hint .chip{font-size:9.5px;padding:2px 7px;font-weight:800}
+/* ═══ v43 — 대회화 지정 · D-3 대회 체크리스트 ═══ */
+.race-shoe{display:flex;align-items:baseline;gap:5px;margin-top:7px;font-size:10.5px;color:#b7a888;letter-spacing:-.2px;font-variant-numeric:tabular-nums}
+.race-shoe b{min-width:0;color:#ffe7b0;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.race-shoe .km{flex:0 0 auto;margin-left:auto;font-weight:800;color:#e9c979}
+.race-shoe .chip{font-size:9.5px;padding:2px 8px;font-weight:800;margin-left:6px}
+.race-chkbtn{display:flex;align-items:center;gap:6px;width:100%;height:31px;margin-top:8px;padding:0 10px;border-radius:9px;border:1px solid rgba(233,188,87,.24);background:rgba(233,188,87,.06);color:#e9c979;font-size:11px;font-weight:800;letter-spacing:-.2px}
+.race-chkbtn .cnt{margin-left:auto;color:#b7a888;font-weight:800;font-variant-numeric:tabular-nums}
+.racechk{margin-top:8px;padding-top:8px;border-top:1px dashed rgba(233,188,87,.22)}
+.racechk .rb{height:5px;border-radius:99px;background:#0a0e14;overflow:hidden;border:1px solid rgba(255,255,255,.05)}
+.racechk .rb i{display:block;height:100%;background:linear-gradient(90deg,rgba(233,188,87,.72),#e9c979)}
+.racechk .rcl{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}
+.racechk .rcl button{height:28px;padding:0 8px;border-radius:99px;border:1px solid rgba(233,188,87,.24);background:rgba(233,188,87,.06);color:#c9b98f;font-size:10.5px;font-weight:700;letter-spacing:-.2px;white-space:nowrap}
+.racechk .rcl button.on{border-color:rgba(48,189,118,.45);background:rgba(48,189,118,.13);color:#8fe8bf}
+.racechk .rhint{margin-top:6px;font-size:9.5px;line-height:1.5;color:#9a8f78;letter-spacing:-.2px}
 
 /* ═══════════ 러닝화 마일리지 ═══════════ */
 .shoerow{padding:7px 0 8px;border-top:1px solid rgba(255,255,255,.055)}
@@ -1162,6 +1178,8 @@ body.v-detail main{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
 .shoe-tag.bad{color:#ff9d94;background:rgba(238,100,100,.13);border:1px solid rgba(238,100,100,.36)}
 .shoe-tag.off{color:#8b98ab;background:rgba(255,255,255,.05);border:1px solid var(--line)}
 .shoebar{height:6px;margin-top:5px}
+.shoe-foot .chip.raceon{border-color:rgba(233,188,87,.5);background:rgba(233,188,87,.13);color:#e9c979}
+.shoe-foot .chip+.chip{margin-left:4px}
 .shoebar i.warn{background:linear-gradient(90deg,rgba(233,188,87,.65),#e9bc57)}
 .shoebar i.bad{background:linear-gradient(90deg,rgba(238,100,100,.6),#ee6464)}
 .shoe-foot{display:flex;align-items:center;gap:6px;margin-top:4px;font-size:9.5px;color:#7c8a9d;font-variant-numeric:tabular-nums}
@@ -1941,7 +1959,7 @@ function fresh(){
     weekPlan: defaultWeekPlan(),
     planPick: null,                         /* 오늘 훈련 칩을 직접 고른 날 { date, type } */
     longStyle: 'MAF',                       /* 롱런 방식: MAF · 변속 · 빌드업 */
-    race: { name: '', date: '', goalSec: 0 },
+    race: { name: '', date: '', goalSec: 0, raceShoeId: '', checklist: { date: '', done: {} } },
     shoes: [], shoeDraft: null,
     logs: {}, recovery: {}, lifts: {}, injuries: [], injDraft: blankInjDraft(),
     inbody: {}, inbDate: todayStr(),
@@ -2193,6 +2211,13 @@ function normalize(raw){
       for (var shj = 0; shj < st.shoes.length; shj++) if (st.shoes[shj].id === nsh.id) dupSh = true;
       if (!dupSh) st.shoes.push(nsh);
     }
+  }
+  /* v43 — 대회화로 지정한 신발이 목록에 없거나 은퇴했으면 지정을 풉니다 */
+  if (st.race && st.race.raceShoeId){
+    var rshOk = false;
+    for (var rshI = 0; rshI < st.shoes.length; rshI++)
+      if (String(st.shoes[rshI].id) === String(st.race.raceShoeId) && !st.shoes[rshI].retired) rshOk = true;
+    if (!rshOk) st.race.raceShoeId = '';
   }
   if (raw.logs && typeof raw.logs === 'object'){
     for (var lk in raw.logs){
@@ -3863,6 +3888,12 @@ function handleAct(el){
   }
   /* ── 🏆 목표 대회 D-Day ── */
   if (act === 'race-plan'){ racePlanOpen = !racePlanOpen; render(); return; }
+  /* ── v43 — D-3 대회 체크리스트 ── */
+  if (act === 'race-chk'){ raceChkOpen = !raceChkOpenNow(); render(); return; }
+  if (act === 'race-chk-item'){
+    if (toggleRaceChk(el.getAttribute('data-id'))){ save(); render(); }
+    return;
+  }
   if (act === 'race-edit'){ openRaceEdit(); return; }
   if (act === 'race-save'){ saveRace(); return; }
   if (act === 'race-cancel'){ raceDraft = null; render(); return; }
@@ -3889,8 +3920,9 @@ function handleAct(el){
   if (act === 'race-clear'){
     if (!armedTap(el)){ armTap(el); return; }
     disarmTap(true);
-    state.race = { name: '', date: '', goalSec: 0 };
+    state.race = { name: '', date: '', goalSec: 0, raceShoeId: '', checklist: { date: '', done: {} } };
     raceDraft = null;
+    raceChkOpen = null;
     save(); render(); return;
   }
   /* ── 👟 러닝화 마일리지 ── */
@@ -3911,6 +3943,17 @@ function handleAct(el){
     state.shoeDraft = { id: '', name: '', baseKm: '', targetKm: '700' };
     render(); return;
   }
+  if (act === 'shoe-race'){
+    if (setRaceShoe(el.getAttribute('data-id'))){
+      var rshNow = raceShoe();
+      flashMsg = rshNow
+        ? ('👟 대회화로 지정 — ' + rshNow.name + ' · 누적 ' + fmtKm(shoeKm(rshNow)) + ' km')
+        : '👟 대회화 지정을 풀었어요';
+      flashBad = false;
+      save(); render();
+    }
+    return;
+  }
   if (act === 'shoe-edit'){ startShoeEdit(el.getAttribute('data-id')); return; }
   if (act === 'shoe-save'){ saveShoe(); return; }
   if (act === 'shoe-cancel'){ state.shoeDraft = null; render(); return; }
@@ -3918,6 +3961,7 @@ function handleAct(el){
     var shd = state.shoeDraft, shs = shd && shoeById(shd.id);
     if (shs){
       shs.retired = !shs.retired;
+      if (shs.retired && raceShoeId() === String(shs.id)) state.race.raceShoeId = '';   /* v43 — 은퇴한 신발은 대회화에서 뺀다 */
       state.shoeDraft = null;
       save(); render();
     }
@@ -3930,6 +3974,7 @@ function handleAct(el){
       disarmTap(true);
       var shid2 = state.shoes[shi2].id;
       state.shoes.splice(shi2, 1);
+      if (raceShoeId() === String(shid2)) state.race.raceShoeId = '';   /* v43 — 지운 신발은 지정도 같이 푼다 */
       for (var shri = 0; shri < state.runs.length; shri++)
         if (String(state.runs[shri].shoeId || '') === String(shid2)) state.runs[shri].shoeId = '';
       state.shoeDraft = null;
@@ -3972,7 +4017,8 @@ function handleAct(el){
     if (isYMD(dlday)) state.logDate = dlday;
     save(); render(); return;
   }
-  if (act === 'dl-wx' || act === 'dl-feel' || act === 'dl-rpe' || act === 'dl-shoe' || act === 'dl-winddir'){
+  if (act === 'dl-wx' || act === 'dl-feel' || act === 'dl-rpe' || act === 'dl-shoe' || act === 'dl-winddir' ||
+      act === 'dl-gel' || act === 'dl-fuel'){
     var dld = dlDate(), dll = normLog(state.logs[dld] || blankLog()), dlv = el.getAttribute('data-v');
     if (act === 'dl-wx') dll.weather = (dll.weather === dlv) ? '' : dlv;
     else if (act === 'dl-rpe'){
@@ -3982,6 +4028,14 @@ function handleAct(el){
       var dlf = dlFeelKey(dlv), dli = dll.feel.indexOf(dlf);
       if (dlf && dli > -1) dll.feel.splice(dli, 1);
       else if (dlf && dll.feel.length < 7) dll.feel.push(dlf);
+    } else if (act === 'dl-gel'){
+      /* v43 — 젤 편수: 같은 칸을 다시 누르면 지운다 */
+      var dlg = normGel(dlv);
+      dll.gel = (String(dll.gel) === String(dlg)) ? '' : dlg;
+    } else if (act === 'dl-fuel'){
+      var dlfu = dlFuelKey(dlv), dlfi = dll.fuel.indexOf(dlfu);
+      if (dlfu && dlfi > -1) dll.fuel.splice(dlfi, 1);
+      else if (dlfu && dll.fuel.length < 4) dll.fuel.push(dlfu);
     } else if (act === 'dl-winddir'){
       var dldr = dlWindDirKey(dlv);
       dll.windDir = (dll.windDir === dldr) ? '' : dldr;
@@ -5358,6 +5412,7 @@ var logMore = null;   /* null = 그날 일지 내용이 있으면 펼침, true/f
 var planEditOpen = false, planEditDow = -1;   /* 주간 계획 설정 펼침 · 편집 중인 요일(-1=오늘) */
 var runFormOpen = false;   /* 러닝 일지 직접 입력 폼은 평소엔 접어 두고 필요할 때 펼친다 */
 var racePlanOpen = false;                     /* 🏆 목표 대회 레이스 전략 펼침 */
+var raceChkOpen = null;                       /* v43 — 대회 체크리스트 펼침(null = D-3~D-Day 자동) */
 
 /* ── 날짜 ── */
 function todayStr(d){
@@ -7411,7 +7466,7 @@ function viewStats(pre){
   h += loadCardHtml();
   h += statsZoneHtml(from, to);
   h += yearSummaryHtml();
-  h += bwCardHtml();
+  /* ⚖️ 체중 대비 중량은 🏋️ 헬스 탭에만 둔다 (v43 — 통계와 겹치지 않게) */
   h += prCardHtml(0);
   h += garminCardHtml();
   h += importCardHtml();
@@ -7726,13 +7781,65 @@ function ymdDiff(from, to){
   if (!isYMD(from) || !isYMD(to)) return 0;
   return Math.round((parseYMD(to).getTime() - parseYMD(from).getTime()) / 86400000);
 }
+/* ═══ v43 — 대회 체크리스트 (D-3 ~ D-DAY 에 자동으로 펼침) ═══ */
+var RACE_CHK = [
+  { id: 'bib',      t: '배번표·안전핀' },
+  { id: 'shoe',     t: '대회화' },
+  { id: 'gel',      t: '에너지 젤' },
+  { id: 'vaseline', t: '바세린' },
+  { id: 'garmin',   t: '가민 완충' },
+  { id: 'cloth',    t: '복장·여벌 옷' },
+  { id: 'transit',  t: '교통·출발시간 확인' }
+];
+function raceChkItem(id){
+  for (var i = 0; i < RACE_CHK.length; i++) if (RACE_CHK[i].id === String(id)) return RACE_CHK[i];
+  return null;
+}
+/* 저장된 체크리스트 — { date: 'YYYY-MM-DD', done: { bib:1, ... } } 로 정리한다.
+   배열(["bib","gel"])로 글어와도 알아본다. */
+function cleanRaceChk(v){
+  var out = { date: '', done: {} }, i;
+  if (!v || typeof v !== 'object') return out;
+  if (isYMD(v.date)) out.date = String(v.date).slice(0, 10);
+  var d = v.done;
+  if (Array.isArray(d)){
+    for (i = 0; i < d.length && i < 20; i++) if (raceChkItem(d[i])) out.done[String(d[i])] = 1;
+  } else if (d && typeof d === 'object'){
+    for (var k in d) if (d.hasOwnProperty(k) && d[k] && raceChkItem(k)) out.done[k] = 1;
+  }
+  return out;
+}
+/* 지금 대회의 체크리스트 — 대회 날짜가 바뀌면 예전 체크는 뜻이 없으니 새로 시작한다 */
+function raceChkState(){
+  var r = state.race, d = (r && isYMD(r.date)) ? String(r.date).slice(0, 10) : '';
+  if (!d) return null;
+  var c = cleanRaceChk(r.checklist);
+  if (c.date !== d) c = { date: d, done: {} };
+  return c;
+}
+function raceChkCount(){
+  var c = raceChkState(), n = 0;
+  if (!c) return 0;
+  for (var k in c.done) if (c.done.hasOwnProperty(k)) n++;
+  return n;
+}
+function toggleRaceChk(id){
+  if (!raceChkItem(id) || !state.race) return false;
+  var c = raceChkState();
+  if (!c) return false;
+  if (c.done[id]) delete c.done[id]; else c.done[id] = 1;
+  state.race.checklist = c;
+  return true;
+}
 function cleanRace(o){
   if (!o || typeof o !== 'object') return null;
   var date = isYMD(o.date) ? String(o.date).slice(0, 10) : '';
   var name = String(o.name == null ? '' : o.name).trim().slice(0, 40);
   var goal = Math.max(0, Math.min(86400, Math.round(num(o.goalSec))));
   if (!date && !name && !goal) return null;
-  return { name: name || '목표 대회', date: date, goalSec: goal };
+  return { name: name || '목표 대회', date: date, goalSec: goal,
+           raceShoeId: String(o.raceShoeId == null ? '' : o.raceShoeId).slice(0, 40),
+           checklist: cleanRaceChk(o.checklist) };
 }
 function raceSet(){ return !!(state.race && isYMD(state.race.date)); }
 function raceGoalSec(){ return Math.max(0, Math.round(num(state.race && state.race.goalSec))); }
@@ -7848,6 +7955,59 @@ function raceSugRefresh(auto){
   if (s) s.innerHTML = raceSugHtml(d.name);
   raceHintRefresh();
 }
+/* ── v43 — 대회화 지정 · D-3 대회 체크리스트 ── */
+function raceShoeId(){ return String((state.race && state.race.raceShoeId) || ''); }
+function raceShoe(){
+  var id = raceShoeId();
+  if (!id) return null;
+  var s = shoeById(id);
+  return (s && !s.retired) ? s : null;
+}
+/* 대회화 지정/해제 — 같은 신발을 다시 누르면 해제 */
+function setRaceShoe(id){
+  if (!state.race || !isYMD(state.race.date)) return false;
+  var cur = raceShoeId(), sid = String(id || '');
+  var s = sid ? shoeById(sid) : null;
+  if (sid && (!s || s.retired)) sid = '';
+  state.race.raceShoeId = (sid && sid !== cur) ? sid : '';
+  return true;
+}
+function raceShoeLineHtml(){
+  var sh = raceShoe();
+  if (!sh){
+    var cnt = activeShoes().length;
+    return '<div class="race-shoe none" id="raceShoe"><span>👟 대회화</span>' +
+      '<span class="km">' + (cnt ? '아직 지정 안 함' : '등록된 러닝화 없음') + '</span>' +
+      '<button class="chip" data-act="go-shoes">' + (cnt ? '지정' : '추가') + '</button></div>';
+  }
+  return '<div class="race-shoe' + (shoeWarn(sh) ? ' warn' : '') + '" id="raceShoe">' +
+    '<span>👟 대회화</span><b>' + esc(sh.name) + '</b>' +
+    '<span class="km">누적 ' + fmtKm(shoeKm(sh)) + ' km</span></div>';
+}
+/* D-3 ~ D-DAY 는 저절로 펼쳐지고, 그 전에도 버튼으로 언제든 열어 볼 수 있다 */
+function raceChkAuto(){ var dd = raceDday(); return dd.days >= 0 && dd.days <= 3; }
+function raceChkOpenNow(){ return (raceChkOpen === null) ? raceChkAuto() : !!raceChkOpen; }
+function raceChkHtml(dd){
+  if (!raceSet()) return '';
+  var c = raceChkState();
+  if (!c) return '';
+  var n = raceChkCount(), total = RACE_CHK.length, open = raceChkOpenNow(), i;
+  var h = '<button class="race-chkbtn' + (open ? ' on' : '') + '" data-act="race-chk" aria-expanded="' + open + '">' +
+    '✅ 대회 체크리스트<span class="cnt">' + n + '/' + total + (open ? ' 완료' : '') + '</span>' +
+    '<span>' + (open ? '▴' : '▾') + '</span></button>';
+  if (!open) return h;
+  h += '<div class="racechk" id="raceChk">' +
+    '<div class="rb"><i style="width:' + Math.round(n / total * 100) + '%"></i></div><div class="rcl">';
+  for (i = 0; i < RACE_CHK.length; i++){
+    var it = RACE_CHK[i], on = !!c.done[it.id];
+    h += '<button class="' + (on ? 'on' : '') + '" data-act="race-chk-item" data-id="' + it.id + '" aria-pressed="' + on + '">' +
+      (on ? '✓ ' : '') + esc(it.t) + '</button>';
+  }
+  h += '</div><div class="rhint">' +
+    (dd.days >= 0 && dd.days <= 3 ? '출발 전에 하나씩 확인 — 체크는 이 대회 날짜에 남아요.'
+                                  : 'D-3부터는 홈에서 이 목록이 저절로 펼쳐져요.') + '</div></div>';
+  return h;
+}
 function raceCardHtml(){
   if (raceDraft){
     var d = raceDraft;
@@ -7884,6 +8044,7 @@ function raceCardHtml(){
     '<div class="race-sub"><span>' + raceDateDot(state.race.date) + ' (' + dowKr(state.race.date) + ')</span>' +
       (goal > 0 ? '<span>목표 <b>' + fmtClock(goal) + '</b></span>' : '') +
       '<span>' + dd.sub + '</span></div>' +
+    raceShoeLineHtml() + raceChkHtml(dd) +
     (goal > 0 ? '<div class="frow" style="margin-top:8px"><button class="btn-ghost2" data-act="race-plan">' +
       (racePlanOpen ? '레이스 전략 접기' : '📋 레이스 전략') + '</button></div>' : '') +
     (racePlanOpen && goal > 0 ? racePlanHtml() : '') +
@@ -7939,16 +8100,28 @@ function saveRace(){
   function fail(msg){ if (errEl){ errEl.textContent = msg; errEl.className = 'err on'; } }
   if (!isYMD(d.date)){ fail('대회 날짜를 골라 주세요.'); return; }
   var goal = Math.max(0, Math.min(86400, Math.round(num(d.goalH) * 3600 + num(d.goalM) * 60 + num(d.goalS))));
-  state.race = cleanRace({ name: d.name, date: d.date, goalSec: goal }) ||
-               { name: '목표 대회', date: d.date, goalSec: 0 };
+  /* v43 — 대회화 지정과 체크리스트는 그대로 두고, 날짜를 바꾸면 체크만 새로 시작힙니다 */
+  var prevRace = state.race || {};
+  var sameDay = isYMD(prevRace.date) && String(prevRace.date).slice(0, 10) === String(d.date).slice(0, 10);
+  state.race = cleanRace({ name: d.name, date: d.date, goalSec: goal,
+                           raceShoeId: prevRace.raceShoeId,
+                           checklist: sameDay ? prevRace.checklist : null }) ||
+               { name: '목표 대회', date: d.date, goalSec: 0, raceShoeId: '', checklist: { date: '', done: {} } };
   syncC2FromRace();               /* 목표 기록을 바꾸면 🎯 홈 목표 줄·품질 VDOT·목표 페이스가 함께 바뀐다 */
   raceDraft = null;
+  raceChkOpen = null;             /* v43 — 날짜가 바뀌면 체크리스트 펼침 상태도 처음처럼 */
   save(); render();
 }
 function applyRacePreset(){
-  state.race = { name: RACE_PRESET.name, date: RACE_PRESET.date, goalSec: raceGoalSec() };
+  var prev = state.race || {};
+  var sameDay = isYMD(prev.date) && String(prev.date).slice(0, 10) === RACE_PRESET.date;
+  state.race = cleanRace({ name: RACE_PRESET.name, date: RACE_PRESET.date, goalSec: raceGoalSec(),
+                           raceShoeId: prev.raceShoeId,
+                           checklist: sameDay ? prev.checklist : null }) ||
+               { name: RACE_PRESET.name, date: RACE_PRESET.date, goalSec: 0, raceShoeId: '', checklist: { date: '', done: {} } };
   syncC2FromRace();
   raceDraft = null;
+  raceChkOpen = null;             /* v43 */
   save(); render();
 }
 
@@ -8051,6 +8224,11 @@ function shoeRowHtml(s){
       '<span class="shoe-km">' + fmtKm(km) + ' / ' + fmtKm(tgt) + ' km</span></div>' +
     '<div class="gbar shoebar"><i class="' + warn + '" style="width:' + w + '%"></i></div>' +
     '<div class="shoe-foot"><span>' + left + ' · ' + shoeRunCount(s) + '회</span>' +
+      (raceSet() && !s.retired
+        ? '<button class="chip' + (raceShoeId() === String(s.id) ? ' raceon' : '') + '" data-act="shoe-race" data-id="' +
+            esc(s.id) + '" aria-pressed="' + (raceShoeId() === String(s.id)) + '">' +
+            (raceShoeId() === String(s.id) ? '🏆 대회화' : '대회화로') + '</button>'
+        : '') +
       '<button class="chip" data-act="shoe-edit" data-id="' + esc(s.id) + '">수정</button></div></div>';
 }
 function shoeEditorHtml(){
@@ -9140,7 +9318,7 @@ function addInjury(){
 }
 
 /* ── 러닝 일지에 합친 계획·RPE (날짜 · 훈련 구분은 러닝 일지 것 하나) ── */
-function blankLog(){ return { type:'', rpe:0, cond:'', planKm:'', planMin:'', weather:'', temp:'', wind:'', windDir:'', feel:[], shoe:'' }; }
+function blankLog(){ return { type:'', rpe:0, cond:'', planKm:'', planMin:'', weather:'', temp:'', wind:'', windDir:'', feel:[], shoe:'', gel:'', fuel:[] }; }
 /* 날씨 칩 · 몸 상태 태그 — 일지 카드와 요약이 같은 목록을 쓴다 */
 var DL_WX = [
   { v:'맑음', e:'☀️' }, { v:'흐림', e:'☁️' }, { v:'비', e:'🌧️' }, { v:'눈', e:'🌨️' },
@@ -9150,6 +9328,35 @@ var DL_FEEL = [
   { v:'가벼움', e:'⚡' }, { v:'무거움', e:'🦵' }, { v:'뻐근함', e:'😣' }, { v:'무릎·발목', e:'🩹' },
   { v:'숨참', e:'😮‍💨' }, { v:'수면부족', e:'😴' }, { v:'최상', e:'🌟' }
 ];
+/* ⚡ v43 — 롱런 젤·급수(보급) 연습 — 편수는 0~4+(4), 위장 상태는 여러 개 */
+var DL_GEL = ['0', '1', '2', '3', '4'];
+var DL_FUEL = [
+  { v:'물만', e:'💧' }, { v:'이온음료', e:'🧃' }, { v:'속 편함', e:'😊' }, { v:'울렁임', e:'🤢' }
+];
+function dlGelTxt(v){ var s = String(v == null ? '' : v); return s === '4' ? '4+' : s; }
+function dlFuelItem(v){ for (var i = 0; i < DL_FUEL.length; i++) if (DL_FUEL[i].v === v) return DL_FUEL[i]; return null; }
+function dlFuelKey(v){
+  var s = String(v == null ? '' : v).trim();
+  for (var i = 0; i < DL_FUEL.length; i++) if (s.indexOf(DL_FUEL[i].v) > -1) return DL_FUEL[i].v;
+  return '';
+}
+/* 젤 개수 — '' (안 적음) · '0' ~ '4'(4+). '4+'·'4개' 도 '4' 로 */
+function normGel(v){
+  if (v == null) return '';
+  var s = String(v).replace(/[^0-9]/g, '');
+  if (!s) return '';
+  return String(Math.min(4, num(s.slice(0, 2))));
+}
+function normFuel(v){
+  var arr = [], out = [], seen = {}, i;
+  if (Array.isArray(v)) arr = v;
+  else if (typeof v === 'string' && v) arr = v.split(',');
+  for (i = 0; i < arr.length && i < 20; i++){
+    var k = dlFuelKey(arr[i]);
+    if (k && !seen[k]){ seen[k] = 1; out.push(k); }
+  }
+  return out;
+}
 /* 💨 바람 — 풍속(m/s)과 8방위 풍향. 부는 방향으로 적는다(북서풍 = 북서쪽에서 부는 바람) */
 var DL_WINDDIR = ['북','북동','동','남동','남','남서','서','북서'];
 var DL_MEMO_MAX = 240;
@@ -9233,13 +9440,16 @@ function normLog(l){
     wind: normWind(l.wind),
     windDir: dlWindDirKey(l.windDir),
     feel: normFeel(l.feel),
-    shoe: l.shoe == null ? '' : String(l.shoe).slice(0, 40)
+    shoe: l.shoe == null ? '' : String(l.shoe).slice(0, 40),
+    gel: normGel(l.gel),
+    fuel: normFuel(l.fuel)
   };
 }
 function logHas(l){
   return !!(l && (num(l.rpe) > 0 || String(l.cond || '').trim() || num(l.planKm) > 0 || num(l.planMin) > 0 ||
     l.type || l.weather || String(l.temp || '').trim() || String(l.wind || '').trim() || l.windDir ||
-    (l.feel && l.feel.length) || l.shoe));
+    (l.feel && l.feel.length) || l.shoe || String(l.gel == null ? '' : l.gel) !== '' ||
+    (l.fuel && l.fuel.length)));
 }
 /* 계획·RPE·메모가 있는지 — ＋ 계획 · RPE · 컨디션 을 자동으로 펼칠지 판단할 때 쓴다
    (날씨만 적은 날까지 폼이 저절로 열리지 않게) */
@@ -9261,6 +9471,16 @@ function dlPartList(l){
     var f = dlFeelItem(l.feel[i]);
     if (f) parts.push('<span class="f">' + f.e + ' ' + esc(f.v) + '</span>');
   }
+  /* v43 — 보급 연습(젤·급수)도 이지의 한 부분 */
+  if (String(l.gel) !== '') parts.push('<span class="f">⚡ 젤 ' + esc(dlGelTxt(l.gel)) + '</span>');
+  if (l.fuel && l.fuel.length){
+    var fnames = [];
+    for (i = 0; i < l.fuel.length; i++){
+      var fu = dlFuelItem(l.fuel[i]);
+      if (fu) fnames.push(esc(fu.v));
+    }
+    if (fnames.length) parts.push('<span class="f">💧 ' + fnames.join('·') + '</span>');
+  }
   return parts;
 }
 /* 최근 러닝 줄·개별 상세에 한 줄로 붙는 요약 — "☀️ 맑음 3°C · RPE 6 · ⚡ 가벼움 · “호흡 편했음”" */
@@ -9275,6 +9495,15 @@ function dlRowLineHtml(d, withShoe){
   for (i = 0; i < l.feel.length; i++){
     var f = dlFeelItem(l.feel[i]);
     if (f) bits.push(f.e + ' ' + esc(f.v));
+  }
+  if (String(l.gel) !== '') bits.push('⚡ 젤 ' + esc(dlGelTxt(l.gel)));
+  if (l.fuel && l.fuel.length){
+    var fn2 = [];
+    for (i = 0; i < l.fuel.length; i++){
+      var fu2 = dlFuelItem(l.fuel[i]);
+      if (fu2) fn2.push(esc(fu2.v));
+    }
+    if (fn2.length) bits.push('💧 ' + fn2.join('·'));
   }
   var sh = (withShoe && l.shoe) ? shoeById(l.shoe) : null;
   if (sh) bits.push('👟 ' + esc(sh.name));
@@ -9336,6 +9565,20 @@ function dlCardHtml(d){
     var f = DL_FEEL[i];
     on = (l.feel.indexOf(f.v) > -1);
     h += '<button class="' + (on ? 'on' : '') + '" data-act="dl-feel" data-v="' + esc(f.v) + '" aria-pressed="' + on + '">' + f.e + ' ' + esc(f.v) + '</button>';
+  }
+  h += '</div></div>';
+  /* ⚡ v43 — 롱런 보급 연습(젤 편수 · 급수/위장). 적으면 그날 기록·통계·러닝 상세에 같이 보인다 */
+  h += '<div class="dlrow"><span class="lbl">⚡ 젤</span><div class="dlchips gel">';
+  for (i = 0; i < DL_GEL.length; i++){
+    var gv = DL_GEL[i], gon = (String(l.gel) === gv);
+    h += '<button class="' + (gon ? 'on' : '') + '" data-act="dl-gel" data-v="' + gv + '" aria-pressed="' + gon +
+         '" aria-label="젤 ' + gv + '개">' + dlGelTxt(gv) + '</button>';
+  }
+  h += '</div></div>' +
+    '<div class="dlrow"><span class="lbl">💧 급수</span><div class="dlchips fuel">';
+  for (i = 0; i < DL_FUEL.length; i++){
+    var fu = DL_FUEL[i], fon = (l.fuel.indexOf(fu.v) > -1);
+    h += '<button class="' + (fon ? 'on' : '') + '" data-act="dl-fuel" data-v="' + esc(fu.v) + '" aria-pressed="' + fon + '">' + fu.e + ' ' + esc(fu.v) + '</button>';
   }
   h += '</div></div>';
   var shs = activeShoes();
@@ -12308,11 +12551,13 @@ function growRowHtml(icon, label, valHtml, vals, color, opts){
 }
 function growthCardHtml(){
   var lift = growLiftVol(), maf = growMaf(), inb = growInb();
-  var any = growCount(lift.vals) > 0 || growCount(maf.vals) > 0 ||
-            growCount(inb.w) > 0 || growCount(inb.smm) > 0 || growCount(inb.fat) > 0;
+  /* v43 — 점이 하나뿐이면 추이가 아니라 빈 상자만 생긴다. 2회 이상 쌓인 줄이 하나라도 있을 때만 보여 준다 */
+  var cnts = [growCount(lift.vals), growCount(maf.vals), growCount(inb.w),
+              growCount(inb.smm), growCount(inb.fat)];
+  var enough = false;
+  for (var ci = 0; ci < cnts.length; ci++) if (cnts[ci] >= 2) enough = true;
+  if (!enough) return '';
   var h = '<div class="card growth" id="growthCard"><div class="listhead">📈 성장 추이 <em>최근 ' + GROW_N + '회</em></div>';
-  if (!any)
-    return h + '<div class="gnote">기록이 2회 이상 쌓이면 근력·MAF·인바디 변화를 여기서 작게 보여 줘요.</div></div>';
   h += growRowHtml('🏋️', '근력 볼륨',
     lift.vals.length ? fmtNum(lift.vals[lift.vals.length - 1]) + '<em>kg</em>' : '—',
     lift.vals, '#e9bc57', { goodUp: true, pctOf: lift.vals[0] });

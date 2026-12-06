@@ -12065,8 +12065,21 @@ function weightReco(){
            head: head, sub: sub, tip: tip, btn: btn, todayFull: todayFull, taperPause: taperPause,
            swapped: swapped, tomorrowType: tmType, planDay: planDay, tomorrowDow: tdow };
 }
+/* 🏋️ 주말 근무일에는 헬스 추천을 홈에서 빼 둔다 (v48)
+   — 사용자(2026-12-06): "토요일 일요일은 내가쉬는날이아닌이상 헬스는 추천을안받고싶어"
+   · 토·일이 휴무일(offDays)이면 그대로 추천한다 — 쉬는 날 붙이는 보강까지.
+   · 이미 오늘 웨이트를 했으면(r.td) 완료·진행 요약은 보여 준다.
+   · 평일(월~금)은 지금까지와 똑같다. 헬스 탭(v-gym)은 주말에도 그대로 열린다. */
+function homeWeightSkipped(r){
+  var t = todayStr(), dow = parseYMD(t).getDay();   /* 0=일 … 6=토 */
+  if (dow !== 0 && dow !== 6) return false;
+  if (isOffDay(t)) return false;
+  r = r || weightReco();
+  return !r.td;
+}
 function weightRecoHtml(){
   var r = weightReco(), offd = isOffDay(todayStr());
+  if (homeWeightSkipped(r)) return '';
   var h = '<div class="card' + (offd ? ' offday' : '') + '" id="wrecCard"><div class="listhead">🏋️ 오늘 추천 웨이트 <em>' +
       esc(r.head) + (offd ? ' · 🏖️ 휴무일' : '') + '</em></div>' +
     '<div class="wrec"><div class="wd">' +

@@ -12681,6 +12681,9 @@ function longSwitchHintHtml(rc, ds){
   ds = isYMD(ds) ? ds : todayStr();
   if (!rc || rc.rest || rc.type !== '롱런') return '';
   if (!longSwitchOn(ds) || longPickOf(ds)) return '';
+  /* 🔄 v58 — 회복(디로드) 주간은 longStyleFor 가 MAF 로 고정하므로 격주 안내를 띄우지 않는다
+     ('이번 주 변속 롱런' 안내와 카드의 'MAF 롱런' 이 서로 어긋나지 않게) */
+  if (deloadWeekOf() && deloadWeekOf() === weekStartOf(ds)) return '';
   var auto = longSwitchAutoStyle(ds), days = daysToRaceOn(ds);
   return '<div class="swhint" id="longSwitchHint">🔁 대회 ' + (days > 0 ? 'D-' + days : 'D-DAY') + ' · 격주 변속 주간 — <b>' +
     (auto === '변속' ? '이번 주 변속 롱런' : '이번 주 MAF 롱런') + '</b> <em>· 다음 주 ' +

@@ -4637,13 +4637,6 @@ function longStyleHint(id){
   for (var i = 0; i < LONG_STYLES.length; i++) if (LONG_STYLES[i].id === id) return LONG_STYLES[i].hint;
   return '';
 }
-/* 대회(마라톤) 페이스 — 목표 대회 기록이 있으면 그 기록, 없으면 VDOT 마라톤 존 */
-function racePaceSec(){
-  var g = raceGoalSec();
-  if (g > 0) return Math.round(g / 42.195);
-  var vd = vdotNum();
-  return vd > 0 ? zoneRef('marathon', vd) : 0;
-}
 function mafBandText(){
   var top = mafTop();
   return top > 0 ? 'MAF ' + (top - 10) + '~' + top + ' bpm' : 'MAF 심박';

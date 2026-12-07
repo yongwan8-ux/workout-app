@@ -10,10 +10,13 @@
 ## 업데이트 방법 (Pickle 작업용)
 
 ```
-python3 github-pages/build.py        # downloads/workout-3split-timer.html → github-pages/workout-app/index.html
+python3 github-pages/build.py        # workout-app-src/ → 단일 HTML·미니앱 페이지·배포본
 cd github-pages/workout-app
 git add -A && git commit -m "..." && git push origin main
 ```
 
-`build.py`는 원본 HTML에 manifest·아이콘·서비스워커 등록만 덧붙이고 원본 파일은 건드리지 않습니다.
-앱 내용을 크게 바꿨을 때는 `sw.js`의 `CACHE = 'workout-app-v1'` 숫자를 올리면 예전 캐시가 정리됩니다.
+소스는 `workout-app-src/`(HTML 골격 + `styles/`·`js/` 모듈)에 있습니다. `build.py`가 그 모듈을 이어 붙여
+`downloads/workout-3split-timer.html`(검수용 단일 파일) · `workout-app/index.html`(피클 미니앱 페이지) ·
+`github-pages/workout-app/index.html`(배포본)을 만듭니다. 배포본에는 manifest·아이콘·서비스워커 등록만 덧붙습니다.
+모듈 구조와 편집 규칙은 `workout-app-src/README.md` 참고.
+앱 내용을 크게 바꿨을 때는 `sw.js`의 `CACHE = 'workout-app-vNN'` 숫자를 올리면 예전 캐시가 정리됩니다.

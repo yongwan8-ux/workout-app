@@ -2039,7 +2039,8 @@ function fresh(){
     calc: { paceSec: 240, lane: 1 },
     stat: { mode: 'week', w: '', m: '', sel: '', years: {} },
     goals: { km: 40, strength: 3, autoRamp: false, rampCap: 65, lastRampWeek: '', rampNote: '',
-             rampBuild: 0, deloadWeek: '', rampPeak: 0 },
+             rampBuild: 0, deloadWeek: '', rampPeak: 0,
+             weekGoals: {} },        /* 📅 v58 — 주 시작일(월요일) → 그 주에 쓰던 목표 km */
     sober: { start: '', log: {}, best: 0, lastDays: 0, lastEnd: '' },
     weekPlan: defaultWeekPlan(),
     planPick: null,                         /* 오늘 훈련 칩을 직접 고른 날 { date, type } */
@@ -2265,6 +2266,20 @@ function normalize(raw){
     /* 🔄 회복 주간 전 최고 주간 거리 — 회복 주간을 거친 뒤 이 값에서 다시 빌드한다(v41) */
     var gpk = num(raw.goals.rampPeak);
     if (gpk > 0) st.goals.rampPeak = Math.min(500, Math.round(gpk * 10) / 10);
+    /* 📅 v58 — 주차별 목표 기록도 백업·복원에서 살아남게(최근 16주만) */
+    var wgr = raw.goals.weekGoals;
+    if (wgr && typeof wgr === 'object'){
+      for (var wgk in wgr){
+        if (!wgr.hasOwnProperty(wgk) || !isYMD(wgk)) continue;
+        var wgv = num(wgr[wgk]);
+        if (!(wgv > 0)) continue;
+        st.goals.weekGoals[String(wgk).slice(0, 10)] = Math.min(500, Math.round(wgv * 10) / 10);
+      }
+      var wkeys = [], wk2;
+      for (wk2 in st.goals.weekGoals) if (st.goals.weekGoals.hasOwnProperty(wk2)) wkeys.push(wk2);
+      wkeys.sort();
+      while (wkeys.length > 16) delete st.goals.weekGoals[wkeys.shift()];     /* 16주 = 주차별 목표 보관 한도 */
+    }
   }
   var nwp = normalizeWeekPlan(raw.weekPlan);
   if (nwp) st.weekPlan = nwp;
@@ -4574,10 +4589,11 @@ var LONG_STYLES = [
   { id: '빌드업', name: '빌드업 롱런', hint: '점점 올리기' }
 ];
 function longStyleId(v){ return (v === '변속' || v === '빌드업') ? v : 'MAF'; }
-/* 🏁 v55 — 격주 변속 롱런 (대회 D-42~D-22)
+/* 🏁 v55 · v58 — 격주 변속 롱런 (대회 D-42~D-22)
    대회 6~3주 전 롱런은 한 주 걸러 '변속'(후반 대회 페이스)으로 자동 추천한다.
-   주 경계(월요일)로 갈라 같은 주 안에서는 흔들리지 않고, 대회 주와의 주 차이가 홀수인 주가 변속,
-   짝수인 주가 MAF 다 — 이번 주 변속 → 다음 주 MAF → 그다음 주 변속으로 번갈아 온다.
+   주 경계(월요일)로 갈라 같은 주 안에서는 흔들리지 않고, 대회 주와의 주 차이가 짝수인 주가 변속,
+   홀수인 주가 MAF 다 — v58 에서 홀짝을 뒤집었다(예전엔 D-42 가 MAF, D-35 가 변속).
+   이제 대회 6주 전(D-42)·4주 전(D-28)이 변속이고, 그 사이 피크 주(D-35)는 쉬운 MAF 롱런이다.
    그날 롱런 칩을 직접 누르면(longStylePick) 그 선택이 자동 추천을 덮는다. */
 var LONG_SWITCH_FROM = 22, LONG_SWITCH_TO = 42;
 function longSwitchWeeks(ds){
@@ -4590,7 +4606,7 @@ function longSwitchWeeks(ds){
 function longSwitchOn(ds){ return longSwitchWeeks(ds) != null; }
 function longSwitchAutoStyle(ds){
   var w = longSwitchWeeks(ds);
-  return (w != null && Math.abs(w) % 2 === 1) ? '변속' : 'MAF';
+  return (w != null && Math.abs(w) % 2 === 0) ? '변속' : 'MAF';   /* v58 — 짝수 주가 변속 */
 }
 /* 그날 롱런 방식을 직접 고른 기록 — 다른 날까지 덮지 않게 날짜와 함께 둔다 */
 function longPickOf(ds){
@@ -4604,6 +4620,9 @@ function longStyleFor(ds){
   ds = isYMD(ds) ? ds : todayStr();
   var pick = longPickOf(ds);
   if (pick) return pick;
+  /* 🔄 v58 — 회복(디로드) 주간 롱런은 MAF 로 고정한다. 25% 감량한 주에 대회 페이스 구간을
+     넣으면 회복 주간 취지와 어긋난다. 직접 고른 방식(longPickOf)은 위에서 먼저 존중한다. */
+  if (deloadWeekOf() && deloadWeekOf() === weekStartOf(ds)) return 'MAF';
   if (planTypeOn(ds) === '롱런' && longSwitchOn(ds)) return longSwitchAutoStyle(ds);
   return longStyleId(state && state.longStyle);
 }
@@ -4629,12 +4648,31 @@ function mafBandText(){
   var top = mafTop();
   return top > 0 ? 'MAF ' + (top - 10) + '~' + top + ' bpm' : 'MAF 심박';
 }
+/* 🏁 v58 — 변속 롱런의 '대회 페이스 구간' = 그날 계획 거리의 25%
+   (0.5km 단위로 내림, 최소 5km · 최대 10km). 36km → 9km · 33km → 8km · 28km → 7km ·
+   22km → 5.5km. 예전에는 '마지막 5km' 고정이라 짧은 롱런에서는 비중이 너무 컸다.
+   계획 거리는 planReco(ds).plannedKm(피로·테이퍼로 줄이기 전 값 — 세션 설계 거리).
+   planReco 는 longStyleFor·longRunGuideText·longRunNoteText 를 부르지 않으므로 재귀는 없다. */
+function longSwitchSegKmOf(km){
+  var v = num(km);
+  if (!(v > 0)) return 5;
+  v = Math.floor(v * 0.25 * 2) / 2;
+  if (v < 5) v = 5;
+  if (v > 10) v = 10;
+  return v;
+}
+function longSwitchSegKm(ds){
+  ds = isYMD(ds) ? ds : todayStr();
+  var km = 0;
+  try { km = num(planReco(ds).plannedKm); } catch(e){ km = 0; }
+  return longSwitchSegKmOf(km);
+}
 /* 롱런 가이드 한 줄 — 방식에 따라 (ds 를 주면 그 날 방식) */
 function longRunGuideText(ds){
   var maf = mafBandText(), st = longStyleFor(ds);
   if (st === '변속'){
-    var mp = goalPaceSec();
-    return '초반 ' + maf + ' → 마지막 5km는 대회 페이스' + (mp > 0 ? ' ' + fmtPace(mp) + '/km' : '') + ' 마무리!';
+    var mp = goalPaceSec(), seg = fmtKm(longSwitchSegKm(ds));
+    return '초반 ' + maf + ' → 마지막 ' + seg + 'km는 대회 페이스' + (mp > 0 ? ' ' + fmtPace(mp) + '/km' : '') + ' 마무리!';
   }
   if (st === '빌드업'){
     var mp2 = goalPaceSec(), th = planBandText(qualityVdotNum(), 'threshold');
@@ -4648,8 +4686,8 @@ function longRunGuideText(ds){
 function longRunNoteText(ds){
   var maf = mafBandText(), st = longStyleFor(ds);
   if (st === '변속'){
-    var mp = goalPaceSec();
-    return '변속 롱런 · 초반 ' + maf + (mp > 0 ? ' → 마지막 5km 대회 페이스 ' + fmtPace(mp) + '/km' : ' → 마지막 5km 대회 페이스');
+    var mp = goalPaceSec(), seg = fmtKm(longSwitchSegKm(ds));
+    return '변속 롱런 · 초반 ' + maf + (mp > 0 ? ' → 마지막 ' + seg + 'km 대회 페이스 ' + fmtPace(mp) + '/km' : ' → 마지막 ' + seg + 'km 대회 페이스');
   }
   if (st === '빌드업') return '빌드업 롱런 · 초반 ' + maf + ' → 마지막 2~3km 역치 근처';
   return 'MAF 롱런 · ' + maf + ' 유산소 베이스';
@@ -5586,6 +5624,42 @@ function rampStatusText(){
     return '📈 10% 자동 증량 ON · 상한 ' + fmtW(cap) + 'km 도달 (이번 주 ' + fmtW(cur) + 'km)';
   return '📈 10% 자동 증량 ON · 다음 주 약 ' + fmtW(nxt) + 'km (상한 ' + fmtW(cap) + 'km)';
 }
+/* ═════════ 📅 v58 — 주차별 목표 기록(weekGoals) ═════════
+   🗓️ 4주 점검의 달성률은 '그 4주에 실제로 계획했던 거리'와 견줘야 한다. 자동 증량으로 목표가
+   오른 뒤 과거 4주를 지금 목표로 계산하면, 35→38.5→42.5→47 을 100% 이행해도
+   161.5 / 188 = 86% 처럼 보였다. 그래서 주 시작일(월요일) → 그 주 목표를 남겨 둔다.
+   남기는 곳: ① rampCheck 가 주간 목표를 바꾼 직후(바꾼 값) ② 앱을 열 때 이번 주가 비어 있으면
+   ③ 주간 목표를 직접 입력했을 때. 기록이 없는 주(이 기능 이전의 과거)는 지금처럼 현재 목표로
+   계산하므로 예전과 같은 결과가 나온다. 오래된 기록은 최근 16주만 남긴다. */
+var WEEK_GOAL_KEEP = 16;
+function weekGoalKey(s){ return weekStartOf(isYMD(s) ? s : todayStr()); }
+function weekGoalOf(ws){
+  var key = weekGoalKey(ws), g = state && state.goals, wg = g && g.weekGoals;
+  var v = (wg && typeof wg === 'object') ? num(wg[key]) : 0;
+  return v > 0 ? v : Math.max(0, num(g && g.km) || 40);
+}
+function setWeekGoal(ws, km){
+  var g = state && state.goals;
+  if (!g) return;
+  var v = Math.round(num(km) * 10) / 10;
+  if (!(v > 0)) return;
+  if (!g.weekGoals || typeof g.weekGoals !== 'object') g.weekGoals = {};
+  g.weekGoals[weekGoalKey(ws)] = v;
+  var keys = [], k;
+  for (k in g.weekGoals) if (g.weekGoals.hasOwnProperty(k) && isYMD(k)) keys.push(k);
+  keys.sort();
+  while (keys.length > WEEK_GOAL_KEEP) delete g.weekGoals[keys.shift()];
+}
+/* 앱을 열 때 이번 주 기록이 비어 있으면 지금 목표로 채운다 — 자동 증량이 꺼져 있어도 매주 남는다 */
+function ensureWeekGoal(ds){
+  var g = state && state.goals;
+  if (!g) return false;
+  var key = weekGoalKey(ds || todayStr());
+  if (!g.weekGoals || typeof g.weekGoals !== 'object') g.weekGoals = {};
+  if (num(g.weekGoals[key]) > 0) return false;
+  setWeekGoal(key, num(g.km) || 40);
+  return true;
+}
 function rampCheck(){
   var g = state.goals;
   if (!g || !g.autoRamp) return false;
@@ -5597,6 +5671,7 @@ function rampCheck(){
     g.rampBuild = rampBuildOf();
     g.deloadWeek = '';
     g.rampNote = '📈 자동 증량 시작 · 이번 주는 그대로, 다음 주부터 달성률 90% 이상이면 +10%';
+    setWeekGoal(cur, num(g.km) || 40);        /* 📅 v58 — 이번 주에 쓰는 목표를 남긴다 */
     save();
     return true;
   }
@@ -5659,6 +5734,8 @@ function rampCheck(){
     }
   }
   g.lastRampWeek = cur;
+  /* 📅 v58 — 이 주에 실제로 쓰는 목표를 바꾼 뒤 값으로 남긴다. 과거 4주 달성률은 주마다 이 값으로 계산된다. */
+  setWeekGoal(cur, num(g.km) || 40);
   save();
   return true;
 }
@@ -11736,10 +11813,15 @@ function splitPrevSame(sp, i){
 function splitCompareHtml(sp){
   var mixed = splitMixed(sp), byPace = splitPaceDeltaMode(sp);
   var h = '<table class="ct"><thead><tr><th>랩</th><th>누적</th><th>구간</th><th>' + (byPace ? 'Δ/km' : 'Δ초') + '</th><th>페이스</th><th>심박</th><th>Δbpm</th></tr></thead><tbody>';
-  var prevDur = 0, prevHr = 0;
+  var prevDur = 0;
   for (var i = 0; i < sp.length; i++){
     var s = sp[i], dd = prevDur > 0 ? s.durSec - prevDur : 0;
-    var dh = (prevHr > 0 && num(s.avgHr) > 0) ? num(s.avgHr) - prevHr : null;
+    /* v58 — Δbpm 도 Δ/km 과 똑같이 '같은 종류의 앞 랩'과 견준다. 예전에는 직전 랩(회복·휴식 랩 포함)
+       심박을 그대로 빼서 질주 랩 Δbpm 이 +30처럼 부풀었다. 같은 종류 앞 랩이 없거나
+       그 랩에 심박이 없으면 '—'. 종류가 없는 랩(자동랩·직접 입력)은 예전처럼 바로 앞 랩과 견준다. */
+    var hj = splitPrevSame(sp, i);
+    var pHr = (hj >= 0 && num(sp[hj].avgHr) > 0) ? num(sp[hj].avgHr) : 0;
+    var dh = (pHr > 0 && num(s.avgHr) > 0) ? num(s.avgHr) - pHr : null;
     var dCls, dTxt;
     if (byPace){
       /* v56 — 같은 종류의 앞 랩과 페이스로 견준다(섞인 랩에서 초를 그대로 빼지 않게) */
@@ -11767,7 +11849,6 @@ function splitCompareHtml(sp){
       '<td>' + (num(s.avgHr) > 0 ? Math.round(num(s.avgHr)) : '—') + (mx > 0 ? '<i class="sub2">최고 ' + Math.round(mx) + '</i>' : '') + '</td>' +
       '<td class="' + hCls + '">' + (dh == null ? '—' : ((dh > 0 ? '↑ +' : (dh < 0 ? '↓ ' : '')) + Math.round(dh))) + '</td></tr>';
     prevDur = s.durSec;
-    if (num(s.avgHr) > 0) prevHr = num(s.avgHr);
   }
   return h + '</tbody></table>';
 }
@@ -12504,8 +12585,9 @@ function dayLapHtml(rc, indoor){
   if (ty === '롱런'){
     var st = longStyle(), mp0 = goalPaceSec();
     if (st === '변속' && mp0 > 0){
-      /* v55 — 초반 MAF → 후반 대회 페이스라는 나눔을 한 줄에서 바로 읽게 */
-      text = '초반 MAF' + (mafTopV > 0 ? ' ' + mafTopV + 'bpm 이하' : '') + ' → 마지막 5km M ' + fmtPace(mp0) + '/km' +
+      /* v55 — 초반 MAF → 후반 대회 페이스라는 나눔을 한 줄에서 바로 읽게
+         v58 — 구간 길이는 계획 거리의 25%(가이드·메모와 같은 값) */
+      text = '초반 MAF' + (mafTopV > 0 ? ' ' + mafTopV + 'bpm 이하' : '') + ' → 마지막 ' + fmtKm(longSwitchSegKm(todayStr())) + 'km M ' + fmtPace(mp0) + '/km' +
         ' (km당 ' + fmtPace(b.fast) + '~' + fmtPace(b.slow) + ')';
     } else if (st === '빌드업'){
       var mSec = mp0 > 0 ? mp0 : Math.round(vdotBand(vd, zoneById('marathon')).ref);
@@ -13482,20 +13564,20 @@ function viewHome(){
 }
 
 /* ═════════ 🗓️ v55 — 4주 점검 (최근 28일) · 주간 상한 조정 ═════════
-   · 달성률 = 최근 28일 실제 거리 / 그 4주에 계획된 거리(현재 목표·플랜·회복 주간·테이퍼 반영)
+   · 달성률 = 최근 28일 실제 거리 / 그 4주에 계획된 거리(주차별 목표·플랜·회복 주간·테이퍼 반영)
    · MAF 페이스 = 최근 2주 vs 그 앞 2주, MAF 심박으로 뛴 기록의 거리 가중 평균 페이스
    · 피로 = calcTodayFatigue(오늘).level
    기록이 4회 미만이거나 하루에 몰려 있으면 카드를 띄우지 않는다(빈 화면을 늘리지 않게). */
 var FW_DAYS = 28, FW_CAP_MIN = 40, FW_CAP_MAX = 80;
-/* 그 4주에 계획된 거리 — 주간 목표 × 창에 걸친 주 비율.
+/* 그 4주에 계획된 거리 — 주마다 그 주에 쓰던 목표(weekGoalOf) × 창에 걸친 주 비율.
+   v58 — 예전에는 지금 목표를 모든 주에 곱해 자동 증량 뒤 과거를 낮게 봤다(100% 이행 → 86%).
    일별 배분(planWeekAlloc)은 주간 합계를 바꾸지 않으므로 목표만 세면 된다.
-   그래서 28일 창은 어느 요일에 열어도 꼭 4×주간 목표이고, 요일에 따라 부풀지 않는다.
+   그래서 28일 창은 어느 요일에 열어도 ('그 주 목표'가 같다면) 꼭 4×주간 목표이고, 요일에 따라 부풀지 않는다.
    회복(디로드) 주간은 25% 감량, 테이퍼 주는 그 주 훈련일 평균 볼륨 비율을 곱한다. */
 function fwPlannedKm(a, b){
-  var s = 0, ws = weekStartOf(a), guard = 0, i, d, n, tp;
-  var goal = Math.max(0, num(state.goals && state.goals.km) || 40);
+  var s = 0, ws = weekStartOf(a), guard = 0, i, d, n, tp, wkGoal;
   while (ws <= b && guard++ < 8){
-    n = 0; tp = 0;
+    n = 0; tp = 0; wkGoal = weekGoalOf(ws);      /* 📅 v58 — 그 주에 실제로 쓰던 목표(기록 없으면 현재 목표) */
     for (i = 0; i < 7; i++){
       d = addDays(ws, i);
       if (d < a || d > b) continue;
@@ -13504,7 +13586,7 @@ function fwPlannedKm(a, b){
       tp += (ti && !ti.raceDay) ? ti.pct : 1;
     }
     if (n > 0){
-      var wk = goal * (n / 7) * (tp / n);
+      var wk = wkGoal * (n / 7) * (tp / n);
       if (deloadWeekOf() && deloadWeekOf() === ws) wk *= DELOAD_PCT;
       s += wk;
     }
@@ -13787,6 +13869,7 @@ state.view = 'home';          /* 앱을 새로 열면 항상 🏠 홈부터 (마
 if (rollover()) { /* 날짜가 바뀌었으면 전날 기록 보관 후 오늘 체크 새로 시작 */ }
 ensurePhase();                /* 🔄 저장된 Phase 와 오늘의 21일 블록이 다르면 새 종목으로 */
 rampCheck();                  /* 📈 월요일이 바뀌었으면 주간 목표 +10% (같은 주에는 다시 올리지 않음) */
+ensureWeekGoal();             /* 📅 v58 — 자동 증량이 꺼져 있어도 이번 주 목표를 남긴다 */
 save();
 
 document.addEventListener('click', function(ev){
@@ -14030,7 +14113,11 @@ document.addEventListener('input', function(ev){
         else state.goals[gv] = Math.min(500, gnum);
       }
       saveSoon();
-      if (gv === 'km') refreshPlanCard();     /* 주간 목표를 바꾸면 7일 일별 거리도 바로 다시 계산 */
+      if (gv === 'km'){
+        /* 📅 v58 — 직접 바꾼 목표도 이번 주 기록에 반영 (4주 점검은 주마다 그때 목표로 계산) */
+        if (state.goals.km > 0) setWeekGoal(todayStr(), state.goals.km);
+        refreshPlanCard();     /* 주간 목표를 바꾸면 7일 일별 거리도 바로 다시 계산 */
+      }
       return;
     }
     var rcv0 = el.getAttribute('data-race');

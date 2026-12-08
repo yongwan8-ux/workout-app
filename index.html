@@ -5958,8 +5958,10 @@ function setWeekGoal(ws, km){
   if (!(v > 0)) return;
   if (!g.weekGoals || typeof g.weekGoals !== 'object') g.weekGoals = {};
   g.weekGoals[weekGoalKey(ws)] = v;
-  var keys = [], k;
-  for (k in g.weekGoals) if (g.weekGoals.hasOwnProperty(k) && isYMD(k)) keys.push(k);
+  /* v65 — 오래된 '지난 주' 기록만 지운다. 앞으로의 주(볼륨 계획)는 세지 않는다 —
+     15주 계획을 채우면서 4주 점검의 과거 기록이 밀려나지 않게. */
+  var cur = weekStartOf(todayStr()), keys = [], k;
+  for (k in g.weekGoals) if (g.weekGoals.hasOwnProperty(k) && isYMD(k) && k <= cur) keys.push(k);
   keys.sort();
   while (keys.length > WEEK_GOAL_KEEP) delete g.weekGoals[keys.shift()];
 }

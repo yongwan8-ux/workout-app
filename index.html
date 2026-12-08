@@ -15433,17 +15433,20 @@ function fwCapNext(cur, d){
 function fourWeekCardHtml(){
   var c = fourWeekCheck(todayStr());
   if (!c.enough) return '';
-  /* 🎯 v70 — 비교에 쓴 기록 수를 그대로 보여 준다. 부족할 때는 왜 부족한지까지. */
+  /* 🎯 v70 — 값은 '최근 2주 MAF 페이스'. 비교(그 앞 2주)는 2주씩 2회가 모여야 하고,
+     모자라도 최근 2주 기록이 2회 이상이면 페이스는 보여 준다(— 로 비우지 않는다).
+     작은 글씨에 비교에 쓴 기록 수를 그대로 적고, 부족할 때는 왜 부족한지까지. */
+  var mafVal = (c.mafN >= 2 && c.mafNow > 0) ? c.mafNow : 0;
   var mafSub = c.mafOk
     ? ('최근 2주 ' + c.mafN + '회 vs 그 앞 ' + c.mafPrevN + '회 · 2주 전 ' + fmtPace(c.mafPrev) +
         (c.mafDelta === 0 ? ' 그대로'
         : (c.mafDelta > 0 ? '보다 ' + c.mafDelta + '초 빠름' : '보다 ' + Math.abs(c.mafDelta) + '초 느림')))
-    : ('최근 2주 ' + c.mafN + '회 · 그 앞 ' + c.mafPrevN + '회 — 태그 없으면 상한+' + MAF_HR_TOL + 'bpm까지');
+    : ('최근 2주 ' + c.mafN + '회 · 그 앞 ' + c.mafPrevN + '회 — 2주씩 2회부터 비교 · 태그 없으면 상한+' + MAF_HR_TOL + 'bpm까지');
   return '<div class="card" id="fourWeekChk"><div class="listhead">🗓️ 4주 점검 <em>' +
     mdKr(c.start) + ' ~ ' + mdKr(c.end) + ' · ' + c.runs + '회</em></div>' +
     '<div class="kpis fwk">' +
       kpiHtml('달성률', String(c.pct), '%', fmtKm(c.km) + ' / ' + fmtKm(c.target) + 'km' + (c.est ? ' · 일부 추정' : '')) +
-      kpiHtml('MAF 페이스', c.mafOk ? fmtPace(c.mafNow) : '—', c.mafOk ? '/km' : '', mafSub) +
+      kpiHtml('MAF 페이스', mafVal > 0 ? fmtPace(mafVal) : '—', mafVal > 0 ? '/km' : '', mafSub) +
       kpiHtml('피로', c.fatigue.label, '', c.fatigue.icon + ' 오늘') +
     '</div>' +
     (c.est ? '<div class="fwst">목표 기록이 없는 ' + c.estWeeks + '주는 지금 목표로 계산했어요</div>' : '') +

@@ -990,6 +990,8 @@ body.v-home main,body.v-recovery main{padding-bottom:calc(28px + env(safe-area-i
 .hrmaxsug .hs-t b{display:block;font-size:10.5px;font-weight:800;color:#c3d6f2;letter-spacing:-.2px}
 .hrmaxsug .hs-t em{display:block;font-style:normal;font-size:9px;color:#93a9c6;margin-top:1px}
 .hrmaxsug .hs-b{flex:0 0 auto;font-size:10px;font-weight:800;padding:5px 9px;border-radius:8px;border:1px solid rgba(120,170,255,.4);background:rgba(120,170,255,.16);color:#c3d6f2}
+.hrmaxsug.ref{border-color:rgba(255,255,255,.1);background:rgba(255,255,255,.03)}
+.hrmaxsug.ref .hs-t b{color:#a9b8cc}
 /* 🗓️ 품질훈련 4주 순환 메뉴 */
 .qmenu{margin:0 0 7px;padding:7px 9px;border-radius:10px;border:1px solid rgba(48,189,118,.3);background:rgba(48,189,118,.08)}
 .qm-h{display:flex;align-items:center;gap:6px;line-height:1.3}
@@ -1042,8 +1044,27 @@ body.v-home main,body.v-recovery main{padding-bottom:calc(28px + env(safe-area-i
 /* ═════ MAF 180 · 일반 심박 존 ═════ */
 .hrseg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;flex:1;min-width:0}
 .hrseg.two{grid-template-columns:1fr 1fr}
+.hrseg.four{grid-template-columns:repeat(4,1fr)}
+.hrseg.four button{font-size:8.5px;letter-spacing:-.5px}
 .hrseg button{height:29px;border-radius:8px;border:1px solid var(--line);background:#0c1016;color:#8b98ab;font-size:9.5px;font-weight:800;padding:0 2px;white-space:nowrap;letter-spacing:-.4px}
 .hrseg button.on{background:rgba(255,110,110,.13);border-color:rgba(255,110,110,.42);color:#ff9d9d}
+/* v66 — 최대심박 출처(직접 입력 · 가민 프로필 · 220−나이) 한 줄 */
+.hrsrc{margin:7px 0 0;padding:8px 9px;border-radius:11px;border:1px solid rgba(255,112,112,.22);background:rgba(255,112,112,.055)}
+.hrsrc .hs-row{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.hrsrc .hs-b{font-size:11px;font-weight:700;color:#cfd8e4;letter-spacing:-.3px;white-space:nowrap}
+.hrsrc .hs-b b{font-size:17px;font-weight:800;color:#ff9d9d;font-variant-numeric:tabular-nums;letter-spacing:-.8px}
+.hrsrc .hs-l{font-style:normal;font-size:9px;font-weight:800;color:#93a9c6;padding:2px 6px;border-radius:6px;background:rgba(255,255,255,.05);white-space:nowrap}
+.hrsrc .hs-rb{margin-left:auto;flex:0 0 auto;font-size:9.5px;font-weight:800;padding:5px 8px;border-radius:8px;border:1px solid rgba(120,170,255,.35);background:rgba(120,170,255,.12);color:#bcd0ea;white-space:nowrap}
+.hrsrc .hs-z{font-size:9.5px;line-height:1.45;color:#93a2b6;margin-top:5px;font-variant-numeric:tabular-nums;letter-spacing:-.2px}
+.hrsrc .hs-z b{color:#c2cbd8;font-weight:800}
+.hrsrc .hs-tog{display:inline-block;margin-top:4px;font-size:9px;font-weight:800;padding:3px 7px;border-radius:7px;border:1px solid var(--line);background:#0c1016;color:#8b98ab}
+.hrsrc .hs-err{margin-top:6px;font-size:9.5px;line-height:1.45;color:#e8a58f;text-wrap:pretty}
+.hrsrc .hs-seen{margin-top:4px;font-size:9.5px;line-height:1.45;color:#8b98ab;font-variant-numeric:tabular-nums;letter-spacing:-.2px}
+.hrsrc .hs-seen b{color:#c2cbd8;font-weight:800}
+.hrsrc .hs-ref{margin-top:3px;font-size:9px;line-height:1.4;color:#7c8a9d;letter-spacing:-.2px}
+.hrsrc .hrmaxsug{margin-top:7px}
+.hrzh.g1,.hrz.g1{grid-template-columns:20px 1fr 1fr}
+.hrzh.g1 span:nth-child(3),.hrz.g1 .hb{text-align:right}
 .hrmaf{display:flex;align-items:flex-end;gap:10px;padding:10px 1px 6px}
 .hrmaf .hl{font-size:9.5px;font-weight:700;color:#7c8a9d;letter-spacing:-.2px}
 .hrmaf .hbig{display:block;font-size:32px;font-weight:800;letter-spacing:-1.5px;line-height:1.05;color:#ff8f8f;font-variant-numeric:tabular-nums}
@@ -2143,7 +2164,12 @@ function fresh(){
     c2: { goal: 42195, gh: '3', gm: '15', gs: '00', lapDist: 400, lapTxt: '' },
     vdot: { mode: 'race', raceDist: 42195, raceH: '3', raceM: '15', raceS: '35', custom: {} },
     zoneTab: 'pace',
-    hr: { age: '51', adj: 0, maxHr: '', maxMode: '', restHr: '' },
+    hr: { age: '51', adj: 0, maxHr: '', maxMode: '', restHr: '',
+          maxSrc: '',                 /* v66 — 최대심박 출처: '' (자동) · 'manual' · 'garmin' · 'auto' */
+          garmin: null,               /* v66 — 가민 프로필 심박존 { maxHr, lthr, method, zones, sport, at } */
+          garminErr: null,            /* v66 — 마지막 실패 { code, at } */
+          zoneSrc: '', zoneEdges: [], /* v66 — 존 기준(zoneBasis: 'garmin'·'pct'·'karvonen'·'lthr'·'manual')·직접 지정 경계 */
+          zoneBasis: '' },
     hrTarget: { date: '', bpm: 0 },
     planTarget: { date: '', zone: '', paceSec: 0 },
     detailId: '', detailFrom: 'log',
@@ -2527,6 +2553,46 @@ function normalize(raw){
     if (hr0.maxHr != null) st.hr.maxHr = String(hr0.maxHr).replace(/[^0-9]/g, '').slice(0, 3);
     if (hr0.restHr != null) st.hr.restHr = String(hr0.restHr).replace(/[^0-9]/g, '').slice(0, 3);
     st.hr.maxMode = (hr0.maxMode === 'karvonen') ? 'karvonen' : ((hr0.maxMode === 'pct') ? 'pct' : '');
+    /* v66 — 최대심박 출처·가민 프로필 존 */
+    st.hr.maxSrc = (hr0.maxSrc === 'manual' || hr0.maxSrc === 'garmin' || hr0.maxSrc === 'auto') ? hr0.maxSrc : '';
+    st.hr.zoneBasis = (hr0.zoneBasis === 'manual' || hr0.zoneBasis === 'garmin' || hr0.zoneBasis === 'pct' ||
+                       hr0.zoneBasis === 'karvonen' || hr0.zoneBasis === 'lthr') ? hr0.zoneBasis
+                     : ((hr0.zoneSrc === 'manual' || hr0.zoneSrc === 'garmin' || hr0.zoneSrc === 'pct') ? hr0.zoneSrc : '');
+    st.hr.zoneSrc = st.hr.zoneBasis;
+    st.hr.zoneEdges = [];
+    if (hr0.zoneEdges && typeof hr0.zoneEdges === 'object' && typeof hr0.zoneEdges.length === 'number'){
+      for (var zeI = 0; zeI < hr0.zoneEdges.length && st.hr.zoneEdges.length < 5; zeI++){
+        var zeV = Math.round(num(hr0.zoneEdges[zeI]));
+        if (zeV >= 60 && zeV <= 230) st.hr.zoneEdges.push(zeV);
+      }
+      if (st.hr.zoneEdges.length < 4) st.hr.zoneEdges = [];
+    }
+    st.hr.garmin = null;
+    if (hr0.garmin && typeof hr0.garmin === 'object'){
+      var gz = [], gIn = hr0.garmin.zones;
+      if (gIn && typeof gIn === 'object' && typeof gIn.length === 'number'){
+        for (var gzI = 0; gzI < gIn.length && gz.length < 5; gzI++){
+          var gzV = Math.round(num(gIn[gzI]));
+          if (gzV >= 60 && gzV <= 230) gz.push(gzV);
+        }
+        if (gz.length < 4) gz = [];
+      }
+      var gMax = Math.round(num(hr0.garmin.maxHr));
+      st.hr.garmin = {
+        maxHr: (gMax >= 80 && gMax <= 230) ? gMax : 0,
+        lthr: Math.max(0, Math.min(230, Math.round(num(hr0.garmin.lthr)))),
+        restHr: Math.max(0, Math.min(140, Math.round(num(hr0.garmin.restHr)))),
+        method: String(hr0.garmin.method == null ? '' : hr0.garmin.method).slice(0, 24),
+        sport: String(hr0.garmin.sport == null ? '' : hr0.garmin.sport).slice(0, 16),
+        zones: gz,
+        at: Math.max(0, num(hr0.garmin.at))
+      };
+      if (!st.hr.garmin.maxHr && !gz.length) st.hr.garmin = null;
+    }
+    st.hr.garminErr = null;
+    if (hr0.garminErr && typeof hr0.garminErr === 'object' && hr0.garminErr.code){
+      st.hr.garminErr = { code: String(hr0.garminErr.code).slice(0, 12), at: Math.max(0, num(hr0.garminErr.at)) };
+    }
     var ad = num(hr0.adj);
     st.hr.adj = (ad >= 5) ? 5 : (ad <= -5 ? -5 : 0);
   }
@@ -4147,7 +4213,19 @@ function handleAct(el){
     var bpmNew = Math.round(num(el.getAttribute('data-bpm')));
     if (bpmNew >= 80 && bpmNew <= 230){
       state.hr.maxHr = String(bpmNew);
+      state.hr.maxSrc = 'manual';            /* 사용자가 1탭으로 골랐다 — 가민 동기화가 덮지 않는다 */
       flashMsg = '⌚ 가민 실측 최대심박 ' + bpmNew + ' bpm으로 적용했어요.';
+      flashBad = false;
+      save();
+    }
+    render(); return;
+  }
+  if (act === 'hrmax-90apply'){
+    var bpm90 = Math.round(num(el.getAttribute('data-bpm')));
+    if (bpm90 >= 80 && bpm90 <= 230){
+      state.hr.maxHr = String(bpm90);
+      state.hr.maxSrc = 'manual';            /* 낮추는 건 사용자가 직접 고를 때만 */
+      flashMsg = '최대심박을 최근 90일 최고 ' + bpm90 + ' bpm으로 잡았어요.';
       flashBad = false;
       save();
     }
@@ -4291,7 +4369,57 @@ function handleAct(el){
     state.hr.adj = hAdj >= 5 ? 5 : (hAdj <= -5 ? -5 : 0);
     save(); render(); return;
   }
-  if (act === 'hr-maxmode'){ state.hr.maxMode = (el.getAttribute('data-mode') === 'karvonen') ? 'karvonen' : 'pct'; save(); render(); return; }
+  if (act === 'hr-maxmode'){
+    state.hr.maxMode = (el.getAttribute('data-mode') === 'karvonen') ? 'karvonen' : 'pct';
+    state.hr.zoneBasis = state.hr.maxMode;      /* 존 기준 칩과 같은 상태를 쓰게 맞춘다 */
+    save(); render(); return;
+  }
+  /* v66 — 최대심박 출처·존 경계 출처·가민 프로필 다시 받기 */
+  if (act === 'hr-maxsrc'){
+    var mSrc = el.getAttribute('data-src');
+    if (mSrc === 'manual' || mSrc === 'garmin' || mSrc === 'auto') state.hr.maxSrc = mSrc;
+    if (mSrc === 'garmin' && !(hrGarminMax() > 0)){
+      flashMsg = '가민 프로필 값을 아직 받지 못했어요 — ⌚ 가민에서 다시 받기를 눌러 주세요.';
+      flashBad = true;
+    }
+    save(); render(); return;
+  }
+  if (act === 'hr-zonesrc'){
+    var zSrc = el.getAttribute('data-src');
+    if (zSrc === 'manual' || zSrc === 'garmin' || zSrc === 'pct' || zSrc === 'karvonen' || zSrc === 'lthr'){
+      state.hr.zoneBasis = zSrc;
+      if (zSrc === 'pct' || zSrc === 'karvonen') state.hr.maxMode = zSrc;
+    }
+    if (zSrc === 'garmin' && !hrGarminZones().length){
+      flashMsg = '가민 프로필 존을 아직 받지 못했어요 — ⌚ 가민에서 다시 받기를 눌러 주세요.';
+      flashBad = true;
+    }
+    save(); render(); return;
+  }
+  if (act === 'hr-garmin-pull'){
+    if (!garminKey()){
+      flashMsg = '가민 Personal API 키를 📊 통계에 먼저 저장해 주세요.';
+      flashBad = true; save(); render(); return;
+    }
+    if (garminBusy) return;
+    el.disabled = true;
+    el.textContent = '⏳ 받는 중…';
+    garminProfilePull().then(function(r){
+      if (r && r.ok){
+        flashMsg = '가민 프로필 심박존을 받았어요' + (r.maxHr ? ' — 최대심박 ' + r.maxHr + ' bpm' : '') +
+          (r.zones && r.zones.length ? ' · 경계 ' + r.zones.join('·') + ' bpm' : '');
+        flashBad = false;
+      } else {
+        flashMsg = '가민 심박존을 받지 못했어요' + (r && r.code ? ' (' + r.code + ')' : '');
+        flashBad = true;
+      }
+      save(); render();
+    }, function(){
+      flashMsg = '가민 심박존을 받지 못했어요';
+      flashBad = true; save(); render();
+    });
+    return;
+  }
   if (act === 'zone-track'){
     var zidT = el.getAttribute('data-zone'), zsecT = zoneRef(zidT, vdotNum());
     if (zsecT > 0){
@@ -7482,6 +7610,104 @@ function garminHrvFetch(start, end){
   return p.then(function(){ return { rows: rows, fails: fails, err: lastErr, bad: bad }; });
 }
 
+/* ── ❤️ 가민 프로필 심박존 — GET /biometric-service/heartRateZones/v2 ─────────
+   응답은 스포츠별 배열(DEFAULT · RUNNING · CYCLING …)이고, 항목마다 존 하한(floor) 다섯 개와
+   최대심박·젖산역치심박(LTHR)·계산 방식(method)이 들어 있다. RUNNING 이 있으면 그것,
+   없으면 DEFAULT 를 쓴다. 필드 이름은 camelCase·snake_case 둘 다 받아 준다.
+   ※ 가민도 최대심박은 자동 측정이 아니라 프로필에 직접 넣는 값이다 — 그래서 받아온 값이
+     앱에 직접 입력한 값(state.hr.maxHr)을 덮어쓰지 않는다. maxSrc 가 'garmin' 일 때만 따라간다. */
+function garminNumOf(o, names){
+  if (!o || typeof o !== 'object') return 0;
+  for (var i = 0; i < names.length; i++){
+    var v = o[names[i]];
+    if (v != null && String(v).trim() !== '') return num(v);
+  }
+  return 0;
+}
+function garminZonePick(json){
+  var arr = json;
+  if (arr && typeof arr === 'object' && !(typeof arr.length === 'number')){
+    var box = arr.heartRateZones || arr.zones || arr.data || arr.items || arr.heartRateZoneList;
+    arr = (box && typeof box === 'object' && typeof box.length === 'number') ? box : null;
+  }
+  if (!arr || typeof arr !== 'object' || !(typeof arr.length === 'number') || !arr.length) return null;
+  var pick = null, def = null, i;
+  for (i = 0; i < arr.length; i++){
+    var it = arr[i];
+    if (!it || typeof it !== 'object') continue;
+    var sp = String(it.sport || it.sportType || it.activityType || '').toUpperCase();
+    if (sp === 'RUNNING' && !pick) pick = it;
+    if ((sp === 'DEFAULT' || !sp) && !def) def = it;
+  }
+  var p = pick || def;
+  if (!p) return null;
+  var floors = [], z = p.zones || p.heartRateZones, j, n, lo;
+  if (z && typeof z === 'object' && typeof z.length === 'number'){
+    for (j = 0; j < z.length && floors.length <= 5; j++){
+      var zi = z[j];
+      if (!zi || typeof zi !== 'object') continue;
+      n = Math.round(garminNumOf(zi, ['zoneNumber', 'zone_number', 'number', 'zone']));
+      lo = Math.round(garminNumOf(zi, ['zoneLowBoundary', 'zone_low_boundary', 'lowBoundary', 'floor', 'zoneFloor']));
+      if (n >= 1 && n <= 5 && lo >= 60 && lo <= 230) floors[n - 1] = lo;
+    }
+    floors = floors.filter(function(x){ return x != null; });
+  }
+  if (floors.length < 4){
+    floors = [];
+    for (j = 1; j <= 5; j++){
+      lo = Math.round(garminNumOf(p, ['zone' + j + 'Floor', 'zone' + j + '_floor', 'zone' + j + 'floor']));
+      if (lo >= 60 && lo <= 230) floors.push(lo);
+    }
+  }
+  var maxHr = Math.round(garminNumOf(p, ['maxHeartRate', 'maxHeartRateUsed', 'max_heart_rate_used', 'maxHr', 'max_hr']));
+  var lthr = Math.round(garminNumOf(p, ['lthr', 'lactateThresholdHeartRate', 'lactateThresholdHeartRateUsed', 'lactate_threshold_heart_rate_used']));
+  /* 안정시 심박은 '프로필에 적힌 값'일 뿐이다 — 앱의 카르보넨은 일일 요약의 측정값을 쓴다 */
+  var restHr = Math.round(garminNumOf(p, ['restingHeartRate', 'restingHeartRateUsed', 'resting_heart_rate_used', 'restingHr']));
+  var method = String(p.trainingMethod != null ? p.trainingMethod : (p.training_method != null ? p.training_method : (p.method != null ? p.method : ''))).toUpperCase();
+  var sport = String(p.sport || '').toUpperCase();
+  var out = {
+    maxHr: (maxHr >= 80 && maxHr <= 230) ? maxHr : 0,
+    lthr: (lthr >= 60 && lthr <= 230) ? lthr : 0,
+    restHr: (restHr >= 30 && restHr <= 140) ? restHr : 0,
+    method: method.slice(0, 24),
+    sport: (sport || (pick ? 'RUNNING' : 'DEFAULT')).slice(0, 16),
+    zones: (floors.length >= 4) ? floors.slice(0, 5) : []
+  };
+  if (!out.maxHr && !out.zones.length) return null;
+  return out;
+}
+/* 받아온 프로필을 저장 — 직접 입력값은 절대 덮어쓰지 않는다(가민도 자동 측정값이 아니므로) */
+function garminProfileApply(p){
+  if (!p) return false;
+  var pick = hrMaxSrcPick();
+  var holdManual = (pick === 'manual') || (!pick && hrMaxManual() > 0);
+  state.hr.garmin = { maxHr: p.maxHr || 0, lthr: p.lthr || 0, restHr: p.restHr || 0, method: p.method || '',
+                      sport: p.sport || '', zones: (p.zones || []).slice(0, 5), at: Date.now() };
+  state.hr.garminErr = null;
+  if (!holdManual && p.maxHr){
+    state.hr.maxHr = String(p.maxHr);
+    state.hr.maxSrc = 'garmin';
+  }
+  return true;
+}
+function garminProfileFail(code, at){
+  state.hr.garminErr = { code: String(code || ''), at: num(at) || Date.now() };
+}
+/* 실패해도 동기화 전체를 멈추지 않는다 — 앱은 앱 값으로 계속 도는 게 낫다 */
+function garminProfilePull(){
+  return garminGet('/biometric-service/heartRateZones/v2').then(function(r){
+    var p = null;
+    try { p = garminZonePick(garminJson(r)); } catch(e){ p = null; }
+    if (!p){ garminProfileFail('형식'); return { ok: false, code: '형식' }; }
+    garminProfileApply(p);
+    return { ok: true, maxHr: p.maxHr, zones: p.zones, method: p.method, sport: p.sport };
+  }, function(e){
+    var code = garminFailCode(e);
+    garminProfileFail(code, Date.now());
+    return { ok: false, code: code };
+  });
+}
+
 /* 가져온 값을 기록에 합친다 — 수동으로 적은 피로도·메모는 건드리지 않는다 */
 function garminApply(acts, rhrs, sleeps, hrvs){
   var added = 0, dup = 0, retag = 0, zoneRuns = 0, rn = 0, sn = 0, hn = 0, i, cands = [], zc = { zones: 0 };
@@ -8192,6 +8418,7 @@ function garminSummaryText(res){
   if (zn) s += ' · 심박존 ' + zn + '회';
   if (res.zoneRecalc) s += ' · 존 재계산 ' + res.zoneRecalc + '회';
   if (res.splits) s += ' · 스플릿 ' + res.splits + '회';
+  if (res.hrZone) s += ' · 심박존 설정';
   var bad = garminFailText(res);
   if (bad) s += ' (오류: ' + bad + ')';
   else if (res.fails) s += ' · 일부 항목 실패';
@@ -8225,7 +8452,7 @@ function garminSync(opts){
         return [];
       });
   }
-  var acts = [], rhrs = [], sleeps = [], hrvs = [], hrvFails = 0;
+  var acts = [], rhrs = [], sleeps = [], hrvs = [], hrvFails = 0, prof = null;
   return grab('/activitylist-service/activities/search/activities' + q + '&start=0&limit=30',
               function(j){ return garminList(j, ['activityList', 'activities', 'data']); }, '러닝')
     .then(function(a){ acts = a; return grab('/usersummary-service/v2/dailysummaries' + q, garminRhrRows, '안정시 심박'); })
@@ -8235,11 +8462,18 @@ function garminSync(opts){
       hrvs = (h && h.rows) || []; hrvFails = (h && h.fails) || 0;
       bad = bad.concat((h && h.bad) || []);
       if (fails >= 3) throw (lastErr || new Error('BAD_JSON'));   /* 핵심 셋 다 실패하면 성공으로 보이지 않게 */
+      /* v66 — 가민 프로필 심박존. 실패해도 위 기록은 그대로 살리고 사유만 state.hr.garminErr 에 남긴다 */
+      return garminProfilePull();
+    })
+    .then(function(hp){
+      prof = hp || null;
       var res = garminApply(acts, rhrs, sleeps, hrvs);
       res.fails = fails + hrvFails;
       res.hrvFails = hrvFails;
       res.bad = bad;
       res.from = start; res.to = end;
+      res.hrZone = (prof && prof.ok) ? 1 : 0;
+      res.hrZoneErr = (prof && !prof.ok) ? prof.code : '';
       /* 심박존·스플릿은 기록마다 하나씩 더 — 실패해도 동기화는 성공으로 둔다.
          쉬는 중(403·404 24시간, 429 6시간)에는 자동 동기화(silent)만 건너뛰고,
          사용자가 직접 누른 '지금 동기화'는 다시 시도한다 — 프록시를 고친 뒤 바로 풀리게.
@@ -11845,16 +12079,60 @@ function hrAgeVal(){
   var a = num(state.hr.age);
   return (a > 0 && a <= 110) ? Math.round(a) : 0;
 }
-function hrMaxVal(){
+/* ── v66 최대심박 출처 ─────────────────────────────────────────
+   우선순위: ① 앱에서 직접 입력(maxHr · maxSrc 'manual')
+             ② 가민 프로필(garmin.maxHr · 'garmin')
+             ③ 220−나이('auto')
+   ※ maxMode 는 예전부터 '존 계산 방식'(최대심박 % / 카르보넨)에 쓰고 있어 그대로 두고,
+     출처는 maxSrc 로 따로 둔다. 예전 저장값(maxSrc 없음)은 maxHr 이 있으면 'manual' 로 읽는다.
+   ※ 가민도 최대심박은 자동 측정이 아니라 프로필에 직접 넣는 값이라, 가민 동기화가
+     앱에 직접 넣은 값을 덮어쓰지 않는다(값이 다르면 제안만). */
+function hrMaxManual(){
   var m = num(state.hr.maxHr);
-  if (m >= 80 && m <= 230) return Math.round(m);
-  var a = hrAgeVal();
-  return a > 0 ? 220 - a : 0;
+  return (m >= 80 && m <= 230) ? Math.round(m) : 0;
 }
-function hrMaxIsAuto(){
-  var m = num(state.hr.maxHr);
-  return !(m >= 80 && m <= 230);
+function hrGarminOf(){ var g = state.hr && state.hr.garmin; return (g && typeof g === 'object') ? g : null; }
+function hrGarminMax(){
+  var g = hrGarminOf(), m = num(g && g.maxHr);
+  return (m >= 80 && m <= 230) ? Math.round(m) : 0;
 }
+function hrGarminZonesRaw(){
+  var g = hrGarminOf(), z = g && g.zones;
+  return (z && typeof z === 'object' && typeof z.length === 'number') ? z : [];
+}
+function hrGarminZones(){ return normZoneBounds(hrGarminZonesRaw()); }
+function hrMethodText(m){
+  var s = String(m == null ? '' : m).toUpperCase();
+  if (s === 'HR_MAX') return '%HRmax';
+  if (s === 'LACTATE_THRESHOLD') return '%LTHR';
+  if (s === 'HR_RESERVE') return '%HRR';
+  if (s === 'CUSTOM') return '직접 설정';
+  return '';
+}
+function hrMaxSrcPick(){
+  var s = state.hr.maxSrc;
+  return (s === 'manual' || s === 'garmin' || s === 'auto') ? s : '';
+}
+/* 실제로 쓰는 값과 출처 — 고른 출처에 값이 없으면 아래 우선순위로 내려간다 */
+function hrMaxSrcEff(){
+  var pick = hrMaxSrcPick(), hi = hrMaxManual(), ng = hrGarminMax(), a = hrAgeVal();
+  var ag = a > 0 ? 220 - a : 0;
+  if (pick === 'manual' && hi > 0) return { src: 'manual', bpm: hi };
+  if (pick === 'garmin' && ng > 0) return { src: 'garmin', bpm: ng };
+  if (pick === 'auto' && ag > 0) return { src: 'auto', bpm: Math.round(ag) };
+  /* 고른 출처가 비었거나, 아무것도 안 골랐을 때 — 직접 입력 → 가민 → 220−나이 */
+  if (hi > 0) return { src: 'manual', bpm: hi };
+  if (ng > 0) return { src: 'garmin', bpm: ng };
+  return ag > 0 ? { src: 'auto', bpm: Math.round(ag) } : { src: '', bpm: 0 };
+}
+function hrMaxSrcLabel(src){
+  if (src === 'manual') return '직접 입력';
+  if (src === 'garmin') return '가민 프로필';
+  if (src === 'auto') return '220−나이(추정)';
+  return '값 없음';
+}
+function hrMaxVal(){ return hrMaxSrcEff().bpm; }
+function hrMaxIsAuto(){ return hrMaxSrcEff().src === 'auto'; }
 /* ⌚ 가민 실측 최대심박 — 최근 365일 가민에서 받아온 러닝 중 가장 높은 maxHr.
    설정값(또는 220−나이)과 2bpm 이상 차이가 날 때만 1탭 제안으로 보여 준다 — 말없이 바꾸지는 않는다. */
 function garminMaxHrSeen(){
@@ -11871,12 +12149,19 @@ function garminMaxHrSeen(){
 function hrMaxSugHtml(){
   var seen = garminMaxHrSeen();
   if (!seen) return '';
-  var cur = hrMaxVal();
-  if (cur > 0 && Math.abs(seen.bpm - cur) < 2) return '';   /* 사실상 같은 값이면 제안하지 않는다 */
+  var eff = hrMaxSrcEff(), cur = eff.bpm;
+  /* v66 — 관측 최고값은 최대심박을 넘을 수 없다. 지금 값보다 낮은 값은 제안하지 않고 참고만 적는다 */
+  if (cur > 0 && seen.bpm <= cur + 2){
+    if (seen.bpm < cur - 2)
+      return '<div class="hrmaxsug ref" id="hrMaxSeenRef"><span class="hs-i">⌚</span><div class="hs-t">' +
+        '<b>최근 최고 ' + seen.bpm + ' bpm</b><em>' + mdKr(seen.date) + ' 러닝 — 지금 최대심박 ' + cur + ' bpm(' +
+        esc(hrMaxSrcLabel(eff.src)) + ')보다 낮아 바꿀 필요 없어요</em></div></div>';
+    return '';                                              /* 사실상 같은 값이면 아무 말도 안 한다 */
+  }
   return '<div class="hrmaxsug" id="hrMaxSug"><span class="hs-i">⌚</span><div class="hs-t">' +
-    '<b>가민 최근 실측 최대심박 ' + seen.bpm + ' bpm · 적용</b>' +
+    '<b>가민 최근 실측 최대심박 ' + seen.bpm + ' bpm · 올리기</b>' +
     '<em>' + mdKr(seen.date) + ' 러닝 최고값 · 지금 기준 ' + (cur > 0 ? cur + ' bpm' : '—') +
-      (hrMaxIsAuto() ? ' (220−나이)' : '') + '</em></div>' +
+      (eff.src ? ' (' + esc(hrMaxSrcLabel(eff.src)) + ')' : '') + '</em></div>' +
     '<button class="hs-b" data-act="hrmax-apply" data-bpm="' + seen.bpm + '">적용</button></div>';
 }
 /* 회복 탭에 저장된 가장 최근 안정시 심박 */
@@ -11901,11 +12186,11 @@ function mafTop(){
 }
 function hrZoneDefs(){
   return [
-    { id:'z1', n:'Z1', name:'리커버리',      pct:[0.50, 0.60] },
-    { id:'z2', n:'Z2', name:'유산소(이지)',  pct:[0.60, 0.70] },
-    { id:'z3', n:'Z3', name:'템포·마라톤',    pct:[0.70, 0.80] },
-    { id:'z4', n:'Z4', name:'역치',          pct:[0.80, 0.90] },
-    { id:'z5', n:'Z5', name:'인터벌(VO2max)', pct:[0.90, 1.00] }
+    { id:'z1', n:'Z1', name:'리커버리',       pct:[0.50, 0.60], lp:[0.65, 0.85] },
+    { id:'z2', n:'Z2', name:'유산소(이지)',   pct:[0.60, 0.70], lp:[0.85, 0.89] },
+    { id:'z3', n:'Z3', name:'유산소 상한',     pct:[0.70, 0.80], lp:[0.89, 0.94] },
+    { id:'z4', n:'Z4', name:'마라톤·템포',     pct:[0.80, 0.90], lp:[0.94, 1.00] },
+    { id:'z5', n:'Z5', name:'인터벌(VO2max)', pct:[0.90, 1.00], lp:[1.00, 1.05] }
   ];
 }
 function hrBpmAt(pct, max, rest, mode){
@@ -11932,7 +12217,79 @@ function hrZoneBandsFor(mode){
   }
   return out;
 }
-function hrZoneBands(){ return hrZoneBandsFor(hrModeEff()); }
+/* ── v66 존 경계 출처 ─────────────────────────────────────────
+   앱에서 직접 지정한 경계 > 가민 프로필 존 > 표준 50~90%(최대심박 %) 순.
+   가민 존은 하한(floor) 다섯 개만 오므로 마지막 존 상한은 가민 최대심박을 쓴다. */
+function hrZoneSrcPick(){
+  var s = state.hr.zoneBasis;
+  return (s === 'manual' || s === 'garmin' || s === 'pct' || s === 'karvonen' || s === 'lthr') ? s : '';
+}
+function hrZoneManualEdges(){ return normZoneBounds(state.hr.zoneEdges); }
+function hrLthrVal(){
+  var g = hrGarminOf(), v = Math.round(num(g && g.lthr));
+  return (v >= 80 && v <= 230) ? v : 0;
+}
+function hrGarminIsLthr(){
+  return String((hrGarminOf() || {}).method || '').toUpperCase() === 'LACTATE_THRESHOLD';
+}
+function hrZoneSrcEffDefault(){
+  if (hrZoneManualEdges().length) return 'manual';
+  if (hrGarminZones().length) return 'garmin';
+  if (hrGarminIsLthr() && hrLthrVal() > 0) return 'lthr';
+  return (state.hr.maxMode === 'karvonen' && hrRestVal() > 0) ? 'karvonen' : 'pct';
+}
+function hrZoneSrcEff(){
+  var pick = hrZoneSrcPick();
+  if (pick === 'manual' && hrZoneManualEdges().length) return 'manual';
+  if (pick === 'garmin' && hrGarminZones().length) return 'garmin';
+  if (pick === 'lthr' && hrLthrVal() > 0) return 'lthr';
+  if (pick === 'karvonen' && hrRestVal() > 0) return 'karvonen';
+  if (pick === 'pct') return 'pct';
+  return hrZoneSrcEffDefault();
+}
+/* 경계 4개만 있어도 다섯 존을 만들 수 있게 마지막 간격만큼 하나를 더 붙인다 */
+function hrEdges5(v){
+  var a = (v || []).slice(0, 5), n = a.length, step;
+  if (n < 4) return [];
+  step = a[n - 1] - a[n - 2];
+  while (a.length < 5) a.push(Math.min(230, a[a.length - 1] + Math.max(3, Math.round(step))));
+  return a;
+}
+function hrZoneEdgesNow(){
+  var src = hrZoneSrcEff();
+  if (src === 'manual') return hrEdges5(hrZoneManualEdges());
+  if (src === 'garmin') return hrEdges5(hrGarminZones());
+  return [];
+}
+/* LTHR 존 — 가민 기본값(Z1 <85 · Z2 85~89 · Z3 89~94 · Z4 94~100 · Z5 100%+).
+   Z1 은 아래를 65% 로 잡아 존 배정이 되게 했다(그 아래는 '존 밖'). */
+function hrZoneBandsLthr(){
+  var l = hrLthrVal(), defs = hrZoneDefs(), out = [], i;
+  if (!(l > 0)) return [];
+  for (i = 0; i < defs.length; i++){
+    var d = defs[i], p = d.lp || [0.65, 0.85];
+    out.push({ def: d, lo: Math.round(l * p[0]), hi: Math.round(l * p[1]) });
+  }
+  return out;
+}
+function hrZoneBands(){
+  var src = hrZoneSrcEff();
+  if (src === 'manual' || src === 'garmin'){
+    var e = hrZoneEdgesNow(), defs = hrZoneDefs(), out = [], i;
+    var max = (src === 'garmin') ? (hrGarminMax() || hrMaxVal()) : hrMaxVal();
+    if (!(max > 0)) max = 230;
+    var top = Math.min(230, Math.max(e[4] + 1, max > e[4] ? max : e[4] + 10));
+    if (e.length === 5){
+      for (i = 0; i < 5; i++) out.push({ def: defs[i], lo: e[i], hi: (i < 4 ? e[i + 1] : top) });
+      return out;
+    }
+  }
+  if (src === 'lthr'){
+    var lb = hrZoneBandsLthr();
+    if (lb.length) return lb;
+  }
+  return hrZoneBandsFor(src === 'karvonen' ? 'karvonen' : 'pct');
+}
 function hrZoneBandsPct(){ return hrZoneBandsFor('pct'); }
 function hrAdjChips(){
   var cur = num(state.hr.adj), defs = [[-5,'부상·회복 -5'], [0,'보통·재개'], [5,'2년+ 향상 +5']], h = '';
@@ -11940,15 +12297,50 @@ function hrAdjChips(){
     h += '<button class="' + (cur === defs[i][0] ? 'on' : '') + '" data-act="hr-adj" data-adj="' + defs[i][0] + '">' + defs[i][1] + '</button>';
   return h;
 }
+/* 존 기준 칩 — 가민 프로필 존 · 최대심박 % · 카르보넨 · LTHR (자료가 있는 것만 보여 준다) */
 function hrModeChips(){
-  var k = hrModeEff() === 'karvonen';
-  return '<button class="' + (k ? '' : 'on') + '" data-act="hr-maxmode" data-mode="pct">최대심박 %</button>' +
-         '<button class="' + (k ? 'on' : '') + '" data-act="hr-maxmode" data-mode="karvonen">카르보넨</button>';
+  var cur = hrZoneSrcEff(), defs = [], h = '', i;
+  if (hrGarminZones().length) defs.push(['garmin', '가민 존']);
+  defs.push(['pct', '최대심박 %']);
+  defs.push(['karvonen', '카르보넨']);
+  if (hrLthrVal() > 0) defs.push(['lthr', 'LTHR']);
+  for (i = 0; i < defs.length; i++)
+    h += '<button class="' + (cur === defs[i][0] ? 'on' : '') + '" data-act="hr-zonesrc" data-src="' + defs[i][0] + '">' + defs[i][1] + '</button>';
+  return h;
+}
+function hrModeSegClass(){
+  var n = (hrGarminZones().length ? 1 : 0) + 2 + (hrLthrVal() > 0 ? 1 : 0);
+  return 'hrseg' + (n >= 4 ? ' four' : '');
 }
 /* 존 표 — 최대심박 %와 카르보넨(여유심박)을 한 표에 나란히
    같은 %에서 두 값이 다른 게 한눈에 보이고, 지금 쓰는 기준만 밝게 */
 function hrZoneRowsHtml(){
-  var cur = hrModeEff(), pb = hrZoneBandsPct(), kb = hrRestVal() > 0 ? hrZoneBandsFor('karvonen') : null, h = '';
+  var zsrc = hrZoneSrcEff(), h = '';
+  /* 가민 프로필(또는 직접 지정) 경계를 쓰면 %·카르보넨 두 열 대신 그 경계 한 열만 보여 준다 */
+  if (zsrc === 'manual' || zsrc === 'garmin'){
+    var gb = hrZoneBands(), i2, lab = (zsrc === 'garmin') ? '가민 기준' : '직접 지정';
+    h += '<div class="hrzh g1"><span>존</span><span>강도</span><span>' + lab + '</span></div>';
+    for (i2 = 0; i2 < gb.length; i2++){
+      var gd = gb[i2].def, gx = gb[i2];
+      h += '<div class="hrz g1" data-zone="' + gd.id + '"><span class="hn">' + gd.n + '</span>' +
+        '<span class="ht">' + gd.name + '</span>' +
+        '<span class="hb on">' + (gx.lo > 0 ? gx.lo + '~' + gx.hi : '—') + '</span></div>';
+    }
+    return h;
+  }
+  if (zsrc === 'lthr' && hrLthrVal() > 0){
+    var lb = hrZoneBandsLthr(), defsL = hrZoneDefs(), i3;
+    h += '<div class="hrzh"><span>존</span><span>강도</span><span class="on">%LTHR</span><span class="on">bpm</span></div>';
+    for (i3 = 0; i3 < lb.length; i3++){
+      var ld = defsL[i3], lx = lb[i3], lp = ld.lp;
+      h += '<div class="hrz" data-zone="' + ld.id + '"><span class="hn">' + ld.n + '</span>' +
+        '<span class="ht">' + ld.name + '</span>' +
+        '<span class="hb on">' + Math.round(lp[0] * 100) + '~' + Math.round(lp[1] * 100) + '%</span>' +
+        '<span class="hb on" data-hb="lthr">' + (lx.lo > 0 ? lx.lo + '~' + lx.hi : '—') + '</span></div>';
+    }
+    return h;
+  }
+  var cur = hrModeEff(), pb = hrZoneBandsPct(), kb = hrRestVal() > 0 ? hrZoneBandsFor('karvonen') : null;
   h += '<div class="hrzh"><span>존</span><span>강도</span>' +
     '<span class="' + (cur === 'pct' ? 'on' : '') + '">최대심박 %</span>' +
     '<span class="' + (cur === 'karvonen' ? 'on' : '') + '">카르보넨</span></div>';
@@ -11968,15 +12360,34 @@ function mafNoteHtml(){
     ' = <b>' + mafTop() + ' bpm</b>';
 }
 function hrNoteHtml(){
-  var max = hrMaxVal(), rest = hrRestVal();
+  var max = hrMaxVal(), rest = hrRestVal(), zs = hrZoneSrcEff();
+  if (zs === 'lthr' && hrLthrVal() > 0)
+    return '역치(LTHR) <b>' + hrLthrVal() + '</b> bpm 기준 — Z1 &lt;85% · Z4 94~100% · Z5 100%+ (가민 기본값)' +
+      (max > 0 ? ' · 최대심박 <b>' + max + '</b> bpm도 함께 받아 뒀어요' : '');
+  if (zs === 'garmin' && hrGarminZones().length)
+    return '가민 프로필 존 <b>' + hrGarminZones().join('·') + '</b> bpm 을 그대로 써요' +
+      (max > 0 ? ' · 최대심박 <b>' + max + '</b> bpm' : '') +
+      ' · 가민에서 존을 바꾸면 다음 동기화에 따라와요';
   if (!(max > 0)) return '나이를 넣으면 최대심박을 잡아요';
   if (hrModeVal() === 'karvonen' && !(rest > 0))
     return '안정시 심박을 넣어야 카르보넨(여유심박)으로 계산해요 · 지금은 최대심박 <b>' + max + '</b> × % 기준';
   if (hrModeEff() === 'karvonen')
     return '카르보넨(여유심박) · 안정시 <b>' + rest + '</b> bpm' + (num(state.hr.restHr) >= 30 ? '' : ' (회복 탭)') +
       ' + % × (최대심박 <b>' + max + '</b> − ' + rest + ')';
-  return '최대심박 <b>' + max + '</b> bpm' + (hrMaxIsAuto() ? ' (220 − 나이)' : '') + ' × %' +
+  return '최대심박 <b>' + max + '</b> bpm (' + esc(hrMaxSrcLabel(hrMaxSrcEff().src)) + ') × %' +
     (rest > 0 ? ' · 카르보넨으로 바꾸면 같은 %에서 더 높아요' : ' · 안정시 심박을 넣으면 카르보넨(여유심박)도 함께 보여 줘요');
+}
+/* 🎯 페이스 ↔ 심박 대응 참고 한 줄 — MP는 최대의 85%대, T는 88~92%로 보는 통설값.
+   하드코딩이 아니라 지금 설정(최대심박·목표 기록·기준 기록)으로 매번 계산한다. */
+function hrPaceMapHtml(){
+  var max = hrMaxVal();
+  if (!(max > 0)) return '';
+  var mp = goalPaceSec(), tb = vdotBand(fitnessVdot(), zoneById('threshold'));
+  var mpBpm = Math.round(max * 0.85), tLo = Math.round(max * 0.88), tHi = Math.round(max * 0.92);
+  var mpZ = hrZoneOfBpm(mpBpm), tZ = hrZoneOfBpm(tHi), h = '🎯 참고 — ';
+  if (mp > 0) h += 'MP ' + fmtPace(mp) + '/km ' + mpBpm + ' bpm' + (mpZ ? '(' + mpZ.n + ')' : '') + ' · ';
+  if (tb && tb.ref > 0) h += 'T ' + fmtPace(tb.fast) + '~' + fmtPace(tb.slow) + '/km ' + tLo + '~' + tHi + ' bpm' + (tZ ? '(' + tZ.n + ')' : '') + ' · ';
+  return '<div class="vdhint" id="hrPaceMap">' + esc(h) + '최대심박 ' + max + ' 기준 추정이에요 · 실측으로 맞춰 가요</div>';
 }
 /* ── 🏃 MAF 에어로빅 테스트 추이 ──
    같은 MAF 심박(상한 −15 ~ 상한)에서 뛴, 심박이 기록된 러닝만 모아
@@ -12106,6 +12517,125 @@ function mafVolHtml(){
     '<div class="vnote">평균 페이스 <b>' + (v.pace > 0 ? fmtPace(v.pace) + '/km' : '—') + '</b> · 거리 가중 평균</div>';
   return h;
 }
+function hrStampText(ms){
+  var d = new Date(num(ms));
+  if (isNaN(d.getTime())) return '';
+  return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+}
+/* v66 — 최대심박 출처 한 줄 + 가민 프로필 제안 + 못 받았을 때 안내 */
+function hrSrcChips(){
+  var eff = hrMaxSrcEff(), pick = hrMaxSrcPick() || eff.src;
+  var defs = [['manual', '직접 입력'], ['garmin', '가민 프로필'], ['auto', '220−나이']], h = '', i;
+  for (i = 0; i < defs.length; i++)
+    h += '<button class="' + (pick === defs[i][0] ? 'on' : '') + '" data-act="hr-maxsrc" data-src="' + defs[i][0] + '">' + defs[i][1] + '</button>';
+  return h;
+}
+function hrGarminSuggestHtml(){
+  var gm = hrGarminMax(), eff = hrMaxSrcEff();
+  if (!(gm > 0) || eff.bpm === gm) return '';
+  var g = hrGarminOf(), at = hrStampText(g && g.at);
+  return '<div class="hrmaxsug" id="hrMaxGarmin"><span class="hs-i">⌚</span><div class="hs-t">' +
+    '<b>가민 프로필 ' + gm + ' bpm</b>' +
+    '<em>지금 ' + (eff.bpm > 0 ? eff.bpm + ' bpm(' + hrMaxSrcLabel(eff.src) + ')' : '값 없음') +
+      (at ? ' · ' + at + ' 받음' : '') + '</em></div>' +
+    '<button class="hs-b" data-act="hr-maxsrc" data-src="garmin">가민 값으로</button></div>';
+}
+function hrGarminErrHtml(){
+  var e = state.hr && state.hr.garminErr;
+  if (!e || typeof e !== 'object') return '';
+  var c = String(e.code || ''), at = hrStampText(e.at), why;
+  if (c === '404') why = '프록시에 /biometric-service 경로가 아직 없어요 — 워커를 다시 배포해 주세요';
+  else if (c === '403') why = '가민이 이 항목을 열어 주지 않았어요(403)';
+  else if (c === '401') why = '가민 토큰이 만료됐어요 — 동기화를 다시 눌러 주세요';
+  else if (c === '400') why = '가민이 이 요청을 받아 주지 않았어요(400)';
+  else if (c) why = '가민 응답 ' + c;
+  else why = '인터넷 연결이나 프록시 주소를 확인해 주세요';
+  return '<div class="hs-err" id="hrGarminErr">❤️ 가민 존 설정을 받지 못했어요 — ' + esc(why) +
+    (at ? ' · ' + at : '') + '</div>';
+}
+function hrZoneSrcLineHtml(){
+  var src = hrZoneSrcEff(), bs = hrZoneBands(), e = [], i, h = '';
+  for (i = 0; i < bs.length; i++) e.push(bs[i].lo > 0 ? bs[i].lo : 0);
+  var mt = (src === 'garmin') ? hrMethodText(hrGarminOf() && hrGarminOf().method) : '';
+  var way = (src === 'garmin')
+    ? ('가민 기준' + (mt ? ' · ' + mt : ' · 방식 미상'))
+    : (src === 'manual') ? '직접 지정'
+    : (src === 'lthr') ? 'LTHR 기준'
+    : (src === 'karvonen') ? '카르보넨' : '%HRmax · 50~90%';
+  h += '<div class="hs-z" id="hrZoneLine">존 경계 <b>' + (e[0] > 0 ? e.join('·') : '—') + '</b> bpm · ' +
+    esc(way) + '</div>';
+  return h;
+}
+/* 가민 프로필의 LTHR·안정시 — 안정시는 '참고'로만 적고 계산에는 앱이 받은 측정값을 쓴다 */
+function hrGarminRefHtml(){
+  var g = hrGarminOf();
+  if (!g) return '';
+  var gl = Math.round(num(g.lthr)), gr = Math.round(num(g.restHr)), mr = hrRestVal(), bits = [];
+  if (gl > 0) bits.push('LTHR ' + gl + ' bpm');
+  if (gr > 0) bits.push('안정시 ' + gr + ' bpm' + (mr > 0 ? ' — 앱은 측정값 ' + mr + ' bpm을 써요' : '(참고)'));
+  if (!bits.length) return '';
+  return '<div class="hs-ref" id="hrGarminRef">⌚ 가민 프로필에서 받아옴 · ' + esc(bits.join(' · ')) + '</div>';
+}
+/* ── v66 최근 최고 심박 — 낮아졌는지 살펴보는 참고(자동으로 낮추지는 않는다)
+    최대심박을 낮추면 존이 통째로 내려가 쉬운 러닝이 Z3 처럼 보이므로, 알림만 하고
+    바꾸는 건 사용자가 버튼을 누를 때만 한다. */
+function hrSeenMax(days){
+  var rs = state.runs || [], n = Math.max(1, Math.round(num(days)) || 90);
+  var from = addDays(todayStr(), -(n - 1)), best = 0, date = '', i, r, hr;
+  for (i = 0; i < rs.length; i++){
+    r = rs[i]; hr = Math.round(num(r && r.maxHr));
+    if (!(hr >= 100 && hr <= 230)) continue;
+    if (!isYMD(r.date) || r.date < from) continue;
+    if (hr > best){ best = hr; date = r.date; }
+  }
+  return best > 0 ? { bpm: best, date: date } : null;
+}
+var HR_QUALITY_RE = /(인터벌|템포|품질|트랙)/;
+function hrIsQualityRun(r){
+  if (!r) return false;
+  if (HR_QUALITY_RE.test(String(r.type || ''))) return true;
+  var z = normHrZones(r.hrZones);
+  return !!z && (num(z[3]) + num(z[4])) >= 60;      /* Z4·Z5 에 1분 이상 머문 러닝 */
+}
+function hrQualityCount(days){
+  var rs = state.runs || [], n = Math.max(1, Math.round(num(days)) || 90);
+  var from = addDays(todayStr(), -(n - 1)), c = 0, i;
+  for (i = 0; i < rs.length; i++){
+    if (!isYMD(rs[i].date) || rs[i].date < from) continue;
+    if (hrIsQualityRun(rs[i])) c++;
+  }
+  return c;
+}
+function hrSeenHtml(){
+  var s90 = hrSeenMax(90), s365 = hrSeenMax(365), max = hrMaxVal(), h = '';
+  if (!s90 && !s365) return '';
+  h = '<div class="hs-seen" id="hrSeenLine">📈 ';
+  if (s90) h += '최근 90일 최고 <b>' + s90.bpm + ' bpm</b>' +
+    (max > 0 ? ' · 설정 최대 ' + max + '의 ' + Math.round(s90.bpm / max * 100) + '%' : '');
+  if (s365) h += (s90 ? ' · ' : '') + '1년 최고 ' + s365.bpm + ' bpm';
+  return h + '</div>';
+}
+function hrSeenWarnHtml(){
+  var s90 = hrSeenMax(90), max = hrMaxVal();
+  if (!s90 || !(max > 0)) return '';
+  if (hrQualityCount(90) < 1) return '';          /* MAF 만 뛴 기간엔 낮은 게 정상 — 문구 없음 */
+  if (s90.bpm >= max * 0.9) return '';
+  var pc = Math.round(s90.bpm / max * 100);
+  return '<div class="hrmaxsug ref" id="hrSeenWarn"><span class="hs-i">📉</span><div class="hs-t">' +
+    '<b>최대심박이 실제로 더 낮을 수 있어요</b><em>최근 90일 최고 ' + s90.bpm + ' bpm · 설정 ' + max + '의 ' + pc +
+    '% — 최근 최고값으로 다시 잡을까요?</em></div>' +
+    '<button class="hs-b" data-act="hrmax-90apply" data-bpm="' + s90.bpm + '">90일 최고로 설정</button></div>';
+}
+function hrSrcHtml(){
+  var eff = hrMaxSrcEff();
+  return '<div class="hrsrc" id="hrSrcCard">' +
+    '<div class="hs-row"><span class="hs-b">❤️ 최대심박 <b id="hrSrcBpm">' + (eff.bpm > 0 ? eff.bpm : '—') + '</b> bpm</span>' +
+      '<em class="hs-l" id="hrSrcLab">' + esc(hrMaxSrcLabel(eff.src)) + '</em>' +
+      '<button class="hs-rb" data-act="hr-garmin-pull">⌚ 가민에서 다시 받기</button></div>' +
+    '<div class="hrseg" id="hrSrcSeg" style="margin-top:7px">' + hrSrcChips() + '</div>' +
+    hrZoneSrcLineHtml() + hrSeenHtml() + hrGarminRefHtml() + hrGarminSuggestHtml() + hrSeenWarnHtml() + hrGarminErrHtml() +
+  '</div>';
+}
 function hrBodyHtml(){
   var top = mafTop();
   return '<div class="frow"><span class="flbl">나이</span>' +
@@ -12138,7 +12668,10 @@ function hrZoneRuns(){
 }
 function hrzRunsHtml(){
   var x = hrZoneRuns(), nHr = state.runs.length - x.noHr, h = '', i, z;
-  h += '<div class="vth">🏃 존별 러닝<em>' + (hrModeEff() === 'karvonen' ? '카르보넨' : '최대심박 %') + ' · 심박 기록 ' + nHr + '회</em></div>';
+  var zs = hrZoneSrcEff();
+  var modeTxt = (zs === 'garmin') ? '가민 기준' : (zs === 'manual' ? '직접 지정' :
+    (zs === 'lthr' ? 'LTHR 기준' : (hrModeEff() === 'karvonen' ? '카르보넨' : '최대심박 %')));
+  h += '<div class="vth">🏃 존별 러닝<em>' + modeTxt + ' · 심박 기록 ' + nHr + '회</em></div>';
   if (!(nHr > 0) || !(hrZoneBands()[0].lo > 0))
     return h + '<div class="vnote">' + (hrMaxVal() > 0 ? '심박이 기록된 러닝이 쌓이면 존별 횟수와 거리를 여기서 보여 줘요.' : '나이를 넣으면 존별 훈련량을 보여 줘요.') + '</div>';
   for (i = 0; i < x.bands.length; i++){
@@ -12154,16 +12687,18 @@ function hrzRunsHtml(){
 }
 function hrzBodyHtml(){
   var age = hrAgeVal(), rec = recoveryRhr();
-  return '<div class="frow"><span class="flbl">나이</span>' +
+  return '<div id="hrSrcWrap">' + hrSrcHtml() + '</div>' +
+    '<div class="frow" style="margin-top:9px"><span class="flbl">나이</span>' +
       '<label class="field" style="flex:1"><span>만 나이</span><b><input class="ninput" id="hrAge" data-hr="age" inputmode="numeric" autocomplete="off" placeholder="51" value="' + esc(state.hr.age) + '"><em>세</em></b></label>' +
-      '<label class="field" style="flex:1"><span>최대심박</span><b><input class="ninput" id="hrMax" data-hr="maxHr" inputmode="numeric" autocomplete="off" placeholder="' + (age > 0 ? 220 - age : '') + '" value="' + esc(state.hr.maxHr) + '"><em>bpm</em></b></label>' +
+      '<label class="field" style="flex:1"><span>최대심박 직접 입력</span><b><input class="ninput" id="hrMax" data-hr="maxHr" inputmode="numeric" autocomplete="off" placeholder="' + (age > 0 ? 220 - age : '') + '" value="' + esc(state.hr.maxHr) + '"><em>bpm</em></b></label>' +
     '</div>' +
     '<div id="hrMaxSugWrap">' + hrMaxSugHtml() + '</div>' +
     '<div class="frow" style="margin-top:7px"><span class="flbl">안정시</span>' +
       '<label class="field" style="flex:1"><span>안정시 심박 (비우면 회복 탭 · 카르보넨에 써요)</span><b><input class="ninput" id="hrRest" data-hr="restHr" inputmode="numeric" autocomplete="off" placeholder="' + (rec > 0 ? rec : '') + '" value="' + esc(state.hr.restHr) + '"><em>bpm</em></b></label>' +
     '</div>' +
-    '<div class="frow" style="margin-top:7px"><span class="flbl">존 기준</span><div class="hrseg two" id="hrMode">' + hrModeChips() + '</div></div>' +
+    '<div class="frow" style="margin-top:7px"><span class="flbl">존 기준</span><div class="' + hrModeSegClass() + '" id="hrMode">' + hrModeChips() + '</div></div>' +
     '<div id="hrZonesBody" style="margin-top:7px">' + hrZoneRowsHtml() + '</div>' +
+    (hrPaceMapHtml() ? '<div id="hrPaceWrap">' + hrPaceMapHtml() + '</div>' : '') +
     '<div class="note" style="padding:6px 2px 0" id="hrNote">' + hrNoteHtml() + '</div>' +
     '<div class="vsec" id="hrzRuns">' + hrzRunsHtml() + '</div>';
 }
@@ -12176,11 +12711,13 @@ function refreshHr(){
   var mv = $('#mafVol'); if (mv) mv.innerHTML = mafVolHtml();
   var mt = $('#mafTest'); if (mt) mt.innerHTML = mafTestBodyHtml();
   var z = $('#hrZonesBody'); if (z) z.innerHTML = hrZoneRowsHtml();
-  var hm = $('#hrMode'); if (hm) hm.innerHTML = hrModeChips();
+  var hm = $('#hrMode'); if (hm){ hm.innerHTML = hrModeChips(); hm.className = hrModeSegClass(); }
+  var pw = $('#hrPaceWrap'); if (pw) pw.innerHTML = hrPaceMapHtml();
   var nn = $('#hrNote'); if (nn) nn.innerHTML = hrNoteHtml();
   var zr = $('#hrzRuns'); if (zr) zr.innerHTML = hrzRunsHtml();
   var mx = $('#hrMax'); if (mx) mx.placeholder = age > 0 ? String(220 - age) : '';
   var hw = $('#hrMaxSugWrap'); if (hw) hw.innerHTML = hrMaxSugHtml();
+  var sw = $('#hrSrcCard'); if (sw) sw.outerHTML = hrSrcHtml();
   var rs = $('#hrRest'); if (rs) rs.placeholder = rec > 0 ? String(rec) : '';
   saveSoon();
 }
@@ -12734,6 +13271,12 @@ function zoneNoteText(r, miss){
         : '가민이 기록한 존별 체류시간이에요';
   var zb = normZoneBounds(r && r.zoneB);
   if (zb.length >= 4) t += ' · 경계 ' + zb.join('·') + ' bpm';
+  /* v66 — 이 러닝을 센 때의 파일 경계와 지금 가민 프로필 존이 같은지/다른지 한 줄로 */
+  var pz = hrGarminZones();
+  if (zb.length >= 4 && pz.length >= 4){
+    if (zb.join('·') === pz.join('·')) t += ' · 가민 프로필 존과 같음';
+    else t += ' · 가민 프로필 ' + pz.join('·') + '(그 러닝은 그때 기기 설정 기준)';
+  }
   if (num(miss) > 0)
     t += ' · 존 밖 ' + (num(miss) >= 60 ? Math.round(num(miss) / 60) + '분' : '<1분') + '은 어느 존에도 넣지 않았어요';
   return t;
@@ -14524,6 +15067,7 @@ function weeklyGoalCardHtml(){
 
 /* ───────── 렌더 진입 ───────── */
 function render(){
+  numpadClear();          /* v66 — 다시 그리면 입력칸이 사라지므로 키패드 타이머만 정리(blur 없음) */
   ensurePhase();          /* 🔄 21일 블록이 넘어갔으면 지금 Phase 종목으로 맞춘다 */
   disarmTap(true);
   closeArt();
@@ -14791,6 +15335,7 @@ document.addEventListener('click', function(ev){
 
 document.addEventListener('input', function(ev){
   var el = ev.target;
+  if (isHealthNumEl(el)) numpadArm(el);      /* v66 — 값이 바뀐 뒤 5초 무입력이면 키패드를 내린다 */
   if (el && el.getAttribute && el.getAttribute('data-w') !== null){
     var i = +el.getAttribute('data-w');
     curDay().w[i] = el.value;
@@ -14958,6 +15503,10 @@ document.addEventListener('input', function(ev){
       var hv = String(el.value || '').replace(/[^0-9]/g, '').slice(0, 3);
       if (el.value !== hv) el.value = hv;
       state.hr[hrIn] = hv;
+      /* v66 — 최대심박을 직접 고졌으면 그 순간부터 '직접 입력'이 되고, 가민 동기화는 덮지 않는다.
+         비우면 직접 입력값이 없는 것이라 출처를 자동(가민 → 220−나이)으로 돌린다. */
+      if (hrIn === 'maxHr')
+        state.hr.maxSrc = (num(hv) >= 80 && num(hv) <= 230) ? 'manual' : '';
       refreshHr();
       return;
     }
@@ -15102,6 +15651,37 @@ document.addEventListener('change', function(ev){
   document.addEventListener(k, function(){ unlockAudio(); keepAwake(); }, { passive:true });
 });
 
+/* v66 — 헬스 무게·횟수 입력 뒤 키패드 자동 닫힘(마지막 입력 5초)
+   · 칸을 눌러 포커스만 준 상태에서는 닫지 않는다 — 값이 실제로 바뀐 뒤에만 타이머를 건다.
+   · 입력이 이어지면 매번 5초로 리셋, 탭을 옮기거나 다시 그리면 타이머만 정리한다(blur 없음).
+   · 닫을 때는 잡아 둔 스크롤 자리로 되돌려 화면이 튀지 않게 한다. */
+var NUM_KEYPAD_MS = 5000;      /* 마지막 입력 뒤 키패드를 내리는 시간 */
+var numpadTimer = 0, numpadEl = null;
+function numpadSetMs(ms){ NUM_KEYPAD_MS = Math.max(10, Math.round(num(ms)) || 5000); }   /* 테스트에서만 */
+function isHealthNumEl(el){
+  return !!(el && el.getAttribute &&
+    (el.getAttribute('data-w') !== null || el.getAttribute('data-r') !== null ||
+     el.getAttribute('data-sw') !== null || el.getAttribute('data-sr') !== null));
+}
+function numpadClear(){
+  if (numpadTimer){ clearTimeout(numpadTimer); numpadTimer = 0; }
+  numpadEl = null;
+}
+function numpadArm(el){
+  if (!isHealthNumEl(el)) return;
+  numpadClear();
+  numpadEl = el;
+  numpadTimer = setTimeout(function(){
+    var t = numpadEl;
+    numpadTimer = 0; numpadEl = null;
+    if (!t || typeof t.blur !== 'function') return;
+    var y = (typeof window !== 'undefined' && num(window.scrollY)) || 0;
+    if (document.activeElement === t) t.blur();
+    if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function')
+      window.requestAnimationFrame(function(){ if (Math.abs(num(window.scrollY) - y) > 1) window.scrollTo(0, y); });
+  }, NUM_KEYPAD_MS);
+}
+
 document.addEventListener('keydown', function(ev){
   if (ev.key === 'Escape') closeArt();
   /* 헬스 무게·횟수 입력 — Enter 를 누르면 입력을 끝내고 키보드를 내린다 (안드로이드) */
@@ -15117,7 +15697,7 @@ document.addEventListener('keydown', function(ev){
 
 document.addEventListener('visibilitychange', function(){
   if (document.visibilityState === 'visible'){ unlockAudio(); keepAwake(); tick(); }   /* 헬스 탭일 때만 다시 잡음 */
-  else releaseAwake();          /* 화면이 가려지면 놓아줌 */
+  else { numpadClear(); releaseAwake(); }          /* 화면이 가려지면 놓아줌 */
 });
 
 /* v44 — 스크롤이 지나가면 한 줄 미니 바(전체 헤더는 같이 올라간다) */

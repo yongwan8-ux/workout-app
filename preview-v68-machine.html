@@ -16114,6 +16114,8 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
       var v = q.get('v') || 'free';
       t.state.view = (v === 'home') ? 'home' : 'gym';
       t.state.day = 1;
+      t.state.gymDim = false;   /* 6초 절전 화면이 캡처를 가리지 않게 */
+      t.state.sound = false;
       if (v === 'focus'){ t.state.gymFocus = true; t.state.gymFocusEx = {1: 0}; }
       t.render();
       window.__ready = true;

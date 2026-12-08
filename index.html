@@ -193,6 +193,15 @@ main.sw-p{animation:swInP .17s ease-out}
 /* 종목 건너뛰기 — 오늘 못 하는 종목은 접어 두고 다음으로 */
 .skipbtn{flex:0 0 auto;border:1px solid rgba(255,255,255,.12);background:#0c1016;color:#8b98ab;font-size:9.5px;font-weight:800;padding:6px 7px;border-radius:9px;line-height:1.15;white-space:nowrap}
 .skipbtn.on{border-color:rgba(233,188,87,.42);background:rgba(233,188,87,.1);color:#e9bc57}
+/* v68 — 프리 ↔ 머신 전환: 종목에 짝꿍 기구가 있으면 카드 머리에 [프리 | 머신] */
+.eqrow{display:flex;align-items:center;gap:6px;margin-top:7px;flex-wrap:wrap}
+.eqsw{display:inline-flex;flex:0 0 auto;background:#0a0e14;border:1px solid var(--line);border-radius:99px;padding:2px}
+.eqb{border:0;background:transparent;color:#7e8b9d;font-size:10px;font-weight:800;padding:0 10px;min-height:28px;border-radius:99px;line-height:1.1;letter-spacing:-.2px;font-family:inherit}
+.eqb.on{background:rgba(48,189,118,.18);color:#4bd58f}
+.eqb.on.mach{background:rgba(157,185,255,.18);color:#9db9ff}
+.eqn{flex:1;min-width:0;font-size:9px;line-height:1.3;color:#66748a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.name.eqm{white-space:normal;font-size:14px;line-height:1.22;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.machb{font-style:normal;font-size:8.5px;font-weight:800;color:#9db9ff;background:rgba(157,185,255,.12);border:1px solid rgba(157,185,255,.3);border-radius:99px;padding:1px 5px;margin-left:3px;white-space:nowrap}
 .skbadge{font-style:normal;font-size:9px;font-weight:800;color:#e9bc57;background:rgba(233,188,87,.12);border:1px solid rgba(233,188,87,.3);border-radius:99px;padding:1px 5px;margin-left:2px;white-space:nowrap}
 .card.ex.skip{border-style:dashed;border-color:rgba(255,255,255,.1);background:#0b0f15}
 .card.ex.skip .name{color:#7e8b9d}
@@ -394,6 +403,9 @@ body.v-run main,body.v-stats main{padding-bottom:calc(28px + env(safe-area-inset
 .subnav button.on em{color:rgba(48,189,118,.72)}
 
 .rhead{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;margin:2px 2px 9px}
+/* v68 — 홈은 한 줄: 🏠 홈 (왼쪽) · 이번 주 N회 달렸어요 (오른쪽). 글자 밑선을 맞춘다. */
+.rhead.hm{align-items:baseline}
+.rhead.hm .sum{line-height:1.3}
 .rhead h2{margin:0;font-size:17px;font-weight:800;letter-spacing:-.5px}
 .rhead .sum{font-size:10.5px;color:#7c8a9d;text-align:right;line-height:1.5;white-space:nowrap}
 
@@ -445,7 +457,9 @@ body.v-run main,body.v-stats main{padding-bottom:calc(28px + env(safe-area-inset
 .tchip.tp-indoor{background:rgba(255,158,203,.14);color:#ffb3d8;border-color:rgba(255,158,203,.28)}
 .tchip.tp-trail{background:rgba(182,211,106,.14);color:#c8e07d;border-color:rgba(182,211,106,.28)}
 
-.ok{margin-bottom:9px;font-size:11.5px;font-weight:700;color:#8fd8b2;background:rgba(48,189,118,.08);border:1px solid rgba(48,189,118,.2);border-radius:9px;padding:7px 9px}
+.ok{margin-bottom:9px;font-size:11.5px;font-weight:700;color:#8fd8b2;background:rgba(48,189,118,.08);border:1px solid rgba(48,189,118,.2);border-radius:9px;padding:7px 9px;max-height:120px;overflow:hidden;transition:opacity .4s ease,max-height .4s ease,margin-bottom .4s ease,padding .4s ease,border-width .4s ease}
+.ok.out{opacity:0;max-height:0;margin-bottom:0;padding-top:0;padding-bottom:0;border-width:0}
+@media (prefers-reduced-motion:reduce){.ok{transition:none}}
 .ok.bad{color:#ff8f8f;background:rgba(238,100,100,.08);border-color:rgba(238,100,100,.24)}
 .err{display:none;margin-top:9px;font-size:11px;color:#ff8f8f;font-weight:700}
 .err.on{display:block}
@@ -1431,8 +1445,7 @@ body.v-detail main{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
 .lrchip{flex:0 0 auto;border:1px solid var(--line);background:#0c1016;border-radius:99px;padding:2px 6px;font-size:9px;font-weight:700;color:#8b98ab;white-space:nowrap;font-variant-numeric:tabular-nums}
 .lrchip b{color:var(--amber);font-weight:800;margin-left:3px}
 .lrlong{margin-left:auto;flex:0 0 auto;font-size:9.5px;font-weight:800;color:#b6c2d1;white-space:nowrap;font-variant-numeric:tabular-nums}
-.rhead .rref{flex:0 0 auto;align-self:center;width:27px;height:27px;margin-left:2px;border-radius:9px;border:1px solid var(--line);background:#0f141a;color:#9aa8bb;font-size:14px;line-height:1;display:flex;align-items:center;justify-content:center}
-.rhead .rref.bad{color:#ff8f8f;border-color:rgba(255,110,110,.35);background:rgba(255,110,110,.08)}
+/* v68 — 홈 머리의 ↻(.rref)는 없앴다. 바로 아래 날씨 줄의 ↻(data-act="wx-refresh") 하나만 남긴다. */
 /* ═════ v30 — 저장 경고 · 심박존 · 효율 · 부하 ═════ */
 .banner.bad{border-color:rgba(255,110,110,.44);background:rgba(255,110,110,.11)}
 .banner.bad .bt{color:#ffc9c9}
@@ -1641,22 +1654,22 @@ var DAYS = [
       ]},
     presets:[90,120,180], barPresets:[120,180],
     ex:[
-    { n:'바벨 벤치프레스',      reps:'8-12',  type:'복합', sets:3, rest:180, art:'bench',
+    { n:'바벨 벤치프레스',      reps:'8-12',  type:'복합', sets:3, rest:180, art:'bench', mach:'체스트 프레스 머신',
       tip:'가슴·삼두 힘으로 팔을 뻗는 힘 = 러닝 후반 팔치기와 상체 흔들림 방지', alt:'',
       vq:'바벨 벤치프레스 자세', mus:'대흉근 · 삼두 · 전면 어깨',
       form:['어깨뼈를 뒤로 모으고 가슴을 펴서 벤치에 단단히 고정합니다.',
             '바가 명치 위로 내려오게 하고, 팔꿈치를 45°로 벌려 밀어 올립니다.'] },
-    { n:'인클라인 덤벨 프레스', reps:'10-12', type:'복합', sets:3, rest:180, art:'incline',
+    { n:'인클라인 덤벨 프레스', reps:'10-12', type:'복합', sets:3, rest:180, art:'incline', mach:'인클라인 체스트 프레스 머신',
       tip:'어깨 앞·안정근 강화로 오래 달려도 가슴 펴고 자세 유지', alt:'',
       vq:'인클라인 덤벨 프레스 자세', mus:'상부 대흉근 · 전면 어깨',
       form:['벤치 각도 30~45°, 엉덩이를 붙이고 허리는 살짝만 띄웁니다.',
             '덤벨을 가슴 위쪽에서 모아 올리고, 팔꿈치는 몸통보다 살짝 앞으로 둡니다.'] },
-    { n:'덤벨 숄더 프레스',     reps:'8-12',  type:'복합', sets:3, rest:180, art:'shoulder',
+    { n:'덤벨 숄더 프레스',     reps:'8-12',  type:'복합', sets:3, rest:180, art:'shoulder', mach:'숄더 프레스 머신',
       tip:'팔 스윙을 받쳐 주는 어깨 힘 → 상체 피로 늦추기', alt:'',
       vq:'덤벨 숄더 프레스 자세', mus:'전면·측면 삼각근 · 삼두',
       form:['갈비뼈가 들리지 않게 배에 힘을 주고 등받이에 붙어 앉습니다.',
             '덤벨을 귀 옆에서 머리 위로 밀어 올려 팔이 귀를 덮게 만듭니다.'] },
-    { n:'사이드 레터럴 레이즈', reps:'12-15', type:'고립', sets:3, rest:120, art:'lateral',
+    { n:'사이드 레터럴 레이즈', reps:'12-15', type:'고립', sets:3, rest:120, art:'lateral', mach:'레터럴 레이즈 머신',
       tip:'어깨 좌우 균형 → 달릴 때 상체가 좌우로 흔들리는 것 억제', alt:'',
       vq:'사이드 레터럴 레이즈 자세', mus:'측면 삼각근',
       form:['팔꿈치를 살짝 굽힌 채 어깨 높이까지만 올립니다.',
@@ -1697,7 +1710,7 @@ var DAYS = [
       vq:'랫풀다운 자세', mus:'광배근 · 이두 · 중부 승모',
       form:['가슴을 살짝 들고 바를 쇄골 쪽으로 당깁니다.',
             '팔로 당기지 말고 팔꿈치를 옆구리로 내린다는 느낌으로 당깁니다.'] },
-    { n:'바벨 벤트오버 로우',   reps:'8-12',  type:'복합', sets:3, rest:180, art:'row',
+    { n:'바벨 벤트오버 로우',   reps:'8-12',  type:'복합', sets:3, rest:180, art:'row', mach:'시티드 로우 머신',
       tip:'등 상부 강화로 피곤해도 상체를 세우고 달리게 해 줌', alt:'',
       vq:'바벨 벤트오버 로우 자세', mus:'광배 · 승모 · 후면 어깨',
       form:['등을 중립으로 유지한 채 상체를 45° 앞으로 숙입니다.',
@@ -1707,12 +1720,12 @@ var DAYS = [
       vq:'시티드 케이블 로우 자세', mus:'광배 · 중부 승모 · 후면 어깨',
       form:['가슴을 펴고 어깨를 편 뒤 손잡이를 배 쪽으로 당깁니다.',
             '당길 때 상체가 뒤로 젖혀지지 않게 몸통을 고정합니다.'] },
-    { n:'덤벨 리버스 플라이',   reps:'12-15', type:'고립', sets:3, rest:120, art:'reversefly',
+    { n:'덤벨 리버스 플라이',   reps:'12-15', type:'고립', sets:3, rest:120, art:'reversefly', mach:'펙덱 리어 델트 머신',
       tip:'라운드숄더 교정·가슴 열기 → 호흡량이 늘어 지구력에 직결', alt:'후면어깨',
       vq:'덤벨 리버스 플라이 자세', mus:'후면 삼각근 · 승모',
       form:['가슴을 숙이고 팔꿈치를 살짝 굽힌 각도를 끝까지 유지합니다.',
             '어깨 뒤쪽으로 팔을 벌리고, 승모근은 최대한 쓰지 않습니다.'] },
-    { n:'바벨 컬',              reps:'10-12', type:'고립', sets:3, rest:120, art:'curl',
+    { n:'바벨 컬',              reps:'10-12', type:'고립', sets:3, rest:120, art:'curl', mach:'암 컬 머신',
       tip:'팔꿈치 각도 유지 → 스윙 말고 팔로 달리는 폼 만들기', alt:'해머 컬로 대체 가능',
       vq:'바벨 컬 자세', mus:'이두 · 전완',
       form:['팔꿈치를 몸 옆에 고정하고 상완은 움직이지 않습니다.',
@@ -1742,22 +1755,22 @@ var DAYS = [
       ]},
     presets:[90,120,180], barPresets:[120,180],
     ex:[
-    { n:'바벨 스쿼트',          reps:'8-10',  type:'복합', sets:3, rest:180, art:'squat',
+    { n:'바벨 스쿼트',          reps:'8-10',  type:'복합', sets:3, rest:180, art:'squat', mach:'레그 프레스 머신',
       tip:'하체 전반 근력 → 같은 페이스에 심박이 덜 오르는 러닝 경제성', alt:'',
       vq:'바벨 스쿼트 자세', mus:'대퇴사두 · 둔근',
       form:['발은 어깨너비, 무릎은 발끝 방향으로 밀어 넣습니다.',
             '가슴을 들고 엉덩이를 뒤로 빼 허벅지가 바닥과 평행까지 내려갑니다.'] },
-    { n:'바벨 힙 쓰러스트',     reps:'10-12', type:'복합', sets:3, rest:180, art:'hipthrust',
+    { n:'바벨 힙 쓰러스트',     reps:'10-12', type:'복합', sets:3, rest:180, art:'hipthrust', mach:'힙 쓰러스트 머신',
       tip:'둔근 파워로 지면을 밀어내는 추진력 = 보폭과 페이스의 원천', alt:'',
       vq:'바벨 힙 쓰러스트 자세', mus:'대둔근 · 햄스트링',
       form:['어깨뼈 아래를 벤치에 대고 턱을 살짝 당깁니다.',
             '발뒤꿈치로 바닥을 밀어 엉덩이를 조이며 올리고, 허리를 꺾지 않습니다.'] },
-    { n:'스티프 레그 데드리프트', reps:'10-12', type:'복합', sets:3, rest:180, art:'sldl',
+    { n:'스티프 레그 데드리프트', reps:'10-12', type:'복합', sets:3, rest:180, art:'sldl', mach:'레그 컬 머신',
       tip:'햄스트링 강화 → 스프린트·내리막에서 가장 잘 다치는 부위 예방', alt:'라잉 레그 컬로 대체 가능',
       vq:'스티프 레그 데드리프트 자세', mus:'햄스트링 · 둔근',
       form:['무릎은 살짝 굽히고 엉덩이를 뒤로 빼며 바를 내립니다.',
             '바를 정강이에 붙게 유지하고, 허리는 절대 말지 않습니다.'] },
-    { n:'스탠딩 카프 레이즈',   reps:'15-20', type:'고립', sets:3, rest:120, art:'calf',
+    { n:'스탠딩 카프 레이즈',   reps:'15-20', type:'고립', sets:3, rest:120, art:'calf', mach:'카프 레이즈 머신',
       tip:'종아리·아킬레스건 탄성 → 착지 충격을 흡수하고 반발로 밀어내기', alt:'',
       vq:'스탠딩 카프 레이즈 자세', mus:'비복근 · 가자미근',
       form:['발 앞꿈치로 딛고 뒤꿈치를 최대한 높이 들어 올립니다.',
@@ -1843,13 +1856,13 @@ var PHASES = [
     days:{
       1:{ focus:'가슴·코어', sub:'밀기·항회전',
         ex:[
-        { n:'원암 덤벨 벤치프레스', reps:'좌·우 8-10', type:'복합', sets:3, rest:180, art:'bench',
+        { n:'원암 덤벨 벤치프레스', reps:'좌·우 8-10', type:'복합', sets:3, rest:180, art:'bench', mach:'체스트 프레스 머신',
           tip:'한쪽씩 미는 동안 몸통이 돌아가지 않게 버티는 힘 → 달릴 때 팔을 흔들어도 상체가 좌우로 흔들리지 않아요',
           alt:'무게는 바벨 벤치의 35~40%부터. 어깨가 아프면 인클라인 각도로 올려 보세요',
           vq:'원암 덤벨 벤치프레스 자세', mus:'대흉근 · 삼두 · 항회전 코어',
           form:['벤치에 앉아 덤벨을 든 쪽 어깨가 들리지 않게 고정하고, 반대 손은 배 위에 얹습니다.',
                 '내릴 때 3초, 올릴 때 1초 — 갈비뼈가 벌어지거나 골반이 돌면 무게를 줄입니다.'] },
-        { n:'스탠딩 덤벨 숄더 프레스', reps:'8-12', type:'복합', sets:3, rest:180, art:'shoulder',
+        { n:'스탠딩 덤벨 숄더 프레스', reps:'8-12', type:'복합', sets:3, rest:180, art:'shoulder', mach:'숄더 프레스 머신',
           tip:'서서 머리 위로 밀어 올리며 코어로 몸통을 잡는 힘 → 후반까지 팔 스윙이 처지지 않게 받쳐 줘요',
           alt:'허리가 꺾이면 앉아서 해도 좋아요. 무게보다 갈비뼈를 닫는 게 먼저예요',
           vq:'스탠딩 덤벨 숄더 프레스 자세', mus:'전면·측면 삼각근 · 삼두 · 코어',
@@ -1867,7 +1880,7 @@ var PHASES = [
           vq:'인클라인 푸시업 자세', mus:'상부 대흉근 · 삼두 · 전면 어깨',
           form:['손을 벤치나 계단에 어깨너비로 짚고 머리~발끝을 한 줄로 만듭니다.',
                 '가슴이 손 사이로 내려가게 2초 내렸다, 바닥을 밀어 올라옵니다(허리 처짐 금지).'] },
-        { n:'덤벨 프론트 레이즈', reps:'12-15', type:'고립', sets:3, rest:90, art:'lateral',
+        { n:'덤벨 프론트 레이즈', reps:'12-15', type:'고립', sets:3, rest:90, art:'lateral', mach:'케이블 프론트 레이즈',
           tip:'전면 삼각근 지구력 → 오래 달려도 팔이 앞으로 처지지 않고 리듬을 유지해요',
           alt:'옵션 · 덤벨 펀치(섀도 복싱) 30초 × 3로 바꿔도 같은 부위를 지구력 위주로 씁니다',
           vq:'덤벨 프론트 레이즈 자세', mus:'전면 삼각근',
@@ -1876,7 +1889,7 @@ var PHASES = [
       ]},
       2:{ focus:'등·자세', sub:'당기기·캐리',
         ex:[
-        { n:'원암 덤벨 로우', reps:'좌·우 8-10', type:'복합', sets:3, rest:180, art:'row',
+        { n:'원암 덤벨 로우', reps:'좌·우 8-10', type:'복합', sets:3, rest:180, art:'row', mach:'시티드 로우 머신',
           tip:'한쪽씩 당기며 골반이 돌아가지 않게 버티는 힘 → 달릴 때 몸통 회전을 잡아 줘요',
           alt:'벤치에 한 손을 짚고 하면 허리 부담이 적어요',
           vq:'원암 덤벨 로우 자세', mus:'광배근 · 승모 · 후면 어깨 · 코어',
@@ -1909,7 +1922,7 @@ var PHASES = [
       ]},
       3:{ focus:'하체·편측', sub:'하체·아킬레스',
         ex:[
-        { n:'불가리안 스플릿 스쿼트', reps:'좌·우 8-10', type:'복합', sets:3, rest:180, art:'bulgarian',
+        { n:'불가리안 스플릿 스쿼트', reps:'좌·우 8-10', type:'복합', sets:3, rest:180, art:'bulgarian', mach:'스미스 머신',
           tip:'한 다리로 버티며 미는 힘 → 보폭이 벌어져도 골반이 흔들리지 않고 추진력이 커져요',
           alt:'맨몸이 버거우면 벽을 짚고, 쉬우면 덤벨을 들어 보세요',
           vq:'불가리안 스플릿 스쿼트 자세', mus:'대퇴사두 · 대둔근 · 중둔근',
@@ -1927,13 +1940,13 @@ var PHASES = [
           vq:'싱글레그 루마니안 데드리프트 자세', mus:'햄스트링 · 대둔근 · 발목 안정근',
           form:['한 발로 서서 무릎을 살짝 굽히고, 엉덩이를 뒤로 빼며 덤벨을 내립니다.',
                 '골반이 열리지 않게 하고, 뒤쪽 발이 바닥을 스치듯 내려갔다 올라옵니다.'] },
-        { n:'힙 쓰러스트', reps:'8-12', type:'복합', sets:3, rest:180, art:'hipthrust',
+        { n:'힙 쓰러스트', reps:'8-12', type:'복합', sets:3, rest:180, art:'hipthrust', mach:'힙 쓰러스트 머신',
           tip:'둔근으로 지면을 밀어내는 힘 = 보폭과 추진력의 원천, 후반 스퍼트까지 남는 힘',
           alt:'무게 없이 맨몸 힙 브리지로 시작해도 좋아요',
           vq:'힙 쓰러스트 자세', mus:'대둔근 · 햄스트링',
           form:['어깨뼈 아래를 벤치에 대고 턱을 살짝 당깁니다.',
                 '발뒤꿈치로 바닥을 밀어 엉덩이를 조이며 올리고, 허리를 꺾지 않습니다.'] },
-        { n:'싱글레그 카프 레이즈', reps:'좌·우 12-15', type:'고립', sets:3, rest:90, art:'calf',
+        { n:'싱글레그 카프 레이즈', reps:'좌·우 12-15', type:'고립', sets:3, rest:90, art:'calf', mach:'카프 레이즈 머신',
           tip:'아킬레스건과 종아리 탄성 → 착지 충격을 흡수하고 반발로 앞으로 나아가는 힘',
           alt:'계단 끝에 발끝만 걸치면 가동범위가 넓어져요',
           vq:'싱글레그 카프 레이즈 자세', mus:'비복근 · 가자미근 · 아킬레스건',
@@ -2041,7 +2054,7 @@ var PHASES = [
           vq:'싱글레그 레그프레스 자세', mus:'대퇴사두 · 대둔근 · 중둔근',
           form:['발 하나를 발판 가운데에 두고, 골반이 돌아가지 않게 잡습니다.',
                 '무릎이 발끝 방향으로 가게 밀어 올리고, 천천히 내립니다.'] },
-        { n:'스탠딩 카프 레이즈', reps:'15-20', type:'고립', sets:3, rest:90, art:'calf',
+        { n:'스탠딩 카프 레이즈', reps:'15-20', type:'고립', sets:3, rest:90, art:'calf', mach:'카프 레이즈 머신',
           tip:'종아리·아킬레스 탄성 → 착지 충격 흡수와 반발 추진',
           alt:'한 발씩 하면 좌우 균형까지 잡을 수 있어요',
           vq:'스탠딩 카프 레이즈 자세', mus:'비복근 · 가자미근 · 아킬레스건',
@@ -2200,6 +2213,8 @@ function fresh(){
     logDate: todayStr(), recDate: todayStr(),
     /* 🔄 3주 로테이션 — 처음 열 때 오늘부터 21일 블록이 시작된다 */
     gymCycleStart: todayStr(), gymPhase: 0, phaseActive: 1, phaseDays: {}, exWeights: {},
+    /* v68 — 종목별 프리/머신 선택과 모드별로 따로 기억하는 무게 */
+    gymEquip: {}, gymWeights: {},
     /* v63 — 헬스 Day 화면 보기 방식: 전체 카드 / 🎯 집중 카드 캐러셀, 그리고 Day 별로 보던 종목 */
     gymFocus: false, gymFocusEx: {},
     gymDim: true,                        /* v66 — 헬스 화면 6초 무조작이면 OLED 절전 화면 */
@@ -2209,6 +2224,46 @@ function fresh(){
   return s;
 }
 function clampRest(v){ v = Math.round(v); if (!(v>0)) v = 90; if (v<10) v=10; if (v>300) v=300; return v; }
+
+/* ───────── v68 — 프리 ↔ 머신 전환 ─────────
+   같은 부위를 프리웨이트로도, 짝꿍 머신으로도 한다(예: 바벨 벤치프레스 ↔ 체스트 프레스 머신).
+   - 종목에 mach 가 있으면 카드에 [프리 | 머신] 전환이 생기고, 머신을 고르면 이름·무게·지난번 기록이 그 기구 것으로 바뀐다.
+   - 무게는 종목 이름별로 모드마다 따로 기억한다(state.gymWeights[name][mode]). 화면의 입력칸(ds.w·ds.sw …)은
+     '지금 모드' 값만 들고 있고, 모드를 바꿀 때 반대쪽 값을 state.gymWeights 로 옮겨 둔다.
+   - 이 버전 이전에 저장된 kg·횟수·기록은 모두 프리(free) 기록으로 본다. */
+function eqStoreOf(){
+  if (!state.gymEquip || typeof state.gymEquip !== 'object') state.gymEquip = {};
+  return state.gymEquip;
+}
+function eqModeOf(x){
+  if (!x || !x.mach) return 'free';
+  return eqStoreOf()[x.n] === 'machine' ? 'machine' : 'free';
+}
+function eqNameOf(x){
+  return (x && x.mach && eqModeOf(x) === 'machine') ? x.mach : ((x && x.n) || '');
+}
+function eqWStore(){
+  if (!state.gymWeights || typeof state.gymWeights !== 'object') state.gymWeights = {};
+  return state.gymWeights;
+}
+/* 지금 칸의 무게·횟수를 그 모드 몫으로 복사 */
+function eqSnap(ds, i, n){
+  return { w: ds.w[i] == null ? '' : String(ds.w[i]),
+           r: (ds.r && ds.r[i] != null) ? String(ds.r[i]) : '',
+           sw: (ds.sw && ds.sw[i]) ? ds.sw[i].slice(0, n) : [],
+           sr: (ds.sr && ds.sr[i]) ? ds.sr[i].slice(0, n) : [] };
+}
+/* 그 모드의 무게를 칸에 넣는다 — 기억이 없으면 그 이름의 마지막 무게(fb), 그것도 없으면 빈칸 */
+function eqLoad(ds, i, snap, fb){
+  var n = ((ds.sets && ds.sets[i]) || []).length;
+  ds.w[i] = (snap && snap.w != null) ? String(snap.w) : ((fb && fb.w) || '');
+  if (!ds.r) ds.r = [];
+  ds.r[i] = (snap && snap.r != null) ? String(snap.r) : ((fb && fb.r) || '');
+  if (!ds.sw) ds.sw = [];
+  if (!ds.sr) ds.sr = [];
+  ds.sw[i] = (snap && snap.sw) ? snap.sw.slice(0, n) : [];
+  ds.sr[i] = (snap && snap.sr) ? snap.sr.slice(0, n) : [];
+}
 
 /* ───────── 🏖️ 휴무일 ───────── */
 /* 폰 캘린더(Samsung Calendar)에 적어 둔 2026년 12월 휴무일 — 처음 열 때 기본값으로 넣어 둔다 */
@@ -2288,6 +2343,40 @@ function normalize(raw){
       st.exWeights[ewName] = { w: ewW > 0 ? String(Math.round(ewW * 100) / 100) : '',
                                r: ewR > 0 ? String(Math.round(ewR * 10) / 10) : '',
                                d: isYMD(ewv.d) ? String(ewv.d).slice(0,10) : '' };
+    }
+  }
+  /* v68 — 종목별 프리/머신 선택 · 모드별 무게 기억 (없으면 프리 · 빈칸) */
+  st.gymEquip = {};
+  if (raw.gymEquip && typeof raw.gymEquip === 'object'){
+    for (var gek in raw.gymEquip){
+      if (!raw.gymEquip.hasOwnProperty(gek)) continue;
+      var gn = String(gek == null ? '' : gek).slice(0, 60);
+      if (!gn) continue;
+      st.gymEquip[gn] = raw.gymEquip[gek] === 'machine' ? 'machine' : 'free';
+    }
+  }
+  st.gymWeights = {};
+  if (raw.gymWeights && typeof raw.gymWeights === 'object'){
+    for (var gwn in raw.gymWeights){
+      if (!raw.gymWeights.hasOwnProperty(gwn)) continue;
+      var gname = String(gwn).slice(0, 60), grec = raw.gymWeights[gwn];
+      if (!gname || !grec || typeof grec !== 'object') continue;
+      var gkeep = {}, gm, gq;
+      for (gm = 0; gm < 2; gm++){
+        var gmode = gm ? 'machine' : 'free', gsrc = grec[gmode];
+        if (!gsrc || typeof gsrc !== 'object') continue;
+        var gW = num(gsrc.w), gR = num(gsrc.r), gsw = [], gsr = [];
+        if (Array.isArray(gsrc.sw))
+          for (gq = 0; gq < gsrc.sw.length && gq < 6; gq++)
+            if (gsrc.sw[gq] != null && gsrc.sw[gq] !== '') gsw[gq] = String(gsrc.sw[gq]).slice(0, 6);
+        if (Array.isArray(gsrc.sr))
+          for (gq = 0; gq < gsrc.sr.length && gq < 6; gq++)
+            if (gsrc.sr[gq] != null && gsrc.sr[gq] !== '') gsr[gq] = String(gsrc.sr[gq]).slice(0, 5);
+        if (!(gW > 0) && !(gR > 0) && !gsw.length && !gsr.length) continue;
+        gkeep[gmode] = { w: gW > 0 ? String(Math.round(gW * 100) / 100) : '',
+                         r: gR > 0 ? String(Math.round(gR * 10) / 10) : '', sw: gsw, sr: gsr };
+      }
+      if (gkeep.free || gkeep.machine) st.gymWeights[gname] = gkeep;
     }
   }
   for (var k=0;k<DAYS.length;k++){
@@ -3055,7 +3144,8 @@ function stashPhase(){
 function phaseBlankDay(d){
   var ds = blankDay(d);
   for (var i = 0; i < d.ex.length; i++){
-    var ew = state.exWeights && state.exWeights[d.ex[i].n];
+    /* v68 — 지금 고른 모드(프리/머신)의 마지막 무게에서 시작 */
+    var ew = state.exWeights && state.exWeights[eqNameOf(d.ex[i])];
     if (!ew) continue;
     if (num(ew.w) > 0) ds.w[i] = String(ew.w);
     if (num(ew.r) > 0) ds.r[i] = String(ew.r);
@@ -3617,7 +3707,7 @@ function gymDotsHtml(d, ds){
   for (var i=0;i<d.ex.length;i++){
     var done = exFinished(ds, i), x = d.ex[i];
     s += '<button class="gfdot' + (done ? ' done' : '') + (i === idx ? ' now' : '') +
-      '" data-act="gym-focus-jump" data-ex="' + i + '" aria-label="' + (i+1) + '번 ' + esc(x.n) +
+      '" data-act="gym-focus-jump" data-ex="' + i + '" aria-label="' + (i+1) + '번 ' + esc(eqNameOf(x)) +
       (done ? ' — 완료' : (i === idx ? ' — 지금' : ' — 남음')) + '" aria-current="' + (i === idx ? 'true' : 'false') + '">' +
       '<b>' + (i+1) + '</b><i aria-hidden="true">✓</i></button>';
   }
@@ -3628,7 +3718,7 @@ function gymCarNavHtml(d, ds){
   var idx = gymFocusIdx(d), n = d.ex.length, x = d.ex[idx] || {};
   return '<div class="gc-nav" id="gcNav">' +
     '<button class="gcn-b" data-act="gym-focus-step" data-step="-1" aria-label="이전 종목"' + (idx <= 0 ? ' disabled' : '') + '>‹</button>' +
-    '<span class="gcn-pos"><b>' + esc(x.n || '') + '</b></span>' +
+    '<span class="gcn-pos"><b>' + esc(eqNameOf(x)) + '</b></span>' +
     '<button class="gcn-b" data-act="gym-focus-step" data-step="1" aria-label="다음 종목"' + (idx >= n-1 ? ' disabled' : '') + '>›</button>' +
     '</div>';
 }
@@ -3643,7 +3733,7 @@ function gymDotsSync(){
     if (now){ dots[q].classList.add('now'); dots[q].setAttribute('aria-current','true'); }
     else { dots[q].classList.remove('now'); dots[q].setAttribute('aria-current','false'); }
     /* 넘길 때마다 안내 문구도 같이 — 예전 '지금'이 남아 있지 않게 */
-    dots[q].setAttribute('aria-label', (i+1) + '번 ' + (dx.n || '') + (done ? ' — 완료' : (now ? ' — 지금' : ' — 남음')));
+    dots[q].setAttribute('aria-label', (i+1) + '번 ' + eqNameOf(dx) + (done ? ' — 완료' : (now ? ' — 지금' : ' — 남음')));
   }
 }
 /* 보던 종목 바꾸기 — 캐러셀이 있으면 그 자리에서 넘기고(부드럽게), 없으면 다시 그린다 */
@@ -3666,7 +3756,7 @@ function gymFocusGo(i){
   var nav = document.getElementById('gcNav');
   if (nav){
     var x = d.ex[i] || {}, pos = nav.querySelector('.gcn-pos'), bs = nav.querySelectorAll('.gcn-b');
-    if (pos) pos.innerHTML = '<b>' + esc(x.n || '') + '</b>';
+    if (pos) pos.innerHTML = '<b>' + esc(eqNameOf(x)) + '</b>';
     if (bs[0]) bs[0].disabled = (i <= 0);
     if (bs[1]) bs[1].disabled = (i >= n - 1);
   }
@@ -3696,6 +3786,27 @@ var gymFitRO = null, gymFitEl = null;
 function gymFitClear(){
   if (gymFitRO){ try { gymFitRO.disconnect(); } catch(e){} }
   gymFitRO = null; gymFitEl = null;
+}
+/* v68 — 카드의 [프리 | 머신] 전환
+   지금 모드의 무게·횟수를 그 모드 몫으로 남기고(state.gymWeights), 바꿀 모드의 값을 칸에 넣는다.
+   그 모드에 기억이 없으면 그 이름으로 남은 마지막 무게(exWeights)부터, 그것도 없으면 빈칸. */
+function setGymEquip(i, eq){
+  var d = dayById(state.day), x = (d.ex || [])[i];
+  if (!x || !x.mach) return false;
+  var want = (eq === 'machine') ? 'machine' : 'free', cur = eqModeOf(x);
+  if (cur === want) return false;
+  var ds = state.days[d.id];
+  if (!ds) return false;
+  var n = ((ds.sets && ds.sets[i]) || []).length, store = eqWStore();
+  var rec = store[x.n] || (store[x.n] = {});
+  rec[cur] = eqSnap(ds, i, n);
+  var otherName = (want === 'machine') ? x.mach : x.n;
+  var fb = (state.exWeights && state.exWeights[otherName]) || null;
+  eqLoad(ds, i, rec[want] || null, fb);
+  eqStoreOf()[x.n] = want;
+  save();
+  render();
+  return true;
 }
 function gymCarFit(){
   var car = document.getElementById('gymCar');
@@ -3780,6 +3891,8 @@ function viewDay(pre){
   var cardsHtml = '';
   for (var i=0;i<d.ex.length;i++){
     var x = d.ex[i], st = ds.sets[i];
+    /* v68 — 이 종목의 지금 모드(프리/머신)와 그 모드의 이름 */
+    var eqMach = (eqModeOf(x) === 'machine'), eqName = eqNameOf(x);
     var sets = '';
     for (var s=0;s<st.length;s++){
       var firstName = (s === 0);
@@ -3810,8 +3923,8 @@ function viewDay(pre){
            '<button class="thumb" data-act="art" data-ex="' + i + '" aria-label="' + esc(x.n) + ' 자세 크게 보기">' +
              svgArt(x.art, 'thumbsvg') + '<span class="tn">' + (i+1) + '</span>' +
            '</button>' +
-           '<div class="names gfn" data-act="gym-focus" data-ex="' + i + '" role="button" tabindex="0" aria-label="' + esc(x.n) + ' 집중 카드로 보기">' +
-             '<div class="name">' + esc(x.n) + '</div>' +
+           '<div class="names gfn" data-act="gym-focus" data-ex="' + i + '" role="button" tabindex="0" aria-label="' + esc(eqName) + ' 집중 카드로 보기">' +
+             '<div class="name' + (eqMach ? ' eqm' : '') + '">' + esc(eqName) + '</div>' +
              '<div class="meta">' + esc(x.type) + ' · 휴식 <em>' + restLabel(ds.rest[i]) + '</em>' +
                (skipped ? ' <b class="skbadge">건너뜀</b>' : '') +
                (tpLight && LEG_EX_RE.test(String(x.n)) && !x.bw ? ' <b class="skbadge taper">🎯 가볍게</b>' : '') +
@@ -3820,6 +3933,11 @@ function viewDay(pre){
            '<button class="skipbtn' + (skipped ? ' on' : '') + '" data-act="skip-ex" data-ex="' + i + '" aria-pressed="' + (skipped ? 'true' : 'false') + '">' +
              (skipped ? '↩ 되돌리기' : '⏭ 건너뛰기') + '</button>' +
          '</div>' +
+         (x.mach ?
+           '<div class="eqrow"><div class="eqsw" role="group" aria-label="' + esc(x.n) + ' · 프리웨이트나 머신 중 고르기">' +
+             '<button class="eqb' + (eqMach ? '' : ' on') + '" data-act="ex-equip" data-ex="' + i + '" data-eq="free" aria-pressed="' + (eqMach ? 'false' : 'true') + '">프리</button>' +
+             '<button class="eqb' + (eqMach ? ' on mach' : '') + '" data-act="ex-equip" data-ex="' + i + '" data-eq="machine" aria-pressed="' + (eqMach ? 'true' : 'false') + '">머신</button>' +
+           '</div>' + (eqMach ? '<span class="eqn">' + esc(x.mach) + ' · 무게·기록 따로</span>' : '') + '</div>' : '') +
          '<div class="sets' + (st.length > 3 ? ' four' : '') + '">' + sets + '</div>' +
          (skipped ? '' :
          '<button class="addset' + (st.length > 3 ? ' on' : '') + '" data-act="sets" data-ex="' + i + '" data-n="' + (st.length > 3 ? 3 : 4) + '">' +
@@ -3875,14 +3993,22 @@ function openArt(exi){
   if (!x) return;
   var m = $('#artmodal');
   if (!m) return;
+  /* v68 — 머신으로 바꿔 두었으면 머신 이름·안내로 보여 준다(프리웨이트 자세 설명은 그대로 두면 헷갈림) */
+  var mach = (eqModeOf(x) === 'machine'), nm = mach ? x.mach : x.n;
+  var bodyRows = mach
+    ? '<div class="fp-row"><span class="fp-dot">⚙️</span><span>' + esc('머신으로 하는 종목이에요. 앉는 높이·손잡이 위치를 몸에 맞추고, 프리웨이트보다 조금 가볍게 시작해 보세요.') + '</span></div>'
+    : formRows(x.form);
+  var vHref = mach
+    ? 'https://www.youtube.com/results?search_query=' + encodeURIComponent(x.mach + ' 자세').replace(/%20/g, '+')
+    : vidUrl(x);
   m.querySelector('.am-body').innerHTML =
     '<div class="am-art">' + svgArt(x.art, 'artsvg', 'm') + '</div>' +
-    '<div class="am-hd"><b>' + esc(x.n) + '</b><span>' + esc(x.type) + ' · ' + (setCountOf(curDay(), exi) || x.sets || 3) + '세트 × ' + esc(x.reps) + '</span></div>' +
+    '<div class="am-hd"><b>' + esc(nm) + '</b><span>' + (mach ? '머신 · ' : '') + esc(x.type) + ' · ' + (setCountOf(curDay(), exi) || x.sets || 3) + '세트 × ' + esc(x.reps) + '</span></div>' +
     '<div class="am-mus">🎯 ' + esc(x.mus || '') + '</div>' +
-    '<div class="am-form">' + formRows(x.form) +
+    '<div class="am-form">' + bodyRows +
       (x.tip ? '<div class="fp-row am-tip"><span class="fp-dot">🏃</span><span>' + esc(x.tip) + '</span></div>' : '') +
     '</div>' +
-    '<a class="am-video" href="' + vidUrl(x) + '" target="_blank" rel="noopener">▶ 자세 영상 보기</a>';
+    '<a class="am-video" href="' + vHref + '" target="_blank" rel="noopener">▶ 자세 영상 보기</a>';
   m.className = 'amodal on';
   m.setAttribute('aria-hidden', 'false');
   document.body.classList.add('lock');
@@ -4229,6 +4355,8 @@ function handleAct(el){
   }
   if (act === 'gym-focus-step'){ gymFocusStep(+el.getAttribute('data-step')); return; }
   if (act === 'gym-focus-jump'){ gymFocusGo(+el.getAttribute('data-ex')); return; }
+  /* v68 — 종목 카드의 [프리 | 머신] 전환 */
+  if (act === 'ex-equip'){ setGymEquip(+el.getAttribute('data-ex'), el.getAttribute('data-eq')); return; }
   if (act === 'phase-cycle'){ cycleGymPhase(); return; }
   if (act === 'run-type'){
     var wasRest = (state.rfn.type === '휴식');
@@ -4309,7 +4437,7 @@ function handleAct(el){
     var gmm = $('#garminMiniMsg');
     if (gmm) gmm.textContent = '동기화 중…';
     el.disabled = true;
-    el.textContent = (String(el.className || '').indexOf('rref') > -1) ? '⏳' : '⏳ 동기화 중…';
+    el.textContent = '⏳ 동기화 중…';
     garminSync().then(function(res){
       if (!res) return;
       flashMsg = garminFlashText(res);
@@ -6672,7 +6800,9 @@ function dayExSummary(d, ds){
       vol += w * r;
     }
     if (!skipped && !sets.length) continue;
-    out.push({ i: i, n: d.ex[i].n, skip: skipped, sets: sets, vol: Math.round(vol) });
+    out.push({ i: i, n: eqNameOf(d.ex[i]),
+               eq: (eqModeOf(d.ex[i]) === 'machine') ? 'machine' : '',
+               skip: skipped, sets: sets, vol: Math.round(vol) });
   }
   return out;
 }
@@ -6693,6 +6823,7 @@ function cleanHistEx(list){
       }
     }
     out.push({ i: Math.max(0, Math.round(num(e.i))), n: String(e.n == null ? '' : e.n).slice(0, 40),
+               eq: (e.eq === 'machine') ? 'machine' : '',
                skip: !!e.skip, sets: sets, vol: Math.max(0, Math.round(num(e.vol))) });
   }
   return out;
@@ -6855,6 +6986,32 @@ function paceParts(sec){
 function flashHtml(){
   if (!flashMsg) return '';
   return '<div class="ok' + (flashBad ? ' bad' : '') + '">' + (flashBad ? '⚠ ' : '✓ ') + esc(flashMsg) + '</div>';
+}
+/* v68 — 한 번짜리 알림은 2.5초 뒤 스르륵 사라진다
+   (가민 동기화 결과 같은 ✓ 알림이 화면에 계속 남아 있으면 지난 일처럼 보였다).
+   · 다시 그릴 때마다 타이머를 정리해 중복 타이머가 쌓이지 않는다.
+   · .ok.out 으로 opacity·max-height 를 0.4초에 걸쳐 접고, 그 뒤 DOM 에서 없냔다. */
+var FLASH_HIDE_MS = 2500, FLASH_FADE_MS = 450;
+var flashHideTimer = 0, flashOutTimer = 0;
+function flashTimersClear(){
+  if (flashHideTimer){ clearTimeout(flashHideTimer); flashHideTimer = 0; }
+  if (flashOutTimer){ clearTimeout(flashOutTimer); flashOutTimer = 0; }
+}
+function flashAutoHide(){
+  flashTimersClear();
+  var els = document.querySelectorAll('#main .ok');
+  for (var i = 0; i < els.length; i++) els[i].classList.remove('out');
+  if (!els.length) return;
+  flashHideTimer = setTimeout(function(){
+    flashHideTimer = 0;
+    var cur = document.querySelectorAll('#main .ok');
+    for (var j = 0; j < cur.length; j++) cur[j].classList.add('out');
+    flashOutTimer = setTimeout(function(){
+      flashOutTimer = 0;
+      var old = document.querySelectorAll('#main .ok.out');
+      for (var k = 0; k < old.length; k++) if (old[k].parentNode) old[k].parentNode.removeChild(old[k]);
+    }, FLASH_FADE_MS);
+  }, FLASH_HIDE_MS);
 }
 /* ── 하위 탭 (헬스 Day 1~4 · 러닝 일지/페이스/통계) ── */
 var GYM_SUBS = [
@@ -8643,14 +8800,8 @@ function garminCardHtml(){
   h += '</div>';
   return h;
 }
-/* 홈 머리 — 가민 키가 있으면 작은 ↻ 하나로 바로 동기화 (통계에 안 들어가도 됨) */
-function garminHomeRefreshHtml(){
-  if (!garminKey()) return '';
-  var m = garminMsg();
-  return '<button class="rref' + (m.bad ? ' bad' : '') + '" id="garminHomeBtn" data-act="garmin-sync" aria-label="가민 동기화" title="' +
-    esc(garminStatusText()) + '">↻</button>';
-}
-/* 홈·회복에서 한 번에 누르는 동기화 줄 (키를 저장했을 때만) */
+/* v68 — 홈 머리의 작은 ↻ 버튼은 없앴다(바로 아래 날씨 줄 ↻ 와 모양이 겹쳐 보였다).
+   가민 수동 동기화는 📊 통계의 가민 카드(`지금 동기화`)와 홈·회복의 동기화 줄로 그대로 된다. */
 function garminMiniHtml(){
   if (!garminKey()) return '';
   var m = garminMsg(), at = garminLastSyncText();
@@ -8880,7 +9031,7 @@ function dayGymHtml(d, ws){
         }
         vol += num(e.vol);
         var st = setBitsText(e.sets);
-        lines += '<div class="ddline"><span class="ddn">' + esc(e.n) + '</span><span class="ddv">' +
+        lines += '<div class="ddline"><span class="ddn">' + esc(e.n) + (e.eq === 'machine' ? ' <b class="machb">머신</b>' : '') + '</span><span class="ddv">' +
           (st || ((e.sets && e.sets.length) ? e.sets.length + '세트' : '—')) + '</span></div>';
       }
     } else {
@@ -10177,18 +10328,23 @@ function prText(pr){
   return fmtW(pr.w) + 'kg' + (num(pr.r) > 0 ? ' × ' + pr.r : '');
 }
 /* 종목 기록 키 — Phase 1 은 예전 저장값 그대로('1-0'), Phase 2·3 은 '1-0~2' 처럼 붙여
-   로테이션이 달라도 다른 종목의 기록과 섞이지 않는다 */
+   로테이션이 달라도 다른 종목의 기록과 섞이지 않는다.
+   v68 — 머신으로 바꿔서 한 기록은 끝에 m 을 붙여 프리웨이트 기록과 따로 쌓는다('1-0m', '1-0~2m'). */
 function liftKey(di, i){
   var ph = phaseActive();
-  return String(di) + '-' + String(i) + (ph > 1 ? '~' + ph : '');
+  var x = (phaseDayDef(ph, di).ex || [])[i];
+  return String(di) + '-' + String(i) + (ph > 1 ? '~' + ph : '') +
+         ((x && eqModeOf(x) === 'machine') ? 'm' : '');
 }
 function parseLiftKey(k){
-  var kd = String(k || '').split('-');
+  var s = String(k || ''), mach = false;
+  if (/m$/.test(s)){ mach = true; s = s.slice(0, -1); }
+  var kd = s.split('-');
   if (kd.length < 2) return null;
   var ep = kd[1].split('~');
   var di = Math.round(num(kd[0])), ei = Math.round(num(ep[0])), ph = Math.round(num(ep[1]));
   if (!(di >= 1 && di <= 4) || ei < 0) return null;
-  return { day: di, ex: ei, phase: (ph >= 2 && ph <= 3) ? ph : 1 };
+  return { day: di, ex: ei, phase: (ph >= 2 && ph <= 3) ? ph : 1, mach: mach };
 }
 function liftRec(key){ return state.lifts[key] || { hist: [], pr: null }; }
 function prevLift(key, d){
@@ -10288,10 +10444,11 @@ function syncLifts(){
       }
       rec.pr = prOf(rec.hist);
       state.lifts[key] = rec;
-      /* 🔄 종목 이름별 마지막 중량 — 로테이션이 바뀌어 같은 종목이 다시 나오면 이 무게에서 시작 */
+      /* 🔄 종목 이름별 마지막 중량 — 로테이션이 바뀌어 같은 종목이 다시 나오면 이 무게에서 시작
+         v68 — 머신으로 한 기록은 머신 이름으로 남겨 프리웨이트 무게와 섞이지 않게 한다 */
       if (today.sets > 0 && (num(today.w) > 0 || num(today.r) > 0)){
         if (!state.exWeights) state.exWeights = {};
-        state.exWeights[d.ex[i].n] = { w: num(today.w) > 0 ? String(Math.round(num(today.w) * 100) / 100) : '',
+        state.exWeights[eqNameOf(d.ex[i])] = { w: num(today.w) > 0 ? String(Math.round(num(today.w) * 100) / 100) : '',
                                        r: num(today.r) > 0 ? String(Math.round(num(today.r) * 10) / 10) : '', d: t };
       }
     }
@@ -10334,7 +10491,7 @@ function nextWeightHint(di, i, x){
   if (!x || x.bw || x.hold) return null;
   var top = repTopOf(x.reps);
   if (!(top > 0)) return null;
-  var prev = lastExSets(di, i, x.n);
+  var prev = lastExSets(di, i, eqNameOf(x));
   if (!prev) return null;
   var work = [], j;
   for (j = 0; j < prev.sets.length; j++){
@@ -10369,8 +10526,8 @@ function liftLineHtml(di, i, x){
       h += '<span class="' + (dv > 0 ? 'up' : (dv < 0 ? 'dn' : 'eq')) + '">볼륨 ' + (dv > 0 ? '+' : '') + fmtNum(dv) + 'kg</span>';
     }
   } else {
-    /* 이번 로테이션에는 아직 기록이 없어도, 같은 종목을 예전 로테이션에서 했으면 그 무게를 보여 준다 */
-    var ew = state.exWeights && state.exWeights[x.n];
+    /* 이번 로테이션에는 아직 기록이 없어도, 같은 종목(같은 모드)을 예전 로테이션에서 했으면 그 무게를 보여 준다 */
+    var ew = state.exWeights && state.exWeights[eqNameOf(x)];
     if (ew && (num(ew.w) > 0 || num(ew.r) > 0)){
       h += '<span class="lp">지난번 ' + (num(ew.w) > 0 ? fmtW(num(ew.w)) + 'kg' : (x.bw ? '맨몸' : '')) +
         (num(ew.r) > 0 ? (num(ew.w) > 0 ? ' × ' : '') + fmtW(num(ew.r)) + '회' : '') + '</span>';
@@ -10433,7 +10590,7 @@ function prRows(){
     var d = phaseDayDef(lk.phase, lk.day), x = d && d.ex ? d.ex[lk.ex] : null;
     if (!x) continue;
     var di = lk.day;
-    rows.push({ name: x.n, pr: rec.pr, day: di, sets: (rec.hist[rec.hist.length - 1] || {}).sets || 0,
+    rows.push({ name: (lk.mach && x.mach) ? x.mach : x.n, pr: rec.pr, day: di, sets: (rec.hist[rec.hist.length - 1] || {}).sets || 0,
                 vol: (rec.hist[rec.hist.length - 1] || {}).vol || 0 });
   }
   rows.sort(function(a, b){ return (a.pr.date < b.pr.date) ? 1 : (a.pr.date > b.pr.date ? -1 : 0); });
@@ -14991,10 +15148,12 @@ function viewHome(){
   var t = todayStr(), w = weekStats(t);
   var h = backupBannerHtml();
   h += flashHtml();          /* ↻ 가민 동기화 같은 한 번짜리 알림이 홈에서도 보이게 */
-  h += '<div class="rhead"><h2>🏠 홈</h2><div class="sum">' + mdKr(t) + ' (' + dowKr(t) + ')<br>' +
-    (w.count ? '이번 주 ' + w.count + '회 달렸어요' : '이번 주 기록을 채워 보세요') + '</div>' +
-    garminHomeRefreshHtml() + '</div>';
+  /* v68 — 제목 줄의 날짜(12/8 (화))는 뺐다. 홈 상단을 더 깔끔하게 — 이번 주 횟수만 남긴다. */
+  h += '<div class="rhead hm"><h2>🏠 홈</h2><div class="sum">' +
+    (w.count ? '이번 주 ' + w.count + '회 달렸어요' : '이번 주 기록을 채워 보세요') + '</div></div>';
   h += wxBarHtml();
+  /* v68 — 홈 머리의 ↻(가민 동기화)를 뻤다. 바로 아래 날씨 줄의 ↻ 하나만 남긴다
+     (가민 수동 동기화는 📊 통계의 가민 카드에 그대로 있다). */
   /* 🚫🍺 금주 바는 🧘 회복 탭으로 옮겼다 (v42) — 홈은 오늘 할 일만 남긴다 */
   h += offBandHtml();
   h += raceCardHtml();
@@ -15162,6 +15321,7 @@ function render(){
   renderHeader(); renderRest();
   saveWarnSync();          /* ⚠️ 저장 실패 중이면 모든 화면 위에 띄운다 */
   flashMsg = ''; flashBad = false;
+  flashAutoHide();         /* v68 — 한 번짜리 알림은 2.5초 뒤 스르륵 사라진다 */
 }
 function setViewClass(){
   var b = document.body, v = state.view, i,

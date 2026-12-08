@@ -3491,9 +3491,12 @@ function gymDotsSync(){
   if (!dots.length) return;
   for (var q=0;q<dots.length;q++){
     var i = +dots[q].getAttribute('data-ex'), done = exFinished(ds, i);
+    var now = (i === gymFocusIdx(d)), dx = d.ex[i] || {};
     if (done) dots[q].classList.add('done'); else dots[q].classList.remove('done');
-    if (i === gymFocusIdx(d)){ dots[q].classList.add('now'); dots[q].setAttribute('aria-current','true'); }
+    if (now){ dots[q].classList.add('now'); dots[q].setAttribute('aria-current','true'); }
     else { dots[q].classList.remove('now'); dots[q].setAttribute('aria-current','false'); }
+    /* 넘길 때마다 안내 문구도 같이 — 예전 '지금'이 남아 있지 않게 */
+    dots[q].setAttribute('aria-label', (i+1) + '번 ' + (dx.n || '') + (done ? ' — 완료' : (now ? ' — 지금' : ' — 남음')));
   }
 }
 /* 보던 종목 바꾸기 — 캐러셀이 있으면 그 자리에서 넘기고(부드럽게), 없으면 다시 그린다 */

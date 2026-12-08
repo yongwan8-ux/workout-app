@@ -10894,7 +10894,12 @@ try{ window.__pv = {
         if (which === 'tall' ? h > bh : (bh < 0 || h < bh)){ bh = h; best = i; }
       }
     }
-    if (sets){ try { setSetCount(best, sets); } catch(e){} }
+    /* 같은 origin(localStorage)을 여러 미리보기가 함께 쓰므로 매번 같은 상태로 되돌린다 */
+    var ds = curDay(), i2;
+    for (i2=0;i2<ds.sets.length;i2++){ if (setCountOf(ds, i2) !== 3) setArrays(ds, i2, 3); }
+    ds.skip = {}; ds.fin = {};
+    state.rest.endAt = 0; state.rest.done = false;
+    if (sets){ setArrays(ds, best, Math.min(MAX_SETS, sets)); }
     state.gymFocusEx[1] = best; save(); render();
     var card = document.querySelector('#gymCar .gc-slide.on .card.ex');
     if (card){

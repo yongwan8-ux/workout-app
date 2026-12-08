@@ -11239,7 +11239,7 @@ var NUT_CARB = [[3.0, 4.0], [4.5, 5.5], [5.5, 6.5], [7.0, 9.0]];
 var NUT_LEVEL = [
   { name: '휴식·가벼운 회복', emoji: '🛌',
     tip: '쉬는 날은 탄수를 조금 낮추고 단백질·채소 위주로 — 감량기에는 적자를 만드는 날이에요.' },
-  { name: '일반 MAF·웨이트', emoji: '🏃',
+  { name: '일반 훈련·웨이트', emoji: '🏃',
     tip: '운동 1시간 전 탄수, 끝난 뒤 30분 안에 단백질 35~40g을 챙기면 회복이 빨라요.' },
   { name: '품질훈련·75분+', emoji: '⚡',
     tip: '품질훈련 1~2시간 전 탄수를 몰아 주고, 끝나고 단백질 35~40g + 탄수 1g/kg를 더하세요.' },
@@ -11275,6 +11275,7 @@ function nutDayInfo(){
   var longRun = km >= 20 || sec >= 5400 || (!ran && (plannedKm >= 20 || estSec >= 5400));
   var quality = isQualityType(type) || estSec >= 4500;         /* 75분+ */
   var restRun = !ran && !!(rc && rc.rest);
+  var lightRun = type === '회복주';                             /* 가벼운 회복 러닝 */
   var wr = null;
   try { wr = weightReco(); } catch(e){ wr = null; }
   var gym = !!(wr && (wr.td > 0 || !homeWeightSkipped(wr)));
@@ -11284,7 +11285,7 @@ function nutDayInfo(){
   var level = 2;
   if (loading || longRun) level = 4;
   else if (quality) level = 3;
-  else if (restRun && !gym) level = 1;
+  else if ((restRun || lightRun) && !gym) level = 1;
   return { date: t, ran: ran, km: km, sec: sec, type: type, plannedKm: plannedKm,
            days: days, loading: loading, longRun: longRun, quality: quality,
            restRun: restRun, gym: gym, gymTxt: gymTxt, level: level, wr: wr };
@@ -11305,7 +11306,9 @@ function nutPlan(){
   var gw = inbGoalW();
   var rapid = null;
   try { rapid = inbRapid(todayStr()); } catch(e){ rapid = null; }
-  var nearRace = d.days != null && d.days <= 14;
+  /* 대회가 지난 뒤(days < 0)에는 그 대회 기준을 쓰지 않는다 — 'D--5' 같은 표기를 막고 감량 목표로 돌아간다 */
+  var days = (d.days != null && d.days >= 0) ? d.days : null;
+  var nearRace = days != null && days <= 14;
   var lose = gw > 0 && w > gw && !nearRace && !rapid;
   var pro = lose ? [1.8, 2.2] : [1.6, 2.0];
   var fat = lose ? [0.7, 0.9] : [0.8, 1.0];
@@ -11316,7 +11319,7 @@ function nutPlan(){
              Math.round((carbG[1] * 4 + proG[1] * 4 + fatG[1] * 9) / 10) * 10];
   var left = gw > 0 ? Math.round((w - gw) * 10) / 10 : 0;
   function gkg(r){ return r[0].toFixed(1) + '~' + r[1].toFixed(1) + 'g/kg'; }
-  return { w: w, wDate: p.date, gw: gw, lose: lose, rapid: rapid, nearRace: nearRace, days: d.days,
+  return { w: w, wDate: p.date, gw: gw, lose: lose, rapid: rapid, nearRace: nearRace, days: days,
            left: left, weeks: left > 0 ? Math.ceil(left / 0.5) : 0,
            carb: carbG, pro: proG, fat: fatG, cal: cal,
            carbPer: gkg(carb), proPer: gkg(pro), fatPer: gkg(fat),

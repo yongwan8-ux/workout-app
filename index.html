@@ -3937,7 +3937,7 @@ function viewDay(pre){
            '<div class="eqrow"><div class="eqsw" role="group" aria-label="' + esc(x.n) + ' · 프리웨이트나 머신 중 고르기">' +
              '<button class="eqb' + (eqMach ? '' : ' on') + '" data-act="ex-equip" data-ex="' + i + '" data-eq="free" aria-pressed="' + (eqMach ? 'false' : 'true') + '">프리</button>' +
              '<button class="eqb' + (eqMach ? ' on mach' : '') + '" data-act="ex-equip" data-ex="' + i + '" data-eq="machine" aria-pressed="' + (eqMach ? 'true' : 'false') + '">머신</button>' +
-           '</div>' + (eqMach ? '<span class="eqn">' + esc(x.mach) + ' · 무게·기록 따로</span>' : '') + '</div>' : '') +
+           '</div>' + (eqMach ? '<span class="eqn">머신 · 무게·기록 따로</span>' : '') + '</div>' : '') +
          '<div class="sets' + (st.length > 3 ? ' four' : '') + '">' + sets + '</div>' +
          (skipped ? '' :
          '<button class="addset' + (st.length > 3 ? ' on' : '') + '" data-act="sets" data-ex="' + i + '" data-n="' + (st.length > 3 ? 3 : 4) + '">' +
@@ -3945,7 +3945,11 @@ function viewDay(pre){
          '</button>') +
          liftLineHtml(d.id, i, x) +
          restPerSetHtml(d.id, i) +
-         '<div class="fp">' + formRows(x.form) + '</div>' +
+         (eqMach
+           ? '<div class="fp"><div class="fp-row"><span class="fp-dot">⚙️</span><span>' +
+             esc('머신으로 하는 종목이에요. 앉는 높이·손잡이 위치를 몸에 맞추고, 프리웨이트보다 조금 가볍게 시작해 보세요.') +
+             '</span></div></div>'
+           : '<div class="fp">' + formRows(x.form) + '</div>') +
          (x.tip ? '<div class="tip"><i>🏃</i><span>' + esc(x.tip) + '</span></div>' : '') +
          (x.alt ? '<div class="alt">' + esc(x.alt) + '</div>' : '') +
          '<div class="restrow"><span class="lbl">휴식</span>' +

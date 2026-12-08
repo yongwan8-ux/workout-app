@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>pv70-run-w360.html</title>
+<style>html,body{margin:0;padding:0;background:#05070a}
+iframe{border:0;display:block;background:#0b0d12;width:360px;height:820px}
+</style></head><body>
+<iframe id="f" scrolling="no" src="preview-v70-run.html?n=1"></iframe>
+<script>
+document.getElementById('f').addEventListener('load', function(){
+  try{
+    var f = document.getElementById('f'), w = f.contentWindow, d = f.contentDocument;
+    var el = d.getElementById('fourWeekChk');
+    var y = el ? (el.getBoundingClientRect().top + w.scrollY - 40) : 0;
+    w.scrollTo(0, Math.max(0, y));
+    document.title = 'ok ' + Math.round(y);
+  }catch(e){ document.title = 'err ' + e.message; }
+});
+</script></body></html>

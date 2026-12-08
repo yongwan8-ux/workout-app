@@ -330,8 +330,9 @@ body.lock{overflow:hidden}
 .gfdot.now.done{border-color:rgba(48,189,118,.6);background:rgba(48,189,118,.16);color:#9fe9c4}
 /* 캐러셀 — 화면 폭을 꽉 쓰고(양옆 카드가 살짝 보인다) 카드 한 장이 한 칸 */
 .gym-carousel{position:relative;margin:0 -12px;overflow:hidden;touch-action:pan-y}
-.gc-track{display:flex;align-items:stretch;padding:0 12px;
-  transform:translateX(calc((100% - 24px) * var(--gi,0) * -1));
+.gc-track{display:flex;align-items:stretch;
+  /* 12px = 첫 칸•마지막 칸의 양옆 여백. 한 칸 폭은 (100% - 24px) */
+  transform:translateX(calc(12px - (100% - 24px) * var(--gi,0)));
   transition:transform .28s cubic-bezier(.22,.61,.36,1)}
 .gc-track.nomo{transition:none}
 .gc-slide{flex:0 0 calc(100% - 24px);min-width:0;display:flex;padding:3px 0 10px}

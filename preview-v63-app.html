@@ -10886,10 +10886,13 @@ try{ window.__pv = {
   focusPick: function(which, sets){
     state.view='gym'; state.day=1; state.gymFocus=true; state.gymFocusEx[1]=0; save(); render();
     var d = dayById(1), i, best = 0, bh = -1;
-    for (i=0;i<d.ex.length;i++){
-      var sl = document.querySelector('#gymCar .gc-slide[data-slide="'+i+'"]');
-      var h = sl ? sl.offsetHeight : 0;
-      if (which === 'tall' ? h > bh : (bh < 0 || h < bh)){ bh = h; best = i; }
+    if (/^\d+$/.test(String(which))){ best = +which; }
+    else {
+      for (i=0;i<d.ex.length;i++){
+        var sl = document.querySelector('#gymCar .gc-slide[data-slide="'+i+'"]');
+        var h = sl ? sl.offsetHeight : 0;
+        if (which === 'tall' ? h > bh : (bh < 0 || h < bh)){ bh = h; best = i; }
+      }
     }
     if (sets){ try { setSetCount(best, sets); } catch(e){} }
     state.gymFocusEx[1] = best; save(); render();
@@ -10927,6 +10930,7 @@ try{ window.__pv = {
       nav: (document.querySelector('.gcn-pos')||{}).textContent,
       idx: on ? on.getAttribute('data-slide') : null,
       sets: counts.join(','),
+      heights: (function(){ var a=[], sl=document.querySelectorAll('#gymCar .gc-slide'); for (var j=0;j<sl.length;j++) a.push(sl[j].offsetHeight); return a.join(','); })(),
       name: (card && card.querySelector('.name')) ? card.querySelector('.name').textContent.trim() : ''
     };
   }

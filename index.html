@@ -1040,6 +1040,48 @@ body.v-home main,body.v-recovery main{padding-bottom:calc(28px + env(safe-area-i
 .bwpro>b{font-size:17px;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums;letter-spacing:-.5px;white-space:nowrap}
 .bwpro>span{font-size:9.5px;color:#8b98ab;line-height:1.45}
 .liftrow .bwpct{color:#8dd;border:1px solid rgba(141,223,224,.3);background:rgba(141,223,224,.1);border-radius:99px;padding:1px 6px;font-size:9.5px;font-weight:800;white-space:nowrap}
+
+/* ═══════════ 🥗 오늘 탄·단·지 (v72) ═══════════ */
+.nuthead{display:flex;align-items:flex-end;gap:9px;padding:2px 1px 0;min-width:0}
+.nuthead .nh-l{flex:1;min-width:0}
+.nuthead .nh-l>b{font-size:23px;font-weight:800;letter-spacing:-1px;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.nuthead .nh-l>b i{font-style:normal;font-size:10px;font-weight:700;color:#8b98ab;margin-left:2px;letter-spacing:0}
+.nuthead .nh-l>em{display:block;font-style:normal;font-size:9.5px;color:#7c8a9d;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nhb{flex:0 0 auto;font-size:10px;font-weight:800;border-radius:99px;padding:3px 8px;white-space:nowrap;letter-spacing:-.2px}
+.nhb.lose{color:#f2dfb4;background:rgba(233,188,87,.11);border:1px solid rgba(233,188,87,.3)}
+.nhb.keep{color:#7fd7ad;background:rgba(48,189,118,.1);border:1px solid rgba(48,189,118,.26)}
+.nutmeta{font-size:10px;color:#8b98ab;line-height:1.5;margin-top:5px;padding:0 1px}
+.nutmeta b{color:#e6c877}
+.nutday{display:flex;align-items:center;gap:7px;margin-top:8px;padding:7px 9px;border-radius:11px;background:#121821;border:1px solid var(--line);min-width:0}
+.nutday .nd-i{flex:0 0 auto;font-size:14px;line-height:1}
+.nutday .nd-t{flex:1;min-width:0}
+.nutday .nd-t b{display:block;font-size:11.5px;font-weight:800;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nutday .nd-t em{display:block;font-style:normal;font-size:9.5px;color:#7c8a9d;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nutday .nd-c{flex:0 0 auto;font-size:9px;font-weight:800;color:#8dd;background:rgba(141,223,224,.09);border:1px solid rgba(141,223,224,.24);border-radius:99px;padding:2px 6px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.nutrow{display:flex;align-items:center;gap:8px;margin-top:7px;padding:7px 9px;border-radius:11px;background:#0a0e14;border:1px solid var(--line);min-width:0}
+.nutrow.on{border-color:rgba(48,189,118,.28);background:rgba(48,189,118,.055)}
+.nutchk{flex:0 0 auto;width:26px;height:26px;border-radius:8px;border:1px solid rgba(255,255,255,.14);background:#121821;display:flex;align-items:center;justify-content:center;padding:0}
+.nutchk i{font-style:normal;font-size:13px;font-weight:800;color:transparent;line-height:1}
+.nutchk.on{border-color:rgba(48,189,118,.5);background:rgba(48,189,118,.16)}
+.nutchk.on i{color:var(--accent)}
+.nutrow .nxl{flex:1;min-width:0;font-size:12px;font-weight:700;letter-spacing:-.2px}
+.nutrow .nxl em{display:block;font-style:normal;font-size:9px;font-weight:600;color:#6f7d90;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nutrow .nxr{flex:0 0 auto;font-size:14px;font-weight:800;letter-spacing:-.4px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.nutrow .nxr i{font-style:normal;font-size:9.5px;font-weight:700;color:#7c8a9d;margin-left:2px}
+.nutsum{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:9px;padding:8px 10px;border-radius:11px;border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.025);min-width:0}
+.nutsum.done{border-color:rgba(48,189,118,.3);background:rgba(48,189,118,.07)}
+.nutsum b{font-size:11.5px;font-weight:800;letter-spacing:-.2px;color:#bfcad8;white-space:nowrap}
+.nutsum.done b{color:#7fd7ad}
+.nutsum em{font-style:normal;font-size:9.5px;color:#7c8a9d;margin-left:auto;white-space:nowrap;font-variant-numeric:tabular-nums}
+.nutsum .nbar{flex:0 0 100%;order:3;height:4px;border-radius:99px;background:#1b222b;overflow:hidden}
+.nutsum .nbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent2),var(--accent));transition:width .2s ease}
+.nutchip{display:block;width:100%;margin:0 0 9px;padding:8px 11px;border-radius:13px;border:1px solid rgba(48,189,118,.24);background:linear-gradient(180deg,rgba(48,189,118,.08),rgba(14,18,24,.6));color:inherit;font-family:inherit;text-align:left;min-width:0}
+.nutchip.done{border-color:rgba(48,189,118,.42);background:linear-gradient(180deg,rgba(48,189,118,.13),rgba(14,18,24,.6))}
+.nutchip .nc-h{display:flex;align-items:center;gap:6px;min-width:0}
+.nutchip .nc-h b{font-size:11.5px;font-weight:800;letter-spacing:-.3px;white-space:nowrap}
+.nutchip .nc-h em{margin-left:auto;font-style:normal;font-size:9.5px;font-weight:800;color:#7fd7ad;background:rgba(48,189,118,.12);border-radius:99px;padding:2px 7px;white-space:nowrap}
+.nutchip .nc-n{display:block;margin-top:3px;font-size:10px;font-weight:600;color:#8b98ab;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums;min-width:0}
+.nutchip .nc-n i{font-style:normal;color:#6f7d90}
 /* 🎯 대회 테이퍼 · 📈 다음 +2.5kg · ⌚ 가민 최대심박 · 🔄 디로드 (v35) */
 .taperband{display:flex;align-items:flex-start;gap:8px;margin:0 0 8px;padding:7px 9px;border-radius:11px;border:1px solid rgba(120,170,255,.32);background:linear-gradient(180deg,rgba(90,150,255,.13),rgba(90,150,255,.04))}
 .taperband .tb-i{font-size:14px;line-height:1.15;flex:0 0 auto}
@@ -2269,6 +2311,8 @@ function fresh(){
     shoes: [], shoeDraft: null,
     logs: {}, recovery: {}, lifts: {}, injuries: [], injDraft: blankInjDraft(),
     inbody: {}, inbDate: todayStr(),
+    inbodyGoal: 0,                /* v72 — 목표 체중(kg). 0 = 미설정 — 인바디 체중과 견줘 감량기/유지기를 가른다 */
+    nutritionCheck: {},           /* v72 — 🥗 날짜별 탄·단·지 섭취 체크 { c, p, f } */
     backup: { at: 0, sig: 0 },
     settings: { backupDays: 7 },
     c2: { goal: 42195, gh: '3', gm: '15', gs: '00', lapDist: 400, lapTxt: '' },
@@ -2803,6 +2847,29 @@ function normalize(raw){
   st.logDate = isYMD(raw.logDate) ? String(raw.logDate).slice(0,10) : st.logDate;
   st.recDate = isYMD(raw.recDate) ? String(raw.recDate).slice(0,10) : st.recDate;
   st.inbDate = isYMD(raw.inbDate) ? String(raw.inbDate).slice(0,10) : st.inbDate;
+  /* v72 — 목표 체중·🥗 탄단지 체크도 인바디처럼 백업 JSON 에 그대로 실린다 */
+  var ibgoal = num(raw.inbodyGoal);
+  st.inbodyGoal = (ibgoal > 0 && ibgoal <= 300) ? Math.round(ibgoal * 10) / 10 : 0;
+  if (raw.nutritionCheck && typeof raw.nutritionCheck === 'object'){
+    var ncKeys = [], nck, ncv, ncOne;
+    for (nck in raw.nutritionCheck){
+      if (!raw.nutritionCheck.hasOwnProperty(nck) || !isYMD(nck)) continue;
+      /* 달·일이 실제 달력에 있는 날짜만 (2026-13-01 같은 값은 버린다) */
+      if (todayStr(parseYMD(nck)) !== String(nck).slice(0, 10)) continue;
+      ncv = raw.nutritionCheck[nck];
+      if (!ncv || typeof ncv !== 'object') continue;
+      ncOne = { c: ncv.c === true || ncv.c === 1 || ncv.c === '1',
+                p: ncv.p === true || ncv.p === 1 || ncv.p === '1',
+                f: ncv.f === true || ncv.f === 1 || ncv.f === '1' };
+      if (!(ncOne.c || ncOne.p || ncOne.f)) continue;
+      nck = String(nck).slice(0, 10);
+      st.nutritionCheck[nck] = ncOne;
+      ncKeys.push(nck);
+    }
+    /* 400일치만 남긴다 — 오래된 체크로 저장이 커지지 않게 */
+    ncKeys.sort();
+    while (ncKeys.length > 400) delete st.nutritionCheck[ncKeys.shift()];
+  }
   /* 📝 일지에서 고른 신발을 그날 러닝에 이어 준다 — 예전 버전에서 일지만 골라 둔 날도 누적에 들어간다 */
   try { syncLogShoes(st); } catch(e){}
   return st;
@@ -4927,6 +4994,19 @@ function handleAct(el){
     return;
   }
   if (act === 'go-rec'){ state.view = 'recovery'; save(); render(); window.scrollTo(0, 0); hdrMiniAt(0); return; }
+  /* v72 — 홈의 🥗 오늘 탄·단·지 칩 → 회복 탭의 상세 카드로 */
+  if (act === 'go-nut'){
+    state.view = 'recovery'; save(); render();
+    var nutGo = document.getElementById('inbNutritionCard');
+    if (nutGo && nutGo.scrollIntoView){ try { nutGo.scrollIntoView({ block: 'start' }); } catch(e){} }
+    return;
+  }
+  /* v72 — 체중이 없을 때 인바디 입력칸으로 */
+  if (act === 'inb-focus'){
+    var ibfEl = document.getElementById('inbCard');
+    if (ibfEl && ibfEl.scrollIntoView){ try { ibfEl.scrollIntoView({ block: 'start' }); } catch(e){} }
+    return;
+  }
   if (act === 'go-stats'){ setRunTab('stats'); return; }
   if (act === 'go-backup'){
     var bc = document.getElementById('backupCard');
@@ -5049,6 +5129,18 @@ function handleAct(el){
     if (state.inbDate === ibdd) state.inbDate = todayStr();
     flashMsg = '인바디 기록을 지웠어요 · ' + mdKr(ibdd);
     flashBad = false;
+    save(); render(); return;
+  }
+  /* v72 — 🥗 탄·단·지 섭취 체크 (날짜별 · 원터치) */
+  if (act === 'nut-tgl'){
+    var ntk = el.getAttribute('data-n');
+    if (ntk !== 'c' && ntk !== 'p' && ntk !== 'f') return;
+    var ntd = todayStr();
+    if (!state.nutritionCheck || typeof state.nutritionCheck !== 'object') state.nutritionCheck = {};
+    var ntc = state.nutritionCheck[ntd] || { c: false, p: false, f: false };
+    ntc[ntk] = !ntc[ntk];
+    if (ntc.c || ntc.p || ntc.f) state.nutritionCheck[ntd] = ntc;
+    else delete state.nutritionCheck[ntd];
     save(); render(); return;
   }
   if (act === 'rec-set'){
@@ -11106,6 +11198,9 @@ function refreshInbDerived(){
   if (tw) tw.innerHTML = inbTrendHtml(d);
   var nt = $('#inbNoticeWrap');
   if (nt) nt.innerHTML = inbNoticeHtml(d);
+  /* v72 — 체중·목표 체중이 바뀌면 바로 아래 🥗 탄·단·지 계산도 같이 새로 그린다 */
+  var nw = $('#inbNutritionWrap');
+  if (nw) nw.innerHTML = inbNutritionCardHtml();
 }
 function inbCardHtml(){
   var d = isYMD(state.inbDate) ? state.inbDate : todayStr();
@@ -11122,6 +11217,7 @@ function inbCardHtml(){
       inbField('smm', '골격근량', 'kg', io.smm, 'decimal', '33.1') +
       inbField('bmr', '기초대사량 (선택)', 'kcal', io.bmr, 'numeric', '1580') +
     '</div>' +
+    inbGoalField() +
     '<div class="frow" style="margin-top:8px;align-items:stretch">' +
       '<button class="btn-ghost2" style="flex:1" data-act="inb-save">' + (inbHas(io) ? '수정 저장' : '저장') + '</button>' +
     '</div>' +
@@ -11130,6 +11226,167 @@ function inbCardHtml(){
     '<div id="inbTrendWrap">' + inbTrendHtml(d) + '</div>' +
     '</div>';
   return h;
+}
+/* ═════════ 🥗 오늘 탄·단·지 (v72) ═════════
+   최신 인바디 체중(kg) × g/kg 로 하루 탄수·단백질·지방 목표를 낸다.
+   · 감량기 — 체중 > 목표 체중이고 대회 D-14 밖: 단백질 1.8~2.2 · 지방 0.7~0.9 g/kg
+   · 유지·경기 준비 — 목표 도달했거나 D-14 이내(또는 목표 미설정): 단백질 1.6~2.0 · 지방 0.8~1.0 g/kg
+   · 탄수는 오늘 강도 4단계 — ①휴식·가벼운 회복 3.0~4.0 ②MAF·웨이트 4.5~5.5
+     ③품질훈련·75분+ 5.5~6.5 ④롱런(90분+·20km+)·대회 D-3~D-1 탄수 로딩 7.0~9.0 g/kg
+   · 급감(inbRapid)이면 적자를 멈추고 유지 기준으로 보여 준다(회복 우선).
+   · 섭취 체크는 날짜별 state.nutritionCheck[d] = { c, p, f } — 원터치 3칸. */
+var NUT_CARB = [[3.0, 4.0], [4.5, 5.5], [5.5, 6.5], [7.0, 9.0]];
+var NUT_LEVEL = [
+  { name: '휴식·가벼운 회복', emoji: '🛌',
+    tip: '쉬는 날은 탄수를 조금 낮추고 단백질·채소 위주로 — 감량기에는 적자를 만드는 날이에요.' },
+  { name: '일반 MAF·웨이트', emoji: '🏃',
+    tip: '운동 1시간 전 탄수, 끝난 뒤 30분 안에 단백질 35~40g을 챙기면 회복이 빨라요.' },
+  { name: '품질훈련·75분+', emoji: '⚡',
+    tip: '품질훈련 1~2시간 전 탄수를 몰아 주고, 끝나고 단백질 35~40g + 탄수 1g/kg를 더하세요.' },
+  { name: '롱런·탄수 로딩', emoji: '🏁',
+    tip: '롱런 전날·당일은 탄수를 올리고, 1시간 넘는 러닝은 시간당 30~60g(젤 1~2개) 보충하세요.' }
+];
+function inbGoalW(){ var g = num(state.inbodyGoal); return (g > 0 && g <= 300) ? g : 0; }
+function nutCheckOf(ds){
+  var o = (state.nutritionCheck || {})[isYMD(ds) ? ds : todayStr()];
+  return { c: !!(o && o.c), p: !!(o && o.p), f: !!(o && o.f) };
+}
+function nutDoneCount(ds){
+  var c = nutCheckOf(ds);
+  return (c.c ? 1 : 0) + (c.p ? 1 : 0) + (c.f ? 1 : 0);
+}
+/* 오늘 훈련 강도 — 실제 뛴 기록이 있으면 그걸, 없으면 오늘 추천(planReco)을 본다 */
+function nutDayInfo(){
+  var t = todayStr();
+  var rc = null;
+  try { rc = planReco(t); } catch(e){ rc = null; }
+  var runs = runsOn(t), km = sumKm(runs), sec = sumSec(runs), i;
+  var ran = runs.length > 0, runType = '';
+  for (i = 0; i < runs.length; i++){
+    var rt = String(runs[i].type || '');
+    if (!runType) runType = rt;
+    if (isQualityType(rt)) runType = rt;          /* 품질 기록이 하나라도 있으면 품질로 */
+  }
+  var plannedKm = rc ? num(rc.km) : 0;
+  var type = ran ? (runType || (rc ? rc.type : '')) : (rc ? rc.type : '');
+  var estSec = sec > 0 ? sec : Math.round(plannedKm * 380);   /* 계획 거리 × 약 6'20"/km */
+  var days = daysToRaceOn(t);
+  var loading = days != null && days >= 1 && days <= 3;
+  var longRun = km >= 20 || sec >= 5400 || (!ran && (plannedKm >= 20 || estSec >= 5400));
+  var quality = isQualityType(type) || estSec >= 4500;         /* 75분+ */
+  var restRun = !ran && !!(rc && rc.rest);
+  var wr = null;
+  try { wr = weightReco(); } catch(e){ wr = null; }
+  var gym = !!(wr && (wr.td > 0 || !homeWeightSkipped(wr)));
+  var gymTxt = '';
+  if (gym && wr) gymTxt = wr.td ? ('Day ' + wr.td + (wr.todayFull ? ' 완료' : ' 진행 중'))
+                                : ('Day ' + wr.day + ' 예정');
+  var level = 2;
+  if (loading || longRun) level = 4;
+  else if (quality) level = 3;
+  else if (restRun && !gym) level = 1;
+  return { date: t, ran: ran, km: km, sec: sec, type: type, plannedKm: plannedKm,
+           days: days, loading: loading, longRun: longRun, quality: quality,
+           restRun: restRun, gym: gym, gymTxt: gymTxt, level: level, wr: wr };
+}
+function nutWhyText(d){
+  if (d.loading) return '대회 D-' + d.days + ' 탄수 로딩';
+  var s;
+  if (d.ran) s = '오늘 ' + (d.type || '러닝') + ' ' + fmtKm(d.km) + 'km 완료';
+  else if (d.restRun) s = '오늘 러닝 휴식';
+  else s = '오늘 ' + (d.type || '러닝') + (d.plannedKm > 0 ? ' ' + fmtKm(d.plannedKm) + 'km' : '');
+  if (d.gym) s += ' · 웨이트 ' + d.gymTxt;
+  return s;
+}
+function nutPlan(){
+  var d = nutDayInfo();
+  var p = inbAt(todayStr());
+  var w = p.date ? num(state.inbody[p.date].w) : 0;
+  var gw = inbGoalW();
+  var rapid = null;
+  try { rapid = inbRapid(todayStr()); } catch(e){ rapid = null; }
+  var nearRace = d.days != null && d.days <= 14;
+  var lose = gw > 0 && w > gw && !nearRace && !rapid;
+  var pro = lose ? [1.8, 2.2] : [1.6, 2.0];
+  var fat = lose ? [0.7, 0.9] : [0.8, 1.0];
+  var carb = NUT_CARB[d.level - 1];
+  function gr(r){ return [Math.round(w * r[0]), Math.round(w * r[1])]; }
+  var carbG = gr(carb), proG = gr(pro), fatG = gr(fat);
+  var cal = [Math.round((carbG[0] * 4 + proG[0] * 4 + fatG[0] * 9) / 10) * 10,
+             Math.round((carbG[1] * 4 + proG[1] * 4 + fatG[1] * 9) / 10) * 10];
+  var left = gw > 0 ? Math.round((w - gw) * 10) / 10 : 0;
+  function gkg(r){ return r[0].toFixed(1) + '~' + r[1].toFixed(1) + 'g/kg'; }
+  return { w: w, wDate: p.date, gw: gw, lose: lose, rapid: rapid, nearRace: nearRace, days: d.days,
+           left: left, weeks: left > 0 ? Math.ceil(left / 0.5) : 0,
+           carb: carbG, pro: proG, fat: fatG, cal: cal,
+           carbPer: gkg(carb), proPer: gkg(pro), fatPer: gkg(fat),
+           level: d.level, levelName: NUT_LEVEL[d.level - 1].name, levelEmoji: NUT_LEVEL[d.level - 1].emoji,
+           tip: NUT_LEVEL[d.level - 1].tip, why: nutWhyText(d),
+           check: nutCheckOf(todayStr()) };
+}
+/* ⚖️ 인바디 카드 — 목표 체중 한 칸 (data-inbgoal) */
+function inbGoalField(){
+  var g = inbGoalW();
+  return '<div class="frow" style="margin-top:8px;align-items:stretch">' +
+    '<label class="field" style="flex:1;min-width:0"><span>목표 체중 (선택)</span><b>' +
+      '<input class="ninput" data-inbgoal="1" inputmode="decimal" autocomplete="off" placeholder="70" value="' +
+      (g > 0 ? fmtW(g) : '') + '"><em>kg</em></b></label></div>';
+}
+function nutRowHtml(k, label, range, perKg, hint, on){
+  return '<div class="nutrow' + (on ? ' on' : '') + '" id="nutRow-' + k + '">' +
+    '<button class="nutchk' + (on ? ' on' : '') + '" data-act="nut-tgl" data-n="' + k + '" role="checkbox" aria-checked="' +
+      (on ? 'true' : 'false') + '" aria-label="' + esc(label) + ' 챙김"><i>✓</i></button>' +
+    '<span class="nxl">' + esc(label) + '<em>' + esc(perKg + ' · ' + hint) + '</em></span>' +
+    '<b class="nxr">' + range[0] + '~' + range[1] + '<i>g</i></b></div>';
+}
+function inbNutritionCardHtml(){
+  var p = nutPlan();
+  var h = '<div class="card" id="inbNutritionCard"><div class="listhead">🥗 오늘 탄·단·지 <em>체중 · 오늘 훈련 강도 기준</em></div>';
+  if (!(p.w > 0))
+    return h + '<div class="note" style="padding:2px 2px 0">위 <b>⚖️ 인바디</b>에 체중을 적으면, 체중과 오늘 훈련 강도에 맞춰 하루 탄수화물·단백질·지방 목표를 계산해 드려요.</div>' +
+      '<button class="btn-ghost2" style="width:100%;margin-top:8px" data-act="inb-focus">⚖️ 인바디에 체중 적기</button></div>';
+  var n = (p.check.c ? 1 : 0) + (p.check.p ? 1 : 0) + (p.check.f ? 1 : 0);
+  h += '<div class="nuthead">' +
+      '<div class="nh-l"><b>' + fmtW(p.w) + '<i>kg</i></b><em>' + mdKr(p.wDate) + ' 인바디' +
+      (p.gw > 0 ? ' · 목표 ' + fmtW(p.gw) + 'kg' : ' · 목표 미설정') + '</em></div>' +
+      '<span class="nhb ' + (p.lose ? 'lose' : 'keep') + '">' + (p.lose ? '감량기' : '유지 · 경기 준비') + '</span>' +
+    '</div>';
+  if (p.lose)
+    h += '<div class="nutmeta">남은 감량 <b>-' + p.left.toFixed(1) + 'kg</b> · 주 -0.5kg 권장' +
+      (p.weeks > 0 ? ' (약 ' + p.weeks + '주)' : '') +
+      (p.days != null ? ' · 대회 D-' + p.days + ' · D-14 전 감량 종료' : '') + '</div>';
+  else if (p.rapid)
+    h += '<div class="nutmeta">급감 신호 — <b>감량 적자 중단</b> · 유지 기준으로 계산했어요</div>';
+  else if (p.gw > 0)
+    h += '<div class="nutmeta">' + (p.nearRace ? '대회 D-' + p.days + ' — 감량을 멈추고 체중을 유지해요'
+                                              : '목표 체중에 닿았어요 — 적자 없이 유지해요') + '</div>';
+  else
+    h += '<div class="nutmeta">목표 체중을 넣으면 감량기 계획으로 바뀌어요 · 지금은 유지 기준</div>';
+  h += '<div class="nutday"><span class="nd-i">' + p.levelEmoji + '</span>' +
+      '<div class="nd-t"><b>' + esc(p.levelName) + '</b><em>' + esc(p.why) + '</em></div>' +
+      '<span class="nd-c">' + esc(p.carbPer.replace('g/kg', '')) + '</span></div>';
+  if (p.rapid)
+    h += '<div class="tipbox warn" id="inbNutRapid">⚠️ <b>체중 급감</b> — 최근 ' + p.rapid.days + '일 사이 -' + fmtW(p.rapid.pct) +
+      '%. 감량 적자를 멈추고 수분·탄수·단백질을 먼저 챙기세요.</div>';
+  h += nutRowHtml('c', '탄수화물', p.carb, p.carbPer, '끼니 60~80g씩 나눠', p.check.c);
+  h += nutRowHtml('p', '단백질', p.pro, p.proPer, '끼니 35~40g씩 3~4번', p.check.p);
+  h += nutRowHtml('f', '지방', p.fat, p.fatPer, '호르몬·회복 최소치', p.check.f);
+  h += '<div class="nutsum' + (n === 3 ? ' done' : '') + '" id="nutSum">' +
+      '<b>' + (n === 3 ? '3/3 모두 챙김 ✓' : '오늘 ' + n + '/3 챙김') + '</b>' +
+      '<em>약 ' + fmtNum(p.cal[0]) + '~' + fmtNum(p.cal[1]) + 'kcal</em>' +
+      '<span class="nbar"><i style="width:' + Math.round(n / 3 * 100) + '%"></i></span></div>';
+  h += '<div class="note" style="padding:8px 2px 0">' + esc(p.tip) + ' ※ 탄수×4 + 단백질×4 + 지방×9로 낸 참고 열량이에요.</div>';
+  return h + '</div>';
+}
+/* 🏠 홈 — 오늘 탄·단·지 한 줄 요약 (누르면 🧘 회복의 카드로) */
+function nutChipHtml(){
+  var p = nutPlan();
+  if (!(p.w > 0)) return '';
+  var n = (p.check.c ? 1 : 0) + (p.check.p ? 1 : 0) + (p.check.f ? 1 : 0);
+  return '<button class="nutchip' + (n === 3 ? ' done' : '') + '" id="nutChip" data-act="go-nut">' +
+    '<span class="nc-h"><b>🥗 오늘 탄·단·지</b><em class="nc-b">' + (n === 3 ? '3/3 완료 ✓' : n + '/3') + '</em></span>' +
+    '<span class="nc-n">탄 ' + p.carb[0] + '~' + p.carb[1] + 'g · 단 ' + p.pro[0] + '~' + p.pro[1] + 'g · 지 ' + p.fat[0] + '~' + p.fat[1] + 'g' +
+      ' <i>· ' + (p.lose ? '감량기' : '유지') + '</i></span></button>';
 }
 /* ── ⚖️ 체중 대비 중량 · 하루 단백질 — 헬스·통계 공통 ── */
 var BW_MAIN = [
@@ -11200,11 +11457,13 @@ function inbRunCardHtml(){
       '<button class="btn-ghost2" style="width:100%;margin-top:8px" data-act="go-rec">⚖️ 인바디 적으러 가기</button></div>';
   }
   var kcal = Math.round(w * 42.195 / 10) * 10;
-  var proLo = Math.round(w * 1.6), proHi = Math.round(w * 2.0), rp = inbRapid(todayStr());
+  var rp = inbRapid(todayStr());
   h += '<div class="note" style="padding:1px 2px 5px">최근 체중 <b>' + fmtW(w) + 'kg</b> (' + mdKr(p.date) + ' 인바디) 기준이에요.</div>';
   h += '<div class="lrow"><span class="lx">풀코스 42.195km 예상 에너지<i>대략 체중 × 거리 (1kcal/kg/km)</i></span><span class="lr">약 ' + fmtNum(kcal) + 'kcal</span></div>';
-  h += '<div class="lrow"><span class="lx">하루 단백질<i>체중 × 1.6~2.0g · 근손실·회복</i></span><span class="lr">' + proLo + '~' + proHi + 'g</span></div>';
-  h += '<div class="lrow"><span class="lx">장거리 탄수 보충<i>1시간 넘는 러닝은 시간당 30~60g</i></span><span class="lr">30~60g/h</span></div>';
+  /* v72 — 하루 단백질·장거리 탄수 고정 두 줄은 🧘 회복의 🥗 오늘 탄·단·지로 옮겼다(중복 제거).
+     여기는 마라톤 에너지·체중 영향만 남기고, 상세 영양은 회복 탭 카드로 연결한다. */
+  h += '<div class="lrow"><span class="lx">오늘 탄·단·지 목표<i>체중·오늘 훈련 강도에 맞춰 계산</i></span>' +
+    '<span class="lr"><button class="btn-ghost2" style="height:24px;padding:0 8px" data-act="go-nut">회복 탭 →</button></span></div>';
   h += '<div class="lrow"><span class="lx">체중 1kg 변화의 페이스 영향<i>개인차가 커요 · 급격한 감량은 회복이 먼저</i></span><span class="lr">풀코스 1~2분</span></div>';
   if (rp) h += '<div class="tipbox warn" style="margin-top:8px">⚠️ <b>체중 급감</b> — 최근 ' + rp.days + '일 사이 -' + fmtW(rp.pct) + '%. 에너지·수분 보충이 필요해요. 이번 주는 감량보다 회복에 두세요.</div>';
   h += '<div class="note" style="padding:8px 2px 0">※ 참고용 추정치예요. 대회 전 감량은 2주 전에 멈추고, 탄수 로딩은 대회 2~3일 전부터 하는 편이 안전해요.</div>';
@@ -11237,6 +11496,7 @@ function viewRecovery(){
     '<div class="note" style="padding:9px 2px 0">워치에 나온 수면·안정시 심박·HRV를 옮겨 적으면 돼요. 가민 동기화를 켜 두면 HRV·주간 평균·기저선 상태까지 자동으로 채워집니다.</div>' +
     '</div>';
   h += inbCardHtml();
+  h += '<div id="inbNutritionWrap">' + inbNutritionCardHtml() + '</div>';
   h += '<div class="card" id="injCard">' + injuriesCardHtml() + '</div>';
   h += '<div class="card" id="recTrendCard">' + recTrendHtml(d) + '</div>';
   $('#main').innerHTML = h;
@@ -15417,6 +15677,7 @@ function viewHome(){
   h += raceCardHtml();
   h += taperBandHtml();           /* 🎯 대회 D-21~D-0 볼륨 자동 조절 안내 */
   h += planCardHtml();
+  h += nutChipHtml();             /* 🥗 v72 — 오늘 탄·단·지 한 줄 요약(누르면 회복 탭 카드로) */
   h += weightRecoHtml();
   h += growthCardHtml();
   /* 🧘 '오늘의 훈련 참고' 카드는 홈·회복 모두에서 뺐다 — 🗓️ 오늘 추천 카드가 같은
@@ -16002,6 +16263,20 @@ document.addEventListener('input', function(ev){
       var ibn = normInb(ibo);
       if (inbHas(ibn)) state.inbody[ibd] = ibn; else delete state.inbody[ibd];
       refreshInbDerived();
+      saveSoon();
+      return;
+    }
+    /* v72 — ⚖️ 인바디의 목표 체중 칸 (인바디 기록이 아닌 설정값) */
+    var ibgv = el.getAttribute('data-inbgoal');
+    if (ibgv){
+      var igs = String(el.value == null ? '' : el.value).replace(/[^0-9.]/g, '');
+      var igdot = igs.indexOf('.');
+      if (igdot > -1) igs = igs.slice(0, igdot + 1) + igs.slice(igdot + 1).replace(/\./g, '');
+      igs = igs.slice(0, 5);
+      if (el.value !== igs) el.value = igs;
+      var ign = num(igs);
+      state.inbodyGoal = (ign > 0 && ign <= 300) ? Math.round(ign * 10) / 10 : 0;
+      refreshInbDerived();          /* 감량기/유지기 표시·목표치가 바로 바뀐다 */
       saveSoon();
       return;
     }

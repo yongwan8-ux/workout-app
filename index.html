@@ -1638,18 +1638,22 @@ body.v-gym.rest-on main{padding-bottom:calc(176px + env(safe-area-inset-bottom))
   transition:transform .18s ease,opacity .16s ease,visibility .18s;
 }
 .minihdr.show{transform:none;opacity:1;visibility:visible;pointer-events:auto}
-.minihdr .m-elapsed{flex:0 0 auto;font-size:15px;font-weight:800;letter-spacing:-.6px;color:#e6edf6;font-variant-numeric:tabular-nums;line-height:1}
-.minihdr .m-tabs{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:2px}
+.minihdr .m-elapsed{display:none;flex:0 0 auto;font-size:15px;font-weight:800;letter-spacing:-.6px;color:#e6edf6;font-variant-numeric:tabular-nums;line-height:1}
+.minihdr .m-tabs{flex:1 1 auto;min-width:0;display:flex;align-items:center;justify-content:center;gap:2px}
 .minihdr .m-tab{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:2px;height:27px;padding:0 2px;
   border:1px solid transparent;border-radius:8px;background:transparent;color:#a7b4c5;
   font-size:9.5px;font-weight:800;letter-spacing:-.3px;line-height:1;white-space:nowrap;overflow:hidden}
 .minihdr .m-tab.on{background:rgba(48,189,118,.13);border-color:rgba(48,189,118,.36);color:var(--accent)}
 .minihdr .m-tab span{font-size:8.5px;font-weight:600;color:#66748a;letter-spacing:-.3px}
 .minihdr .m-tab.on span{color:rgba(48,189,118,.72)}
-.minihdr .m-timer{flex:0 0 auto;width:30px;height:27px;border-radius:8px;border:1px solid rgba(48,189,118,.32);background:rgba(48,189,118,.1);color:var(--accent);font-size:12px;line-height:1;padding:0}
+.minihdr .m-timer{display:none;flex:0 0 auto;width:30px;height:27px;border-radius:8px;border:1px solid rgba(48,189,118,.32);background:rgba(48,189,118,.1);color:var(--accent);font-size:12px;line-height:1;padding:0}
 .minihdr .m-timer.run{border-color:rgba(233,188,87,.34);background:rgba(233,188,87,.12);color:var(--amber)}
-.minihdr .m-bar{position:absolute;left:0;right:0;bottom:0;height:2px;background:rgba(255,255,255,.07)}
+.minihdr .m-bar{display:none;position:absolute;left:0;right:0;bottom:0;height:2px;background:rgba(255,255,255,.07)}
 .minihdr .m-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent2),var(--accent));transition:width .3s ease}
+/* v72 — 헬스 탭이거나 타이머가 돈 뒤에만 시계·시작 버튼·진행 막대를 보인다(그 밖에는 5개 탭만) */
+.minihdr.timer-on .m-elapsed{display:block}
+.minihdr.timer-on .m-timer{display:block}
+.minihdr.timer-on .m-bar{display:block}
 
 </style>
 </head>
@@ -3721,6 +3725,13 @@ function renderHeader(){
     tb.className = 'tab' + (tb.getAttribute('data-view') === act ? ' on' : '');
   }
   var mtabs = document.querySelectorAll('#mTabs .m-tab');
+  /* v72 — 미니바의 시계·타이머·진행 막대는 헬스 탭이거나 타이머가 실제로 돈 뒤(elapsed>0)에만.
+     홈·러닝·회복·통계에서 00:00 상태면 숨겨 5개 탭만 가운데에 남는다. */
+  var mini = document.getElementById('miniHdr');
+  if (mini){
+    var mOn = (activeTabOf(state.view) === 'gym') || !!t.running || e > 0;
+    mini.classList.toggle('timer-on', mOn);
+  }
   for (var j=0;j<mtabs.length;j++){
     var mb = mtabs[j];
     mb.className = 'm-tab' + (mb.getAttribute('data-view') === act ? ' on' : '');

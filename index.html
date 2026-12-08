@@ -14292,6 +14292,10 @@ function planWetOutHtml(wet){
 /* 오늘 추천 카드 안의 한 줄 — 피로·추이를 어떻게 반영했는지 (카드와 🧘 참고가 같은 계산)
    2026-12-05 사용자: "피곤하니 노랑이랑 바로 아래 노랑이는 중복이야 하나로 합쳐" —
    #fatLine(상태)과 #fatCue(감속 처방)를 한 박스로 모으고, 처방은 박스 안 한 줄(#fatCue)로 둔다. */
+/* v71 — 내일 미리보기에서는 문구의 '오늘'을 '내일'로 바꾼다(계산은 그대로, 날짜만 내일). */
+function dayWord(txt, ds){
+  return (isYMD(ds) && ds !== todayStr()) ? String(txt).replace(/오늘/g, '내일') : String(txt);
+}
 function fatigueLineHtml(rc){
   var f = rc && rc.fatigue;
   if (!f || !f.basis) return '';
@@ -14315,13 +14319,13 @@ function fatigueLineHtml(rc){
         if (injNames[k] && f.signals[i].indexOf(injNames[k]) >= 0){ injTxt = f.signals[i]; break; }
     if (injTxt && det.indexOf(injTxt) < 0) det = [injTxt].concat(det.slice(0, 1));
   }
-  var cue = fatigueCueText(rc);
+  var cue = dayWord(fatigueCueText(rc), rc.date);
   var cls = f.level >= 2 ? ' bad' : (f.level === 1 ? ' warn' : '');
   if (!rc.rest && cue && f.level <= 0) cls = ' warn';      /* 어제 부하·하체 웨이트로 낮춘 날 */
   /* 휴식일에는 감량 % 대신 오늘 쉬면 된다는 안내만 */
   if (rc.rest)
     return '<div class="fatline' + cls + '" id="fatLine">' +
-      esc('😴 오늘은 휴식일' + (det.length ? ' · ' + det.join(' · ') : '') + ' · 이 신호는 다음 훈련일에 반영돼요') + '</div>';
+      esc(dayWord('😴 오늘은 휴식일' + (det.length ? ' · ' + det.join(' · ') : '') + ' · 이 신호는 다음 훈련일에 반영돼요', rc.date)) + '</div>';
   var head, ic = (f.acwr >= 1.4 && f.level > 0) ? '⚡' : f.icon;
   if (f.level <= 0) head = lowered ? '🛡️ 어제 부하 반영 · 강도를 낮췄어요'
     : (f.adapted ? '✅ 체력 적응 양호 · 계획대로 100%'
@@ -14333,7 +14337,7 @@ function fatigueLineHtml(rc){
   var txt = head + (det.length ? ' · ' + det.join(' · ') : '');
   if (rc.type !== rc.planType) txt += ' · ' + rc.planType + '→' + rc.type;
   else if (rc.adjusted && !rc.taper) txt += ' · ' + fmtKm(rc.plannedKm) + '→' + fmtKm(rc.km) + 'km';
-  return '<div class="fatline' + cls + '" id="fatLine">' + esc(txt) +
+  return '<div class="fatline' + cls + '" id="fatLine">' + esc(dayWord(txt, rc.date)) +
     (cue ? '<div class="fat-cue" id="fatCue">' + esc(cue) + '</div>' : '') + '</div>';
 }
 /* 📏 페이스초 → 트레드밀 속도(km/h). 초가 작을수록 빠르다. */
@@ -14573,7 +14577,7 @@ function planCardHtml(opts){
     }
     var raceDayNow = !!(rc.taper && rc.taper.raceDay);
     /* 💡 왜 오늘 이 훈련인지 — 어제 고강도 다음 날 가드 · 회복 양호 */
-    var why = raceDayNow ? '' : planWhyText(rc);
+    var why = raceDayNow ? '' : dayWord(planWhyText(rc), ds);
     if (why) h += '<div class="whyline' + (rc.guard ? ' guard' : '') + '" id="planWhy">' + esc(why) + '</div>';
     /* 🔋 피로·훈련 추이 한 줄 — 카드와 🧘 참고가 같은 값을 쓴다 */
     var qTaper = !!(rc.taper && !rc.taper.raceDay && (isQualityType(rc.type) || rc.type === '트랙'));

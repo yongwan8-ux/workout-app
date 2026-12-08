@@ -718,7 +718,9 @@ body.v-home main,body.v-recovery main{padding-bottom:calc(28px + env(safe-area-i
 .wxbar{margin:0 0 7px;padding:6px 9px 7px;border-radius:11px;border:1px solid rgba(255,255,255,.07);background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.012));letter-spacing:-.3px;font-variant-numeric:tabular-nums}
 .wxr1,.wxr2{display:flex;align-items:center;gap:6px;min-width:0}
 .wxr1{flex-wrap:wrap;row-gap:3px}
-.wxr2{margin-top:4px;padding-top:5px;border-top:1px solid rgba(255,255,255,.055)}
+/* v69 — 미세·초미세가 비 예보와 같은 줄로 올라와 두 줄이 되었다. 390px 한 줄, 360px 에서는
+   잘리지 않고 자연스럽게 접히도록 wrap + row-gap 을 주고, 접힌 줄의 '기준' 시각도 오른쪽 끝에 둔다. */
+.wxr2{margin-top:4px;padding-top:5px;border-top:1px solid rgba(255,255,255,.055);flex-wrap:wrap;gap:5px;row-gap:2px}
 .wxw{flex:0 0 auto;font-size:11px;font-weight:800;color:#dbe4ef;white-space:nowrap}
 .wxf{flex:0 0 auto;font-size:10px;font-weight:800;color:#a7b4c5;white-space:nowrap;letter-spacing:-.3px}
 .wxf b{color:#c2cbd8;font-weight:800}
@@ -738,7 +740,7 @@ body.v-home main,body.v-recovery main{padding-bottom:calc(28px + env(safe-area-i
 .wxbar .g.normal{background:rgba(233,188,87,.15);color:#e9bc57}
 .wxbar .g.bad{background:rgba(255,130,90,.17);color:#ff9a72}
 .wxbar .g.vbad{background:rgba(255,80,80,.2);color:#ff7575}
-.wxt{flex:0 0 auto;font-style:normal;font-size:8.5px;font-weight:600;color:#66748a;white-space:nowrap}
+.wxt{flex:0 0 auto;margin-left:auto;font-style:normal;font-size:8.5px;font-weight:600;color:#66748a;white-space:nowrap}
 
 /* ── ☔ 비·눈 → 홈 추천 카드 실내 전환 ── */
 .wxind{display:flex;align-items:center;gap:7px;margin:3px 0 7px;padding:6px 9px;border-radius:10px;border:1px solid rgba(120,170,255,.34);background:linear-gradient(180deg,rgba(90,150,255,.16),rgba(90,150,255,.05))}
@@ -14889,9 +14891,10 @@ function wxBarHtml(){
       '<span class="wxw">💨 ' + wxNum1(c.wind) + 'm/s</span>' +
       ((v.stale || c.stale) ? '<span class="wxa">저장값</span>' : '') + side +
     '</div>' +
-    '<div class="wxr2">' + sun + wetChip + '<span class="wxsp"></span>' +
+    /* v69 — 미세·초미세는 따로 한 줄을 차지하지 않고 비 예보와 같은 줄에 붙는다.
+       줄이 하나 줄어든 만큼 카드도 짧아져 아래 카드가 그대로 올라온다. */
+    '<div class="wxr2">' + sun + wetChip + air + '<span class="wxsp"></span>' +
       (c.at ? '<em class="wxt">' + wxTime(c.at) + ' 기준</em>' : '') + '</div>' +
-    (air ? '<div class="wxr2">' + air + '</div>' : '') +
     '</div>';
 }
 function renderWx(){

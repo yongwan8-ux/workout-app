@@ -15213,6 +15213,8 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
       else t.state.view = 'home';
       t.render();
       window.__ready = true;
+      var y = +(q.get('y') || 0);
+      if (y > 0) setTimeout(function(){ window.scrollTo(0, y); }, 220);
     }catch(e){ window.__err = String(e); }
   }
   window.addEventListener('load', function(){ setTimeout(apply, 120); });

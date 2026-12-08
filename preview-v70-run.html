@@ -708,7 +708,7 @@ body.v-home main,body.v-recovery main{padding-bottom:calc(28px + env(safe-area-i
 .fwtog i{font-style:normal;font-size:8.5px;font-weight:700;color:#66748a;letter-spacing:-.2px}
 .fwtog:active{background:#222b37}
 .fww{margin-top:6px;padding:2px 7px 4px;border-radius:10px;background:#0b0f15;border:1px solid var(--line)}
-.fwwh,.fwwr{display:grid;grid-template-columns:minmax(0,1fr) 46px 72px 22px;gap:5px;align-items:center;min-width:0}
+.fwwh,.fwwr{display:grid;grid-template-columns:minmax(0,1fr) 44px 96px 20px;gap:5px;align-items:center;min-width:0}
 .fwwh{padding:4px 1px 2px;font-size:8px;font-weight:800;color:#66748a;letter-spacing:-.2px}
 .fwwh span:nth-child(n+2){text-align:right}
 .fwwr{padding:5px 1px;border-top:1px solid rgba(255,255,255,.05);font-size:9.5px;color:#a7b4c5;
@@ -726,7 +726,7 @@ body.v-home main,body.v-recovery main{padding-bottom:calc(28px + env(safe-area-i
 .fwwp b.up{color:#8fe8bf}
 .fwwp b.dn{color:#e9c979}
 .fwwc{text-align:right;font-size:9px;font-weight:700;color:#8b98ab;white-space:nowrap}
-@media (max-width:349px){.fwwh,.fwwr{grid-template-columns:minmax(0,1fr) 44px 66px 20px;gap:4px}}
+@media (max-width:349px){.fwwh,.fwwr{grid-template-columns:minmax(0,1fr) 40px 84px 18px;gap:4px}}
 /* ② 월별 요약 — 달마다 한 줄(월 · 거리 · 횟수 · 지난달 대비) + 비율 막대 + 한 줄 요약 */
 .mthlist{display:flex;flex-direction:column;gap:5px}
 .mthrow{padding:7px 8px 6px;border-radius:10px;background:#0c1016;border:1px solid var(--line);min-width:0}
@@ -737,8 +737,8 @@ body.v-home main,body.v-recovery main{padding-bottom:calc(28px + env(safe-area-i
  border-radius:5px;padding:1px 4px;margin-left:4px;vertical-align:1px;letter-spacing:0}
 .mthk{margin-left:auto;font-size:9px;color:#7c8a9d;white-space:nowrap}
 .mthk b{font-size:13px;font-weight:800;color:#dbe3ec;font-variant-numeric:tabular-nums;letter-spacing:-.4px}
-.mthn{font-size:9px;font-weight:700;color:#8b98ab;white-space:nowrap}
-.mthd{min-width:40px;text-align:right;font-size:9px;font-weight:800;color:#6d7b8d;white-space:nowrap;letter-spacing:-.2px}
+.mthn{flex:0 0 32px;text-align:right;font-size:9px;font-weight:700;color:#8b98ab;white-space:nowrap}
+.mthd{flex:0 0 50px;text-align:right;font-size:9px;font-weight:800;color:#6d7b8d;white-space:nowrap;letter-spacing:-.2px}
 .mthd.up{color:#8fe8bf}
 .mthd.dn{color:#e9c979}
 .mthb{height:5px;border-radius:99px;background:#0a0e14;overflow:hidden;border:1px solid rgba(255,255,255,.05);margin:5px 0 4px}
@@ -9419,7 +9419,8 @@ function monthSummaryRows(n){
     var ss = strengthSessions(a, to), full = 0;
     for (j = 0; j < ss.length; j++) if (ss[j].full) full++;
     var pKey = shiftMonth(key, -1), py = +pKey.slice(0, 4), pm = +pKey.slice(5, 7);
-    var pDay = Math.min(+to.slice(8, 10), daysInMonth(py, pm));
+    /* 지난달 같은 날짜까지 — 이번 달(부분)은 같은 일수로, 지난 달(완료)은 그 달 전체로 견준다 */
+    var pDay = isCur ? Math.min(+to.slice(8, 10), daysInMonth(py, pm)) : daysInMonth(py, pm);
     var pKm = sumKm(runsBetween(pKey + '-01', pKey + '-' + pad(pDay)));
     out.push({ key: key, m: m, isCur: isCur, a: a, b: b, to: to, day: +to.slice(8, 10),
                left: daysInMonth(y, m) - (isCur ? +t.slice(8, 10) : daysInMonth(y, m)),
@@ -9440,7 +9441,9 @@ function monthSummaryCardHtml(){
     r = rows[i];
     var w = Math.max(3, Math.round(r.km / maxKm * 100));
     var d = Math.round((r.km - r.prevKm) * 10) / 10;
-    var dTxt = (r.prevKm > 0) ? ((d > 0 ? '▲' : (d < 0 ? '▼' : '')) + fmtKm(Math.abs(d)) + 'km') : '';
+    var dTxt = (r.prevKm > 0)
+      ? ((d > 0 ? '▲' : (d < 0 ? '▼' : '')) + fmtKm(Math.abs(d)) + 'km')
+      : '—';
     var two = (r.dur > 0 ? fmtMin(Math.round(r.dur / 60)) + ' · 평균 ' + fmtPace(r.pace) + '/km' : '러닝 없음') +
       ' · 근력 ' + r.st + '회' + (r.stFull > 0 ? '(완료 ' + r.stFull + ')' : '');
     h += '<div class="mthrow' + (r.isCur ? ' now' : '') + '">' +

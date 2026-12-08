@@ -12154,7 +12154,8 @@ function hrMaxSugHtml(){
   var eff = hrMaxSrcEff(), cur = eff.bpm;
   /* v66 — 관측 최고값은 최대심박을 넘을 수 없다. 지금 값보다 낮은 값은 제안하지 않고 참고만 적는다 */
   if (cur > 0 && seen.bpm <= cur + 2){
-    if (seen.bpm < cur - 2)
+    /* 가민 프로필을 이미 받아 뒀으면 "최근 최고" 참고는 군더더기다 — 프로필 값과 섞이면 헷갈린다 */
+    if (seen.bpm < cur - 2 && !hrGarminMax())
       return '<div class="hrmaxsug ref" id="hrMaxSeenRef"><span class="hs-i">⌚</span><div class="hs-t">' +
         '<b>최근 최고 ' + seen.bpm + ' bpm</b><em>' + mdKr(seen.date) + ' 러닝 — 지금 최대심박 ' + cur + ' bpm(' +
         esc(hrMaxSrcLabel(eff.src)) + ')보다 낮아 바꿀 필요 없어요</em></div></div>';

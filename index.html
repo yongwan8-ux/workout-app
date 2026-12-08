@@ -504,6 +504,7 @@ body.v-run main,body.v-stats main{padding-bottom:calc(28px + env(safe-area-inset
 .wkm{margin-left:auto;font-size:11.5px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.2px}
 .wkm.run{color:#30bd76}
 .wkm.rest{color:#5cc8ff}
+.wkm.plan{color:#66748a;font-weight:700}
 .wkday{display:flex;gap:2px;flex:0 0 auto}
 .dbadge{font-size:8.5px;font-weight:800;padding:1px 4px;border-radius:4px;background:#1a212a;color:#9fb0c4;line-height:1.5}
 .dbadge.full{background:rgba(48,189,118,.2);color:var(--accent)}
@@ -726,6 +727,12 @@ body.v-home main,body.v-recovery main{padding-bottom:calc(28px + env(safe-area-i
 .fwwp b.up{color:#8fe8bf}
 .fwwp b.dn{color:#e9c979}
 .fwwc{text-align:right;font-size:9px;font-weight:700;color:#8b98ab;white-space:nowrap}
+/* v71 — 주별 표 합계 줄(.fwwt). 열 폭은 머리(.fwwh)·줄(.fwwr)과 같게 따로 적는다(기존 규칙은 그대로). */
+.fwwt{display:grid;grid-template-columns:minmax(0,1fr) 44px 96px 20px;gap:5px;align-items:center;min-width:0;
+  padding:5px 1px 2px;border-top:1px solid rgba(255,255,255,.14);font-size:9.5px;color:#a7b4c5;font-variant-numeric:tabular-nums}
+.fwwt .fwwd{color:#dbe3ec}
+.fwwt .fwwk b{color:#8fe8bf}
+@media (max-width:349px){.fwwt{grid-template-columns:minmax(0,1fr) 40px 84px 18px;gap:4px}}
 @media (max-width:349px){.fwwh,.fwwr{grid-template-columns:minmax(0,1fr) 40px 84px 18px;gap:4px}}
 /* ② 월별 요약 — 달마다 한 줄(월 · 거리 · 횟수 · 지난달 대비) + 비율 막대 + 한 줄 요약 */
 .mthlist{display:flex;flex-direction:column;gap:5px}
@@ -745,6 +752,10 @@ body.v-home main,body.v-recovery main{padding-bottom:calc(28px + env(safe-area-i
 .mthb i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,rgba(48,189,118,.7),#30bd76)}
 .mthrow.now .mthb i{background:linear-gradient(90deg,rgba(48,189,118,.95),#4bd68f)}
 .mth2{font-size:8.5px;color:#7c8a9d;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* v71 — 월별 요약 표 합계 줄 */
+.mthtot{display:flex;align-items:baseline;gap:6px;margin-top:6px;padding:6px 8px 5px;border-radius:9px;background:rgba(255,255,255,.03);border:1px solid var(--line);font-size:9px;color:#8b98ab;letter-spacing:-.2px}
+.mthtot b{font-size:12px;font-weight:800;color:#dbe3ec;font-variant-numeric:tabular-nums;letter-spacing:-.3px}
+.mthtot em{margin-left:auto;font-style:normal;font-size:8.5px;color:#7c8a9d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sober{display:flex;align-items:center;gap:6px;margin:0 0 7px;padding:5px 8px;border-radius:9px;border:1px solid rgba(255,255,255,.055);background:rgba(255,255,255,.022)}
 .sober.on{border-color:rgba(48,189,118,.16);background:rgba(48,189,118,.045)}
 .sober .sbi{font-size:11px;line-height:1;flex:0 0 auto;opacity:.75}
@@ -1191,6 +1202,14 @@ body.v-home main,body.v-recovery main{padding-bottom:calc(28px + env(safe-area-i
 .planrec .hbig.rest{font-size:22px;letter-spacing:-.8px;color:#c7d2e0}
 .planrec .plr{margin-left:auto;text-align:right;font-size:10.5px;color:#8b98ab;line-height:1.5;font-variant-numeric:tabular-nums}
 .planrec .plr b{color:#c2cbd8;font-size:12.5px}
+/* 🗓️ v71 — 추천 카드 머리: 제목(왼쪽) + [오늘][내일] 세그먼트(오른쪽).
+   390px·360px 에서 제목이 길어도 세그먼트가 밀리지 않고 제목만 줄바꿈한다(min-width:0). */
+.lhead-row{display:flex;align-items:flex-start;gap:6px}
+.lhead-row>.listhead{flex:1;min-width:0}
+.pseg{flex:0 0 auto;display:inline-flex;gap:2px;padding:2px;border-radius:999px;background:#121821;border:1px solid var(--line)}
+.pseg button{min-width:34px;height:21px;padding:0 7px;border-radius:999px;font-size:10px;font-weight:800;letter-spacing:-.2px;color:#8b98ab;line-height:1}
+.pseg button.on{background:var(--accent);color:#08120c}
+.pvpv{display:inline-block;margin-left:5px;padding:1px 6px;border-radius:6px;font-size:9px;font-weight:800;color:var(--amber);background:rgba(233,188,87,.13);border:1px solid rgba(233,188,87,.32);vertical-align:1px;letter-spacing:-.2px}
 .planweek{display:flex;gap:3px;overflow-x:auto;padding:1px 0 5px}
 .planweek span{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:42px;font-size:9.5px;color:#8b98ab;background:#121821;border:1px solid var(--line);border-radius:8px;padding:4px 4px;white-space:nowrap;font-weight:700;letter-spacing:-.35px;line-height:1.2}
 .planweek span b{color:#bfcad8;font-size:9.5px;font-weight:800}
@@ -1300,6 +1319,9 @@ body.v-detail main{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
 .ct th:first-child,.ct td:first-child{text-align:left}
 .ct td{padding:5px 2px;border-bottom:1px solid rgba(255,255,255,.05);text-align:right;color:#b6c2d1;white-space:nowrap}
 .ct tr:last-child td{border-bottom:0}
+/* v71 — 랩 표 합계 줄(tfoot) */
+.ct tfoot td{padding:5px 2px 2px;border-top:1px solid rgba(255,255,255,.13);border-bottom:0;color:#dbe3ec;font-weight:800;font-size:9.5px;text-align:right;white-space:nowrap}
+.ct tfoot td:first-child{text-align:left;color:#a7b4c5;font-weight:700}
 .ct .up{color:var(--accent);font-weight:800}
 .ct .dn{color:var(--amber);font-weight:800}
 .ct .mut{color:#5d6b7f}
@@ -1351,6 +1373,9 @@ body.v-detail main{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
 .ym .ymd.dn{color:var(--amber)}
 .ym .ymd.eq{color:#66748a}
 .ym .ymc{flex:0 0 26px;text-align:right;color:#7e8b9d;font-size:9.5px;white-space:nowrap}
+/* v71 — 연도별 월 표 아래 한 줄(월 평균) */
+.ynote{padding:6px 1px 2px;font-size:9px;font-weight:700;color:#7c8a9d;letter-spacing:-.2px}
+.ynote b{color:#c2cbd8;font-weight:800}
 
 /* ═══════════ 목표 대회 D-Day ═══════════ */
 .card.race{border-color:rgba(233,188,87,.26);background:linear-gradient(145deg,rgba(233,188,87,.1),rgba(14,18,24,1) 64%)}
@@ -4711,6 +4736,10 @@ function handleAct(el){
   if (act === 'go-day'){ setGymDay(el.getAttribute('data-day')); return; }
   if (act === 'go-run'){ state.logDate = todayStr(); setRunTab('log'); return; }
   /* ── 🗓️ 오늘 추천 러닝 ── */
+  if (act === 'plan-day-sel'){          /* v71 — [오늘][내일] 미리보기 전환(저장하지 않는다) */
+    planDayOff = (Math.round(num(el.getAttribute('data-d'))) === 1) ? 1 : 0;
+    refreshPlanCard(); return;
+  }
   if (act === 'plan-chips'){            /* v42 — 7일 칸·종류 칩을 접기/펴기 */
     planChipsOpen = !planChipsOpen;
     if (!planChipsOpen && !planEditOpen) planEditDow = -1;
@@ -6587,14 +6616,14 @@ function volumePlanCardHtml(){
       '<span class="vpk"><b>' + fmtW(r.effKm) + '</b>km</span>' +
       '<span class="vpb ' + r.phase + '">' + r.name +
         (isPeak ? ' ⛰' : '') + (r.phase === 'taper' && r.taperPct > 0 ? ' ' + Math.round(r.taperPct * 100) + '%' : '') + '</span>' +
-      '<span class="vpl">' + (r.longKm > 0 ? '롱런 ' + fmtW(r.longKm) : '—') + '</span>' +
+      '<span class="vpl">' + (r.longKm > 0 ? '롱런 ' + fmtW(r.longKm) : '롱런 없음') + '</span>' +
       '<span class="vpdd">' + (r.dday != null ? (r.dday > 0 ? 'D-' + r.dday : (r.dday === 0 ? 'D-DAY' : '')) : '') + '</span>' +
     '</div>';
   }
   h += '</div>';
   h += '<button class="vpmore" data-act="vol-plan">' + (open ? '접기 ‹' : '대회까지 전체 ' + rows.length + '주 보기 ›') + '</button>';
-  var hint = '테이퍼 ' + (planTaperWeek() ? mdKr(planTaperWeek()) : '—') +
-    ' 주부터(D-21) 날짜별 40~80%로 줄여요 · 회복 주 ' + recov + '번 · 달성률 90% 이상일 때 이 계획대로 올라가요';
+  var hint = '테이퍼 ' + (planTaperWeek() ? mdKr(planTaperWeek()) + ' 주부터' : '대회 3주 전부터') +
+    '(D-21) 날짜별 40~80%로 줄여요 · 회복 주 ' + recov + '번 · 달성률 90% 이상일 때 이 계획대로 올라가요';
   /* 피크 주 일요일이 휴무일이 아니면 롱런이 출근일 상한 22km에 걸린다 — 한 줄로 알려 준다 */
   if (peak && peak.longKm < 35 && !isOffDay(addDays(peak.ws, 6)))
     hint += ' · 피크 주 일요일을 휴무일로 켜면 롱런이 36km까지 올라가요';
@@ -7335,6 +7364,9 @@ function viewLog(pre){
        (s.hr > 0 ? '평균 심박 ' + s.hr + ' bpm' : '심박 기록 없음') + '</div></div>';
   /* 📋 v42 — 실제 러닝 기록을 맨 위에. 입력칸(상세 일지·직접 기록)은 아래에서 접혀 있다. */
   h += '<div class="card">' + recentHtml() + '</div>';
+  /* 🗓️ v71 — 러닝 탭에서도 같은 추천을 본다(머리에 [오늘][내일]). v42 의 '기록 먼저'는 그대로 두고
+     바로 아래에 짧은 카드(compact) — 칩·주간 진행·기록 버튼은 빼서 아래 🎯 이번 주 목표와 겹치지 않게. */
+  h += planCardHtml({ compact: true });
   /* 🗓️ v55 — 4주 점검(달성률·MAF 페이스·피로) + 주간 상한 -5/+5 — 기록이 쌓였을 때만 */
   h += fourWeekCardHtml();
   /* 📅 v70 — 월별 요약(최근 3개월)을 바로 아래에 둔다. 4주 창 하나로는 11월과 12월이 섞여 보여서,
@@ -9000,11 +9032,12 @@ function weekRowsHtml(from){
       subs.push(esc(r.type) + ' ' + fmtPace(runPace(r)) + (num(r.avgHr) > 0 ? ' ♥' + r.avgHr : ''));
     }
     var xr = (x.rs.length === 0 && isRestDay(x.d));
+    var xf = (x.d > today);                     /* v71 — 아직 오지 않은 날은 '예정' */
     if (xr) subs.push('😴 휴식');
     h += '<div class="wk2">' +
       '<div class="wk-h"><span class="wkd' + (x.d === today ? ' today' : '') + '">' + DOW_KR[i] + '</span>' +
         '<span class="wkn">' + mdKr(x.d) + '</span>' +
-        '<span class="wkm' + (x.km > 0 ? ' run' : (xr ? ' rest' : '')) + '">' + (x.km > 0 ? fmtKm(x.km) + ' km' : (xr ? '😴' : '—')) + '</span>' +
+        '<span class="wkm' + (x.km > 0 ? ' run' : (xr ? ' rest' : (xf ? ' plan' : ''))) + '">' + (x.km > 0 ? fmtKm(x.km) + ' km' : (xr ? '😴' : (xf ? '예정' : '—'))) + '</span>' +
         '<span class="wkday">' + dayBadges(x.ws) + '</span></div>' +
       '<div class="wkbar"><i style="width:' + w + '%"></i></div>' +
       (subs.length ? '<div class="wk-sub">' + subs.join(' · ') + '</div>' : '') +
@@ -9435,7 +9468,7 @@ function monthSummaryCardHtml(){
     var d = Math.round((r.km - r.prevKm) * 10) / 10;
     var dTxt = (r.prevKm > 0)
       ? ((d > 0 ? '▲' : (d < 0 ? '▼' : '')) + fmtKm(Math.abs(d)) + 'km')
-      : '—';
+      : '비교 없음';
     var two = (r.dur > 0 ? fmtMin(Math.round(r.dur / 60)) + ' · 평균 ' + fmtPace(r.pace) + '/km' : '러닝 없음') +
       ' · 근력 ' + r.st + '회' + (r.stFull > 0 ? '(완료 ' + r.stFull + ')' : '');
     h += '<div class="mthrow' + (r.isCur ? ' now' : '') + '">' +
@@ -9447,6 +9480,13 @@ function monthSummaryCardHtml(){
       '<div class="mth2">' + esc(two) + '</div>' +
     '</div>';
   }
+  /* v71 — 표 합계: 세 달을 더한 한 줄 */
+  var tk = 0, tn = 0, tdur = 0;
+  for (i = 0; i < rows.length; i++){ tk += rows[i].km; tn += rows[i].n; tdur += rows[i].dur; }
+  var tPace = tk > 0 ? Math.round(tdur / tk) : 0;
+  h += '<div class="mthtot"><span>' + rows.length + '개월 합계</span>' +
+    '<b>' + fmtKm(tk) + 'km</b><span>' + tn + '회</span>' +
+    '<em>' + (tdur > 0 ? fmtMin(Math.round(tdur / 60)) + (tPace > 0 ? ' · 평균 ' + fmtPace(tPace) + '/km' : '') : '기록 없음') + '</em></div>';
   h += '</div>';
   /* 이번 달 남은 목표 — 이번 달 계획(주차별 목표·회복·테이퍼 반영) 대비 오늘까지 */
   var cur = rows[rows.length - 1], plan = Math.round(cur.plan * 10) / 10;
@@ -10848,20 +10888,26 @@ function recTrendHtml(d){
     return n ? s / n : 0;
   }
   function delta(curV, prevV, goodUp, fmt){
-    if (!(curV > 0) || !(prevV > 0)) return { txt:'—', cls:'' };
+    if (!(curV > 0) || !(prevV > 0)) return { txt:'', cls:'', none:true };   /* v71 — 빈 '—' 대신 이유 */
     var dd = curV - prevV, up = dd > 0, tiny = Math.abs(dd) < 0.05;
     var good = goodUp ? up : !up;
     var f = fmt || fmtW;
-    return { txt: tiny ? '—' : ((up ? '↑' : '↓') + f(Math.abs(dd))), cls: tiny ? '' : (good ? 'good' : 'hi') };
+    return { txt: tiny ? '' : ((up ? '↑' : '↓') + f(Math.abs(dd))), cls: tiny ? '' : (good ? 'good' : 'hi'), same: tiny };
   }
   function sleepDeltaTxt(v){ return fmtMin(Math.round(v * 60)); }
+  /* v71 — 비교할 이전 7일이 없으면 '— 이전 7일' 대신 이유를 적는다 */
+  function dline(d){
+    if (d.none) return '이전 7일 기록 없음';
+    return d.same ? '이전 7일과 같음' : (d.txt + ' 이전 7일');
+  }
   var cs = avg(cur, 'sleep'), ps = avg(prev, 'sleep');
   var cr = avg(cur, 'rhr'), pr = avg(prev, 'rhr');
   var ch = avg(cur, 'hrv'), ph = avg(prev, 'hrv');
+  var ds1 = delta(cs, ps, true, sleepDeltaTxt), dr1 = delta(cr, pr, false), dh1 = delta(ch, ph, true);
   h += '<div class="rsum">' +
-    '<div><span>수면 평균</span><b>' + fmtSleep(cs) + '</b><i class="' + delta(cs, ps, true, sleepDeltaTxt).cls + '">' + delta(cs, ps, true, sleepDeltaTxt).txt + ' 이전 7일</i></div>' +
-    '<div><span>안정시 심박</span><b>' + (cr > 0 ? Math.round(cr) : '—') + '</b><i class="' + delta(cr, pr, false).cls + '">' + delta(cr, pr, false).txt + ' 이전 7일</i></div>' +
-    '<div><span>HRV</span><b>' + (ch > 0 ? Math.round(ch) : '—') + '</b><i class="' + delta(ch, ph, true).cls + '">' + delta(ch, ph, true).txt + ' 이전 7일</i></div>' +
+    '<div><span>수면 평균</span><b>' + fmtSleep(cs) + '</b><i class="' + ds1.cls + '">' + dline(ds1) + '</i></div>' +
+    '<div><span>안정시 심박</span><b>' + (cr > 0 ? Math.round(cr) : '—') + '</b><i class="' + dr1.cls + '">' + dline(dr1) + '</i></div>' +
+    '<div><span>HRV</span><b>' + (ch > 0 ? Math.round(ch) : '—') + '</b><i class="' + dh1.cls + '">' + dline(dh1) + '</i></div>' +
     '</div>';
   return h;
 }
@@ -11006,16 +11052,17 @@ function inbTrendHtml(ds){
     ' · 체지방 ' + (num(c.fat) > 0 ? fmtW(c.fat) + '%' : '—') + '</em></div>';
   function dlt(k, goodUp){
     var cv = num(c[k]), ov = pv ? num(pv[k]) : 0;
-    if (!(cv > 0) || !(ov > 0)) return { txt:'—', cls:'' };
+    if (!(cv > 0) || !(ov > 0)) return { txt:'', cls:'', none:true };   /* v71 — 이전 측정이 없을 때 */
     var dd = Math.round((cv - ov) * 10) / 10;
-    if (Math.abs(dd) < 0.05) return { txt:'—', cls:'' };
+    if (Math.abs(dd) < 0.05) return { txt:'', cls:'', same:true };
     var up = dd > 0, good = goodUp ? up : !up;
     return { txt: (up ? '↑' : '↓') + fmtW(Math.abs(dd)) + INB_UNIT[k], cls: good ? 'good' : 'hi' };
   }
   function box(k, label, goodUp){
     var dd = dlt(k, goodUp), v = num(c[k]);
+    var sub = dd.none ? '이전 측정 없음' : (dd.same ? '이전 측정과 같음' : dd.txt + ' 이전 측정');
     return '<div><span>' + label + '</span><b>' + (v > 0 ? fmtW(v) + INB_UNIT[k] : '—') + '</b>' +
-      '<i class="' + dd.cls + '">' + dd.txt + ' 이전 측정</i></div>';
+      '<i class="' + dd.cls + '">' + sub + '</i></div>';
   }
   h += '<div class="rsum inbrsum">' + box('w', '체중', false) + box('smm', '골격근량', true) + box('fat', '체지방률', false) + '</div>';
   /* 체중 미니 막대 — 날짜별 체중 높이 */
@@ -13552,7 +13599,17 @@ function splitCompareHtml(sp){
       '<td class="' + hCls + '">' + (dh == null ? '—' : ((dh > 0 ? '↑ +' : (dh < 0 ? '↓ ' : '')) + Math.round(dh))) + '</td></tr>';
     prevDur = s.durSec;
   }
-  return h + '</tbody></table>';
+  /* v71 — 표 합계(tfoot): 거리·시간·평균 페이스·평균 심박. Δ 칸은 견줄 대상이 없어 비워 둔다.
+     tbody 안에 넣지 않는 이유 — 다른 검사·계산이 tbody 줄을 랩으로 세기 때문. */
+  var tk = 0, tsec = 0, thrW = 0, thrT = 0;
+  for (var q = 0; q < sp.length; q++){
+    tk += num(sp[q].distKm); tsec += num(sp[q].durSec);
+    if (num(sp[q].avgHr) > 0 && num(sp[q].durSec) > 0){ thrW += num(sp[q].avgHr) * num(sp[q].durSec); thrT += num(sp[q].durSec); }
+  }
+  var tPaceS = tk > 0 ? Math.round(tsec / tk) : 0, tHrS = thrT > 0 ? Math.round(thrW / thrT) : 0;
+  h += '</tbody><tfoot><tr><td>합계 ' + fmtKm(tk) + 'km</td><td>' + fmtClock(tsec) + '</td><td></td><td></td>' +
+    '<td>' + (tPaceS > 0 ? fmtPace(tPaceS) : '—') + '</td><td>' + (tHrS > 0 ? tHrS : '—') + '</td><td></td></tr></tfoot>';
+  return h + '</table>';
 }
 function bestSegHtml(r){
   var defs = [{ m: 400, l: '400m' }, { m: 800, l: '800m' }, { m: 1000, l: '1K' }, { m: 5000, l: '5K' }, { m: 10000, l: '10K' }];
@@ -13706,6 +13763,11 @@ function viewDetail(pre){
       '<div><span>상승 고도</span><b>' + (num(r.elevGain) > 0 ? '+' + Math.round(num(r.elevGain)) + '<em>m</em>' : '—') + '</b></div>' +
       '<div><span>소모 칼로리</span><b>' + (num(r.calories) > 0 ? Math.round(num(r.calories)) + '<em>kcal</em>' : '—') + '</b></div>' +
     '</div>' +
+    /* v71 — 케이던스·고도·칼로리가 비는 이유를 적어 둔다(막연한 '—' 대신) */
+    ((num(r.cadence) > 0 && num(r.elevGain) > 0 && num(r.calories) > 0) ? '' :
+      '<div class="vdhint" style="padding:6px 1px 0">' +
+      ((num(r.cadence) > 0 ? '' : '케이던스·') + (num(r.elevGain) > 0 ? '' : '상승 고도·') + (num(r.calories) > 0 ? '' : '소모 칼로리')) +
+      '는 가민에서 가져온 기록에만 있어요 — 직접 적은 기록은 거리·시간·심박만 남깁니다</div>') +
     '<div class="frow" style="margin-top:9px">' +
       '<button class="btn-ghost2" data-act="run-edit" data-id="' + esc(r.id) + '">✎ 기록 수정</button>' +
       '<button class="btn-ghost2" data-act="run-del" data-id="' + esc(r.id) + '">🗑 삭제</button>' +
@@ -13782,7 +13844,7 @@ function yearSummaryHtml(){
         var mk3 = mks[i], mv = yd.months[mk3], prevKm = monthKm[shiftMonth(mk3, -1)];
         var hasPrev = (prevKm != null), dk = hasPrev ? mv.km - prevKm : 0;
         var dCls = !hasPrev ? 'eq' : (dk > 0.05 ? 'up' : (dk < -0.05 ? 'dn' : 'eq'));
-        var dTxt = !hasPrev ? '—' : (dk > 0.05 ? '↑ ' + fmtKm(dk) : (dk < -0.05 ? '↓ ' + fmtKm(-dk) : '0'));
+        var dTxt = !hasPrev ? '비교 없음' : (dk > 0.05 ? '↑ ' + fmtKm(dk) : (dk < -0.05 ? '↓ ' + fmtKm(-dk) : '0'));
         h += '<div class="ym" data-month="' + mk3 + '">' +
           '<span class="yml">' + mk3.slice(0, 4) + '년 ' + (+mk3.slice(5, 7)) + '월</span>' +
           '<span class="ymbar"><i style="width:' + (maxKm > 0 ? Math.round(mv.km / maxKm * 100) : 0) + '%"></i></span>' +
@@ -13790,6 +13852,9 @@ function yearSummaryHtml(){
           '<span class="ymd ' + dCls + '">' + dTxt + '</span>' +
           '<span class="ymc">' + mv.n + '회</span></div>';
       }
+      /* v71 — 표 아래 한 줄: 그 해 달 평균(연도 줄이 이미 합계를 적고 있어 중복되지 않게) */
+      h += '<div class="ynote">월 평균 <b>' + fmtKm(mks.length > 0 ? yd.km / mks.length : 0) + 'km</b> · <b>' +
+        (mks.length > 0 ? Math.round(yd.n / mks.length * 10) / 10 : 0) + '회</b></div>';
     }
     h += '</div>';
   }
@@ -14156,13 +14221,15 @@ function planWeekNoteHtml(ds){
   if (Math.abs(al.total - al.goal) >= 0.05) s += ' · 합계 ' + fmtKm(al.total) + 'km';
   return s;
 }
-/* 주간 목표·계획이 바뀌면 홈 카드만 다시 그린다 (목표 입력칸 포커스 유지) */
+/* 주간 목표·계획이 바뀌면 홈 카드만 다시 그린다 (목표 입력칸 포커스 유지)
+   v71 — 러닝 탭의 짧은 카드(data-compact="1")도 같은 함수로 다시 그린다. */
 function refreshPlanCard(){
   if (typeof document === 'undefined' || !document.getElementById) return;
   var el = document.getElementById('planCard');
   if (!el) return;
+  var compact = el.getAttribute('data-compact') === '1';
   var box = document.createElement('div');
-  box.innerHTML = planCardHtml();
+  box.innerHTML = planCardHtml({ compact: compact });
   if (box.firstElementChild) el.innerHTML = box.firstElementChild.innerHTML;
 }
 function planChipsHtml(dow){
@@ -14197,6 +14264,13 @@ function planIndoorWhy(wet){
   if (!wet) return '';
   if (wet.kind === '미세먼지') return '미세먼지 나쁨';
   return wet.kind + (wet.now ? ' 오는 중' : ' 예보');
+}
+/* v71 — 내일 미리보기의 ☔ 칩. 오늘 카드와 달리 누르는 버튼(트레드밀 · 야외로 보기)은 두지 않는다 —
+   미리보기에서 누르면 오늘 계획이 바뀌어 버리기 때문. */
+function planIndoorSoonHtml(wet){
+  return '<div class="wxind" id="wxIndoor"><span class="wxi">' + planIndoorIcon(wet) + '</span>' +
+    '<div class="wxt2">내일 ' + esc(planIndoorWhy(wet)) + ' · 실내 전환' +
+      '<em>트레드밀을 고르면 내일 카드가 속도(km/h)로 바뀌어요</em></div></div>';
 }
 /* ☔🌫️ 비·눈·미세먼지 안내 — 오늘 카드를 트레드밀로 바꾸지 않는다.
    2026-12-06 사용자: "트레드밀을 선택할 때만 나오게" · "인터벌하면 인터벌만 나와야지" —
@@ -14319,13 +14393,14 @@ function dayLapHtml(rc, indoor){
   }
   var label = (ty === 'MAF') ? 'MAF' : ty, text = '';
   var mafTopV = mafTop();
+  var lapDate = (rc && isYMD(rc.date)) ? rc.date : todayStr();          /* v71 — 내일 미리보기에서는 내일 기준 */
   /* 롱런은 방식(변속·빌드업)에 맞춰 M·T 페이스를 km로 */
   if (ty === '롱런'){
     var st = longStyle(), mp0 = goalPaceSec();
     if (st === '변속' && mp0 > 0){
       /* v55 — 초반 MAF → 후반 대회 페이스라는 나눔을 한 줄에서 바로 읽게
          v58 — 구간 길이는 계획 거리의 25%(가이드·메모와 같은 값) */
-      text = '초반 MAF' + (mafTopV > 0 ? ' ' + mafTopV + 'bpm 이하' : '') + ' → 마지막 ' + fmtKm(longSwitchSegKm(todayStr())) + 'km M ' + fmtPace(mp0) + '/km' +
+      text = '초반 MAF' + (mafTopV > 0 ? ' ' + mafTopV + 'bpm 이하' : '') + ' → 마지막 ' + fmtKm(longSwitchSegKm(lapDate)) + 'km M ' + fmtPace(mp0) + '/km' +
         ' (km당 ' + fmtPace(b.fast) + '~' + fmtPace(b.slow) + ')';
     } else if (st === '빌드업'){
       var mSec = mp0 > 0 ? mp0 : Math.round(vdotBand(vd, zoneById('marathon')).ref);
@@ -14427,20 +14502,37 @@ function longSwitchHintHtml(rc, ds){
     (auto === '변속' ? '이번 주 변속 롱런' : '이번 주 MAF 롱런') + '</b> <em>· 다음 주 ' +
     (auto === '변속' ? 'MAF' : '변속') + ' 롱런</em></div>';
 }
-function planCardHtml(){
-  var t = todayStr(), rc = planReco(t), dow = planDowOf(t);
+/* 🗓️ v71 — 카드 머리의 [오늘][내일] 세그먼트.
+   '내일'은 그날 실제 추천 그대로다 — planReco·품질 메뉴·테이퍼·휴무일·비·눈 예보까지 같은 계산을
+   날짜만 내일로 두고 돌린다. 기록 버튼(휴식 기록·일지 적기)과 주간 계획 편집 칩은 감춰서
+   내일 기록이 오늘로 잘못 저장되지 않게 한다. 선택(planDayOff)은 저장하지 않는다 — 앱을 열면 오늘.
+   2026-12-08 사용자: "러닝탭이나 홈에서 러닝 추천시 내일껏도 미리볼수없어? 내일버튼누르면 미리나오게하면되지않아?" */
+var planDayOff = 0;                        /* 0 = 오늘 · 1 = 내일 미리보기 */
+function planPreviewDate(){ return planDayOff === 1 ? addDays(todayStr(), 1) : todayStr(); }
+function planCardHtml(opts){
+  opts = opts || {};
+  var compact = !!opts.compact;            /* 러닝 탭 — 칩·주간 진행·기록 버튼을 뺀 짧은 카드 */
+  var off = ((opts.day != null ? opts.day : planDayOff) === 1) ? 1 : 0;
+  var t = todayStr(), ds = off ? addDays(t, 1) : t, tmr = off === 1;
+  var rc = planReco(ds), dow = planDowOf(ds);
   var raceDay = !!(rc.taper && rc.taper.raceDay);   /* 🏁 대회 당일이면 주간 목표 줄·종류 칩을 감춘다 */
-  var todayRuns = runsOn(t), ranToday = todayRuns.length > 0;
-  var restLogged = isRestLog(t);
+  var todayRuns = runsOn(ds), ranToday = !tmr && todayRuns.length > 0;
+  var restLogged = !tmr && isRestLog(ds);
   var editDow = (planEditOpen && planEditDow >= 0) ? planEditDow : dow;
-  var wet = planIndoorWet(rc), wetOut = !!wet && wxIndoorOut();
+  var wet = tmr ? wxWetOn(ds) : planIndoorWet(rc), wetOut = !tmr && !!wet && wxIndoorOut();
   /* 🏃 트레드밀 카드는 '오늘 종류를 트레드밀'로 고른 날에만 — 날씨 때문에 끼워 넣지 않는다.
      indoor 는 비·눈·미세먼지 안내(파란 칸)만 뜻한다. 2026-12-06 사용자: "트레드밀을 선택할 때만 나오게". */
   var tmDay = (rc.type === '트레드밀');
-  var indoor = !!wet && !wetOut && !tmDay;
+  var indoor = !!wet && !wetOut && !tmDay && !tmr;
   var headTy = ranToday ? (todayRuns[0].type || rc.type) : rc.type;
-  var h = '<div class="card" id="planCard">' +
-    '<div class="listhead">🗓️ ' + (ranToday ? '오늘 러닝 완료 ✓' : '오늘 추천 러닝 훈련') + ' <em>' + esc(headTy) + ' · ' + dowKr(t) + '요일</em></div>';
+  var headTxt = tmr ? '내일 추천 러닝 훈련' : (ranToday ? '오늘 러닝 완료 ✓' : '오늘 추천 러닝 훈련');
+  var h = '<div class="card" id="planCard" data-compact="' + (compact ? '1' : '0') + '">' +
+    '<div class="lhead-row"><div class="listhead">🗓️ ' + headTxt + ' <em>' + esc(headTy) + ' · ' + dowKr(ds) + '요일</em>' +
+      (tmr ? '<span class="pvpv">미리보기</span>' : '') + '</div>' +
+    '<div class="pseg" role="group" aria-label="추천 날짜">' +
+      '<button class="' + (tmr ? '' : 'on') + '" data-act="plan-day-sel" data-d="0" aria-pressed="' + (!tmr) + '">오늘</button>' +
+      '<button class="' + (tmr ? 'on' : '') + '" data-act="plan-day-sel" data-d="1" aria-pressed="' + tmr + '">내일</button>' +
+    '</div></div>';
   if (ranToday){
     var tKm = sumKm(todayRuns), tSec = sumSec(todayRuns);
     var tPace = (tKm > 0 && tSec > 0) ? fmtPace(Math.round(tSec / tKm)) + '/km' : '';
@@ -14449,16 +14541,19 @@ function planCardHtml(){
       '<b class="hbig">' + fmtKm(tKm) + '<span class="hu">km</span></b></div>' +
       '<div class="plr">' + esc(headTy) + ' 완료<br><b>' + esc((tPace || '기록됨') + tHr) + '</b></div></div>';
   } else {
-    if (wet && wetOut) h += planWetOutHtml(wet);
-    if (indoor) h += planIndoorHtml(rc, wet);         /* ☔ 알림만 — 종류별 카드는 그대로 */
+    if (tmr && wet) h += planIndoorSoonHtml(wet);      /* ☔ 내일 비·눈 예보 — 누르는 버튼 없이 알림만 */
+    else {
+      if (wet && wetOut) h += planWetOutHtml(wet);
+      if (indoor) h += planIndoorHtml(rc, wet);       /* ☔ 알림만 — 종류별 카드는 그대로 */
+    }
     if (rc.rest){
-      h += '<div class="planrec"><div><span class="hl">' + dowKr(t) + '요일</span>' +
+      h += '<div class="planrec"><div><span class="hl">' + dowKr(ds) + '요일</span>' +
         '<b class="hbig rest">0 km · 완전 휴식</b></div>' +
         '<div class="plr">' + (rc.remain > 0 ? '남은 목표 ' + fmtKm(rc.remain) + ' km' : '주간 목표 달성') +
         '<br><b>걷기·스트레칭</b></div></div>';
     } else if (rc.taper && rc.taper.raceDay){
       /* 🏁 대회 당일 — 훈련 거리 대신 D-DAY */
-      h += '<div class="planrec"><div><span class="hl">오늘</span>' +
+      h += '<div class="planrec"><div><span class="hl">' + (tmr ? '내일' : '오늘') + '</span>' +
         '<b class="hbig">🏁 대회 D-DAY</b></div>' +
         '<div class="plr">' + esc(rc.taper.name) + '<br><b>' +
         (raceGoalSec() > 0 ? '목표 ' + fmtClock(raceGoalSec()) : '레이스 데이') + '</b></div></div>';
@@ -14484,8 +14579,8 @@ function planCardHtml(){
     var qTaper = !!(rc.taper && !rc.taper.raceDay && (isQualityType(rc.type) || rc.type === '트랙'));
     var qm = qualityMenu(rc);
     if (!raceDayNow && !qTaper && !qm) h += goalPaceHintHtml(rc);
-    h += longOffHintHtml(t);                    /* 🏖️ 대회 12~3주 전 일요일 롱런 — 휴무일 켜기 */
-    h += longSwitchHintHtml(rc, t);             /* 🏁 v55 — 격주 변속 롱런 주간 안내 */
+    if (!compact) h += longOffHintHtml(ds);     /* 🏖️ 대회 12~3주 전 일요일 롱런 — 휴무일 켜기 */
+    h += longSwitchHintHtml(rc, ds);            /* 🏁 v55 — 격주 변속 롱런 주간 안내 */
     h += qualityMenuHtml(rc, false);        /* 🗓️ 품질훈련이면 4주 순환 세부 메뉴 — 실내라도 400m 랩 그대로 */
     /* 🏃 트레드밀 카드는 오늘 종류가 트레드밀일 때 딱 하나 — 그때만 랩/페이스 줄을 따로 두지 않는다 */
     if (!raceDayNow && !tmDay) h += dayLapHtml(rc, false);             /* 🏁 페이스 한 줄 — MAF·이지런·회복주·롱런 */
@@ -14496,41 +14591,49 @@ function planCardHtml(){
     /* 롱런 방식별 지시(MAF 심박 / 변속·빌드업 마무리 페이스)는 🏁 페이스 줄과 가이드가 이미 보여 준다
        — 같은 심박·페이스를 한 번 더 찍던 파란 줄(#longHint)은 2026-12-06 v40에서 없앴다. */
   }
-  /* 😴 오늘 휴식 — 일지(state.logs[today])에 바로 저장되는 1탭 */
-  if (restLogged){
-    h += '<div class="restlog" id="restLogRow"><span class="rli">😴</span>' +
-      '<div class="rlt"><b>😴 오늘 휴식 기록됨 ✓</b><em>일지·통계에 저장됐어요</em></div>' +
-      '<button class="rlx" data-act="rest-unlog">해제</button></div>';
-  } else if (rc.rest && !ranToday){
-    h += '<button class="restbtn" data-act="rest-log">😴 오늘 휴식 기록</button>';
-  } else if (rc.rest && ranToday){
-    h += '<div class="vdhint" style="padding:0 1px 7px">오늘 러닝 기록이 있어서 휴식으로 덮지 않아요.</div>';
+  /* 😴 오늘 휴식 — 일지(state.logs[today])에 바로 저장되는 1탭.
+     내일 미리보기에서는 기록 버튼 자체를 두지 않는다(내일 기록이 오늘로 저장되지 않게). */
+  if (!tmr){
+    if (restLogged){
+      h += '<div class="restlog" id="restLogRow"><span class="rli">😴</span>' +
+        '<div class="rlt"><b>😴 오늘 휴식 기록됨 ✓</b><em>일지·통계에 저장됐어요</em></div>' +
+        '<button class="rlx" data-act="rest-unlog">해제</button></div>';
+    } else if (rc.rest && !ranToday){
+      h += '<button class="restbtn" data-act="rest-log">😴 오늘 휴식 기록</button>';
+    } else if (rc.rest && ranToday){
+      h += '<div class="vdhint" style="padding:0 1px 7px">오늘 러닝 기록이 있어서 휴식으로 덮지 않아요.</div>';
+    }
   }
-  var logTy = logOf(t).type;
+  var logTy = !tmr ? logOf(ds).type : '';
   if (!restLogged && logTy && typeName(logTy) && logTy !== planRunType(rc.type))
     h += '<div class="vdhint" style="padding:0 1px 7px">✎ 오늘 일지 기록: <b>' + esc(logTy) + '</b></div>';
   /* 📏 이번 주 진행 — 이 카드 안에서 막대 하나로만 보여 준다 (v42)
      예전에는 같은 값을 문장·게이지 막대·KPI 타일 세 곳에서 보여 줬다. 대회 당일(D-Day)은
      목표·남은 거리 대신 레이스에만 집중하도록 이 줄과 종류 칩을 모두 감춘다. */
-  if (!raceDay){
+  if (!raceDay && !compact){
+    /* 내일이 다음 주(일요일의 내일 = 월요일)면 그 주의 진행을 보여 준다 */
+    var wkLbl = (weekStartOf(ds) === weekStartOf(t)) ? '이번 주' : '다음 주';
     var wPct = rc.goal > 0 ? Math.max(0, Math.min(100, Math.round(rc.weekKm / rc.goal * 100))) : 0;
     h += '<div class="wkprog' + (rc.remain <= 0 ? ' done' : '') + '" id="wkProg">' +
-      '<span class="wkp-t">이번 주 <b>' + fmtKm(rc.weekKm) + '</b> / ' + fmtKm(rc.goal) + ' km</span>' +
+      '<span class="wkp-t">' + wkLbl + ' <b>' + fmtKm(rc.weekKm) + '</b> / ' + fmtKm(rc.goal) + ' km</span>' +
       '<span class="wkp-bar"><i style="width:' + wPct + '%"></i></span>' +
       '<em>' + (rc.remain <= 0 ? '목표 달성' : '남은 ' + fmtKm(rc.remain) + 'km') + '</em></div>';
   }
   /* 🩹 부상은 위 피로 박스(#fatLine)가 부위·상태와 함께 이미 보여 준다 — 노란 박스를 하나 더 쌓지 않는다 */
-  var pAl = planWeekAlloc(t), planToday = pAl.days[dowIdx(t)].km;
+  var pAl = planWeekAlloc(ds), planToday = pAl.days[dowIdx(ds)].km;
   if (!raceDay && !rc.rest && !rc.taper && planToday > 0 && Math.abs(rc.km - planToday) >= 0.5)
     h += '<div class="vdhint" style="padding:0 1px 7px">✎ 계획 ' + fmtKm(planToday) + 'km · 남은 목표 기준 ' + fmtKm(rc.km) + 'km</div>';
-  /* 🗓️ 7일 칸 · 종류 칩 · 롱런 칩(모두 18개)은 기본으로 접어 두고 '훈련 바꾸기'로 편다 */
-  if (!raceDay) h += planChipsFoldHtml(t, editDow, dow);
-  h += '<div class="frow" style="margin-top:9px">' +
-    (rc.rest ? '' : '<button class="btn-ghost2" style="flex:1" data-act="plan-log">📝 이 추천으로 일지 적기</button>') +
-    '</div>';
+  /* 🗓️ 7일 칸 · 종류 칩 · 롱런 칩(모두 18개)은 기본으로 접어 두고 '훈련 바꾸기'로 편다.
+     칩은 '오늘 훈련'을 바꾸는 편집기라 내일 미리보기에서는 감춘다(누르면 오늘 계획이 바뀌다). */
+  if (!raceDay && !compact && !tmr) h += planChipsFoldHtml(ds, editDow, dow);
+  if (!tmr)
+    h += '<div class="frow" style="margin-top:9px">' +
+      (rc.rest ? '' : '<button class="btn-ghost2" style="flex:1" data-act="plan-log">📝 이 추천으로 일지 적기</button>') +
+      '</div>';
   if (rc.rest) h += '<div class="vdhint" style="padding:6px 1px 0">' +
-    (restLogged ? '오늘 휴식으로 기록됐어요. 다음 훈련일은 계획대로 이어 가면 됩니다.'
-                : '오늘은 쉬는 날이에요. 다음 훈련일은 계획대로 이어 가면 됩니다.') + '</div>';
+    (tmr ? '내일은 쉬는 날이에요. 다음 훈련일은 계획대로 이어 가면 됩니다.'
+         : (restLogged ? '오늘 휴식으로 기록됐어요. 다음 훈련일은 계획대로 이어 가면 됩니다.'
+                       : '오늘은 쉬는 날이에요. 다음 훈련일은 계획대로 이어 가면 됩니다.')) + '</div>';
   return h + '</div>';
 }
 
@@ -14985,6 +15088,19 @@ function wxWet(){
 }
 /* 사용자가 오늘 '야외로 보기'를 골랐는지 */
 function wxIndoorOut(){ return state.wxOut === todayStr(); }
+/* v71 — 날짜별 비·눈. 오늘은 wxWet(), 내일은 일별 예보(dcode2)가 있을 때만 알린다.
+   미니앱(app.py)이 오늘 하루만 받아 오는 환경에서는 dcode2 가 없어 조용히 빠진다(있으면 보여 준다). */
+function wxWetOn(ds){
+  ds = isYMD(ds) ? ds : todayStr();
+  var t = todayStr();
+  if (ds === t) return wxWet();
+  if (ds !== addDays(t, 1)) return null;
+  var c = wxRead();
+  if (!c || !(num(c.at) > 0)) return null;
+  if (Date.now() - num(c.at) > 6 * 3600 * 1000) return null;
+  var k = wxPrecipKind(c.dcode2);
+  return k ? { kind: k, now: false, day: '내일' } : null;
+}
 function wxBarHtml(){
   var here = wxHere(), v = wxView(), c = v.c;
   var side = '<span class="wxsp"></span>' +
@@ -15073,14 +15189,14 @@ function wxFromDirect(l, key){
   var wUrl = 'https://api.open-meteo.com/v1/forecast?latitude=' + lat + '&longitude=' + lon +
     '&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,wind_direction_10m' +
     '&daily=weather_code,sunrise,sunset' +
-    '&wind_speed_unit=ms&timezone=Asia%2FSeoul&forecast_days=1';
+    '&wind_speed_unit=ms&timezone=Asia%2FSeoul&forecast_days=2';   /* v71 — 내일 미리보기의 비·눈 예보까지 */
   var aUrl = 'https://air-quality-api.open-meteo.com/v1/air-quality?latitude=' + lat + '&longitude=' + lon +
     '&current=pm10,pm2_5&timezone=Asia%2FSeoul';
   return Promise.all([wxJson(wUrl), wxJson(aUrl)]).then(function(res){
     var w = (res[0] && res[0].current) || {}, a = (res[1] && res[1].current) || {};
     var dy = (res[0] && res[0].daily) || {}, dcode = (dy.weather_code || [])[0];
     return { region: key, key: key, at: Date.now(), temp: w.temperature_2m, code: w.weather_code,
-             feels: w.apparent_temperature, dcode: dcode,
+             feels: w.apparent_temperature, dcode: dcode, dcode2: (dy.weather_code || [])[1],   /* v71 — 내일 */
              wind: w.wind_speed_10m, windDeg: w.wind_direction_10m, windDir: wxCompass(w.wind_direction_10m),
              pm10: a.pm10, pm25: a.pm2_5,
              sunrise: wxHm((dy.sunrise || [])[0]), sunset: wxHm((dy.sunset || [])[0]) };
@@ -15370,6 +15486,16 @@ function fwWeeksHtml(c){
       '<span class="fwwc">' + r.n + '회</span>' +
     '</div>';
   }
+  /* v71 — 표 마지막 줄: 창(28일) 전체 합계. 표의 줄을 다 더한값을 한 번 보여 준다
+     (카드 위 달성률 칸과 같은 값 — 표를 더해 보지 않아도 되게). 줄 수 검사는 .fwwr 만 세므로
+     합계는 .fwwt 로 따로 둔다. */
+  var tdays = 0;
+  for (i = 0; i < rows.length; i++) tdays += rows[i].days;
+  h += '<div class="fwwt"><span class="fwwd">합계 ' + tdays + '일</span>' +
+    '<span class="fwwk"><b>' + fmtKm(c.km) + '</b>/' + fmtKm(c.target) + '</span>' +
+    '<span class="fwwp"><span class="fwwb"><i style="width:' + Math.max(0, Math.min(100, c.pct)) + '%"></i></span>' +
+      '<b class="' + (c.pct >= 90 ? 'up' : (c.pct < 60 ? 'dn' : '')) + '">' + c.pct + '%</b></span>' +
+    '<span class="fwwc">' + c.runs + '회</span></div>';
   return '<div class="fww" id="fwWeeks">' + h + '</div>';
 }
 function fwWeekToggleHtml(c){

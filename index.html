@@ -2384,9 +2384,11 @@ function normalize(raw){
         imported: !!raw.history[hk].imported   /* 복원·가져온 날은 체크가 없어도 보존 */ };
     }
   }
-  if (raw.runTab === 'calc') st.runTab = 'pace';
-  else if (raw.runTab === 'pace' || raw.runTab === 'stats') st.runTab = raw.runTab;
-  if (String(raw.view || '') === 'stats') st.runTab = 'stats';   /* 옛 통계 탭 → 러닝 · 통계 */
+  /* 🏃 v67 — 러닝 탭은 열 때마다 일지부터. 저장해 둔 하위 탭(runTab)은 되살리지 않는다.
+     예전에는 '페이스'를 보다 다른 탭에 다녀오거나 앱을 새로 열면 다음 러닝 탭도 페이스로 열렸는데,
+     이제 늘 '📝 일지 · 🎯 페이스'의 첫 화면(일지)에서 시작한다 — 페이스는 들어간 뒤 서브탭으로 고른다.
+     옛 'calc'·'stats' 값도 같은 이유로 흘려 버린다(옛 통계 탭은 이미 상단 독립 탭으로 옮겨졌다). */
+  st.runTab = 'log';
   if (raw.calc && typeof raw.calc === 'object'){
     var cp = num(raw.calc.paceSec);
     if (cp > 0) st.calc.paceSec = clampPace(cp);
@@ -3502,6 +3504,17 @@ function activeTabOf(v){
   if (v === 'detail') return (state.detailFrom === 'stats') ? 'stats' : 'run';
   if (v === 'run') return 'run';
   return 'gym';            /* gym · list */
+}
+/* 🏃 v67 — 화면(상단 탭) 이동의 한 관문.
+   "런닝 탭에서는 항상 일지가 먼저 뜨게" — 다른 화면에서 러닝 탭으로 '들어올' 때는
+   저장돼 있던 하위 탭(페이스)을 버리고 일지부터 연다(탭 클릭·좌우 스와이프 모두 이 함수를 쓴다).
+   이미 러닝 화면에 머무는 동안의 재렌더·서브탭 전환(페이스의 심박 기준 전환 등)은 runTab 을 건드리지 않는다.
+   '페이스로 바로 가기' 같은 명시적 이동이 필요하면 이 함수 뒤에 runTab 을 직접 지정하면 된다. */
+function goView(v){
+  var prev = state.view;
+  state.view = v;
+  if (v === 'run' && prev !== 'run') state.runTab = 'log';
+  return state.view;
 }
 /* 헬스 하위 탭 이동 — 마지막으로 본 Day 를 기억 */
 function setGymDay(day){
@@ -9538,7 +9551,7 @@ function ymdDiff(from, to){
   if (!isYMD(from) || !isYMD(to)) return 0;
   return Math.round((parseYMD(to).getTime() - parseYMD(from).getTime()) / 86400000);
 }
-/* ═══ v43 — 대회 체크리스트 (D-3 ~ D-DAY 에 자동으로 펼침) ═══ */
+/* ═══ v43 — 대회 체크리스트 (v67 — D-7 부터 대회 당일까지만 보이고, D-3 ~ D-DAY 에 자동으로 펼침) ═══ */
 var RACE_CHK = [
   { id: 'bib',      t: '배번표·안전핀' },
   { id: 'shoe',     t: '대회화' },
@@ -9744,8 +9757,14 @@ function raceShoeLineHtml(){
 /* D-3 ~ D-DAY 는 저절로 펼쳐지고, 그 전에도 버튼으로 언제든 열어 볼 수 있다 */
 function raceChkAuto(){ var dd = raceDday(); return dd.days >= 0 && dd.days <= 3; }
 function raceChkOpenNow(){ return (raceChkOpen === null) ? raceChkAuto() : !!raceChkOpen; }
+/* 🗓 v67 — 체크리스트는 대회 7일 전(D-7)부터 대회 당일까지만 보인다(사용자 요청
+   "대회체크리스트는 대회7일전부터 보이게할수있어?"). 그 전에는 홈 목표 대회 카드가 깔끔하고,
+   지난 대회(dd.days < 0)에는 목록 자체가 사라진다. D-7~D-4 는 접힌 버튼으로 눌러 볼 수 있고,
+   D-3~D-DAY 는 raceChkAuto() 가 저절로 펼친다. */
+function raceChkShow(dd){ return !!dd && dd.days >= 0 && dd.days <= 7; }
 function raceChkHtml(dd){
   if (!raceSet()) return '';
+  if (!raceChkShow(dd)) return '';
   var c = raceChkState();
   if (!c) return '';
   var n = raceChkCount(), total = RACE_CHK.length, open = raceChkOpenNow(), i;
@@ -15284,7 +15303,7 @@ function swipeTo(step){
   var j = ((i + (step > 0 ? 1 : -1)) % n + n) % n;
   var v = SWIPE_TABS[j];
   if (!v || v === activeTabOf(state.view)) return false;
-  state.view = v;                       /* 헬스 Day·러닝 일지/페이스 선택은 그대로 기억 */
+  goView(v);                            /* v67 — 러닝으로 들어오면 일지부터(헬스 Day·다른 탭 선택은 그대로 기억) */
   save(); render(); window.scrollTo(0, 0); hdrMiniAt(0);
   swipeFx(step > 0 ? 'n' : 'p');        /* 순환해도 새 화면은 미는 쪽에서 들어온다 */
   return true;
@@ -15354,7 +15373,7 @@ document.addEventListener('click', function(ev){
   if (tab){
     var v = tab.getAttribute('data-view');
     if (v === 'home' || v === 'recovery' || v === 'run' || v === 'gym' || v === 'stats'){
-      state.view = v;
+      goView(v);                        /* v67 — 러닝 탭으로 들어오면 항상 📝 일지부터 */
       save(); render(); window.scrollTo(0, 0); hdrMiniAt(0);
     }
     return;

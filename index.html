@@ -48,7 +48,7 @@ input{font-family:inherit}
 .brand b{color:var(--accent)}
 .brand span{color:#8b98ab;font-weight:500;margin-left:5px}
 .ghost{color:var(--tx2);font-size:15px;padding:2px 6px;border-radius:8px;line-height:1}
-.clock{display:flex;align-items:flex-end;gap:7px;margin-top:1px}
+.clock{display:flex;align-items:flex-end;gap:7px;margin-top:0}
 #elapsed{font-size:36px;font-weight:800;letter-spacing:-1.8px;line-height:1.06;font-variant-numeric:tabular-nums}
 .target{font-size:12.5px;color:#6f7d90;padding-bottom:6px;font-variant-numeric:tabular-nums}
 .clock-right{margin-left:auto;text-align:right;line-height:1.4;padding-bottom:4px}
@@ -57,7 +57,8 @@ input{font-family:inherit}
 #endat{font-size:10.5px;color:#6f7d90;font-variant-numeric:tabular-nums}
 .bar{height:6px;border-radius:99px;background:#1b222b;overflow:hidden;margin:7px 0 5px}
 .bar-fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--accent2),var(--accent));transition:width .3s ease}
-.prog{display:flex;align-items:center;justify-content:space-between;font-size:11.5px;color:var(--tx2);min-height:28px}
+/* v62 — 타이머가 메뉴바(.tabs) 아래로 내려가 헤더의 마지막 줄이 된다: .prog 아래 여백이 헤더 하단 여백 */
+.prog{display:flex;align-items:center;justify-content:space-between;font-size:11.5px;color:var(--tx2);min-height:28px;padding-bottom:7px}
 .pill{
   border:1px solid rgba(48,189,118,.32);background:rgba(48,189,118,.1);color:var(--accent);
   font-size:12px;font-weight:700;padding:5px 11px;border-radius:99px;line-height:1.2;
@@ -1416,6 +1417,14 @@ body.v-gym.rest-on main{padding-bottom:calc(176px + env(safe-area-inset-bottom))
       <button id="btnSound" class="ghost" aria-label="알림음">🔊</button>
     </div>
   </div>
+  <!-- v62 — 메뉴바는 브랜드 바로 아래 고정, 운동 타이머(시계·진행률)는 그 아래 -->
+  <nav class="tabs" id="tabs">
+    <button class="tab" data-view="home">🏠 홈<span>오늘</span></button>
+    <button class="tab" data-view="run">🏃 러닝<span>일지·페이스</span></button>
+    <button class="tab" data-view="gym">🏋️ 헬스<span>Day 1~4</span></button>
+    <button class="tab" data-view="recovery">🧘 회복<span>수면·피로</span></button>
+    <button class="tab" data-view="stats">📊 통계<span>캘린더</span></button>
+  </nav>
   <div class="clock">
     <span id="elapsed">00:00</span><span class="target" id="targetLbl">/ 60:00</span>
     <div class="clock-right"><b id="remain">목표 60:00</b><span id="endat">시작 전</span></div>
@@ -1425,13 +1434,6 @@ body.v-gym.rest-on main{padding-bottom:calc(176px + env(safe-area-inset-bottom))
     <span id="progText">0 / 15 세트 · 0%</span>
     <button id="btnTimer" class="pill">▶ 운동 시작</button>
   </div>
-  <nav class="tabs" id="tabs">
-    <button class="tab" data-view="home">🏠 홈<span>오늘</span></button>
-    <button class="tab" data-view="run">🏃 러닝<span>일지·페이스</span></button>
-    <button class="tab" data-view="gym">🏋️ 헬스<span>Day 1~4</span></button>
-    <button class="tab" data-view="recovery">🧘 회복<span>수면·피로</span></button>
-    <button class="tab" data-view="stats">📊 통계<span>캘린더</span></button>
-  </nav>
 </header>
 
 <!-- v44 — 헤더가 완전히 지나간 뒤 위에 내려오는 한 줄 미니 바 -->

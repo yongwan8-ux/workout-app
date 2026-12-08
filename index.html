@@ -708,7 +708,7 @@ body.v-home main,body.v-recovery main{padding-bottom:calc(28px + env(safe-area-i
 .fwtog i{font-style:normal;font-size:8.5px;font-weight:700;color:#66748a;letter-spacing:-.2px}
 .fwtog:active{background:#222b37}
 .fww{margin-top:6px;padding:2px 7px 4px;border-radius:10px;background:#0b0f15;border:1px solid var(--line)}
-.fwwh,.fwwr{display:grid;grid-template-columns:minmax(0,1fr) 50px 60px 22px;gap:5px;align-items:center;min-width:0}
+.fwwh,.fwwr{display:grid;grid-template-columns:minmax(0,1fr) 46px 72px 22px;gap:5px;align-items:center;min-width:0}
 .fwwh{padding:4px 1px 2px;font-size:8px;font-weight:800;color:#66748a;letter-spacing:-.2px}
 .fwwh span:nth-child(n+2){text-align:right}
 .fwwr{padding:5px 1px;border-top:1px solid rgba(255,255,255,.05);font-size:9.5px;color:#a7b4c5;
@@ -722,11 +722,11 @@ body.v-home main,body.v-recovery main{padding-bottom:calc(28px + env(safe-area-i
 .fwwb{flex:1 1 auto;min-width:10px;height:5px;border-radius:99px;background:#0a0e14;overflow:hidden;
  border:1px solid rgba(255,255,255,.05)}
 .fwwb i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,rgba(48,189,118,.8),#30bd76)}
-.fwwp b{flex:0 0 auto;min-width:26px;text-align:right;font-size:9px;font-weight:800;color:#8b98ab}
+.fwwp b{flex:0 0 auto;min-width:25px;text-align:right;font-size:9px;font-weight:800;color:#8b98ab}
 .fwwp b.up{color:#8fe8bf}
 .fwwp b.dn{color:#e9c979}
 .fwwc{text-align:right;font-size:9px;font-weight:700;color:#8b98ab;white-space:nowrap}
-@media (max-width:349px){.fwwh,.fwwr{grid-template-columns:minmax(0,1fr) 46px 56px 20px;gap:4px}}
+@media (max-width:349px){.fwwh,.fwwr{grid-template-columns:minmax(0,1fr) 44px 66px 20px;gap:4px}}
 /* ② 월별 요약 — 달마다 한 줄(월 · 거리 · 횟수 · 지난달 대비) + 비율 막대 + 한 줄 요약 */
 .mthlist{display:flex;flex-direction:column;gap:5px}
 .mthrow{padding:7px 8px 6px;border-radius:10px;background:#0c1016;border:1px solid var(--line);min-width:0}
@@ -7337,6 +7337,9 @@ function viewLog(pre){
   h += '<div class="card">' + recentHtml() + '</div>';
   /* 🗓️ v55 — 4주 점검(달성률·MAF 페이스·피로) + 주간 상한 -5/+5 — 기록이 쌓였을 때만 */
   h += fourWeekCardHtml();
+  /* 📅 v70 — 월별 요약(최근 3개월)을 바로 아래에 둔다. 4주 창 하나로는 11월과 12월이 섞여 보여서,
+     주별 표(4주 점검)·월별 요약을 같은 자리에서 보게 한다. 📊 통계 탭에는 연도·월별 요약이 따로 있다. */
+  h += monthSummaryCardHtml();
   /* 🎯 주간 목표 · 자동 증량 카드 — v42에 홈에서 이 탭으로 옮겼다 */
   h += weeklyGoalCardHtml();
   /* 📅 v65 — 주간 볼륨 계획(3주 증량 + 1주 회복, 앞으로 5주 · 펼치면 대회까지) */
@@ -9489,8 +9492,6 @@ function viewStats(pre){
     kpiHtml('평균 심박', s.hr > 0 ? String(s.hr) : '—', s.hr > 0 ? 'bpm' : '', s.hr > 0 ? ('심박 적은 ' + s.hrN + '회 기준') : '심박 미입력') +
     kpiHtml('헬스 완료', String(s.wDone), '회', 'D1 ' + (perDay[1]||0) + ' · D2 ' + (perDay[2]||0) + ' · D3 ' + (perDay[3]||0) + ' · 보강 ' + (perDay[4]||0)) +
     '</div>';
-  /* 📅 v70 — 월별 요약: 11월·12월을 달마다 따로 (오른쪽 위 KPI 아래 첫 카드) */
-  h += monthSummaryCardHtml();
   /* 📈 v42 — 최근 8주 마일리지 막대를 '요일별 기록'보다 위에 둔다 (거리 추이가 먼저 보이게) */
   h += mileageWeeksHtml();
   h += '<div class="card">' +

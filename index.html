@@ -335,13 +335,14 @@ body.lock{overflow:hidden}
 .gfdot.now.done{border-color:rgba(48,189,118,.6);background:rgba(48,189,118,.16);color:#9fe9c4}
 /* 캐러셀 — 화면 폭을 꽉 쓰고(양옆 카드가 살짝 보인다) 카드 한 장이 한 칸 */
 .gym-carousel{position:relative;margin:0 -12px;overflow:hidden;touch-action:pan-y}
-.gc-track{display:flex;align-items:stretch;
+.gc-track{display:flex;align-items:flex-start;
   /* 12px = 첫 칸•마지막 칸의 양옆 여백. 한 칸 폭은 (100% - 24px) */
   transform:translateX(calc(12px - (100% - 24px) * var(--gi,0)));
-  transition:transform .28s cubic-bezier(.22,.61,.36,1)}
+  transition:transform .28s cubic-bezier(.22,.61,.36,1),height .22s ease}
 .gc-track.nomo{transition:none}
-.gc-slide{flex:0 0 calc(100% - 24px);min-width:0;display:flex;padding:3px 0 10px}
-.gc-slide>.card.ex{flex:1;min-width:0;margin:0;opacity:.5;
+/* v64 — 카드는 자기 내용 높이만, 트랙 높이(gymCarFit)가 지금 카드 높이를 따라간다 */
+.gc-slide{flex:0 0 calc(100% - 24px);min-width:0;display:flex;align-items:flex-start;padding:3px 0 10px}
+.gc-slide>.card.ex{flex:0 0 auto;width:100%;min-width:0;margin:0;opacity:.5;
   transition:opacity .22s ease,box-shadow .22s ease,transform .22s ease}
 /* 양옆 카드는 살짝 보이는 테두리만 — 안쪽 글자가 가장자리에 비치지 않게 */
 .gc-slide:not(.on)>.card.ex>*{visibility:hidden}
@@ -3477,11 +3478,12 @@ function gymDotsHtml(d, ds){
   }
   return s + '</div>';
 }
+/* v64 — 아래 줄은 화살표와 종목 이름만. 위치 숫자(n / total)는 위 진행 점이 이미 보여 준다 */
 function gymCarNavHtml(d, ds){
   var idx = gymFocusIdx(d), n = d.ex.length, x = d.ex[idx] || {};
   return '<div class="gc-nav" id="gcNav">' +
     '<button class="gcn-b" data-act="gym-focus-step" data-step="-1" aria-label="이전 종목"' + (idx <= 0 ? ' disabled' : '') + '>‹</button>' +
-    '<span class="gcn-pos"><b>' + (idx+1) + '</b> / ' + n + ' · ' + esc(x.n || '') + '</span>' +
+    '<span class="gcn-pos"><b>' + esc(x.n || '') + '</b></span>' +
     '<button class="gcn-b" data-act="gym-focus-step" data-step="1" aria-label="다음 종목"' + (idx >= n-1 ? ' disabled' : '') + '>›</button>' +
     '</div>';
 }
@@ -3519,10 +3521,14 @@ function gymFocusGo(i){
   var nav = document.getElementById('gcNav');
   if (nav){
     var x = d.ex[i] || {}, pos = nav.querySelector('.gcn-pos'), bs = nav.querySelectorAll('.gcn-b');
-    if (pos) pos.innerHTML = '<b>' + (i+1) + '</b> / ' + n + ' · ' + esc(x.n || '');
+    if (pos) pos.innerHTML = '<b>' + esc(x.n || '') + '</b>';
     if (bs[0]) bs[0].disabled = (i <= 0);
     if (bs[1]) bs[1].disabled = (i >= n - 1);
   }
+  /* v64 — 넘긴 카드 높이로 부드럽게(트랙 height transition) */
+  gymCarFit();
+  gymFitBind();
+  gymCarFitSoon();
   return true;
 }
 function gymFocusStep(step){
@@ -3536,6 +3542,53 @@ function gymCarSwipe(dx, dy, dt){
   if (Math.abs(dx) < 44) return false;
   if (Math.abs(dx) < Math.abs(dy) * 1.6) return false;
   return gymFocusStep(dx < 0 ? 1 : -1);
+}
+/* v64 — 집중 카드 높이를 '지금 보고 있는 카드'에 맞춘다.
+   v63까지는 가장 긴 카드에 맞춰 모든 카드가 늘어나(align-items:stretch) 세트·팁이 적은 종목은
+   노란 테 안 아래에 큰 빈 공간이 남았다. 이제 카드는 자기 내용 높이만 쓰고, 캐러셀(트랙) 높이만
+   활성 슬라이드의 offsetHeight(위 3px·아래 10px 패딩 포함)로 따라간다 — 마지막 줄이 잘리지 않게. */
+var gymFitRO = null, gymFitEl = null;
+function gymFitClear(){
+  if (gymFitRO){ try { gymFitRO.disconnect(); } catch(e){} }
+  gymFitRO = null; gymFitEl = null;
+}
+function gymCarFit(){
+  var car = document.getElementById('gymCar');
+  if (!car){ gymFitClear(); return false; }
+  var track = car.querySelector('.gc-track');
+  var on = car.querySelector('.gc-slide.on') || car.querySelector('.gc-slide');
+  if (!track || !on) return false;
+  var h = Math.round(num(on.offsetHeight));
+  if (!(h > 0)) return false;
+  track.style.height = h + 'px';
+  return true;
+}
+/* 활성 카드 하나만 ResizeObserver 로 지켜본다 — 다시 그리면 이전 관찰자는 놓는다 */
+function gymFitBind(){
+  var car = document.getElementById('gymCar');
+  if (!car){ gymFitClear(); return; }
+  var on = car.querySelector('.gc-slide.on') || car.querySelector('.gc-slide');
+  if (!on){ gymFitClear(); return; }
+  if (gymFitEl === on) return;                 /* 같은 카드면 그대로 */
+  gymFitClear();
+  if (typeof ResizeObserver === 'undefined') return;
+  try {
+    gymFitRO = new ResizeObserver(function(){ gymCarFit(); });
+    gymFitRO.observe(on);
+    gymFitEl = on;
+  } catch(e){ gymFitClear(); }
+}
+/* 첫 페인트 전에 한 번 맞추고, 그린 직후(raf) 한 번 더 — 폰트·그림이 늦게 앉아도 어긋나지 않게 */
+function gymCarFitSoon(){
+  try {
+    var raf = window.requestAnimationFrame || function(f){ return window.setTimeout(f, 40); };
+    raf(function(){ gymCarFit(); gymFitBind(); });
+  } catch(e){ gymCarFit(); gymFitBind(); }
+}
+if (typeof window !== 'undefined' && window.addEventListener){
+  /* 화면 폭·회전이 바뀌면 카드 높이가 달라진다 */
+  window.addEventListener('resize', function(){ if (gymFocusOn()) gymCarFitSoon(); }, { passive: true });
+  window.addEventListener('orientationchange', function(){ if (gymFocusOn()) gymCarFitSoon(); }, { passive: true });
 }
 
 function viewDay(pre){
@@ -14174,6 +14227,8 @@ function render(){
   else if (state.view === 'detail') viewDetail(state.detailFrom === 'stats' ? '' : runSubHtml());
   else viewDay(gymSubHtml());
   setViewClass();
+  /* v64 — 집중 카드 트랙 높이를 지금 카드에 맞춘다(그린 직후 한 번, 그 뒤로는 ResizeObserver) */
+  gymCarFit(); gymFitBind(); gymCarFitSoon();
   renderHeader(); renderRest();
   saveWarnSync();          /* ⚠️ 저장 실패 중이면 모든 화면 위에 띄운다 */
   flashMsg = ''; flashBad = false;

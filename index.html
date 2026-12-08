@@ -310,6 +310,56 @@ main.sw-p{animation:swInP .17s ease-out}
 }
 body.lock{overflow:hidden}
 
+
+/* ═════ v63 — 🎯 종목 집중 카드 캐러셀 ═════
+   헬스장에서 기구 순서가 바뀔 때 지금 종목만 크게 보고 좌우로 넘긴다.
+   전체 모드의 카드·배열은 그대로 두고, 이 블록은 집중 모드에서만 쓰인다. */
+/* 보기 전환 — Day 머리 아래 오른쪽에 작게(레이아웃을 밀지 않는다) */
+.gymmode{display:flex;justify-content:flex-end;margin:-3px 2px 8px}
+.gmm{display:inline-flex;gap:2px;padding:2px;border-radius:99px;background:#0b0f15;border:1px solid var(--line)}
+.gmm-b{padding:5px 10px;border-radius:99px;border:1px solid transparent;font-size:10.5px;font-weight:800;
+  color:#8b98ab;line-height:1.2;letter-spacing:-.2px;white-space:nowrap}
+.gmm-b.on{background:rgba(48,189,118,.14);border-color:rgba(48,189,118,.34);color:var(--accent)}
+/* 진행 점 — 1·2·3·4·5: 지금 종목은 밝게, 끝낸 종목은 초록 + ✓ */
+.gfo{display:flex;align-items:center;justify-content:center;gap:6px;margin:1px 0 8px}
+.gfdot{position:relative;width:31px;height:28px;flex:0 0 auto;border-radius:9px;border:1px solid var(--line);
+  background:#0b0f15;color:#7e8b9d;font-size:12px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.gfdot b{font-weight:800}
+.gfdot i{display:none;position:absolute;top:-5px;right:-5px;width:14px;height:14px;border-radius:50%;
+  background:var(--accent);color:#06251a;font-size:8.5px;font-weight:900;font-style:normal;
+  line-height:14px;text-align:center;box-shadow:0 0 0 2px #07090d}
+.gfdot.done{border-color:rgba(48,189,118,.42);background:rgba(48,189,118,.12);color:var(--accent)}
+.gfdot.done i{display:block}
+.gfdot.now{border-color:rgba(233,188,87,.55);background:rgba(233,188,87,.12);color:#f5dfa6;
+  box-shadow:0 0 0 2px rgba(233,188,87,.13),0 6px 16px rgba(0,0,0,.4)}
+.gfdot.now.done{border-color:rgba(48,189,118,.6);background:rgba(48,189,118,.16);color:#9fe9c4}
+/* 캐러셀 — 화면 폭을 꽉 쓰고(양옆 카드가 살짝 보인다) 카드 한 장이 한 칸 */
+.gym-carousel{position:relative;margin:0 -12px;overflow:hidden;touch-action:pan-y}
+.gc-track{display:flex;align-items:stretch;
+  transform:translateX(calc((100% - 24px) * var(--gi,0) * -1));
+  transition:transform .28s cubic-bezier(.22,.61,.36,1)}
+.gc-track.nomo{transition:none}
+.gc-slide{flex:0 0 calc(100% - 24px);min-width:0;display:flex;padding:0}
+.gc-slide>.card.ex{flex:1;min-width:0;margin:1px 0 6px;opacity:.5;
+  transition:opacity .22s ease,box-shadow .22s ease,transform .22s ease}
+.gc-slide.on>.card.ex{opacity:1;transform:scale(1.014);
+  border-color:rgba(233,188,87,.5);
+  box-shadow:0 0 0 1px rgba(233,188,87,.16),0 14px 34px rgba(0,0,0,.55)}
+.gc-slide.on>.card.ex.fin{border-color:rgba(48,189,118,.45);
+  box-shadow:0 0 0 1px rgba(48,189,118,.16),0 14px 34px rgba(0,0,0,.55)}
+/* 이전 · 다음 */
+.gc-nav{display:flex;align-items:center;gap:8px;margin:6px 2px 0}
+.gcn-b{flex:0 0 auto;width:34px;height:34px;border-radius:11px;border:1px solid var(--line);
+  background:#161c25;color:#c6d2e0;font-size:16px;font-weight:800;line-height:1;padding:0}
+.gcn-b:disabled{opacity:.32}
+.gcn-pos{flex:1;min-width:0;text-align:center;font-size:11px;color:#7e8b9d;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gcn-pos b{color:#e2eaf4;font-size:12px}
+.gc-hint{font-size:9.5px;color:#66748a;text-align:center;margin:5px 2px 10px;line-height:1.4}
+/* 종목 이름 줄을 누르면 그 종목 집중 카드로 (전체 모드) */
+.gfn{min-width:0;width:100%;text-align:left}
+.gfn:active{opacity:.86}
+.gfi{font-size:9px;margin-left:4px;opacity:.6}
 /* ═══════════ 러닝 일지 · 기록/통계 · 트랙 페이스 ═══════════ */
 .tab.wide{grid-column:span 2}
 body.v-run .clock,body.v-stats .clock,body.v-run .bar,body.v-stats .bar,
@@ -2067,6 +2117,8 @@ function fresh(){
     logDate: todayStr(), recDate: todayStr(),
     /* 🔄 3주 로테이션 — 처음 열 때 오늘부터 21일 블록이 시작된다 */
     gymCycleStart: todayStr(), gymPhase: 0, phaseActive: 1, phaseDays: {}, exWeights: {},
+    /* v63 — 헬스 Day 화면 보기 방식: 전체 카드 / 🎯 집중 카드 캐러셀, 그리고 Day 별로 보던 종목 */
+    gymFocus: false, gymFocusEx: {},
     qualityStart: todayStr(),           /* 🗓️ 품질훈련 4주 순환의 기준 주(월요일) */
   };
   for (var i=0;i<DAYS.length;i++) s.days[DAYS[i].id] = blankDay(phaseDayDef(1, DAYS[i].id));
@@ -2183,6 +2235,20 @@ function normalize(raw){
         for (var uq=0;uq<dst.usedRest[i].length;uq++) dst.usedRest[i][uq] = Math.max(0, Math.round(num(src.usedRest[i][uq])));
       }
       if (src.skip && src.skip[i] !== undefined) dst.skip[i] = !!src.skip[i];
+    }
+  }
+
+  /* v63 — 집중 카드 모드와 Day 별로 보고 있던 종목 인덱스 */
+  st.gymFocus = !!raw.gymFocus;
+  st.gymFocusEx = {};
+  if (raw.gymFocusEx && typeof raw.gymFocusEx === 'object'){
+    for (var gfx = 1; gfx <= DAYS.length; gfx++){
+      var gRaw = raw.gymFocusEx[gfx];
+      if (gRaw === undefined || gRaw === null || gRaw === '') continue;
+      var gfv = Math.round(num(gRaw));
+      var gfn = phaseDayDef(st.phaseActive, gfx).ex.length;
+      if (!(gfv >= 0)) continue;
+      st.gymFocusEx[gfx] = Math.min(Math.max(0, gfv), Math.max(0, gfn - 1));
     }
   }
 
@@ -3366,6 +3432,106 @@ function warmSteps(w){
   return s + '</ol>';
 }
 var warmOpen = false;    /* v42 — 워밍업 상세(자세·순서) 펼침. 기본은 접어 첫 종목 카드를 위로 올린다 */
+
+/* ═════ v63 — 🎯 종목 집중 카드 캐러셀 ═════
+   헬스장에서 기구 순서가 바뀔 때(1번 대신 벤치부터 등) 지금 하는 종목만 크게 보고,
+   좌우로 밀어 다음 종목으로 넘긴다. 위에 1·2·3·4·5 진행 점(끝낸 종목은 초록)과
+   [📋 전체 / 🎯 집중 카드] 전환 버튼을 두고, 보던 종목은 Day 별로 기억한다.
+   전체 모드는 v62 그대로 — 카드 구조·크기·배열을 건드리지 않는다. */
+function gymFocusOn(){ return !!state.gymFocus; }
+function gymFocusIdx(d){
+  var i = Math.round(num((state.gymFocusEx || {})[d.id]));
+  if (!(i >= 0)) i = 0;
+  if (i > d.ex.length - 1) i = Math.max(0, d.ex.length - 1);
+  return i;
+}
+function gymFocusSetDay(d, i){
+  if (!state.gymFocusEx) state.gymFocusEx = {};
+  state.gymFocusEx[d.id] = Math.max(0, Math.round(num(i)));
+}
+/* 종목 한 칸이 '끝났는가' — 모든 세트를 체크했거나 건너뜀 */
+function exFinished(ds, i){
+  if (!ds || !ds.sets || !ds.sets[i]) return false;
+  if (ds.skip && ds.skip[i]) return true;
+  return allDone(ds.sets[i]);
+}
+function gymModeHtml(){
+  var f = gymFocusOn();
+  return '<div class="gymmode"><div class="gmm">' +
+    '<button class="gmm-b' + (f ? '' : ' on') + '" data-act="gym-mode" data-mode="all" aria-pressed="' + (f ? 'false' : 'true') + '">📋 전체</button>' +
+    '<button class="gmm-b' + (f ? ' on' : '') + '" data-act="gym-mode" data-mode="focus" aria-pressed="' + (f ? 'true' : 'false') + '">🎯 집중 카드</button>' +
+    '</div></div>';
+}
+/* 캐러셀 위 진행 점 — 지금 종목은 테 + 밝게, 끝낸 종목은 초록 + ✓ */
+function gymDotsHtml(d, ds){
+  var idx = gymFocusIdx(d), s = '<div class="gfo" role="group" aria-label="종목 진행">';
+  for (var i=0;i<d.ex.length;i++){
+    var done = exFinished(ds, i), x = d.ex[i];
+    s += '<button class="gfdot' + (done ? ' done' : '') + (i === idx ? ' now' : '') +
+      '" data-act="gym-focus-jump" data-ex="' + i + '" aria-label="' + (i+1) + '번 ' + esc(x.n) +
+      (done ? ' — 완료' : (i === idx ? ' — 지금' : ' — 남음')) + '" aria-current="' + (i === idx ? 'true' : 'false') + '">' +
+      '<b>' + (i+1) + '</b><i aria-hidden="true">✓</i></button>';
+  }
+  return s + '</div>';
+}
+function gymCarNavHtml(d, ds){
+  var idx = gymFocusIdx(d), n = d.ex.length, x = d.ex[idx] || {};
+  return '<div class="gc-nav" id="gcNav">' +
+    '<button class="gcn-b" data-act="gym-focus-step" data-step="-1" aria-label="이전 종목"' + (idx <= 0 ? ' disabled' : '') + '>‹</button>' +
+    '<span class="gcn-pos"><b>' + (idx+1) + '</b> / ' + n + ' · ' + esc(x.n || '') + '</span>' +
+    '<button class="gcn-b" data-act="gym-focus-step" data-step="1" aria-label="다음 종목"' + (idx >= n-1 ? ' disabled' : '') + '>›</button>' +
+    '</div>';
+}
+/* 진행 점만 다시 칠한다 — 세트를 체크했을 때 화면을 통째로 그리지 않게 */
+function gymDotsSync(){
+  var d = dayById(state.day), ds = curDay(), dots = document.querySelectorAll('.gfo .gfdot');
+  if (!dots.length) return;
+  for (var q=0;q<dots.length;q++){
+    var i = +dots[q].getAttribute('data-ex'), done = exFinished(ds, i);
+    if (done) dots[q].classList.add('done'); else dots[q].classList.remove('done');
+    if (i === gymFocusIdx(d)){ dots[q].classList.add('now'); dots[q].setAttribute('aria-current','true'); }
+    else { dots[q].classList.remove('now'); dots[q].setAttribute('aria-current','false'); }
+  }
+}
+/* 보던 종목 바꾸기 — 캐러셀이 있으면 그 자리에서 넘기고(부드럽게), 없으면 다시 그린다 */
+function gymFocusGo(i){
+  var d = dayById(state.day), n = d.ex.length, cur = gymFocusIdx(d);
+  i = Math.max(0, Math.min(n - 1, Math.round(num(i))));
+  if (!(n > 0) || i === cur) return false;
+  gymFocusSetDay(d, i);
+  save();
+  var car = document.getElementById('gymCar');
+  if (!car){ render(); return true; }
+  var track = car.querySelector('.gc-track');
+  if (track) track.style.setProperty('--gi', String(i));
+  var slides = car.querySelectorAll('.gc-slide');
+  for (var s=0;s<slides.length;s++){
+    if (+slides[s].getAttribute('data-slide') === i) slides[s].classList.add('on');
+    else slides[s].classList.remove('on');
+  }
+  gymDotsSync();
+  var nav = document.getElementById('gcNav');
+  if (nav){
+    var x = d.ex[i] || {}, pos = nav.querySelector('.gcn-pos'), bs = nav.querySelectorAll('.gcn-b');
+    if (pos) pos.innerHTML = '<b>' + (i+1) + '</b> / ' + n + ' · ' + esc(x.n || '');
+    if (bs[0]) bs[0].disabled = (i <= 0);
+    if (bs[1]) bs[1].disabled = (i >= n - 1);
+  }
+  return true;
+}
+function gymFocusStep(step){
+  var d = dayById(state.day);
+  return gymFocusGo(gymFocusIdx(d) + (step < 0 ? -1 : 1));
+}
+/* 좌우로 민 거리(px)로 종목 넘기기 — 캐러셀 밖·전체 모드에서는 아무것도 하지 않는다 */
+function gymCarSwipe(dx, dy, dt){
+  if (!gymFocusOn()) return false;
+  if (!(dt >= 0) || dt > 700) return false;
+  if (Math.abs(dx) < 44) return false;
+  if (Math.abs(dx) < Math.abs(dy) * 1.6) return false;
+  return gymFocusStep(dx < 0 ? 1 : -1);
+}
+
 function viewDay(pre){
   var d = dayById(state.day), ds = curDay();
   var total = totalSetsOf(ds);  var h = (pre || '');
@@ -3373,6 +3539,7 @@ function viewDay(pre){
   h += '<div class="dayhead"><h2>' + esc(d.label) + ' · ' + esc(d.focus) + '</h2>' +
        '<div class="sum">' + d.ex.length + '종목 ' + total + '세트<br>본운동 약 ' + estMin(ds) + '분' +
        (d.warm ? ' + 워밍업 ' + d.warm.min + '분' : '') + '</div></div>';
+  h += gymModeHtml();                           /* v63 — 📋 전체 / 🎯 집중 카드 전환 */
   if (d.id !== 4) h += gymPhaseHtml();          /* 🔄 3주 로테이션 배지 (마라톤 보강은 해당 없음) */
   var tpLeg = taperInfo(todayStr());
   /* 🎯 대회 D-10~D-1 — Day 3(하체) 머리말에 하체 고중량을 쉬라는 안내 */
@@ -3402,6 +3569,11 @@ function viewDay(pre){
          '</div>';
   }
 
+  /* v63 — 집중 카드 모드: 진행 점 + 좌우로 넘기는 캐러셀. 전체 모드와 카드 마크업은 같다 */
+  var focus = gymFocusOn(), fidx = gymFocusIdx(d);
+  if (focus) h += gymDotsHtml(d, ds) +
+    '<div class="gym-carousel" id="gymCar"><div class="gc-track" id="gcTrack" style="--gi:' + fidx + '">';
+  var cardsHtml = '';
   for (var i=0;i<d.ex.length;i++){
     var x = d.ex[i], st = ds.sets[i];
     var sets = '';
@@ -3429,15 +3601,17 @@ function viewDay(pre){
     }
     var skipped = !!(ds.skip && ds.skip[i]);
     var fin = !skipped && allDone(st) ? ' fin' : '';
-    h += '<div class="card ex' + fin + (skipped ? ' skip' : '') + '" data-ex="' + i + '">' +
+    var card = '<div class="card ex' + fin + (skipped ? ' skip' : '') + '" data-ex="' + i + '">' +
          '<div class="card-head">' +
            '<button class="thumb" data-act="art" data-ex="' + i + '" aria-label="' + esc(x.n) + ' 자세 크게 보기">' +
              svgArt(x.art, 'thumbsvg') + '<span class="tn">' + (i+1) + '</span>' +
            '</button>' +
-           '<div class="names"><div class="name">' + esc(x.n) + '</div>' +
+           '<div class="names gfn" data-act="gym-focus" data-ex="' + i + '" role="button" tabindex="0" aria-label="' + esc(x.n) + ' 집중 카드로 보기">' +
+             '<div class="name">' + esc(x.n) + '</div>' +
              '<div class="meta">' + esc(x.type) + ' · 휴식 <em>' + restLabel(ds.rest[i]) + '</em>' +
                (skipped ? ' <b class="skbadge">건너뜀</b>' : '') +
-               (tpLight && LEG_EX_RE.test(String(x.n)) && !x.bw ? ' <b class="skbadge taper">🎯 가볍게</b>' : '') + '</div></div>' +
+               (tpLight && LEG_EX_RE.test(String(x.n)) && !x.bw ? ' <b class="skbadge taper">🎯 가볍게</b>' : '') +
+               '<span class="gfi" aria-hidden="true">🎯</span></div></div>' +
            (x.bw && !skipped ? '<span class="bwtag">맨몸</span>' : '') +
            '<button class="skipbtn' + (skipped ? ' on' : '') + '" data-act="skip-ex" data-ex="' + i + '" aria-pressed="' + (skipped ? 'true' : 'false') + '">' +
              (skipped ? '↩ 되돌리기' : '⏭ 건너뛰기') + '</button>' +
@@ -3457,7 +3631,12 @@ function viewDay(pre){
            '<a class="vidbtn" href="' + vidUrl(x) + '" target="_blank" rel="noopener">▶ 자세 영상</a>' +
          '</div>' +
          '</div>';
+    cardsHtml += focus ? '<div class="gc-slide' + (i === fidx ? ' on' : '') + '" data-slide="' + i + '">' + card + '</div>' : card;
   }
+
+  h += cardsHtml;
+  if (focus) h += '</div></div>' + gymCarNavHtml(d, ds) +
+    '<div class="gc-hint">좌우로 밀거나 위 번호를 눌러 종목을 넘겨요 · 세트 체크는 그대로 저장돼요</div>';
 
   h += bwCardHtml();
   h += '<div class="ctrl">' +
@@ -3602,6 +3781,7 @@ function updateSets(){
     var fin = !(ds.skip && ds.skip[idx]) && allDone(a);
     if (fin) cards[c].classList.add('fin'); else cards[c].classList.remove('fin');
   }
+  gymDotsSync();          /* v63 — 끝낸 종목은 진행 점도 바로 초록으로 */
   var wc = document.querySelector('.card.warm');
   if (wc) wc.className = 'card warm' + (ds.warm ? ' on' : '');
   var wb = document.querySelector('.card.warm .warmbtn');
@@ -3618,7 +3798,10 @@ function renderChips(){
   }
   var metas = document.querySelectorAll('.card.ex .meta em');
   for (var m=0;m<metas.length;m++){
-    if (ds.rest[m] != null) metas[m].textContent = restLabel(ds.rest[m]);
+    /* v63 — 집중 모드에서는 카드가 하나만 있어도 그 카드의 data-ex 로 찾는다 */
+    var mc = (metas[m].closest ? metas[m].closest('.card.ex') : null);
+    var mi = mc ? +mc.getAttribute('data-ex') : m;
+    if (ds.rest[mi] != null) metas[m].textContent = restLabel(ds.rest[mi]);
   }
 }
 
@@ -3805,6 +3988,26 @@ function handleAct(el){
     setRunTab(el.getAttribute('data-sub')); return;
   }
   if (act === 'gym-sub'){ setGymDay(el.getAttribute('data-day')); return; }
+  /* v63 — 🎯 집중 카드 모드 전환 · 종목 넘기기 · 진행 점으로 바로 가기 */
+  if (act === 'gym-mode'){
+    var gmFocus = el.getAttribute('data-mode') === 'focus';
+    if (!!state.gymFocus !== gmFocus){
+      state.gymFocus = gmFocus; save(); render(); window.scrollTo(0, 0); hdrMiniAt(0);
+    }
+    return;
+  }
+  if (act === 'gym-focus'){
+    var gfEx = Math.round(num(el.getAttribute('data-ex'))), gfD = dayById(state.day);
+    if (!(gfEx >= 0)) return;
+    var gfWas = gymFocusOn(), gfIdx = gymFocusIdx(gfD);
+    state.gymFocus = true;
+    gymFocusSetDay(gfD, gfEx);
+    save();
+    if (!gfWas || gfIdx !== gfEx){ render(); window.scrollTo(0, 0); hdrMiniAt(0); }
+    return;
+  }
+  if (act === 'gym-focus-step'){ gymFocusStep(+el.getAttribute('data-step')); return; }
+  if (act === 'gym-focus-jump'){ gymFocusGo(+el.getAttribute('data-ex')); return; }
   if (act === 'phase-cycle'){ cycleGymPhase(); return; }
   if (act === 'run-type'){
     var wasRest = (state.rfn.type === '휴식');
@@ -14046,6 +14249,7 @@ function swipeStart(ev){
   if (t && t.nodeType === 3) t = t.parentNode;
   if (t && t.closest){
     if (t.closest('input, textarea, select, [contenteditable="true"]')) return;
+    if (t.closest('.gym-carousel')) return;          /* v63 — 캐러셀 안은 종목 넘김(아래 carSwipe 가 맡는다) */
     if (swipeHScroll(t)) return;
   }
   var p = ev.touches[0];
@@ -14066,6 +14270,31 @@ function swipeEnd(ev){
   swipeTo(dx < 0 ? 1 : -1);
 }
 function swipeCancel(){ swipe.on = false; }
+
+/* ═════ v63 — 🎯 집중 카드 캐러셀 좌우 넘김 ═════
+   캐러셀 영역(.gym-carousel) 안에서 가로로 밀면 이전·다음 종목으로 간다.
+   위의 탭 스와이프는 캐러셀 안에서 시작하지 않으므로 서로 겹치지 않고,
+   캐러셀 바깥·전체 모드에서는 예전처럼 탭이 넘어간다(휴식 중 잠금 v50 그대로). */
+var carSw = { on: false, x: 0, y: 0, t: 0 };
+function carSwipeStart(ev){
+  carSw.on = false;
+  if (!ev || !ev.touches || ev.touches.length !== 1) return;
+  if (typeof state === 'undefined' || !state || !state.gymFocus) return;
+  var t = ev.target;
+  if (t && t.nodeType === 3) t = t.parentNode;
+  if (!t || !t.closest || !t.closest('.gym-carousel')) return;
+  if (t.closest('input, textarea, select, [contenteditable="true"]')) return;   /* 숫자 입력 중 */
+  var p = ev.touches[0];
+  carSw.on = true;
+  carSw.x = num(p.clientX); carSw.y = num(p.clientY); carSw.t = Date.now();
+}
+function carSwipeEnd(ev){
+  if (!carSw.on) return;
+  carSw.on = false;
+  var t = (ev && ev.changedTouches && ev.changedTouches[0]) || null;
+  if (!t) return;
+  gymCarSwipe(num(t.clientX) - carSw.x, num(t.clientY) - carSw.y, Date.now() - carSw.t);
+}
 function swipeFx(dir){
   var mn = document.getElementById('main');
   if (!mn || !mn.classList) return;
@@ -14526,6 +14755,8 @@ window.addEventListener('scroll', hdrMiniSync, { passive: true });
 /* v46 — 좌우 스와이프로 탭 넘기기. 스크롤 성능을 해치지 않게 passive 로 붙인다 */
 document.addEventListener('touchstart', swipeStart, { passive: true });
 document.addEventListener('touchend', swipeEnd, { passive: true });
+document.addEventListener('touchstart', carSwipeStart, { passive: true });   /* v63 — 집중 카드 캐러셀 */
+document.addEventListener('touchend', carSwipeEnd, { passive: true });
 document.addEventListener('touchcancel', swipeCancel, { passive: true });
 
 /* ───────── 시계 ───────── */

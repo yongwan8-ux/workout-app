@@ -1,10 +1,5 @@
 <!DOCTYPE html>
 <html lang="ko">
-<!-- 미니앱(5871b856-…) 배포 방법 — 이 파일을 workout-app/index.html 로 복사한 뒤
-     mini-app update 5871b856-297e-4a5d-a772-ef158535e486 --file workout-app/index.html --seen <marker>
-     로 올린다. workout-app/ 에는 홈 날씨 백엔드 app.py 가 같이 있어야 한다.
-     downloads/ 경로로 올리면 폴더가 함께 전송되지 않아 app.py 가 빠진다(홈 날씨가 '못 불러왔어요'로 남음).
-     수정은 이 파일(downloads/workout-3split-timer.html)에서 하고 테스트 후 복사한다. -->
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -656,6 +651,25 @@ body.v-home main,body.v-recovery main{padding-bottom:calc(28px + env(safe-area-i
 .ramprow .field{flex:0 0 88px;min-width:0}
 .rampnote{font-size:9.5px;line-height:1.5;color:#8b98ab;padding:7px 1px 0;letter-spacing:-.2px}
 .rampnote.on{color:#8fe8bf}
+/* 📅 v65 — 주간 볼륨 계획 카드 (3주 증량 + 1주 회복) */
+.volplan{padding:11px 11px 9px}
+.volplan .vpbadges{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}
+.volplan .vpbadges span{font-size:8.5px;font-weight:700;color:#7c8a9d;background:#0c1016;border:1px solid var(--line);border-radius:7px;padding:3px 6px;letter-spacing:-.2px;white-space:nowrap}
+.volplan .vpbadges b{color:#c2cbd8;font-weight:800}
+.volplan .vplist{display:flex;flex-direction:column;gap:3px}
+.volplan .vprow{display:grid;grid-template-columns:42px 48px auto minmax(0,1fr) auto;gap:5px;align-items:center;padding:5px 7px;border-radius:9px;background:#0c1016;border:1px solid var(--line);min-width:0}
+.volplan .vprow.now{border-color:rgba(48,189,118,.42);background:rgba(48,189,118,.08)}
+.volplan .vpd{font-size:9.5px;font-weight:800;color:#8b98ab;font-variant-numeric:tabular-nums;letter-spacing:-.2px;white-space:nowrap}
+.volplan .vpk{font-size:9px;color:#7c8a9d;text-align:right;white-space:nowrap}
+.volplan .vpk b{font-size:12px;font-weight:800;color:#dbe3ec;font-variant-numeric:tabular-nums;letter-spacing:-.3px}
+.volplan .vpb{font-size:8.5px;font-weight:800;padding:2px 5px;border-radius:6px;letter-spacing:-.2px;white-space:nowrap;text-align:center;overflow:hidden}
+.volplan .vpb.build{background:rgba(48,189,118,.14);color:#8fe8bf}
+.volplan .vpb.recovery{background:rgba(120,170,255,.16);color:#bdd4f5}
+.volplan .vpb.taper{background:rgba(233,188,87,.16);color:#e9c979}
+.volplan .vpb.race{background:rgba(255,110,110,.16);color:#ff9d9d}
+.volplan .vpl{font-size:8.5px;color:#7c8a9d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+.volplan .vpdd{font-size:8.5px;font-weight:800;color:#6d7b8d;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.volplan .vpmore{display:block;width:100%;margin-top:8px;height:32px;border-radius:9px;border:1px solid var(--line);background:#0c1016;color:#9db0c5;font-size:10.5px;font-weight:800;letter-spacing:-.3px;font-family:inherit}
 .sober{display:flex;align-items:center;gap:6px;margin:0 0 7px;padding:5px 8px;border-radius:9px;border:1px solid rgba(255,255,255,.055);background:rgba(255,255,255,.022)}
 .sober.on{border-color:rgba(48,189,118,.16);background:rgba(48,189,118,.045)}
 .sober .sbi{font-size:11px;line-height:1;flex:0 0 auto;opacity:.75}
@@ -1010,6 +1024,20 @@ body.v-home main,body.v-recovery main{padding-bottom:calc(28px + env(safe-area-i
 .vdpred b{display:block;font-size:12.5px;font-weight:800;color:#c2cbd8;letter-spacing:-.4px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}
 .vdhint{font-size:9.5px;line-height:1.45;color:#8b98ab;padding:0 1px 8px}
 .vdhint.bad{color:#ffb1b1}
+/* 🎯 목표 격차 카드 (v65) — 목표·지금·예상 세 칸 + 격차 한 줄 */
+.fitgap{padding:11px 11px 10px}
+.fitgap .fgtop{display:flex;align-items:baseline;gap:5px;margin-bottom:7px;min-width:0}
+.fitgap .fgi{font-size:12px;line-height:1}
+.fitgap .fgtop b{font-size:11.5px;font-weight:800;color:#dbe3ec;letter-spacing:-.3px}
+.fitgap .fgtop em{margin-left:auto;font-style:normal;font-size:9.5px;font-weight:800;color:var(--accent);letter-spacing:-.2px;white-space:nowrap}
+.fitgap .fgrow{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.fitgap .fgrow div{background:#121821;border:1px solid var(--line);border-radius:10px;padding:6px 7px 5px;min-width:0}
+.fitgap .fgrow span{display:block;font-size:9px;font-weight:700;color:#7c8a9d;letter-spacing:-.2px}
+.fitgap .fgrow b{display:block;font-size:12.5px;font-weight:800;color:#c2cbd8;letter-spacing:-.4px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}
+.fitgap .fgrow em{display:block;font-style:normal;font-size:8.5px;font-weight:700;color:#7c8a9d;margin-top:1px;white-space:nowrap;overflow:hidden}
+.fitgap .fgsub{margin-top:7px;font-size:9.5px;line-height:1.45;color:#8b98ab}
+.fitgap .fgsub b{color:var(--accent)}
+.fitgap .fgguide{margin-top:5px;padding-top:6px;border-top:1px solid var(--line);font-size:9.5px;line-height:1.45;color:#9db0c5}
 
 /* ═════ MAF 180 · 일반 심박 존 ═════ */
 .hrseg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;flex:1;min-width:0}
@@ -2097,9 +2125,10 @@ function fresh(){
     runTab: 'log',
     calc: { paceSec: 240, lane: 1 },
     stat: { mode: 'week', w: '', m: '', sel: '', years: {} },
-    goals: { km: 40, strength: 3, autoRamp: false, rampCap: 65, lastRampWeek: '', rampNote: '',
+    goals: { km: 40, strength: 3, autoRamp: false, rampCap: 75, lastRampWeek: '', rampNote: '',
              rampBuild: 0, deloadWeek: '', rampPeak: 0,
              weekGoals: {} },        /* 📅 v58 — 주 시작일(월요일) → 그 주에 쓰던 목표 km */
+    planVolOpen: false,                     /* 📅 v65 — 주간 볼륨 계획 카드를 펼쳤는지 */
     sober: { start: '', log: {}, best: 0, lastDays: 0, lastEnd: '' },
     weekPlan: defaultWeekPlan(),
     planPick: null,                         /* 오늘 훈련 칩을 직접 고른 날 { date, type } */
@@ -2244,6 +2273,7 @@ function normalize(raw){
 
   /* v63 — 집중 카드 모드와 Day 별로 보고 있던 종목 인덱스 */
   st.gymFocus = !!raw.gymFocus;
+  st.planVolOpen = !!raw.planVolOpen;      /* 📅 v65 — 볼륨 계획 카드 펼침 */
   st.gymFocusEx = {};
   if (raw.gymFocusEx && typeof raw.gymFocusEx === 'object'){
     for (var gfx = 1; gfx <= DAYS.length; gfx++){
@@ -2334,6 +2364,9 @@ function normalize(raw){
     var gar = raw.goals.autoRamp;
     if (gar === true || gar === 1 || gar === '1' || gar === 'true') st.goals.autoRamp = true;
     if (raw.goals.rampCap != null) st.goals.rampCap = rampCapOf(raw.goals.rampCap);
+    /* v65 — 옛 기본 상한 65km 는 피크 72~75km 계획에 모자라 새 기본값 75 로 올린다.
+       사용자가 직접 다른 값(예: 70·80)을 넣었으면 그대로 둔다. */
+    if (raw.goals.rampCap != null && Math.round(num(raw.goals.rampCap)) === 65) st.goals.rampCap = RAMP_CAP_DEF;
     if (isYMD(raw.goals.lastRampWeek)) st.goals.lastRampWeek = String(raw.goals.lastRampWeek).slice(0,10);
     if (typeof raw.goals.rampNote === 'string') st.goals.rampNote = String(raw.goals.rampNote).slice(0, 140);
     st.goals.rampBuild = Math.max(0, Math.min(99, Math.round(num(raw.goals.rampBuild))));
@@ -4108,6 +4141,8 @@ function handleAct(el){
     save(); render(); return;
   }
   if (act === 'run-more'){ state.runAll = !state.runAll; render(); return; }
+  /* 📅 v65 — 주간 볼륨 계획 카드: 5주만 보기 ↔ 대회까지 전체 */
+  if (act === 'vol-plan'){ state.planVolOpen = !state.planVolOpen; save(); render(); return; }
   if (act === 'hrmax-apply'){
     var bpmNew = Math.round(num(el.getAttribute('data-bpm')));
     if (bpmNew >= 80 && bpmNew <= 230){
@@ -4887,9 +4922,10 @@ function longStyleFor(ds){
   ds = isYMD(ds) ? ds : todayStr();
   var pick = longPickOf(ds);
   if (pick) return pick;
-  /* 🔄 v58 — 회복(디로드) 주간 롱런은 MAF 로 고정한다. 25% 감량한 주에 대회 페이스 구간을
-     넣으면 회복 주간 취지와 어긋난다. 직접 고른 방식(longPickOf)은 위에서 먼저 존중한다. */
-  if (deloadWeekOf() && deloadWeekOf() === weekStartOf(ds)) return 'MAF';
+  /* 🔄 v58 — 회복(디로드) 주간 롱런은 MAF 로 고정한다. 22% 감량한 주에 대회 페이스 구간을
+     넣으면 회복 주간 취지와 어긋난다. 직접 고른 방식(longPickOf)은 위에서 먼저 존중한다.
+     v65 — 대회 기준 사이클의 회복 주(isRecoveryWeek)도 같이 본다. */
+  if (isRecoveryWeek(ds)) return 'MAF';
   if (planTypeOn(ds) === '롱런' && longSwitchOn(ds)) return longSwitchAutoStyle(ds);
   return longStyleId(state && state.longStyle);
 }
@@ -5010,17 +5046,24 @@ function planWeekOtherW(ds){
   return s;
 }
 /* 그 날의 배분 가중치 — 롱런 강화 주간에는 롱런이 주간의 55%가 되도록 가중치를 올린다
-   (롱런이 주 2회면 나눠 가진다) */
+   (롱런이 주 2회면 나눠 가진다). v65 — 회복 주에는 롱런 가중치를 ×0.8 더 낮춰
+   지난주 롱런의 약 62%로 줄인다(주간 총량은 그대로, 다른 훈련일이 조금 더 가져감). */
 function planWeightOn(ds, type){
   var t = planTypeName(type), w = planWeight(t);
-  if (t !== '롱런' || !(w > 0) || !longBoostOn(ds)) return w;
-  var others = planWeekOtherW(ds), share = longShareMax(ds), ws = weekStartOf(isYMD(ds) ? ds : todayStr());
-  var n = 0, i;
+  if (t !== '롱런' || !(w > 0)) return w;
+  var others = planWeekOtherW(ds), ws = weekStartOf(isYMD(ds) ? ds : todayStr()), w0 = w, boost = longBoostOn(ds);
+  var share = longShareMax(ds), n = 0, i;
   for (i = 0; i < 7; i++) if (planTypeOn(addDays(ws, i)) === '롱런') n++;
-  if (n > 1) share = share / n;
-  if (!(others > 0) || !(share > 0 && share < 1)) return w;
-  var want = share / (1 - share) * others;
-  return want > w ? want : w;
+  if (boost && others > 0 && share > 0 && share < 1){
+    var bt = share / (1 - share) * others;
+    if (n > 1) bt = bt / n;
+    if (bt > w0) w0 = bt;
+  }
+  if (!isRecoveryWeek(ds) || !(others > 0) || !(w0 > 0)) return w0;
+  /* 회복 주 — 롱런 비중을 낮춰 지난주 롱런의 약 62%로 줄인다(주간 총량은 그대로, 다른 날이 가져감) */
+  var share0 = w0 / (w0 + others), target = share0 * DELOAD_LONG_RATIO / DELOAD_PCT;
+  if (!(target > 0 && target < 0.95)) return w0;
+  return target / (1 - target) * others;
 }
 /* 계획 훈련 종류 → 러닝 일지의 훈련 구분 (이름이 통일되어 그대로 대응) */
 function planRunType(t){
@@ -5827,7 +5870,7 @@ function volumeGuardHtml(){
    · 달성률이 90% 미만이면 목표를 유지하고, 빌드 3주 뒤 4주째는 75%(25% 감량) 회복 주간을 끼운다.
    · 통증 부상 중이거나 대회 D-21 테이퍼 기간이면 목표를 올리지 않는다.
    · 상한(rampCap)을 넘지 않는다. */
-var RAMP_CAP_DEF = 65;
+var RAMP_CAP_DEF = 75;
 function rampCapOf(v){
   var n = Math.round(num(v));
   if (!(n > 0)) n = RAMP_CAP_DEF;
@@ -5835,7 +5878,9 @@ function rampCapOf(v){
 }
 function rampNextOf(km, cap){
   var g = num(km) > 0 ? num(km) : 40;
-  var nxt = Math.round(g * 1.1 * 2) / 2;         /* 0.5km 단위 반올림 */
+  var nxt = Math.round(g * (1 + RAMP_RATE) * 2) / 2;   /* 증량 주 +9.5% (5~10% 범위 안) — 0.5km 단위 */
+  var top10 = Math.floor(g * (1 + RAMP_RATE_MAX) * 2) / 2;   /* 반올림해도 10% 를 넘기지 않게 */
+  if (nxt > top10) nxt = top10;
   cap = rampCapOf(cap);
   return nxt > cap ? cap : nxt;
 }
@@ -5844,10 +5889,10 @@ function rampInjured(){
   for (var i = 0; i < a.length; i++) if (a[i] && a[i].status === '통증') return true;
   return false;
 }
-/* 🔄 3:1 디로드 사이클 — 빌드 3주 뒤 4주째는 볼륨 75%(25% 감량) 회복 주간 */
+/* 🔄 3:1 디로드 사이클 — 빌드 3주 뒤 4주째는 볼륨을 22% 줄이는 회복 주간 (20~25% 범위 안) */
 var DELOAD_EVERY = 4;
-var DELOAD_PCT = 0.75;
-var RAMP_GATE = 0.90;                 /* 지난주 목표의 90% 이상을 채웠을 때만 +10% */
+var DELOAD_PCT = 0.78;
+var RAMP_GATE = 0.90;                 /* 지난주 목표의 90% 이상을 채웠을 때만 증량 */
 function rampBuildOf(){
   var n = Math.round(num(state.goals && state.goals.rampBuild));
   return n > 0 ? n : 0;
@@ -5862,7 +5907,8 @@ function deloadActive(){
 function deloadBandHtml(){
   if (!deloadActive()) return '';
   var g = state.goals || {}, goal = num(g.km) > 0 ? num(g.km) : 40;
-  return '<div class="volwarn deload" id="deloadBand">🔄 3:1 회복 주간 · 25% 감량 — 3주 빌드 뒤 회복 주간이라 이번 주 목표 ' +
+  return '<div class="volwarn deload" id="deloadBand">🔄 3:1 회복 주간 · -' + Math.round((1 - DELOAD_PCT) * 100) +
+    '% 감량 — 3주 빌드 뒤 회복 주간이라 이번 주 목표 ' +
     fmtW(goal) + 'km (다음 주부터 다시 빌드)</div>';
 }
 function rampNoteWeek(){
@@ -5877,12 +5923,14 @@ function rampStatusText(){
   var tp = taperInfo(todayStr());
   if (tp) return '🎯 대회 테이퍼 ' + tp.label + ' · 주간 목표 유지 (' + fmtW(cur) + 'km)';
   if (rampNoteWeek() === now && g.rampNote) return String(g.rampNote);
-  if (deloadActive()) return '🔄 3:1 회복 주간 · 25% 감량 (이번 주 ' + fmtW(cur) + 'km)';
-  if (rampBuildOf() >= DELOAD_EVERY - 1) return '📈 10% 자동 증량 ON · 다음 주는 3:1 회복 주간 (25% 감량)';
+  if (deloadActive()) return '🔄 3:1 회복 주간 · -' + Math.round((1 - DELOAD_PCT) * 100) + '% 감량 (이번 주 ' + fmtW(cur) + 'km)';
+  var nph = planCycleOf(addDays(now, 7));
+  if (nph === 'recovery' || (!nph && rampBuildOf() >= DELOAD_EVERY - 1))
+    return '📈 자동 증량 ON · 다음 주는 회복 주 (-' + Math.round((1 - DELOAD_PCT) * 100) + '%)';
   var nxt = rampNextOf(cur, cap);
   if (nxt <= cur)
-    return '📈 10% 자동 증량 ON · 상한 ' + fmtW(cap) + 'km 도달 (이번 주 ' + fmtW(cur) + 'km)';
-  return '📈 10% 자동 증량 ON · 다음 주 약 ' + fmtW(nxt) + 'km (상한 ' + fmtW(cap) + 'km)';
+    return '📈 자동 증량 ON · 상한 ' + fmtW(cap) + 'km 도달 (이번 주 ' + fmtW(cur) + 'km)';
+  return '📈 자동 증량 ON · 다음 주 약 ' + fmtW(nxt) + 'km (+' + (RAMP_RATE * 100).toFixed(1) + '% · 상한 ' + fmtW(cap) + 'km)';
 }
 /* ═════════ 📅 v58 — 주차별 목표 기록(weekGoals) ═════════
    🗓️ 4주 점검의 달성률은 '그 4주에 실제로 계획했던 거리'와 견줘야 한다. 자동 증량으로 목표가
@@ -5948,6 +5996,7 @@ function rampCheck(){
   var cap = rampCapOf(g.rampCap);
   var tp = taperInfo(cur);
   var peak = num(g.rampPeak), deloadPrev = deloadWeekOf();
+  var ph = planCycleOf(cur);                        /* v65 — 대회에서 거꾸로 정한 그 주의 단계 */
   var nxt = 0;
   if (rampInjured()){
     g.deloadWeek = '';
@@ -5957,36 +6006,32 @@ function rampCheck(){
     g.deloadWeek = '';
     g.rampBuild = build;
     g.rampNote = '🎯 대회 테이퍼 중이라 주간 목표 유지 (' + tp.label + ' · ' + fmtW(goal) + 'km)';
-  } else if (build >= DELOAD_EVERY - 1){
-    /* 🔄 3:1 디로드 — 빌드 3주 맨 뒤 4주째는 지난주 실제 거리의 75%(25% 감량)
-       줄이기 전 최고치를 rampPeak 에 남겨 둔다 — 다음 주에 그 값에서 다시 빌드한다(v41). */
-    var base = prevActual > 0 ? prevActual : goal;
-    g.rampPeak = Math.max(goal, prevActual);
-    nxt = Math.round(base * DELOAD_PCT * 2) / 2;
+  } else if (ph === 'recovery' || (!ph && build >= DELOAD_EVERY - 1)){
+    /* 🔄 회복 주 — 직전 증량 주 목표의 22% 감량(v65 · 20~25% 범위 안).
+       줄이기 전 목표를 rampPeak 에 남겨 둔다 — 다음 주에 그 값에서 다시 증량한다. */
+    g.rampPeak = goal;
+    nxt = deloadKmOf(goal);
     if (nxt > cap) nxt = cap;
     if (nxt > 0) g.km = nxt;
     g.rampBuild = 0;
     g.deloadWeek = cur;
-    g.rampNote = '🔄 3:1 회복 주간 · 25% 감량 (' + fmtW(goal) + '→' + fmtW(nxt) + 'km)';
-  } else if (peak > 0 && deloadPrev && deloadPrev < cur){
-    /* 🔄 회복 주간을 지나온 첫 주(v41, v49) — 줄어든 회복 주간 거리(prevActual)가 아니라
-       회복 전 최고치(rampPeak)에서 그대로 돌아온다. 그래야 볼륨이 낮은 채로 머물지 않는다.
-       v49 — 100% 복귀(회복 전 최고치 그대로). 예전 105% 는 회복 주간 보상 증량이라
-       '주 10% 룰' 가드가 가짜 경고를 냈고, 회복 뒤 첫 주부터 또 올리는 셈이 됐다. */
-    nxt = peak;
-    if (nxt > cap) nxt = cap;
+    g.rampNote = '🔄 회복 주 · -' + Math.round((1 - DELOAD_PCT) * 100) + '% 감량 (' + fmtW(goal) + '→' + fmtW(nxt) + 'km)';
+  } else if (peak > 0 || (deloadPrev && deloadPrev < cur)){
+    /* 🔄 회복 주 다음 주(v41 · v65) — 줄어든 회복 주 거리가 아니라 회복 전 목표에서 다시 증량한다.
+       v65 — 회복 뒤에도 증량 주는 +9.5% 로 이어 간다(피크가 테이퍼 앞에 오게). 회복 전 목표
+       기준이라 4주 최대치 대비 +9.5% 라 '주 10% 룰' 가드는 울리지 않는다. */
+    nxt = rampNextOf(peak > 0 ? peak : goal, cap);
     if (nxt > 0) g.km = nxt;
-    /* v50 — 회복 주간 표시는 이번 주까지 남겨 둔다. 지난주가 회복 주간이었다는 것을
-       volumeGuard 가 알아보고 4주 최대치를 경고 기준에 넣을 수 있게. (다음 월요일 rampCheck 가 지운다) */
     g.rampPeak = 0;
-    g.rampBuild = build + 1;
-    g.rampNote = '🔄 회복 주간 뒤 다시 빌드 (' + fmtW(goal) + '→' + fmtW(nxt) + 'km · 회복 전 ' + fmtW(peak) + 'km)';
+    g.rampBuild = 1;
+    g.rampNote = '📈 회복 뒤 다시 증량 (' + fmtW(goal) + '→' + fmtW(nxt) + 'km · 회복 전 ' +
+      fmtW(peak > 0 ? peak : goal) + 'km 기준 +' + (RAMP_RATE * 100).toFixed(1) + '%)';
   } else if (rate < RAMP_GATE){
     g.deloadWeek = '';
     g.rampBuild = build + 1;
     g.rampNote = '📉 지난주 ' + Math.round(rate * 100) + '% 달성 — 목표 유지 (' + fmtW(prevActual) + ' / ' + fmtW(goal) + 'km)';
   } else {
-    /* 지난주 실제 거리(prevActual)에서 +10% — 상한 rampCap */
+    /* 지난주 실제 거리(prevActual)에서 +9.5% — 상한 rampCap */
     g.deloadWeek = '';
     g.rampBuild = build + 1;
     nxt = rampNextOf(prevActual, cap);
@@ -5995,7 +6040,7 @@ function rampCheck(){
       g.rampNote = '📈 ' + why + ' · 이번 주 목표 유지 (' + fmtW(goal) + 'km)';
     } else {
       g.km = nxt;
-      g.rampNote = '📈 지난주 ' + fmtW(prevActual) + 'km → 이번 주 +10% (' + fmtW(nxt) + 'km)';
+      g.rampNote = '📈 지난주 ' + fmtW(prevActual) + 'km → 이번 주 +' + (RAMP_RATE * 100).toFixed(1) + '% (' + fmtW(nxt) + 'km)';
     }
   }
   g.lastRampWeek = cur;
@@ -6009,14 +6054,172 @@ function rampHtml(){
   var cap = rampCapOf(g.rampCap), on = !!g.autoRamp;
   var h = '<div class="ramprow">' +
     '<button class="ramptog' + (on ? ' on' : '') + '" data-act="ramp-toggle" aria-pressed="' + (on ? 'true' : 'false') + '">' +
-      '📈 주 10% 자동 증량 <b>' + (on ? 'ON' : 'OFF') + '</b></button>' +
+      '📈 주간 자동 증량 <b>' + (on ? 'ON' : 'OFF') + '</b></button>' +
     '<label class="field"><span>상한</span><b><input class="ninput" data-goal="rampCap" inputmode="numeric" autocomplete="off" value="' + esc(String(cap)) + '"><em>km</em></b></label>' +
     '</div>';
-  var s = on ? rampStatusText() : '켜면 매주 월요일 주간 목표를 10%씩 늘려요 (부상·미달 주는 유지)';
+  var s = on ? rampStatusText() : '켜면 매주 월요일 주간 목표를 5~10%(+' + (RAMP_RATE * 100).toFixed(1) + '%)씩 올리고 3주마다 회복 주를 끼워요 (부상·미달 주는 유지)';
   h += '<div class="rampnote' + (on ? ' on' : '') + '">' + esc(s) + '</div>';
   return h;
 }
 var DOW_KR = ['월','화','수','목','금','토','일'];
+/* ═════════ 📅 v65 — 대회에 맞춘 3:1 주간 볼륨 계획 ═════════
+   2026-12-08 사용자 승인: 3주 증량 + 1주 회복 · 증량 주 +5~10% · 회복 주 -20~25% ·
+   피크 72~75km · 대회 3주 전부터 테이퍼. 목표 2:59:00 은 그대로 둔다.
+   · 회복 주는 '대회에서 거꾸로' 정한다 — 테이퍼 시작 전 마지막 주를 빌드 3번째(피크)로 두고
+     4주마다 그 앞에 회복 주를 놓는다. 그래야 피크가 테이퍼 바로 앞에 와서 72~75km 에 닿는다.
+   · 이미 지난 주 기록(state.goals.weekGoals)은 건드리지 않는다. 앞으로 올 주만 이 규칙으로 채운다.
+   · 테이퍼 기간(D-21~D-1)에는 주간 목표를 올리지 않는다(기존 taperInfo 규칙 그대로). */
+var RAMP_RATE = 0.095;            /* 증량 주 +9.5% (5~10% 범위 안) */
+var RAMP_RATE_MAX = 0.10;         /* 증량 상한 — 0.5km 반올림해도 10% 를 넘기지 않는다 */
+var DELOAD_LONG_RATIO = 0.62;     /* 회복 주 롱런 = 지난주 롱런의 약 62% (60~65% 범위) */
+var PEAK_KM_LO = 72, PEAK_KM_HI = 75;   /* 피크 구간 */
+var PLAN_SHOW_WEEKS = 5;          /* 접힌 상태에서 보여 줄 주 수 */
+function raceDateStr(){
+  var r = state && state.race;
+  return (r && isYMD(r.date)) ? String(r.date).slice(0, 10) : '';
+}
+function planRaceWeek(){ var rd = raceDateStr(); return rd ? weekStartOf(rd) : ''; }
+/* 테이퍼가 시작되는 주(월요일) — D-21 이 든 주 */
+function planTaperWeek(){ var rd = raceDateStr(); return rd ? weekStartOf(addDays(rd, -TAPER_DAYS)) : ''; }
+/* 피크 주 — 테이퍼 시작 전 마지막 주 */
+function planPeakWeek(){ var pf = planTaperWeek(); return pf ? addDays(pf, -7) : ''; }
+/* 그 주의 단계 — build · recovery · taper · race (대회가 없으면 '') */
+function planCycleOf(ds){
+  var pf = planTaperWeek(), rw = planRaceWeek();
+  if (!pf || !rw) return '';
+  var ws = weekStartOf(isYMD(ds) ? ds : todayStr());
+  if (ws >= rw) return 'race';
+  if (ws >= pf) return 'taper';
+  var n = Math.round((parseYMD(planPeakWeek()).getTime() - parseYMD(ws).getTime()) / 604800000);
+  if (n < 0) return 'build';
+  return (n % 4 === 3) ? 'recovery' : 'build';         /* 피크에서 3·7·11주 앞이 회복 주 */
+}
+function planPhaseName(ph){
+  return ph === 'recovery' ? '회복' : (ph === 'taper' ? '테이퍼' : (ph === 'race' ? '대회' : '증량'));
+}
+/* 회복 주인가 — 저장된 이번 주 회복 표시(자동 증량) 또는 대회 기준 사이클 */
+function isRecoveryWeek(ds){
+  ds = isYMD(ds) ? ds : todayStr();
+  if (deloadWeekOf() && deloadWeekOf() === weekStartOf(ds)) return true;
+  if (!(state.goals && state.goals.autoRamp)) return false;   /* 자동 증량 OFF 면 예전 그대로 */
+  return planCycleOf(ds) === 'recovery';
+}
+/* 회복 주 목표 — 직전 증량 주 목표의 22% 감량 (0.5km 단위) */
+function deloadKmOf(km){ var v = Math.round(num(km) * DELOAD_PCT * 2) / 2; return v > 0 ? v : 0; }
+/* 테이퍼 주의 평균 감량 배율 — 날짜별 80/60/40% 를 주 단위로 평균한 값 */
+function taperWeekPct(ws){
+  var sum = 0, n = 0, i, d, dd, p;
+  for (i = 0; i < 7; i++){
+    d = addDays(ws, i); dd = daysToRaceOn(d);
+    if (dd == null || dd < 0) continue;
+    p = taperPctOf(dd); sum += (p > 0 ? p : 1); n++;
+  }
+  return n > 0 ? sum / n : 0;
+}
+/* 그 주의 롱런 km — 7일 배분(planWeekAlloc)과 같은 함수로 계산한다(하드코딩 없음) */
+function planLongKmOf(goalKm, ws){
+  var g = num(goalKm);
+  if (!(g > 0) || !state || !state.goals) return 0;
+  var save = state.goals.km, a = null, i;
+  state.goals.km = g;
+  try { a = planWeekAlloc(ws); } catch(e){ a = null; }
+  state.goals.km = save;
+  if (!a || !a.days) return 0;
+  for (i = 0; i < a.days.length; i++) if (a.days[i].type === '롱런') return a.days[i].km;
+  return 0;
+}
+function planRowOf(ws, km){
+  var ph = planCycleOf(ws) || 'build';
+  var tp = (ph === 'taper' || ph === 'race') ? taperWeekPct(ws) : 0;
+  var lk = planLongKmOf(km, ws);
+  /* 테이퍼 주는 날짜별로 40~80%로 줄므로 롱런도 같은 비율로 줄여 보여 준다 */
+  if (tp > 0 && tp < 1 && lk > 0) lk = Math.round(lk * tp * 2) / 2;
+  return { ws: ws, km: km, phase: ph, name: planPhaseName(ph),
+           longKm: lk, taperPct: tp,
+           effKm: tp > 0 && tp < 1 ? Math.round(km * tp * 2) / 2 : km,
+           dday: daysToRaceOn(ws) };
+}
+/* 이번 주부터 대회 주까지 — 이번 주 목표(weekGoals)에서 출발해 rampCheck 와 같은 규칙으로 앞으로를 계산 */
+function volumePlanRows(){
+  var cur = weekStartOf(todayStr()), rw = planRaceWeek();
+  if (!rw) return [];
+  var cap = rampCapOf(state.goals && state.goals.rampCap);
+  var rows = [], ws = cur, km = weekGoalOf(cur), peakPre = 0, guard = 0, nx, nph;
+  if (isRecoveryWeek(cur)) peakPre = weekGoalOf(addDays(cur, -7));   /* 회복 주 → 그 전 최고치 기억 */
+  while (guard++ < 40){
+    rows.push(planRowOf(ws, km));
+    if (ws >= rw) break;
+    nx = addDays(ws, 7); nph = planCycleOf(nx);
+    if (nph === 'taper' || nph === 'race'){ /* 목표 유지 */ }
+    else if (nph === 'recovery'){ peakPre = km; km = deloadKmOf(km); }
+    else if (peakPre > 0){ km = rampNextOf(peakPre, cap); peakPre = 0; }
+    else km = rampNextOf(km, cap);
+    ws = nx;
+  }
+  return rows;
+}
+/* 아직 오지 않은 주만 새 규칙으로 채운다 — 이번 주·지난 주 기록은 덮어쓰지 않는다 */
+function syncPlanAhead(){
+  if (!state || !state.goals) return false;
+  var rows = volumePlanRows(), cur = weekStartOf(todayStr()), changed = false, i, r;
+  if (!state.goals.weekGoals || typeof state.goals.weekGoals !== 'object') state.goals.weekGoals = {};
+  for (i = 0; i < rows.length; i++){
+    r = rows[i];
+    if (!(r.ws > cur) || !(r.km > 0)) continue;
+    if (num(state.goals.weekGoals[r.ws]) !== r.km){ setWeekGoal(r.ws, r.km); changed = true; }
+  }
+  return changed;
+}
+/* 📅 볼륨 계획 카드 — 앞으로 5주만 보이고, 펼치면 대회까지 */
+function volumePlanCardHtml(){
+  var rows = volumePlanRows();
+  if (!rows.length) return '';
+  var cur = weekStartOf(todayStr()), open = !!state.planVolOpen;
+  var show = open ? rows : rows.slice(0, PLAN_SHOW_WEEKS);
+  var peak = null, recov = 0, i, r, incMax = 0, prevBuild = 0;
+  for (i = 0; i < rows.length; i++){
+    r = rows[i];
+    if (r.phase === 'recovery') recov++;
+    /* 증량률은 '직전 증량 주' 대비 — 회복 주에서 올라온 주(+40%)를 증량률로 세지 않는다 */
+    if (r.phase === 'build' && prevBuild > 0 && i > 0){
+      var inc = (r.km - prevBuild) / prevBuild * 100;
+      if (inc > incMax) incMax = inc;
+    }
+    if (r.phase === 'build') prevBuild = r.km;
+    if (!peak && r.km >= PEAK_KM_LO) peak = r;
+  }
+  if (!peak){ for (i = 0; i < rows.length; i++) if (!peak || rows[i].km > peak.km) peak = rows[i]; }
+  var h = '<div class="card volplan" id="volPlan"><div class="listhead">📅 주간 볼륨 계획 <em>3주 증량 + 1주 회복</em></div>';
+  h += '<div class="vpbadges">' +
+    '<span>증량 주 <b>+' + (RAMP_RATE * 100).toFixed(1) + '%</b> 안</span>' +
+    '<span>회복 주 <b>-' + Math.round((1 - DELOAD_PCT) * 100) + '%</b></span>' +
+    '<span>피크 <b>' + (peak ? fmtW(peak.km) + 'km' : '—') + '</b></span>' +
+    (incMax > 0 ? '<span>최대 증량 <b>+' + (Math.round(incMax * 10) / 10) + '%</b></span>' : '') +
+  '</div>';
+  h += '<div class="vplist">';
+  for (i = 0; i < show.length; i++){
+    r = show[i];
+    var isCur = r.ws === cur, isPeak = peak && r.ws === peak.ws && r.phase === 'build';
+    h += '<div class="vprow' + (isCur ? ' now' : '') + '">' +
+      '<span class="vpd">' + mdKr(r.ws) + (isCur ? ' 이번' : '') + '</span>' +
+      '<span class="vpk"><b>' + fmtW(r.effKm) + '</b>km</span>' +
+      '<span class="vpb ' + r.phase + '">' + r.name +
+        (isPeak ? ' ⛰' : '') + (r.phase === 'taper' && r.taperPct > 0 ? ' ' + Math.round(r.taperPct * 100) + '%' : '') + '</span>' +
+      '<span class="vpl">' + (r.longKm > 0 ? '롱런 ' + fmtW(r.longKm) : '—') + '</span>' +
+      '<span class="vpdd">' + (r.dday != null ? (r.dday > 0 ? 'D-' + r.dday : (r.dday === 0 ? 'D-DAY' : '')) : '') + '</span>' +
+    '</div>';
+  }
+  h += '</div>';
+  h += '<button class="vpmore" data-act="vol-plan">' + (open ? '접기 ‹' : '대회까지 전체 ' + rows.length + '주 보기 ›') + '</button>';
+  var hint = '테이퍼 ' + (planTaperWeek() ? mdKr(planTaperWeek()) : '—') +
+    ' 주부터(D-21) 날짜별 40~80%로 줄여요 · 회복 주 ' + recov + '번 · 달성률 90% 이상일 때 이 계획대로 올라가요';
+  /* 피크 주 일요일이 휴무일이 아니면 롱런이 출근일 상한 22km에 걸린다 — 한 줄로 알려 준다 */
+  if (peak && peak.longKm < 35 && !isOffDay(addDays(peak.ws, 6)))
+    hint += ' · 피크 주 일요일을 휴무일로 켜면 롱런이 36km까지 올라가요';
+  h += '<div class="vdhint" style="padding:7px 1px 0">' + esc(hint) + '</div>';
+  return h + '</div>';
+}
+
 var PACE_PRESETS = [225, 240, 255, 270, 277, 300];
 var LANES = [{ n:1, len:400 }, { n:2, len:407.7 }, { n:3, len:415.3 }];
 var SPLITS = [
@@ -6159,6 +6362,7 @@ function cleanRun(r){
     hrZones: normHrZones(r.hrZones),
     zonesAt: String(r.zonesAt == null ? '' : r.zonesAt).slice(0, 10),
     zoneSrc: zoneSrcOk(r.zoneSrc),          /* v61 — 존을 어디서 셈했는지(list · fit · fitrec) */
+    zoneB: normZoneBounds(r.zoneB),          /* v65 — 가민 FIT 이 준 존 경계(bpm) — 가민 화면과 맞춰 보기 */
     fitV: Math.max(0, Math.round(num(r.fitV))),
     ts: Math.round(num(r.ts))
   };
@@ -6724,6 +6928,8 @@ function viewLog(pre){
   h += fourWeekCardHtml();
   /* 🎯 주간 목표 · 자동 증량 카드 — v42에 홈에서 이 탭으로 옮겼다 */
   h += weeklyGoalCardHtml();
+  /* 📅 v65 — 주간 볼륨 계획(3주 증량 + 1주 회복, 앞으로 5주 · 펼치면 대회까지) */
+  h += volumePlanCardHtml();
   /* 🗓️ 오늘 품질훈련이면 4주 순환 세부 메뉴를 여기서도 보여 준다 */
   var rcQ = planReco(todayStr());
   if (!rcQ.rest && (isQualityType(rcQ.type) || rcQ.type === '트랙')){
@@ -7651,13 +7857,23 @@ function fitStdBounds(){
   for (i = 0; i < FIT_ZONE_STD_PCT.length; i++) out.push(Math.round(FIT_ZONE_STD_PCT[i] * max));
   return out;
 }
+/* v65 — Z1 하한(최대심박 50%). 가민 파일의 'Z1 미만' 구간을 가려내는 기준.
+   파일에 최대심박(session 18 · field 16)이 있으면 그것을, 없으면 앱 설정값(없으면 220−나이)을 쓴다. */
+function fitZoneZ1Low(maxHr){
+  var m = Math.round(num(maxHr));
+  if (!(m >= 80 && m <= 230)) m = hrMaxVal();
+  return m >= 80 ? Math.round(FIT_ZONE_STD_PCT[0] * m) : 0;
+}
 function fitZoneIdxOf(bpm, bounds){
   var i, n = Math.min(5, bounds.length);
   for (i = 0; i < n; i++) if (bpm <= bounds[i]) return i;
   return Math.max(0, n - 1);
 }
-/* time_in_zone 메시지 → { zones, bounds } — reference 별로 묶어 랩별 존까지 더해 세지 않게 한다 */
-function fitZonesFromTz(tz, durSec){
+/* time_in_zone 메시지 → { zones, bounds, below } — reference 별로 묶어 랩별 존까지 더해 세지 않게 한다.
+   v65 — 배열 순서가 아니라 hr_zone_high_boundary(경계 bpm) 값으로 놓으므로 순서가 섞여 와도 밀리지 않는다.
+   가민 파일이 'Z1 미만 + Z1~Z5' 여섯 항목이면 첫 항목이 Z1 으로 들어가 한 칸씩 밀리는 일이 있었다 —
+   첫 경계가 최대심박 50%(Z1 하한) 이하인 항목은 'Z1 미만'으로 따로 빼서 존 밖에 합산한다. */
+function fitZonesFromTz(tz, durSec, maxHr){
   var groups = {}, order = [], i, m, key, g;
   for (i = 0; i < tz.length; i++){
     m = tz[i];
@@ -7691,38 +7907,53 @@ function fitZonesFromTz(tz, durSec){
     if (!(b.high > 0)) return -1;
     return a.high - b.high;
   });
-  var z = [0, 0, 0, 0, 0], bounds = [], k = -1, sum = 0, i2, hi, same, used = 0;
+  /* 경계 값이 같은 항목은 한 구간으로 합친다 — hi 0(값 없음)은 앞 구간에 붙인다 */
+  var segs = [], cur = null, i2, hi, sec;
   for (i2 = 0; i2 < rows.length; i2++){
     hi = rows[i2].high > 0 ? Math.round(rows[i2].high) : 0;
-    same = (k >= 0 && (hi === 0 || hi === bounds[k]));
-    if (!same){
-      if (used >= 5){ k = 4; }                         /* 6존 이상은 마지막 존에 합친다 */
-      else { bounds.push(hi); k = used; used++; }
-    }
-    z[k] += Math.max(0, Math.round(rows[i2].sec));
-    sum += Math.max(0, rows[i2].sec);
+    sec = Math.max(0, Math.round(rows[i2].sec));
+    if (hi > 0 && (!cur || hi !== cur.hi)){ cur = { hi: hi, sec: 0 }; segs.push(cur); }
+    if (!cur){ cur = { hi: 0, sec: 0 }; segs.push(cur); }
+    cur.sec += sec;
   }
-  if (!(sum > 0)) return { zones: null, bounds: bounds, sum: 0 };
-  return { zones: z, bounds: bounds, sum: sum, src: ZONE_SRC_FIT };
+  /* 'Z1 미만' 항목 분리 — 항목이 5개를 넘고 첫 경계가 Z1 하한 이하일 때 */
+  var z1lo = fitZoneZ1Low(maxHr), drop = 0;
+  if (segs.length > 5 && (!(z1lo > 0) || segs[0].hi <= z1lo)) drop = 1;
+  var z = [0, 0, 0, 0, 0], bounds = [], below = 0, sum = 0, total = 0, j, k;
+  for (j = 0; j < segs.length; j++){
+    total += segs[j].sec; sum += segs[j].sec;
+    if (j < drop){ below += segs[j].sec; continue; }
+    k = j - drop;
+    if (k >= 5) k = 4;                                 /* 5존을 넘는 항목은 마지막 존에 합친다 */
+    if (k === bounds.length && bounds.length < 5) bounds.push(segs[j].hi);
+    z[k] += segs[j].sec;
+  }
+  if (!(total > 0)) return { zones: null, bounds: bounds, sum: 0, below: 0 };
+  return { zones: z, bounds: bounds, sum: sum, below: below, src: ZONE_SRC_FIT };
 }
-/* record 메시지의 1초 심박 샘플 → { zones } — 경계가 없으면 표준 5존 */
-function fitZonesFromHr(hrs, bounds){
+/* record 메시지의 1초 심박 샘플 → { zones, below } — 경계가 없으면 표준 5존
+   v65 — Z1 하한(최대심박 50%)보다 낮은 심박은 Z1 이 아니라 '존 밖'으로 센다. */
+function fitZonesFromHr(hrs, bounds, maxHr){
   var b = (bounds && bounds.length) ? bounds : fitStdBounds();
   if (!b || !b.length || !hrs || hrs.length < 10) return null;
-  var z = [0, 0, 0, 0, 0], sum = 0, prev = 0, i, dt;
+  var z = [0, 0, 0, 0, 0], sum = 0, prev = 0, i, dt, lo = fitZoneZ1Low(maxHr), below = 0;
   for (i = 0; i < hrs.length; i++){
     dt = 1;
     if (prev > 0 && hrs[i].ts > prev) dt = Math.min(5, hrs[i].ts - prev);
     if (hrs[i].ts > 0) prev = hrs[i].ts;
-    z[fitZoneIdxOf(hrs[i].bpm, b)] += dt;
+    if (lo > 0 && hrs[i].bpm < lo) below += dt;
+    else z[fitZoneIdxOf(hrs[i].bpm, b)] += dt;
     sum += dt;
   }
   if (!(sum > 0)) return null;
-  return { zones: z, bounds: b, sum: sum, src: ZONE_SRC_FITREC };
+  return { zones: z, bounds: b, sum: sum, below: below, src: ZONE_SRC_FITREC };
 }
-/* .fit 바이트 → { zones, bounds, sum, src } — 존을 못 세면 { zones: null } */
+/* .fit 바이트 → { zones, bounds, sum, src } — 존을 못 세면 { zones: null }
+   v65 — ① record(20) 1초 심박이 있으면 그 계산을 우선하고 time_in_zone(216)은 교차 확인용으로 쓴다
+        (두 값의 합이 활동 시간과 크게 다르면 더 잘 맞는 쪽을 쓴다).
+        ② 경계는 time_in_zone 이 준 hr_zone_high_boundary, 없으면 최대심박 50~90% 를 쓴다. */
 function fitZoneData(buf, durSec){
-  var u8 = fitU8(buf), end = fitRecordEnd(u8), tz = [], hrs = [], i, m;
+  var u8 = fitU8(buf), end = fitRecordEnd(u8), tz = [], hrs = [], i, m, sessMax = 0;
   if (end < 0) return null;
   fitScan(u8, end, function(def, b, off){
     if (def.gmsg === FIT_ZONE_MSG){
@@ -7739,13 +7970,26 @@ function fitZoneData(buf, durSec){
       var ts = fitFieldList(b, off, def, 253) || [];
       if (hrv.length && hrv[0] > 0 && hrv[0] < 250)
         hrs.push({ ts: ts.length ? num(ts[0]) : 0, bpm: Math.round(hrv[0]) });
+    } else if (def.gmsg === FIT_MSG_SESSION){
+      var mx = fitFieldList(b, off, def, 16) || [];      /* session · max_hr */
+      if (mx.length && num(mx[0]) >= 80 && num(mx[0]) <= 230) sessMax = Math.round(num(mx[0]));
     }
   });
   for (i = 0; i < tz.length; i++){ m = tz[i]; if (!(m.sec > 0) && !(m.high > 0)) tz.splice(i--, 1); }
-  var fromTz = tz.length ? fitZonesFromTz(tz, num(durSec)) : null;
-  if (fromTz && fromTz.zones) return fromTz;
-  var rec = fitZonesFromHr(hrs, (fromTz && fromTz.bounds) || null);
-  return rec || { zones: null, bounds: (fromTz && fromTz.bounds) || [], sum: 0 };
+  var maxHr = sessMax > 0 ? sessMax : hrMaxVal(), dur = num(durSec);
+  var fromTz = tz.length ? fitZonesFromTz(tz, dur, maxHr) : null;
+  var tzB = (fromTz && fromTz.bounds && fromTz.bounds.length) ? fromTz.bounds : null;
+  var byRec = fitZonesFromHr(hrs, tzB, maxHr);
+  if (byRec && byRec.zones){
+    /* record 우선 — 다만 time_in_zone 이 활동 시간과 훨씬 잘 맞으면 그쪽을 쓴다(교차 확인) */
+    if (fromTz && fromTz.zones && dur > 0){
+      var dTz = Math.abs(fromTz.sum - dur), dRec = Math.abs(byRec.sum - dur);
+      if (dTz + 30 < dRec) return fromTz;
+    }
+    return byRec;
+  }
+  if (fromTz) return fromTz;
+  return { zones: null, bounds: tzB || [], sum: 0, below: 0 };
 }
 /* ZIP 바이트 → { laps, zones } — 풀 수 없거나 .fit 이 없으면 null(예전 상세 경로로) */
 function parseFitZipAll(buf, durSec){
@@ -7769,9 +8013,9 @@ function parseFitZipLaps(buf){
 }
 
 /* 스플릿이 아직 없는 최근 가민 기록 — 최신순 limit 개.
-   forceFit(직접 누른 '지금 동기화')일 때는 아직 v61 로 다시 세지 않은 기록(fitV < 61)도 대상에 넣어
+   forceFit(직접 누른 '지금 동기화')일 때는 아직 v65 로 다시 세지 않은 기록(fitV < 65)도 대상에 넣어
    랩 종류·최고심박·케이던스와 함께 심박존을 FIT 기준으로 다시 받는다.
-   fitV 61 이 되면 그 기록은 다시 대상이 아니다(스플릿이 없으면 자동 동기화가 계속 본다). */
+   fitV 65 가 되면 그 기록은 다시 대상이 아니다(스플릿이 없으면 자동 동기화가 계속 본다). */
 function garminDetailTargets(from, to, limit, forceFit){
   var out = [], i, r;
   for (i = 0; i < state.runs.length; i++){
@@ -7780,7 +8024,7 @@ function garminDetailTargets(from, to, limit, forceFit){
     if (from && r.date < from) continue;
     if (to && r.date > to) continue;
     var hasSp = !!(r.splits && r.splits.length);
-    if (hasSp && !(forceFit && !(num(r.fitV) >= 61))) continue;
+    if (hasSp && !(forceFit && !(num(r.fitV) >= 65))) continue;
     out.push(r);
   }
   out.sort(runSort);
@@ -7881,7 +8125,9 @@ function garminDetailFetch(from, to, limit, forceFit){
             out.zoneRecalc++;
             garminDetailOk();
           }
-          if (got !== null) r.fitV = 61;         /* v61 — 이 기록은 FIT 기준으로 다시 세었다 */
+          /* v65 — 가민이 준 존 경계(bpm)를 남겨 화면에서 가민과 같은 기준으로 맞춰 보게 한다 */
+          if (zr && zr.bounds && zr.bounds.length >= 4) r.zoneB = zr.bounds.slice(0, 5);
+          if (got !== null) r.fitV = 65;         /* v65 — 이 기록은 FIT 기준으로 다시 셨다 */
         }).catch(function(e){
           if (garminFatal(e)) throw e;         /* 토큰 문제는 동기화 전체를 멈춘다 */
           needLegacy = true; out.fitErr = garminFailCode(e);
@@ -9327,6 +9573,7 @@ function saveRace(){
                            checklist: sameDay ? prevRace.checklist : null }) ||
                { name: '목표 대회', date: d.date, goalSec: 0, raceShoeId: '', checklist: { date: '', done: {} } };
   syncC2FromRace();               /* 목표 기록을 바꾸면 🎯 홈 목표 줄·품질 VDOT·목표 페이스가 함께 바뀐다 */
+  syncPlanAhead();                /* 📅 v65 — 대회 날짜가 바뀌면 회복 주·피크 주 위치도 다시 정해진다 */
   raceDraft = null;
   raceChkOpen = null;             /* v43 — 날짜가 바뀌면 체크리스트 펼침 상태도 처음처럼 */
   save(); render();
@@ -9339,6 +9586,7 @@ function applyRacePreset(){
                            checklist: sameDay ? prev.checklist : null }) ||
                { name: RACE_PRESET.name, date: RACE_PRESET.date, goalSec: 0, raceShoeId: '', checklist: { date: '', done: {} } };
   syncC2FromRace();
+  syncPlanAhead();                /* 📅 v65 — 대회 날짜가 바뀌면 볼륨 계획(회복 주·피크)도 다시 */
   raceDraft = null;
   raceChkOpen = null;             /* v43 */
   save(); render();
@@ -11461,7 +11709,18 @@ function goalRaceOf(){
   if (!(vd >= 20 && vd <= 85)) return null;
   return { dist: dist, sec: sec, vdot: vd, pace: Math.round(sec / (dist / 1000)) };
 }
-function qualityVdot(){ var g = goalRaceOf(); return g ? g.vdot : vdotValue(); }
+/* ═════ 🎯 목표 VDOT ↔ 💪 지금 체력 VDOT (v65) ═════
+   훈련 페이스의 기준을 둘로 나눈다 — 목표는 그대로 두고 자극만 지금 몸에 맞춘다.
+     · goalVdot    — 🏆 목표 대회 · 📋 목표 기록에서. **대회 페이스(MP) 구간만** 이 값을 쓴다.
+     · fitnessVdot — 기준 기록(state.vdot)에서. T·I·R(템포·인터벌·레피티션) 자극은 이 값을 쓴다.
+   기준 기록이 없을 때만 목표 VDOT로 폴백한다(그때는 지금처럼 목표 기준으로 보인다).
+   이지·회복·MAF 는 예전처럼 MAF 심박·이지 페이스 그대로다.
+   2026-12-08 사용자: 2:59:00 목표는 그대로, 훈련 자극은 지금 체력(3:15:35)에 맞춰 달라. */
+function goalVdot(){ var g = goalRaceOf(); return g ? g.vdot : 0; }
+function fitnessVdot(){ var v = vdotValue(); return v > 0 ? v : goalVdot(); }
+function fitnessVdotNum(){ var x = fitnessVdot(); return x > 0 ? Math.round(x * 10) / 10 : 0; }
+/* 품질(T·I·R) 페이스 기준 — 이제 '지금 체력'. 이름은 부르는 곳이 많아 그대로 둔다. */
+function qualityVdot(){ return fitnessVdot(); }
 function qualityVdotNum(){ var x = qualityVdot(); return x > 0 ? Math.round(x * 10) / 10 : 0; }
 function goalPaceSec(){ var g = goalRaceOf(); return g ? g.pace : 0; }
 function goalRaceDistName(m){
@@ -11530,6 +11789,37 @@ function vdSummaryHtml(vd){
   return '<div class="vdrow"><div><div class="vdlab">예상 VDOT</div>' +
     '<b class="vdnum" id="vdNum">' + (vd > 0 ? vd.toFixed(1) : '—') + '</b></div>' +
     '<div class="vdinfo" id="vdInfo">' + vdInfoHtml(vd) + '</div></div>';
+}
+/* 🎯 목표 격차 카드 (v65) — 목표는 그대로, 지금 체력이 어디까지 왔는지만 사실 숫자로 적는다.
+   판단은 사용자가 한다: '무리·불가능·현실적으로 어렵다' 같은 말은 넣지 않고,
+   남은 격차(VDOT·시간)와 지금 체력으로 뛰면 나오는 예상 기록만 보여 준다.
+   기준 기록을 바꾸면 refreshVdot 이 다시 그린다. */
+function fitnessGapBodyHtml(){
+  var g = goalRaceOf(), f = vdotValue();
+  if (!g || !(f > 0)) return '';                      /* 목표·기준 기록이 둘 다 있어야 비교한다 */
+  var v = state.vdot || {}, baseSec = raceSecOf(v), baseD = num(v.raceDist);
+  var nowSec = raceSecFromVdot(g.dist, f);
+  if (!(nowSec > 0)) return '';
+  var dv = g.vdot - f, gapSec = Math.round(nowSec - g.sec);
+  var dName = goalRaceDistName(g.dist);
+  var h = '<div class="fgtop"><span class="fgi">🎯</span><b>목표까지</b>' +
+    '<em>' + esc(dName) + ' · ' + (gapSec > 0 ? '약 ' + Math.round(gapSec / 60) + '분' : '이미 목표 안') + '</em></div>' +
+    '<div class="fgrow">' +
+      '<div><span>목표</span><b>' + fmtClock(g.sec) + '</b><em>VDOT ' + g.vdot.toFixed(1) + '</em></div>' +
+      '<div><span>지금</span><b>' + (baseSec > 0 ? fmtClock(baseSec) : '—') + '</b><em>VDOT ' + f.toFixed(1) + '</em></div>' +
+      '<div><span>예상</span><b>' + fmtClock(nowSec) + '</b><em>지금 체력</em></div>' +
+    '</div>' +
+    '<div class="fgsub">' + esc(baseD > 0 ? raceLabel(baseD) : '기준') + ' 기록 ' +
+      (baseSec > 0 ? fmtClock(baseSec) : '—') + ' 기준 · 목표까지 <b>VDOT +' + dv.toFixed(1) + '</b>' +
+      (gapSec > 0 ? ' · 약 ' + Math.round(gapSec / 60) + '분' : '') + '</div>';
+  /* 격차가 클 때(VDOT 2 이상)만 한 줄 안내 — MP 는 목표 페이스, T·I 는 지금 체력 */
+  if (dv >= 2)
+    h += '<div class="fgguide">MP 구간은 짧게 목표 페이스로, T·I는 지금 체력 기준으로 붙여요 · 남은 기간에 격차를 좁혀 가요</div>';
+  return h;
+}
+function fitnessGapHtml(){
+  var body = fitnessGapBodyHtml();
+  return body ? '<div class="card fitgap" id="fitGap">' + body + '</div>' : '';
 }
 function vdPredictHtml(vd){
   var h = '', v = state.vdot || {}, own = raceSecOf(v), ownD = num(v.raceDist);
@@ -11941,6 +12231,7 @@ function vdBodyHtml(){
       '</b></label>';
   h += vdRacePresetHtml();
   h += vdSummaryHtml(vd);
+  h += fitnessGapHtml();                                   /* 🎯 목표 vs 지금 체력 (v65) */
   h += '<div id="vdPredict">' + vdPredictHtml(vd) + '</div>';
   h += '<div id="vdZones">' + zoneRowsHtml(vd) + '</div>';
   h += '<div class="note" style="padding:7px 2px 0">잭 대니얼스 VDOT <b>기준값</b> · 이지런과 일반 롱런은 같은 E(편안한) 페이스 · 페이스 칸을 고치면 그 존만 저장 · <b>트랙</b>·<b>오늘</b> 버튼으로 바로 쓰기</div>';
@@ -11966,6 +12257,8 @@ function refreshVdot(){
   if (inf) inf.innerHTML = vdInfoHtml(vd);
   if (pr) pr.innerHTML = vdPredictHtml(vd);
   if (z) z.innerHTML = zoneRowsHtml(vd);
+  var fg = $('#fitGap');          /* 🎯 목표 격차 카드 — 기준 기록을 바꾸면 바로 다시 계산 */
+  if (fg) fg.innerHTML = fitnessGapBodyHtml();
   saveSoon();
 }
 function zoneSetPace(id, txt){
@@ -11998,6 +12291,17 @@ function normHrZones(v){
     if (s > 0){ out[i] = s; any = true; }
   }
   return any ? out : null;
+}
+/* v65 — 가민 FIT 이 준 존 경계(Z1~Z5 상한 bpm). 앱이 센 존을 가민 화면과 같은 기준으로 맞춰 보는 열쇠.
+   4개 이상 있을 때만 보관하고, 없으면 빈 배열(옛 기록). */
+function normZoneBounds(v){
+  if (!v || typeof v !== 'object' || typeof v.length !== 'number') return [];
+  var out = [], i, b;
+  for (i = 0; i < v.length && i < 5; i++){
+    b = Math.round(num(v[i]));
+    if (b >= 60 && b <= 230) out.push(b);
+  }
+  return out.length >= 4 ? out : [];
 }
 /* 랩 성격 값 — 이 다섯 가지만 인정한다(그 밖의 값은 버린다) */
 var SPLIT_KINDS = { active: 1, rest: 1, warmup: 1, cooldown: 1, recovery: 1 };
@@ -12426,6 +12730,8 @@ function zoneNoteText(r, miss){
   var t = (s === ZONE_SRC_FIT) ? '가민 FIT에 기록된 존별 체류시간이에요'
         : (s === ZONE_SRC_FITREC) ? '가민 FIT의 1초 심박 기록을 세어 다시 계산했어요'
         : '가민이 기록한 존별 체류시간이에요';
+  var zb = normZoneBounds(r && r.zoneB);
+  if (zb.length >= 4) t += ' · 경계 ' + zb.join('·') + ' bpm';
   if (num(miss) > 0)
     t += ' · 존 밖 ' + (num(miss) >= 60 ? Math.round(num(miss) / 60) + '분' : '<1분') + '은 어느 존에도 넣지 않았어요';
   return t;
@@ -14426,6 +14732,7 @@ if (rollover()) { /* 날짜가 바뀌었으면 전날 기록 보관 후 오늘 �
 ensurePhase();                /* 🔄 저장된 Phase 와 오늘의 21일 블록이 다르면 새 종목으로 */
 rampCheck();                  /* 📈 월요일이 바뀌었으면 주간 목표 +10% (같은 주에는 다시 올리지 않음) */
 ensureWeekGoal();             /* 📅 v58 — 자동 증량이 꺼져 있어도 이번 주 목표를 남긴다 */
+syncPlanAhead();              /* 📅 v65 — 앞으로 올 주만 새 볼륨 규칙(3주 증량 + 1주 회복)으로 채운다 */
 save();
 
 document.addEventListener('click', function(ev){
@@ -14672,6 +14979,7 @@ document.addEventListener('input', function(ev){
       if (gv === 'km'){
         /* 📅 v58 — 직접 바꾼 목표도 이번 주 기록에 반영 (4주 점검은 주마다 그때 목표로 계산) */
         if (state.goals.km > 0) setWeekGoal(todayStr(), state.goals.km);
+        syncPlanAhead();       /* 📅 v65 — 바뀜 목표로 앞으로의 주 계획도 다시 */
         refreshPlanCard();     /* 주간 목표를 바꾸면 7일 일별 거리도 바로 다시 계산 */
       }
       return;

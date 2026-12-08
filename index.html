@@ -907,6 +907,7 @@ body.v-home main,body.v-recovery main{padding-bottom:calc(28px + env(safe-area-i
 @media (max-width:339px){.kpis.fwk{grid-template-columns:.74fr 1.24fr 1.02fr}.kpis.fwk .kpi b{font-size:14px}}
 .kpis.fwk .kpi i{white-space:normal;line-height:1.3;margin-top:3px;word-break:keep-all}
 .fwrow{display:flex;align-items:center;gap:6px;margin-top:8px}
+.fwst{margin-top:4px;font-size:8.5px;font-weight:700;color:#7c8a9d;letter-spacing:-.2px;word-break:keep-all}
 .fwrow span{flex:1;min-width:0;font-size:10px;font-weight:700;color:#8b98ab;
  letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fwrow span b{color:#c8e07d}
@@ -1320,6 +1321,8 @@ body.v-detail main{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
 .hzbar{display:flex;height:16px;border-radius:7px;overflow:hidden;background:#0a0e14;border:1px solid rgba(255,255,255,.06);margin-top:4px}
 .hzbar i{display:block;height:100%}
 .hzbar .z1{background:#3f6ea6}.hzbar .z2{background:#25a86b}.hzbar .z3{background:#c9a03c}.hzbar .z4{background:#d07336}.hzbar .z5{background:#c0455a}
+.hzbar .zm{background:#1c2532}
+.hzmiss{margin-top:4px;font-size:8.5px;font-weight:700;color:#8b98ab;letter-spacing:-.2px;font-variant-numeric:tabular-nums}
 .hzleg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;margin-top:5px}
 .hzleg span{min-width:0;font-size:8.5px;font-weight:700;color:#7c8a9d;line-height:1.35;letter-spacing:-.3px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hzleg b{display:block;color:#b6c2d1;font-size:9.5px;font-weight:800}
@@ -5228,7 +5231,7 @@ function calcTodayFatigue(ds){
   else if (rh > 0 && base.rhr > 0 && rh >= base.rhr + 4) add(1, 'rec', '안정시 심박 +' + Math.round(rh - base.rhr));
   /* HRV — 가민 상태(LOW·POOR)나 기저선 아래면 회복 신호, BALANCED 는 정상(신호 없음) */
   var hs = normHrvStatus(r && r.hrvStatus), hlo = num(r && r.hrvLow);
-  if (hs === 'LOW' || hs === 'POOR') add(2, 'rec', 'HRV 저하 (' + hs + ')');
+  if (hs === 'LOW' || hs === 'POOR') add(2, 'rec', 'HRV 저하 (' + hrvStatusKo(hs) + ')');
   else if (hv > 0 && hlo > 0 && hv < hlo) add(2, 'rec', 'HRV 저하 (기저선 아래)');
   else if (hs === 'UNBALANCED') add(1, 'rec', 'HRV 불균형');
   else if (hv > 0 && base.hrv > 0 && hv <= base.hrv * 0.85) add(1, 'rec', 'HRV 저하');
@@ -5631,6 +5634,11 @@ function weekGoalOf(ws){
   var v = (wg && typeof wg === 'object') ? num(wg[key]) : 0;
   return v > 0 ? v : Math.max(0, num(g && g.km) || 40);
 }
+/* 그 주에 실제로 남긴 목표가 있는지 — 4주 점검이 '일부 추정'을 표시할 때만 쓴다(계산은 그대로) */
+function weekGoalRecorded(ws){
+  var g = state && state.goals, wg = g && g.weekGoals;
+  return !!(wg && typeof wg === 'object' && num(wg[weekGoalKey(ws)]) > 0);
+}
 function setWeekGoal(ws, km){
   var g = state && state.goals;
   if (!g) return;
@@ -5886,6 +5894,7 @@ function cleanRun(r){
     best: normBest(r.best),
     hrZones: normHrZones(r.hrZones),
     zonesAt: String(r.zonesAt == null ? '' : r.zonesAt).slice(0, 10),
+    zoneSrc: zoneSrcOk(r.zoneSrc),          /* v61 — 존을 어디서 셈했는지(list · fit · fitrec) */
     fitV: Math.max(0, Math.round(num(r.fitV))),
     ts: Math.round(num(r.ts))
   };
@@ -6778,6 +6787,56 @@ function garminZonesOfActivity(a){
   }
   return any ? out : null;
 }
+/* ── v61 — 목록이 준 존 값의 신뢰도 ──────────────────────────────
+   가민 활동 목록은 hrTimeInZone_1..5 를 늘 온전히 주지 않는다. 2026-12-06 8.82km·55:26 러닝에는
+   Z1 900초 한 칸만 실려 와 55분짜리 기록이 '심박존 Z1 15분 100%'로 보였다. 그래서 목록 값의
+   합계가 그 러닝 시간(durSec)의 80%에 못 미치면 쓰지 않고, 같은 활동 원본(FIT)에서 다시 센다. */
+var ZONE_SUM_MIN = 0.8;
+var ZONE_SRC_LIST = 'list', ZONE_SRC_FIT = 'fit', ZONE_SRC_FITREC = 'fitrec';
+function zoneSrcOk(v){
+  var s = String(v == null ? '' : v);
+  return (s === ZONE_SRC_LIST || s === ZONE_SRC_FIT || s === ZONE_SRC_FITREC) ? s : '';
+}
+function zoneSumSec(z){
+  if (!z || typeof z !== 'object' || typeof z.length !== 'number') return 0;
+  var s = 0, i;
+  for (i = 0; i < 5; i++) s += Math.max(0, num(z[i]));
+  return s;
+}
+/* 목록 값이 그 러닝 시간을 설명하는가 — 80% 미만이면 믿지 않는다 */
+function garminZonesTrusted(z, durSec){
+  var d = num(durSec), s = zoneSumSec(z);
+  if (!(s > 0)) return null;
+  if (d > 0 && s < d * ZONE_SUM_MIN) return null;
+  return normHrZones(z);
+}
+/* 존 하나의 점수 = 합계 초. 시간의 두 배를 넘으면 잘못된 값으로 보고 -1 */
+function garminZoneScore(z, durSec){
+  var s = zoneSumSec(z), d = num(durSec);
+  if (!(s > 0)) return -1;
+  if (d > 0 && s > d * 2) return -1;
+  return s;
+}
+function garminPickZones(oldZ, newZ, durSec){
+  var a = normHrZones(oldZ), b = normHrZones(newZ);
+  var sa = garminZoneScore(a, durSec), sb = garminZoneScore(b, durSec);
+  if (sb >= 0 && sb >= sa) return b;
+  return sa >= 0 ? a : null;
+}
+/* 기록의 존을 바꾼다 — 더 잘 맞는 값(합계가 큰 쪽)을 쓰고 출처(zoneSrc)를 남긴다 */
+function garminApplyZones(r, zones, src){
+  if (!r) return false;
+  var oldZ = normHrZones(r.hrZones), newZ = normHrZones(zones);
+  var pick = garminPickZones(oldZ, newZ, num(r.durSec));
+  if (!pick) return false;
+  var fromNew = !!(newZ && pick.join(',') === newZ.join(','));
+  var nextSrc = fromNew ? (zoneSrcOk(src) || ZONE_SRC_LIST) : (zoneSrcOk(r.zoneSrc) || ZONE_SRC_LIST);
+  if (oldZ && oldZ.join(',') === pick.join(',') && zoneSrcOk(r.zoneSrc) === nextSrc) return false;
+  r.hrZones = pick;
+  r.zonesAt = todayStr();
+  r.zoneSrc = nextSrc;
+  return true;
+}
 function garminActivityToRun(a){
   if (!garminIsRun(a)) return null;
   var date = String(a.startTimeLocal || a.startTimeGmt || '').slice(0, 10);
@@ -6806,9 +6865,9 @@ function garminActivityToRun(a){
     source: 'garmin',
     ts: ts
   };
-  /* 심박존은 목록 응답에 이미 있다 — 상세를 따로 부를 필요가 없다 */
-  var zones = garminZonesOfActivity(a);
-  if (zones){ run.hrZones = zones; run.zonesAt = todayStr(); }
+  /* 심박존은 목록 응답에 이미 있다 — 다만 그 러닝 시간을 설명할 때만(80% 이상) 쓴다 */
+  var zones = garminZonesTrusted(garminZonesOfActivity(a), dur);
+  if (zones){ run.hrZones = zones; run.zonesAt = todayStr(); run.zoneSrc = ZONE_SRC_LIST; }
   return run;
 }
 /* 같은 기록인지 — 가민 활동 ID, 또는 같은 날 같은 거리(±0.05km)·시간(±15초) */
@@ -6832,10 +6891,10 @@ function garminRetag(ex, c, out){
   if (num(c.cadence) > 0 && !num(ex.cadence)){ ex.cadence = Math.round(num(c.cadence)); changed = true; }
   if (num(c.elevGain) > 0 && !num(ex.elevGain)){ ex.elevGain = Math.round(num(c.elevGain)); changed = true; }
   if (num(c.calories) > 0 && !num(ex.calories)){ ex.calories = Math.round(num(c.calories)); changed = true; }
-  /* 목록이 실어 온 심박존 — 상세를 한 번도 못 받은 예전 기록에 바로 붙는다(이미 있으면 건드리지 않는다) */
-  if (!normHrZones(ex.hrZones) && normHrZones(c.hrZones)){
-    ex.hrZones = normHrZones(c.hrZones);
-    ex.zonesAt = String(c.zonesAt || todayStr()).slice(0, 10);
+  /* 목록이 실어 온 심박존 — 상세를 한 번도 못 받은 예전 기록에 바로 붙는다(이미 있으면 건드리지 않는다).
+     v61 — 목록 값은 garminActivityToRun 이 이미 80% 가드를 통과한 것만 담고 있고,
+     FIT 으로 다시 센 기록(zoneSrc fit·fitrec)은 여기서 덮지 않는다. */
+  if (!normHrZones(ex.hrZones) && garminApplyZones(ex, c.hrZones, ZONE_SRC_LIST)){
     if (out) out.zones = (out.zones || 0) + 1;
     changed = true;
   }
@@ -7006,9 +7065,10 @@ function garminApply(acts, rhrs, sleeps, hrvs){
   }
   return { added: added, dup: dup, retag: retag, zoneRuns: zc.zones, rhr: rn, sleep: sn, hrv: hn };
 }
-/* ── 가민 활동 상세 — 스플릿은 원본 FIT(랩), 심박존은 활동 목록 ──
-   목록(activitylist-service)이 hrTimeInZone_1..5 를 이미 실어 오므로 존은 garminActivityToRun 이
-   바로 채운다. 스플릿·심박 드리프트는 활동 원본 .fit 안의 lap 메시지에만 있어서, 스플릿이 빈 기록만
+/* ── 가민 활동 상세 — 스플릿·심박존 모두 활동 원본(FIT) ──
+   목록(activitylist-service)이 hrTimeInZone_1..5 를 실어 오면 garminActivityToRun 이 바로 쓰지만,
+   그 합계가 러닝 시간의 80%에 못 미치면 믿지 않는다(v61). 스플릿·심박 드리프트·존별 체류시간은
+   활동 원본 .fit 안(lap 19 · time_in_zone 216 · record 20)에 있으므로,
    /download-service/files/activity/{id} 로 ZIP 을 받아 직접 푼다(외부 라이브러리 없음).
    가민은 읽기를 몰아치면 429를 주므로 동기화 한 번에 최대 GARMIN_DETAIL_MAX 개만,
    요청 사이에 GARMIN_DETAIL_GAP ms 를 두고 하나씩 받는다. 원본 경로가 막혀 있으면(403·404)
@@ -7235,16 +7295,19 @@ function fitLapOf(v){
     out.cadence = Math.round((cad + (frac > 0 && frac < 255 ? frac / 128 : 0)) * 2);
   return out;
 }
-/* .fit 바이트 → 스플릿 배열(normSplits 모양). lap 이 없으면 null */
-function parseFitLaps(buf){
-  var u8 = fitU8(buf);
-  if (!u8 || u8.length < 14) return null;
+/* .fit 헤더 검증 → 레코드 끝 위치(바이트). FIT 이 아니면 -1 */
+function fitRecordEnd(u8){
+  if (!u8 || u8.length < 14) return -1;
   var hsize = u8[0];
-  if (hsize !== 12 && hsize !== 14) return null;
-  if (!(u8[8] === 0x2E && u8[9] === 0x46 && u8[10] === 0x49 && u8[11] === 0x54)) return null;  /* '.FIT' */
+  if (hsize !== 12 && hsize !== 14) return -1;
+  if (!(u8[8] === 0x2E && u8[9] === 0x46 && u8[10] === 0x49 && u8[11] === 0x54)) return -1;  /* '.FIT' */
   var end = hsize + fitU32(u8, 4, false);
-  if (end > u8.length) end = u8.length;
-  var defs = {}, off = hsize, raw = [], guard = 0, local = 0;
+  return end > u8.length ? u8.length : end;
+}
+/* 레코드를 한 번만 훑으며 정의를 모으고, 데이터 메시지는 cb(def, u8, off) 로 넘긴다.
+   v61 — 랩(19)·time_in_zone(216)·record(20) 를 같은 ZIP 한 번으로 함께 뽑으려고 분리했다. */
+function fitScan(u8, end, cb){
+  var defs = {}, off = u8[0], guard = 0, local = 0;
   while (off < end && guard++ < 500000){
     var hdr = u8[off++], isDef = false, hasDev = false;
     if (hdr & 0x80){ local = (hdr >> 5) & 0x03; }        /* 압축 타임스탬프 헤더 */
@@ -7268,39 +7331,183 @@ function parseFitLaps(buf){
     }
     var def = defs[local];
     if (!def || !(def.size > 0) || off + def.size > end) break;   /* 정의 없이 온 데이터 — 여기서 멈춘다 */
-    if (def.gmsg === FIT_LAP_MSG) raw.push(fitLapValues(u8, off, def));
+    if (cb) cb(def, u8, off);
     off += def.size;
   }
-  var laps = [], j;
+}
+/* 메시지 하나의 필드 값을 전부 — FIT 프로파일의 배열 필드(time_in_hr_zone·hr_zone_high_boundary 등)는
+   정의 크기 안에 값이 여러 개 들어 있으므로 하나씩 꺼내 배열로 돌려준다. 없으면 null */
+function fitFieldList(u8, off, def, num){
+  var p = off, i, j, f, base, n, out, v;
+  for (i = 0; i < def.fields.length; i++){
+    f = def.fields[i];
+    if (f.num !== num){ p += f.size; continue; }
+    base = f.base;
+    if (!base || base.kind === 'b' || base.kind === 'f') return null;
+    n = Math.floor(f.size / base.size);
+    out = [];
+    for (j = 0; j < n; j++){
+      v = fitFieldValue(u8, p + j * base.size, base.size, base, def.be);
+      if (v != null) out.push(v);
+    }
+    return out;
+  }
+  return null;
+}
+/* .fit 바이트 → 스플릿 배열(normSplits 모양). lap 이 없으면 null */
+function parseFitLaps(buf){
+  var u8 = fitU8(buf), end = fitRecordEnd(u8), raw = [], j, sp;
+  if (end < 0) return null;
+  fitScan(u8, end, function(def, b, off){
+    if (def.gmsg === FIT_LAP_MSG) raw.push(fitLapValues(b, off, def));
+  });
+  var laps = [];
   for (j = 0; j < raw.length; j++){
-    var sp = fitLapOf(raw[j]);
+    sp = fitLapOf(raw[j]);
     if (sp) laps.push(sp);
   }
   return laps.length ? normSplits(laps) : null;
 }
-/* ZIP 바이트 → .fit → 스플릿. 랩이 없거나 풀 수 없으면 null(예전 상세 경로로) */
-function parseFitZipLaps(buf){
+/* ── v61 — FIT 심박존 (time_in_zone 216 · record 20) ─────────────────
+   활동 목록의 hrTimeInZone 은 가민이 일부만 실어 줄 때가 있다(12-06 8.82km 55:26 에 Z1 900초만).
+   같은 활동 원본(FIT)에서 존을 다시 센다.
+     · time_in_zone(216) — field 2 time_in_hr_zone(uint32 · 1/1000초), field 6 hr_zone_high_boundary(bpm).
+       둘 다 배열 필드라 한 메시지에 존이 여러 개 들어올 수 있다. 가민은 보통 세션(reference_mesg 18)을
+       기준으로 존마다 한 메시지를 넣는다.
+     · record(20) — field 3 heart_rate(bpm) · field 253 timestamp. time_in_zone 이 없으면 이 1초 샘플을
+       세어 직접 계산한다(경계는 time_in_zone 이 준 경계, 없으면 최대심박 50·60·70·80·90% 표준 5존).
+   합계가 그 러닝 시간(durSec)에 못 미치면 화면에서 '존 미만'으로 드러낸다(숨기지 않는다). */
+var FIT_ZONE_MSG = 216, FIT_REC_MSG = 20, FIT_MSG_SESSION = 18;
+var FIT_ZONE_SEC_SCALE = 1000, FIT_ZONE_STD_PCT = [0.5, 0.6, 0.7, 0.8, 0.9];
+/* 표준 5존 경계 — 앱의 심박존 표와 같은 최대심박 50/60/70/80/90% */
+function fitStdBounds(){
+  var max = hrMaxVal();
+  if (!(max >= 80)) return null;
+  var out = [], i;
+  for (i = 0; i < FIT_ZONE_STD_PCT.length; i++) out.push(Math.round(FIT_ZONE_STD_PCT[i] * max));
+  return out;
+}
+function fitZoneIdxOf(bpm, bounds){
+  var i, n = Math.min(5, bounds.length);
+  for (i = 0; i < n; i++) if (bpm <= bounds[i]) return i;
+  return Math.max(0, n - 1);
+}
+/* time_in_zone 메시지 → { zones, bounds } — reference 별로 묶어 랩별 존까지 더해 세지 않게 한다 */
+function fitZonesFromTz(tz, durSec){
+  var groups = {}, order = [], i, m, key, g;
+  for (i = 0; i < tz.length; i++){
+    m = tz[i];
+    key = String(m.ref) + '|' + String(m.idx);
+    if (!groups[key]){ groups[key] = { ref: m.ref, rows: [], sum: 0 }; order.push(key); }
+    g = groups[key];
+    g.rows.push(m);
+    g.sum += Math.max(0, m.sec);
+  }
+  var pick = null;
+  for (i = 0; i < order.length; i++){                 /* ① 세션 기준(reference_mesg 18) */
+    g = groups[order[i]];
+    if (g.ref === FIT_MSG_SESSION && g.rows.length){ pick = g; break; }
+  }
+  if (!pick)                                          /* ② 기준이 비어 있는 묶음 */
+    for (i = 0; i < order.length; i++){
+      g = groups[order[i]];
+      if (!g.ref && g.rows.length && (!pick || g.sum > pick.sum)) pick = g;
+    }
+  if (!pick)                                          /* ③ 그 밖 — 시간에 가장 잘 맞는 묶음 */
+    for (i = 0; i < order.length; i++){
+      g = groups[order[i]];
+      if (!g.rows.length || !(g.sum > 0)) continue;
+      if (durSec > 0 && g.sum > durSec * 2) continue;
+      if (!pick || g.sum > pick.sum) pick = g;
+    }
+  if (!pick) return null;
+  var rows = pick.rows.slice().sort(function(a, b){
+    if (!(a.high > 0) && !(b.high > 0)) return 0;
+    if (!(a.high > 0)) return 1;
+    if (!(b.high > 0)) return -1;
+    return a.high - b.high;
+  });
+  var z = [0, 0, 0, 0, 0], bounds = [], k = -1, sum = 0, i2, hi, same, used = 0;
+  for (i2 = 0; i2 < rows.length; i2++){
+    hi = rows[i2].high > 0 ? Math.round(rows[i2].high) : 0;
+    same = (k >= 0 && (hi === 0 || hi === bounds[k]));
+    if (!same){
+      if (used >= 5){ k = 4; }                         /* 6존 이상은 마지막 존에 합친다 */
+      else { bounds.push(hi); k = used; used++; }
+    }
+    z[k] += Math.max(0, Math.round(rows[i2].sec));
+    sum += Math.max(0, rows[i2].sec);
+  }
+  if (!(sum > 0)) return { zones: null, bounds: bounds, sum: 0 };
+  return { zones: z, bounds: bounds, sum: sum, src: ZONE_SRC_FIT };
+}
+/* record 메시지의 1초 심박 샘플 → { zones } — 경계가 없으면 표준 5존 */
+function fitZonesFromHr(hrs, bounds){
+  var b = (bounds && bounds.length) ? bounds : fitStdBounds();
+  if (!b || !b.length || !hrs || hrs.length < 10) return null;
+  var z = [0, 0, 0, 0, 0], sum = 0, prev = 0, i, dt;
+  for (i = 0; i < hrs.length; i++){
+    dt = 1;
+    if (prev > 0 && hrs[i].ts > prev) dt = Math.min(5, hrs[i].ts - prev);
+    if (hrs[i].ts > 0) prev = hrs[i].ts;
+    z[fitZoneIdxOf(hrs[i].bpm, b)] += dt;
+    sum += dt;
+  }
+  if (!(sum > 0)) return null;
+  return { zones: z, bounds: b, sum: sum, src: ZONE_SRC_FITREC };
+}
+/* .fit 바이트 → { zones, bounds, sum, src } — 존을 못 세면 { zones: null } */
+function fitZoneData(buf, durSec){
+  var u8 = fitU8(buf), end = fitRecordEnd(u8), tz = [], hrs = [], i, m;
+  if (end < 0) return null;
+  fitScan(u8, end, function(def, b, off){
+    if (def.gmsg === FIT_ZONE_MSG){
+      var times = fitFieldList(b, off, def, 2) || [];
+      var highs = fitFieldList(b, off, def, 6) || [];
+      var refs = fitFieldList(b, off, def, 0) || [];
+      var idxs = fitFieldList(b, off, def, 1) || [];
+      var ref = refs.length ? refs[0] : 0, idx = idxs.length ? idxs[0] : 0;
+      var n = Math.max(times.length, highs.length), j;
+      for (j = 0; j < n; j++)
+        tz.push({ ref: ref, idx: idx, sec: num(times[j]) / FIT_ZONE_SEC_SCALE, high: num(highs[j]) });
+    } else if (def.gmsg === FIT_REC_MSG){
+      var hrv = fitFieldList(b, off, def, 3) || [];
+      var ts = fitFieldList(b, off, def, 253) || [];
+      if (hrv.length && hrv[0] > 0 && hrv[0] < 250)
+        hrs.push({ ts: ts.length ? num(ts[0]) : 0, bpm: Math.round(hrv[0]) });
+    }
+  });
+  for (i = 0; i < tz.length; i++){ m = tz[i]; if (!(m.sec > 0) && !(m.high > 0)) tz.splice(i--, 1); }
+  var fromTz = tz.length ? fitZonesFromTz(tz, num(durSec)) : null;
+  if (fromTz && fromTz.zones) return fromTz;
+  var rec = fitZonesFromHr(hrs, (fromTz && fromTz.bounds) || null);
+  return rec || { zones: null, bounds: (fromTz && fromTz.bounds) || [], sum: 0 };
+}
+/* ZIP 바이트 → { laps, zones } — 풀 수 없거나 .fit 이 없으면 null(예전 상세 경로로) */
+function parseFitZipAll(buf, durSec){
   var u8 = fitU8(buf);
   if (!u8 || u8.length < 30) return Promise.resolve(null);
   var ent = zipFitEntry(u8);
   if (!ent) return Promise.resolve(null);
-  if (ent.method === 0){
-    var flat = parseFitLaps(ent.data);
-    return Promise.resolve(flat && flat.length ? flat : null);
-  }
-  if (ent.method !== 8) return Promise.resolve(null);
-  return garminInflateRaw(ent.data).then(function(fit){
+  function read(fit){
     if (!fit) return null;
-    var laps = parseFitLaps(fit);
-    return (laps && laps.length) ? laps : null;
+    return { laps: parseFitLaps(fit), zones: fitZoneData(fit, durSec) };
+  }
+  if (ent.method === 0) return Promise.resolve(read(ent.data));
+  if (ent.method !== 8) return Promise.resolve(null);
+  return garminInflateRaw(ent.data).then(read);
+}
+/* ZIP 바이트 → .fit → 스플릿. 랩이 없거나 풀 수 없으면 null(예전 상세 경로로) */
+function parseFitZipLaps(buf){
+  return parseFitZipAll(buf).then(function(got){
+    return (got && got.laps && got.laps.length) ? got.laps : null;
   });
 }
 
 /* 스플릿이 아직 없는 최근 가민 기록 — 최신순 limit 개.
-   심박존은 이제 활동 목록에서 바로 채워지므로(garminActivityToRun) 여기서는 스플릿만 본다.
-   존은 있는데 스플릿이 없는 기록도 대상이다.
-   forceFit(직접 누른 '지금 동기화')일 때는 v53 예전 기록(스플릿은 있지만 fitV < 54)도 대상에 넣어
-   랩 종류·최고심박·케이던스를 다시 받는다 — fitV 54 가 되면 그 기록은 다시 대상이 아니다. */
+   forceFit(직접 누른 '지금 동기화')일 때는 아직 v61 로 다시 세지 않은 기록(fitV < 61)도 대상에 넣어
+   랩 종류·최고심박·케이던스와 함께 심박존을 FIT 기준으로 다시 받는다.
+   fitV 61 이 되면 그 기록은 다시 대상이 아니다(스플릿이 없으면 자동 동기화가 계속 본다). */
 function garminDetailTargets(from, to, limit, forceFit){
   var out = [], i, r;
   for (i = 0; i < state.runs.length; i++){
@@ -7309,7 +7516,7 @@ function garminDetailTargets(from, to, limit, forceFit){
     if (from && r.date < from) continue;
     if (to && r.date > to) continue;
     var hasSp = !!(r.splits && r.splits.length);
-    if (hasSp && !(forceFit && !(num(r.fitV) >= 54))) continue;
+    if (hasSp && !(forceFit && !(num(r.fitV) >= 61))) continue;
     out.push(r);
   }
   out.sort(runSort);
@@ -7365,7 +7572,7 @@ function garminLegacyDetail(r, out, wantZones){
         return garminGet('/activity-service/activity/' + encodeURIComponent(r.garminId) + '/hrTimeInZones');
       }).then(function(res){
         var z = garminHrZonesOf(garminJson(res));
-        if (z){ r.hrZones = z; r.zonesAt = todayStr(); out.zones++; garminDetailOk(); }
+        if (z && garminApplyZones(r, z, ZONE_SRC_LIST)){ out.zones++; garminDetailOk(); }
       }).catch(function(e){ garminDetailNoteErr(e, out); });
     });
   }
@@ -7382,7 +7589,7 @@ function garminLegacyDetail(r, out, wantZones){
 }
 function garminDetailFetch(from, to, limit, forceFit){
   var list = garminDetailTargets(from, to, limit, forceFit);
-  var out = { tried: list.length, zones: 0, splits: 0, fits: 0, fails: 0, blocked: false };
+  var out = { tried: list.length, zones: 0, zoneRecalc: 0, splits: 0, fits: 0, fails: 0, blocked: false };
   var p = Promise.resolve();
   for (var i = 0; i < list.length; i++){
     (function(r){
@@ -7390,21 +7597,27 @@ function garminDetailFetch(from, to, limit, forceFit){
         if (out.blocked) return null;
         if (r.splits && r.splits.length && !forceFit) return null;
         var needLegacy = false, wantZones = !normHrZones(r.hrZones);
-        /* ① 활동 원본(ZIP) → .fit → 랩 스플릿 */
+        /* ① 활동 원본(ZIP) → .fit → 랩 스플릿 + 심박존(v61 — 같은 바이트에서 둘 다 뽑는다) */
         return garminSleep(GARMIN_DETAIL_GAP).then(function(){
           return garminGetBuf('/download-service/files/activity/' + encodeURIComponent(r.garminId));
         }).then(function(res){
-          return parseFitZipLaps(res && res.buf);
-        }).then(function(laps){
+          return parseFitZipAll(res && res.buf, num(r.durSec));
+        }).then(function(got){
+          var laps = got && got.laps, zr = got && got.zones;
           if (laps && laps.length){
             r.splits = laps;
-            r.fitV = 54;                         /* v54 — 랩 종류·최고심박·케이던스까지 받은 기록 */
             garminSplitsRetype(r);               /* v56 — 회복·휴식이 섞인 랩이면 종류를 '인터벌'로 */
             out.splits++; out.fits++;
             garminDetailOk();
           } else {
             needLegacy = true;                 /* ZIP 은 왔는데 .fit/랩이 없다 — 옛 경로로 */
           }
+          /* v61 — 같은 FIT 에서 존을 다시 세어 들인다(목록 값보다 잘 맞으면 바꾼다) */
+          if (zr && zr.zones && garminApplyZones(r, zr.zones, zr.src)){
+            out.zoneRecalc++;
+            garminDetailOk();
+          }
+          if (got !== null) r.fitV = 61;         /* v61 — 이 기록은 FIT 기준으로 다시 세었다 */
         }).catch(function(e){
           if (garminFatal(e)) throw e;         /* 토큰 문제는 동기화 전체를 멈춘다 */
           needLegacy = true; out.fitErr = garminFailCode(e);
@@ -7465,6 +7678,7 @@ function garminSummaryText(res){
   s += ' · 안정시 심박 ' + res.rhr + '일 · 수면 ' + res.sleep + '일 · HRV ' + (res.hrv || 0) + '일';
   var zn = (res.zoneRuns || 0) + (res.zones || 0);
   if (zn) s += ' · 심박존 ' + zn + '회';
+  if (res.zoneRecalc) s += ' · 존 재계산 ' + res.zoneRecalc + '회';
   if (res.splits) s += ' · 스플릿 ' + res.splits + '회';
   var bad = garminFailText(res);
   if (bad) s += ' (오류: ' + bad + ')';
@@ -7521,6 +7735,7 @@ function garminSync(opts){
       if (opts.silent && garminDetailSkip()) return res;
       return garminDetailFetch(start, end, GARMIN_DETAIL_MAX, !opts.silent).then(function(dt){
         res.zones = (dt && dt.zones) || 0;
+        res.zoneRecalc = (dt && dt.zoneRecalc) || 0;
         res.splits = (dt && dt.splits) || 0;
         res.splitFits = (dt && dt.fits) || 0;
         res.detailTried = (dt && dt.tried) || 0;
@@ -7562,7 +7777,7 @@ function garminAutoSyncRun(){
     if (!res) return;
     /* 심박존·스플릿만 새로 채워진 경우에도 화면을 다시 그린다(이미 넣어 둔 기록의 상세가 늦게 채워짐) */
     var changed = (res.added + res.retag + res.rhr + res.sleep + res.hrv +
-                   (res.zones || 0) + (res.splits || 0)) > 0;
+                   (res.zones || 0) + (res.zoneRecalc || 0) + (res.splits || 0)) > 0;
     var ae = document.activeElement;
     var typing = !!(ae && /^(INPUT|TEXTAREA|SELECT)$/.test(String(ae.tagName || '')));
     if (changed && !typing) render();      /* 새 기록이 왔을 때만 — 입력 중이면 방해하지 않는다 */
@@ -8249,6 +8464,7 @@ function saveRun(){
     run.best = state.runs[i].best || null;
     run.hrZones = state.runs[i].hrZones || null;      /* 가민 심박존도 함께 유지 */
     run.zonesAt = state.runs[i].zonesAt || '';
+    run.zoneSrc = zoneSrcOk(state.runs[i].zoneSrc);  /* v61 — 존을 어디서 셌는지도 유지 */
     if (run.source === 'manual' && state.runs[i].source) run.source = state.runs[i].source;
     state.runs[i] = run;
   } else state.runs.push(run);
@@ -9555,16 +9771,30 @@ function hrvBadgeCls(st){
   if (st === 'BALANCED') return 'good';
   if (st === 'LOW' || st === 'POOR') return 'bad';
   if (st === 'UNBALANCED' || st === 'HIGH') return 'warn';
-  return '';
+  return '';                     /* NONE(기준 형성 중)·모르는 값은 중립 색 없이 */
+}
+/* 배지에 들어가는 짧은 한국어 — 영문 상태를 화면에 그대로 내보내지 않는다 */
+function hrvStatusBadge(st){
+  st = String(st || '').toUpperCase();
+  if (!st) return '';
+  if (st === 'BALANCED') return '균형';
+  if (st === 'LOW') return '낮음';
+  if (st === 'POOR') return '매우 낮음';
+  if (st === 'UNBALANCED') return '불균형';
+  if (st === 'HIGH') return '높음';
+  if (st === 'NONE') return '기준 형성 중';        /* 가민이 기저선을 아직 만들 때 NONE */
+  return '확인 중';                              /* 매핑에 없는 값도 영문 대신 */
 }
 function hrvStatusKo(st){
   st = String(st || '').toUpperCase();
+  if (!st) return '';
   if (st === 'BALANCED') return '기저선 안에서 균형';
   if (st === 'LOW') return '기저선보다 낮음';
   if (st === 'POOR') return '기저선보다 많이 낮음';
   if (st === 'UNBALANCED') return '기저선을 벗어남';
   if (st === 'HIGH') return '기저선보다 높음';
-  return '';
+  if (st === 'NONE') return '기준 형성 중';
+  return '상태 확인 중';
 }
 function hrvInfoHtml(r){
   r = r || {};
@@ -9572,14 +9802,15 @@ function hrvInfoHtml(r){
   var low = num(r.hrvLow), high = num(r.hrvHigh);
   if (!(hv > 0) && !(wk > 0) && !st) return '';
   var h = '<div class="hrvbox" id="hrvBox"><div class="hrvh"><span>💓 HRV</span><em>가민</em>';
-  if (st) h += '<b class="hrvbadge ' + hrvBadgeCls(st) + '">' + esc(st) + '</b>';
+  var badge = hrvStatusBadge(st);
+  if (badge) h += '<b class="hrvbadge ' + hrvBadgeCls(st) + '">' + esc(badge) + '</b>';
   h += '</div><div class="hrvn">' +
     '<div><span>어젯밤</span><b>' + (hv > 0 ? hv : '—') + '<i>ms</i></b></div>' +
     '<div><span>주간 평균</span><b>' + (wk > 0 ? wk : '—') + '<i>ms</i></b></div>' +
     (low > 0 && high > 0 ? '<div><span>기저선</span><b class="rng">' + low + '–' + high + '<i>ms</i></b></div>' : '') +
     '</div>';
   var ko = hrvStatusKo(st);
-  if (ko) h += '<div class="note hrve">' + esc(ko) + '</div>';
+  if (ko && ko !== badge) h += '<div class="note hrve">' + esc(ko) + '</div>';
   if (st === 'LOW' || st === 'POOR') h += '<div class="note hrve">오늘은 회복을 우선하고 고강도는 미뤄 보세요.</div>';
   return h + '</div>';
 }
@@ -11891,24 +12122,49 @@ function hrZoneOfBpm(bpm){
   }
   return null;
 }
-/* Z1~Z5 막대 + 분·% 범례 — 상세와 통계가 같은 모양을 쓴다 */
-function zoneBarsHtml(z){
+/* Z1~Z5 막대 + 분·% 범례 — 상세와 통계가 같은 모양을 쓴다
+   v61 — totalSec(그 러닝의 총 시간)을 주면 %를 '존 합계'가 아니라 총 시간으로 나누고,
+   어느 존에도 안 잡힌 시간을 '존 밖'으로 따로 적는다(가민이 일부만 줘도 100%로 보이지 않게). */
+function zoneBarsHtml(z, totalSec){
   var total = 0, i, h = '';
   for (i = 0; i < 5; i++) total += num(z[i]);
   if (!(total > 0)) return '';
+  var den = Math.max(total, Math.round(num(totalSec)) || 0);
+  var miss = den - total;
   var cls = ['z1', 'z2', 'z3', 'z4', 'z5'];
   h = '<div class="hzbar">';
   for (i = 0; i < 5; i++){
-    var pct = num(z[i]) / total * 100;
+    var pct = num(z[i]) / den * 100;
     if (pct > 0) h += '<i class="' + cls[i] + '" style="width:' + (Math.round(pct * 10) / 10) + '%"></i>';
   }
+  if (miss > 0) h += '<i class="zm" style="width:' + (Math.round(miss / den * 1000) / 10) + '%"></i>';
   h += '</div><div class="hzleg">';
   for (i = 0; i < 5; i++){
-    var sec = num(z[i]), m = Math.round(sec / 60), pc = Math.round(sec / total * 100);
+    var sec = num(z[i]), m = Math.round(sec / 60), pc = Math.round(sec / den * 100);
     var mt = sec > 0 ? (m > 0 ? m + '분' : '<1분') : '—';
     h += '<span><b>Z' + (i + 1) + '</b>' + mt + '<i>' + (sec > 0 ? pc + '%' : '') + '</i></span>';
   }
-  return h + '</div>';
+  h += '</div>';
+  if (miss > 0)
+    h += '<div class="hzmiss">존 밖 ' + (miss >= 60 ? Math.round(miss / 60) + '분' : '<1분') +
+         ' · ' + Math.round(miss / den * 100) + '%</div>';
+  return h;
+}
+/* 존을 어디서 셈했는지 — 화면 표기 (v61) */
+function zoneSrcLabel(src){
+  var s = zoneSrcOk(src);
+  if (s === ZONE_SRC_FIT) return '가민 FIT';
+  if (s === ZONE_SRC_FITREC) return '가민 FIT·기록';
+  return '가민';
+}
+function zoneNoteText(r, miss){
+  var s = zoneSrcOk(r && r.zoneSrc);
+  var t = (s === ZONE_SRC_FIT) ? '가민 FIT에 기록된 존별 체류시간이에요'
+        : (s === ZONE_SRC_FITREC) ? '가민 FIT의 1초 심박 기록을 세어 다시 계산했어요'
+        : '가민이 기록한 존별 체류시간이에요';
+  if (num(miss) > 0)
+    t += ' · 존 밖 ' + (num(miss) >= 60 ? Math.round(num(miss) / 60) + '분' : '<1분') + '은 어느 존에도 넣지 않았어요';
+  return t;
 }
 function runAnalyticsHtml(r){
   var ef = runEf(r), dr = runDrift(r), z = normHrZones(r.hrZones), hr = Math.round(num(r.avgHr));
@@ -11927,8 +12183,11 @@ function runAnalyticsHtml(r){
     '</div>';
   if (ctx.length) h += '<div class="vdhint" style="padding:6px 1px 3px">' + ctx.join(' · ') + '</div>';
   if (z && zt > 0){
-    h += '<div class="vth" style="margin-top:6px">❤️ 심박존 <em>가민 · ' + Math.round(zt / 60) + '분</em></div>' + zoneBarsHtml(z) +
-      '<div class="vdhint" style="padding:5px 1px 0">가민이 기록한 존별 체류시간이에요</div>';
+    var durT = Math.round(num(r.durSec)), zden = Math.max(zt, durT), zmiss = zden - zt;
+    h += '<div class="vth" style="margin-top:6px">❤️ 심박존 <em>' + esc(zoneSrcLabel(r.zoneSrc)) + ' · ' +
+      Math.round(zt / 60) + '분' + (zmiss > 0 ? ' / 총 ' + Math.round(zden / 60) + '분' : '') + '</em></div>' +
+      zoneBarsHtml(z, zden) +
+      '<div class="vdhint" style="padding:5px 1px 0">' + esc(zoneNoteText(r, zmiss)) + '</div>';
   } else if (hr > 0){
     var zb = hrZoneOfBpm(hr);
     h += '<div class="vdhint" style="padding:6px 1px 0">❤️ 평균 심박 ' + hr + 'bpm' + (zb ? ' → ' + esc(zb.n + ' ' + zb.name) : '') +
@@ -13614,12 +13873,20 @@ function fourWeekCheck(ds){
   var pct = target > 0 ? Math.round(km / target * 100) : 0;
   var wkSet = {}, weeks = 0, i, k;
   for (i = 0; i < n; i++){ k = weekStartOf(runs[i].date); if (!wkSet[k]){ wkSet[k] = 1; weeks++; } }
+  /* v61 — 창 안에서 그 주 목표 기록(weekGoals)이 없는 주는 지금 목표로 대신 계산된다
+     (v58 이전의 과거·앞으로 기록이 쌓이는 동안). 값은 그대로 두고 표시만 정직하게 한다. */
+  var estWeeks = 0, wks = weekStartOf(start), wguard = 0;
+  while (wks <= end && wguard++ < 8){
+    if (!weekGoalRecorded(wks)) estWeeks++;
+    wks = addDays(wks, 7);
+  }
   var enough = n >= 4 && weeks >= 2;
   var mNow = fwMafAvg(addDays(ds, -13), ds), mPrev = fwMafAvg(addDays(ds, -27), addDays(ds, -14));
   var mafOk = mNow.n >= 2 && mPrev.n >= 2 && mNow.avg > 0 && mPrev.avg > 0;
   var f = calcTodayFatigue(ds);
   return {
     start: start, end: end, runs: n, weeks: weeks, km: km, target: target, pct: pct, enough: enough,
+    estWeeks: estWeeks, est: estWeeks > 0,
     mafOk: mafOk, mafNow: Math.round(mNow.avg), mafPrev: Math.round(mPrev.avg),
     mafN: mNow.n, mafPrevN: mPrev.n, mafDelta: mafOk ? Math.round(mPrev.avg - mNow.avg) : 0,
     fatigue: { level: f.level, label: f.label, icon: f.icon },
@@ -13643,10 +13910,11 @@ function fourWeekCardHtml(){
   return '<div class="card" id="fourWeekChk"><div class="listhead">🗓️ 4주 점검 <em>' +
     mdKr(c.start) + ' ~ ' + mdKr(c.end) + ' · ' + c.runs + '회</em></div>' +
     '<div class="kpis fwk">' +
-      kpiHtml('달성률', String(c.pct), '%', fmtKm(c.km) + ' / ' + fmtKm(c.target) + 'km') +
+      kpiHtml('달성률', String(c.pct), '%', fmtKm(c.km) + ' / ' + fmtKm(c.target) + 'km' + (c.est ? ' · 일부 추정' : '')) +
       kpiHtml('MAF 페이스', c.mafOk ? fmtPace(c.mafNow) : '—', c.mafOk ? '/km' : '', mafSub) +
       kpiHtml('피로', c.fatigue.label, '', c.fatigue.icon + ' 오늘') +
     '</div>' +
+    (c.est ? '<div class="fwst">목표 기록이 없는 ' + c.estWeeks + '주는 지금 목표로 계산했어요</div>' : '') +
     '<div class="fwrow"><span class="' + c.rec.cls + '">📈 <b>' + esc(c.rec.txt) + '</b> · 현재 ' + fmtW(c.cap) + 'km</span>' +
       '<button class="fwbtn" data-act="fw-cap" data-d="-5">-5km</button>' +
       '<button class="fwbtn" data-act="fw-cap" data-d="5">+5km</button></div>' +

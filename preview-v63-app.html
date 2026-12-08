@@ -334,14 +334,16 @@ body.lock{overflow:hidden}
   transform:translateX(calc((100% - 24px) * var(--gi,0) * -1));
   transition:transform .28s cubic-bezier(.22,.61,.36,1)}
 .gc-track.nomo{transition:none}
-.gc-slide{flex:0 0 calc(100% - 24px);min-width:0;display:flex;padding:0}
-.gc-slide>.card.ex{flex:1;min-width:0;margin:1px 0 6px;opacity:.5;
+.gc-slide{flex:0 0 calc(100% - 24px);min-width:0;display:flex;padding:3px 0 10px}
+.gc-slide>.card.ex{flex:1;min-width:0;margin:0;opacity:.5;
   transition:opacity .22s ease,box-shadow .22s ease,transform .22s ease}
+/* 양옆 카드는 살짝 보이는 테두리만 — 안쪽 글자가 가장자리에 비치지 않게 */
+.gc-slide:not(.on)>.card.ex>*{visibility:hidden}
 .gc-slide.on>.card.ex{opacity:1;transform:scale(1.014);
   border-color:rgba(233,188,87,.5);
-  box-shadow:0 0 0 1px rgba(233,188,87,.16),0 14px 34px rgba(0,0,0,.55)}
+  box-shadow:0 0 0 1px rgba(233,188,87,.2),0 7px 16px -6px rgba(0,0,0,.9)}
 .gc-slide.on>.card.ex.fin{border-color:rgba(48,189,118,.45);
-  box-shadow:0 0 0 1px rgba(48,189,118,.16),0 14px 34px rgba(0,0,0,.55)}
+  box-shadow:0 0 0 1px rgba(48,189,118,.2),0 7px 16px -6px rgba(0,0,0,.9)}
 /* 이전 · 다음 */
 .gc-nav{display:flex;align-items:center;gap:8px;margin:6px 2px 0}
 .gcn-b{flex:0 0 auto;width:34px;height:34px;border-radius:11px;border:1px solid var(--line);

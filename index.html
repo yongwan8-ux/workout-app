@@ -5008,14 +5008,25 @@ function handleAct(el){
   /* v72 — 홈의 🥗 오늘 탄·단·지 칩 → 회복 탭의 상세 카드로 */
   if (act === 'go-nut'){
     state.view = 'recovery'; save(); render();
+    /* 카드 머리가 미니바(37px)에 가리지 않게 그만큼 띄운다 */
     var nutGo = document.getElementById('inbNutritionCard');
-    if (nutGo && nutGo.scrollIntoView){ try { nutGo.scrollIntoView({ block: 'start' }); } catch(e){} }
+    if (nutGo){
+      try {
+        window.scrollTo(0, Math.max(0, nutGo.getBoundingClientRect().top + scrollTopNow() - 52));
+        hdrMiniAt(scrollTopNow());
+      } catch(e){}
+    }
     return;
   }
   /* v72 — 체중이 없을 때 인바디 입력칸으로 */
   if (act === 'inb-focus'){
     var ibfEl = document.getElementById('inbCard');
-    if (ibfEl && ibfEl.scrollIntoView){ try { ibfEl.scrollIntoView({ block: 'start' }); } catch(e){} }
+    if (ibfEl){
+      try {
+        window.scrollTo(0, Math.max(0, ibfEl.getBoundingClientRect().top + scrollTopNow() - 52));
+        hdrMiniAt(scrollTopNow());
+      } catch(e){}
+    }
     return;
   }
   if (act === 'go-stats'){ setRunTab('stats'); return; }

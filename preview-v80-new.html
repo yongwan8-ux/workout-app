@@ -1685,7 +1685,7 @@ body.v-gym.rest-on main{padding-bottom:calc(176px + env(safe-area-inset-bottom))
 try{
   window.__req = [];
   window.fetch = function(u, o){ window.__req.push({url: String(u), method: (o && o.method) || 'GET', body: (o && o.body) || ''}); return Promise.reject(new Error('offline preview')); };
-  localStorage.setItem('workout3split.v1', "{\"savedAt\": 1796850600000, \"lastDate\": \"2026-12-10\", \"view\": \"stats\", \"driveBackup\": {\"url\": \"https://script.google.com/macros/s/AKfyEXAMPLE/exec\", \"token\": \"TOKEN-EXAMPLE\", \"auto\": true, \"lastAt\": 0, \"lastStatus\": \"\", \"lastName\": \"\", \"setupOpen\": false}}");
+  localStorage.setItem('workout3split.v1', "{\"savedAt\": 1796850600000, \"lastDate\": \"2026-12-10\", \"view\": \"run\", \"runTab\": \"stats\", \"driveBackup\": {\"url\": \"https://script.google.com/macros/s/AKfyEXAMPLE/exec\", \"token\": \"TOKEN-EXAMPLE\", \"auto\": true, \"lastAt\": 0, \"lastStatus\": \"\", \"lastName\": \"\", \"setupOpen\": false}}");
   localStorage.setItem('workout3split.wx.v1', "{\"region\": \"paju\", \"key\": \"paju\", \"at\": 1796850600000, \"temp\": -3.2, \"code\": 1, \"dcode\": 0, \"feels\": -6.1, \"wind\": 2.4, \"pm10\": 18, \"pm25\": 9, \"sunrise\": \"07:36\", \"sunset\": \"17:13\", \"regionLabel\": \"\ud30c\uc8fc\"}");
 }catch(e){}
 </script>
@@ -17369,7 +17369,7 @@ if (false && 'serviceWorker' in navigator && location.protocol === 'https:') {
 (function(){
   window.addEventListener('load', function(){ setTimeout(function(){
     try{
-      var t = window.__t; t.state.view = 'stats'; t.render();
+      var t = window.__t; t.state.view = 'run'; t.state.runTab = 'stats'; t.render();
       window.__posts = function(){ return (window.__req || []).filter(function(r){ return r.method === 'POST'; }); };
       window.__env = function(){
         var box = document.getElementById('driveBox');

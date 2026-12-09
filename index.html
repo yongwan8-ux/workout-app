@@ -6557,8 +6557,10 @@ function rampCheck(){
     g.rampBuild = 0;
     g.deloadWeek = cur;
     g.rampNote = '🔄 회복 주 · -' + Math.round((1 - DELOAD_PCT) * 100) + '% 감량 (' + fmtW(goal) + '→' + fmtW(nxt) + 'km)';
-  } else if (peak > 0 || (deloadPrev && deloadPrev < cur)){
+  } else if (peak > 0 || (deloadPrev && deloadPrev === addDays(cur, -7))){
     /* 🔄 회복 주 다음 주(v73) — 줄어든 회복 주 거리가 아니라 '회복 전 피크'로 100% 복귀한다.
+       v73 — deloadWeek 표시는 복귀 주까지 남기므로(v50), '바로 지난주'일 때만 복귀로 본다.
+       그보다 오래된 표시로 복귀를 또 하면 47 → 67 처럼 +43% 가 매주 반복된다(버그).
        예전(v41·v65)은 피크에서 +9.5% 를 올려 회복 주 대비 +40% 점프가 생겼다.
        rampPeak 가 비어 있는 옛 저장값은 회복 주 목표에서 역산한다(goal / 0.70). */
     var back = peak > 0 ? peak : Math.round(goal / DELOAD_PCT * 2) / 2;
@@ -6568,6 +6570,8 @@ function rampCheck(){
     g.rampBuild = 1;
     g.rampNote = '📈 회복 뒤 복귀 (' + fmtW(goal) + '→' + fmtW(nxt) + 'km · 회복 전 ' +
       fmtW(back) + 'km 의 100%)';
+    /* deloadWeek 표시는 이번 주(복귀 주)까지 남긴다 — 4주 점검이 '지난주가 회복 주간'임을 알아보게(v50).
+       다음 주는 위 조건('바로 지난주')에 걸리지 않아 평소 증량 가지로 가고, 그때 지운다. */
   } else if (rate < RAMP_GATE){
     g.deloadWeek = '';
     g.rampBuild = build + 1;

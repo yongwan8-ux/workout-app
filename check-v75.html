@@ -39,8 +39,11 @@ iframe{border:0;display:block;background:#0b0d12}
     snack: [ {id:'protein_scoop', qty:1, frac:1}, {id:'banana', qty:1, frac:1} ],
     dinner: []
   };
+  if (q.get('unk') === '1') meal[T].lunch.push({id:'mst_white_garlic', qty:1, frac:1});
   seed.mealLog = meal;
-  seed.steps = {}; seed.steps[T] = 8400;
+  seed.steps = {};
+  if (q.get('avg') === '1'){ seed.steps[addD(T,-1)] = 7600; seed.steps[addD(T,-2)] = 9100; seed.steps[addD(T,-3)] = 8300; }
+  else seed.steps[T] = 8400;
   try { localStorage.setItem('workout3split.v1', JSON.stringify(seed)); localStorage.setItem('workout3split.v2', JSON.stringify(seed)); } catch(e){}
 
   var f = document.getElementById('f');

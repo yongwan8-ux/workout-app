@@ -114,7 +114,6 @@ main.sw-p{animation:swInP .17s ease-out}
 .warm-tx span{font-size:10.5px;color:#8b98ab}
 .warm-list{list-style:none;margin:9px 0 0;padding:8px 0 0;border-top:1px dashed rgba(255,255,255,.09);display:flex;flex-direction:column;gap:6px}
 .warm-list li{display:flex;align-items:flex-start;gap:7px;font-size:11.5px;line-height:1.5;color:#aab8c9}
-.warm-list .wl-n{flex:0 0 auto;width:15px;height:15px;margin-top:1px;border-radius:5px;background:#1a212a;color:#9fb0c4;font-size:9.5px;font-weight:800;display:flex;align-items:center;justify-content:center}
 .warm-list .wl-x{flex:1;min-width:0}
 .warm-list .wl-x b{color:#cdd6e2;font-weight:700}
 .warm-list .wl-x i{font-style:normal;color:#7f8da1}
@@ -142,13 +141,6 @@ main.sw-p{animation:swInP .17s ease-out}
 .name{font-size:15px;font-weight:700;letter-spacing:-.35px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .meta{font-size:10.5px;color:#7c8a9d;margin-top:1px}
 .meta em{font-style:normal;color:#7e8b9d}
-.winput{
-  width:56px;flex:0 0 auto;background:#0a0e14;border:1px solid var(--line);border-radius:10px;
-  color:#c2cbd8;font-size:14px;font-weight:700;text-align:right;padding:8px 7px;
-  font-variant-numeric:tabular-nums;-moz-appearance:textfield;appearance:textfield;
-}
-.winput::-webkit-outer-spin-button,.winput::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
-.winput::placeholder{color:#57647a;font-weight:500;font-size:12px}
 .bwtag{
   flex:0 0 auto;border:1px solid var(--line);background:#0c1016;color:#8593a7;
   font-size:9.5px;font-weight:700;padding:7px 6px;border-radius:9px;line-height:1.15;text-align:center;
@@ -359,7 +351,6 @@ body.lock{overflow:hidden}
   /* 12px = 첫 칸•마지막 칸의 양옆 여백. 한 칸 폭은 (100% - 24px) */
   transform:translateX(calc(12px - (100% - 24px) * var(--gi,0)));
   transition:transform .28s cubic-bezier(.22,.61,.36,1),height .22s ease}
-.gc-track.nomo{transition:none}
 /* v64 — 카드는 자기 내용 높이만, 트랙 높이(gymCarFit)가 지금 카드 높이를 따라간다 */
 .gc-slide{flex:0 0 calc(100% - 24px);min-width:0;display:flex;align-items:flex-start;padding:3px 0 10px}
 .gc-slide>.card.ex{flex:0 0 auto;width:100%;min-width:0;margin:0;opacity:.5;
@@ -385,7 +376,6 @@ body.lock{overflow:hidden}
 .gfn:active{opacity:.86}
 .gfi{font-size:9px;margin-left:4px;opacity:.6}
 /* ═══════════ 러닝 일지 · 기록/통계 · 트랙 페이스 ═══════════ */
-.tab.wide{grid-column:span 2}
 body.v-run .clock,body.v-stats .clock,body.v-run .bar,body.v-stats .bar,
 body.v-run .prog,body.v-stats .prog{display:none}
 body.v-run .restbar,body.v-stats .restbar{display:none}
@@ -394,7 +384,6 @@ body.v-run main,body.v-stats main{padding-bottom:calc(28px + env(safe-area-inset
 .subnav{display:grid;gap:4px;padding:5px;border-radius:13px;background:#0c1016;border:1px solid var(--line);margin:0 0 10px}
 .subnav.sub4{grid-template-columns:repeat(4,minmax(0,1fr))}
 .subnav.sub2{grid-template-columns:repeat(2,minmax(0,1fr))}
-.subnav.sub3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .subnav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-width:0;padding:6px 2px;border:0;border-radius:9px;background:transparent;color:#7e8b9d;font-family:inherit;letter-spacing:-.3px;line-height:1.3}
 .subnav button b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5px;font-weight:800}
 .subnav button em{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-style:normal;font-size:8.5px;font-weight:600;color:#66748a}
@@ -615,7 +604,6 @@ body.v-run main,body.v-stats main{padding-bottom:calc(28px + env(safe-area-inset
 .gr-d.up{color:#30bd76}
 .gr-d.dn{color:#e9bc57}
 .gr-d.nu{color:#a78bfa}
-.gnote{font-size:10.5px;color:#7c8a9d;line-height:1.55;padding:1px 2px 2px}
 
 .pacebig{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;padding:2px 1px 10px}
 .pacebig b{font-size:33px;font-weight:800;letter-spacing:-1.8px;line-height:1;font-variant-numeric:tabular-nums;color:var(--accent)}
@@ -650,14 +638,6 @@ body.v-home .prog,body.v-recovery .prog{display:none}
 body.v-home .restbar,body.v-recovery .restbar{display:none}
 body.v-home main,body.v-recovery main{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
 
-/* 오늘 카드 · 타일 */
-.tiles{display:grid;grid-template-columns:1fr 1fr;gap:7px}
-.tile{background:#121821;border:1px solid var(--line);border-radius:12px;padding:8px 10px 7px;min-width:0}
-.tile>span{display:block;font-size:9.5px;font-weight:700;color:#7c8a9d;letter-spacing:-.2px}
-.tile>b{display:block;font-size:18px;font-weight:800;letter-spacing:-.7px;line-height:1.3;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}
-.tile>b em{font-style:normal;font-size:10px;font-weight:600;color:#8b98ab;margin-left:2px;letter-spacing:0}
-.tile>i{display:block;font-style:normal;font-size:9px;color:#66748a;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tile .dbadge{margin-right:2px}
 
 /* 목표 게이지 */
 .gauge{padding:7px 1px 9px}
@@ -987,7 +967,6 @@ body.v-home main,body.v-recovery main{padding-bottom:calc(28px + env(safe-area-i
 .injnoline span{font-size:12px;font-weight:700;color:#7e8b9d}
 
 /* 근력 성장 */
-.winput.rp{width:42px;font-size:12.5px;padding:8px 4px}
 .liftrow{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:8px;font-size:10px;color:#8b98ab;font-variant-numeric:tabular-nums;line-height:1.5}
 .liftrow .lp{color:#b7c3d2;font-weight:700}
 .liftrow i{font-style:normal;color:#66748a}
@@ -1187,7 +1166,6 @@ body.v-home main,body.v-recovery main{padding-bottom:calc(28px + env(safe-area-i
 .hrsrc .hs-rb{margin-left:auto;flex:0 0 auto;font-size:9.5px;font-weight:800;padding:5px 8px;border-radius:8px;border:1px solid rgba(120,170,255,.35);background:rgba(120,170,255,.12);color:#bcd0ea;white-space:nowrap}
 .hrsrc .hs-z{font-size:9.5px;line-height:1.45;color:#93a2b6;margin-top:5px;font-variant-numeric:tabular-nums;letter-spacing:-.2px}
 .hrsrc .hs-z b{color:#c2cbd8;font-weight:800}
-.hrsrc .hs-tog{display:inline-block;margin-top:4px;font-size:9px;font-weight:800;padding:3px 7px;border-radius:7px;border:1px solid var(--line);background:#0c1016;color:#8b98ab}
 .hrsrc .hs-err{margin-top:6px;font-size:9.5px;line-height:1.45;color:#e8a58f;text-wrap:pretty}
 .hrsrc .hs-seen{margin-top:4px;font-size:9.5px;line-height:1.45;color:#8b98ab;font-variant-numeric:tabular-nums;letter-spacing:-.2px}
 .hrsrc .hs-seen b{color:#c2cbd8;font-weight:800}
@@ -1284,7 +1262,6 @@ body.v-home main,body.v-recovery main{padding-bottom:calc(28px + env(safe-area-i
 .restlog .rlx{flex:0 0 auto;height:25px;padding:0 9px;border-radius:8px;border:1px solid rgba(255,255,255,.1);background:transparent;color:#8b98ab;font-size:10px;font-weight:800;font-family:inherit}
 .restbtn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:35px;margin:2px 0 8px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:#dbe4ef;font-size:12px;font-weight:800;font-family:inherit;letter-spacing:-.3px}
 .resthint{font-size:9.5px;color:#7e8b9d;font-weight:700;margin-top:7px;letter-spacing:-.2px;line-height:1.5}
-.planwarn{margin:0 0 7px;padding:6px 8px;border-radius:9px;border:1px solid rgba(233,188,87,.35);background:rgba(233,188,87,.1);color:#e9c979;font-size:10px;font-weight:700}
 .fatline{margin:2px 0 7px;padding:5px 9px;border-radius:9px;border:1px solid rgba(120,170,255,.26);background:rgba(90,150,255,.1);color:#c3d6f2;font-size:9.5px;font-weight:800;letter-spacing:-.2px;line-height:1.45}
 .fatline.warn{border-color:rgba(233,188,87,.34);background:rgba(233,188,87,.1);color:#e9c979}
 .fatline.bad{border-color:rgba(255,110,110,.4);background:rgba(255,110,110,.12);color:#ffb1b1}
@@ -1497,21 +1474,12 @@ body.v-detail main{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
 .shoeform .sbtns .pill{flex:1;height:38px;font-size:12px;border-radius:11px}
 .shoeform .sbtns .btnn{flex:0 0 64px;height:38px;border-radius:11px;border:1px solid var(--line);background:#0f141a;color:#7e8b9d;font-size:11.5px;font-weight:700}
 .shoeform .sbtns .dager{margin-left:auto;flex:0 0 auto;padding:0 8px;font-size:11px;color:#7c8a9d}
-.hshoe+.hshoe{margin-top:8px}
-.hshoe-top{display:flex;align-items:baseline;gap:6px;font-size:11.5px}
-.hshoe-top b{flex:1;min-width:0;font-weight:800;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hshoe-top .shoe-km{flex:0 0 auto;font-size:10px;color:#b6c2d1;font-weight:800;font-variant-numeric:tabular-nums}
-.hshoe .shoebar{height:5px;margin-top:4px}
-.hshoe-note{font-size:9.5px;color:#7c8a9d;margin-top:4px;font-variant-numeric:tabular-nums}
 
 /* ⌚ 가민 커넥트 직접 동기화 */
 .field>b.keyrow{display:flex;align-items:center;gap:6px}
 .field>b.keyrow .dinput{flex:1;min-width:0;text-align:left}
 .kbt{flex:0 0 34px;height:34px;border-radius:9px;border:1px solid var(--line);background:#141a23;color:#7e8b9d;font-size:14px;line-height:1}
 .gminbar{display:flex;align-items:center;gap:8px;margin-bottom:9px;padding:7px 9px;border:1px solid rgba(122,162,255,.28);background:rgba(122,162,255,.07);border-radius:11px}
-.gminbar .gminbtn{flex:0 0 auto;height:33px;padding:0 11px;border-radius:9px;border:1px solid rgba(122,162,255,.42);background:rgba(122,162,255,.15);color:#c7d8ff;font-size:11.5px;font-weight:800;letter-spacing:-.3px}
-.gminbar .gminmsg{flex:1;min-width:0;font-size:10px;color:#8b98ab;font-weight:600;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
-.gminbar.bad .gminmsg{color:#ff8f8f}
 .gstat.bad{color:#ff8f8f}
 /* 🫀 HRV — 가민에서 받은 어젯밤·주간 평균·기저선·상태 */
 .hrvbox{margin-top:8px;padding:8px 10px;border:1px solid rgba(122,162,255,.26);background:rgba(122,162,255,.06);border-radius:11px}
@@ -1575,7 +1543,6 @@ body.v-detail main{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
 .hzleg b{display:block;color:#b6c2d1;font-size:9.5px;font-weight:800}
 .hzleg i{font-style:normal;color:#66748a;font-size:8px}
 .efgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:7px}
-.efgrid.ef3{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
 .efbox{min-width:0;background:#121821;border:1px solid var(--line);border-radius:10px;padding:6px 8px 5px}
 .efbox span{display:block;font-size:8.5px;font-weight:700;color:#7c8a9d;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .efbox b{display:block;font-size:15px;font-weight:800;letter-spacing:-.5px;color:#c2cbd8;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}
@@ -3670,11 +3637,6 @@ function setNextRest(sec){
   renderRest(); renderChips();
 }
 
-function currentRestSec(){
-  var r = state.rest;
-  if (r.endAt && !r.done) return Math.ceil((r.endAt - Date.now())/1000);
-  return r.idle;
-}
 /* v66 — 세트를 체크하지 않고 휴식 타이머만 켜 '⏱ 휴식' 버튼·대기 중 '▶ 휴식 시작'이 쓰는 길이 */
 function nextRestSec(){
   return clampRest(state.rest.idle || 180);
@@ -5463,10 +5425,6 @@ function longStyleNameFor(ds){
   return 'MAF 롱런';
 }
 function longStyleName(){ return longStyleNameFor(todayStr()); }
-function longStyleHint(id){
-  for (var i = 0; i < LONG_STYLES.length; i++) if (LONG_STYLES[i].id === id) return LONG_STYLES[i].hint;
-  return '';
-}
 function mafBandText(){
   var top = mafTop();
   return top > 0 ? 'MAF ' + (top - 10) + '~' + top + ' bpm' : 'MAF 심박';
@@ -6337,11 +6295,6 @@ function intervalPairText(){
   if (!(sec > 0)) return '인터벌 페이스는 VDOT를 넣으면 나와요 ⇄ 회복 조깅 200~400m / 약 2분';
   return '질주 ' + planBandText(vd, 'interval') + ' (1km) ⇄ 회복 조깅 ' + recoverJogBand(sec) + ' (200~400m / 약 2분)';
 }
-/* 짧은 페어 — 카드 오른쪽 가이드용 */
-function intervalShortText(){
-  var sec = intervalRefPace();
-  return sec > 0 ? '질주 ' + fmtPace(sec) + ' ⇄ 회복 ' + fmtPace(Math.round(sec * 1.5 / 5) * 5) : '인터벌 페이스';
-}
 /* 카드 오른쪽 '가이드' — 종류·방식만 한 마디로 적는다.
    페이스·심박 숫자는 아래 🎯 목표 기록 줄 · 🏁 페이스 줄 · 🗓️ 품질 메뉴가 한 번씩만 보여 준다.
    2026-12-06 사용자: "잘보면 먼가 중복이보이지" — 같은 페이스·심박이 카드에 두 번 찍히던 것을 한 곳으로 모았다. */
@@ -6621,7 +6574,7 @@ var RAMP_RATE = 0.06;             /* v73 — 증량 주 +6% (5~7% 범위 안) */
 var RAMP_RATE_MAX = 0.07;         /* v73 — 증량 상한 — 0.5km 반올림해도 7% 를 넘지 않는다 */
 var RAMP_BACK_PCT = 1.0;          /* v73 — 복귀 주 = 회복 전 피크의 100% (0~2% 범위) */         /* 증량 상한 — 0.5km 반올림해도 10% 를 넘기지 않는다 */
 var DELOAD_LONG_RATIO = 0.70;     /* v73 — 회복 주 롱런도 주간 총량과 같은 -30% (지난주 롱런의 70%) */
-var PEAK_KM_LO = 65, PEAK_KM_HI = 70;   /* v73 — 피크 구간(기본 상한 70km) */   /* 피크 구간 */
+var PEAK_KM_LO = 65;              /* v73 — 피크 판정 하한(기본 상한 70km) */
 var PLAN_SHOW_WEEKS = 5;          /* 접힌 상태에서 보여 줄 주 수 */
 function raceDateStr(){
   var r = state && state.race;
@@ -6981,7 +6934,6 @@ function runDrift(r){
   return { pct: Math.round(pct * 10) / 10, ef1: Math.round(ef1 * 100) / 100, ef2: Math.round(ef2 * 100) / 100,
            hr1: Math.round(hr1), hr2: Math.round(hr2), status: status, min: Math.round(total / 60) };
 }
-function driftStatusCls(d){ return !d ? '' : (d.pct > 8 ? 'bad' : (d.pct >= 5 ? 'warn' : 'ok')); }
 /* 기간 안 러닝의 평균 EF · 평균 케이던스 · 평균 드리프트 */
 function effAvgOf(from, to){
   var rs = runsBetween(from, to), i, r, ef = 0, efn = 0, cad = 0, cadn = 0, dr = 0, drn = 0;
@@ -6993,13 +6945,6 @@ function effAvgOf(from, to){
   }
   return { ef: efn ? ef / efn : 0, efn: efn, cad: cadn ? cad / cadn : 0, cadn: cadn,
            drift: drn ? dr / drn : 0, driftN: drn };
-}
-/* 4주 전과 비교한 추이 — { cur, prev, d } */
-function effTrendOf(pickCur, pickPrev){
-  var t = todayStr();
-  var cur = effAvgOf(addDays(t, -27), t), prev = effAvgOf(addDays(t, -55), addDays(t, -28));
-  var a = pickCur ? pickCur(cur) : 0, b = pickPrev ? pickPrev(prev) : 0;
-  return { cur: a, prev: b, d: (a > 0 && b > 0) ? a - b : 0, curN: cur, prevN: prev };
 }
 function findRun(id){
   for (var i=0;i<state.runs.length;i++) if (String(state.runs[i].id) === String(id)) return i;
@@ -7564,8 +7509,6 @@ function garminAutoOn(){ return String(gsGet(GK_AUTO) || '1') !== '0'; }
 function garminLastSyncTs(){ return num(gsGet(GK_LAST)); }
 /* 마지막 시도 시각(성공·실패 모두) — 실패 뒤 생기는 짧은 재시도 대기 */
 function garminLastTryTs(){ return Math.max(num(gsGet(GK_TRY)), num(gsGet(GK_AUTOTS))); }
-/* 예전 이름 — 두 값을 합친 것 */
-function garminAutoLastTs(){ return Math.max(garminLastSyncTs(), garminLastTryTs()); }
 /* 키가 있고, 자동이 켜져 있고, 성공한 지 1시간 · 시도한 지 2분이 지났을 때만.
    예전엔 실패해도 마지막 동기화 시각을 올려 버려 1시간 동안 재시도가 막혔다 —
    이제 1시간 쿨다운은 성공에만, 실패는 2분 뒤 다시 시도한다. */
@@ -7936,7 +7879,6 @@ function garminFindRun(list, c){
   }
   return null;
 }
-function garminIsDup(list, c){ return !!garminFindRun(list, c); }
 /* 다시 동기화했을 때 종류 다시 맞추기 — 가민이 자동으로 정한 종류(typeAuto 1)만 새 규칙으로 고친다.
    일지에서 직접 고른 종류(typeAuto 0)·직접 적은 메모·스플릿은 그대로 둔다. */
 function garminRetag(ex, c, out){
@@ -9048,16 +8990,6 @@ function garminCardHtml(){
        '</div></details>';
   h += '</div>';
   return h;
-}
-/* v68 — 홈 머리의 작은 ↻ 버튼은 없앴다(바로 아래 날씨 줄 ↻ 와 모양이 겹쳐 보였다).
-   가민 수동 동기화는 📊 통계의 가민 카드(`지금 동기화`)와 홈·회복의 동기화 줄로 그대로 된다. */
-function garminMiniHtml(){
-  if (!garminKey()) return '';
-  var m = garminMsg(), at = garminLastSyncText();
-  var txt = m.text ? (m.text + (at ? ' · ' + at : '')) : (at ? '최근 ' + at : '최근 기록 가져오기');
-  return '<div class="gminbar' + (m.bad ? ' bad' : '') + '">' +
-    '<button class="gminbtn" data-act="garmin-sync">⌚ 가민 동기화</button>' +
-    '<span class="gminmsg" id="garminMiniMsg">' + esc(txt) + '</span></div>';
 }
 
 /* ── 🎯 페이스 · 심박 — VDOT/존 → 목표 기록 구간 → 400m 트랙 계산기 ── */
@@ -10517,31 +10449,6 @@ function shoesCardHtml(){
   if (state.shoeDraft) h += shoeEditorHtml();
   else h += '<button class="filebtn shoeadd" data-act="shoe-new">＋ 신발 추가</button>';
   return h + '</div>';
-}
-function homeShoeHtml(){
-  var act = activeShoes().slice().sort(function(a, b){ return shoePct(b) - shoePct(a); });
-  if (!act.length){
-    return '<div class="card" id="homeShoeCard"><div class="injnoline"><span>👟 러닝화</span>' +
-      '<span style="color:#66748a;font-size:11px;font-weight:500">' + (state.shoes.length ? '은퇴 ' + state.shoes.length + '켤레' : '등록 없음') + '</span>' +
-      '<button class="chip" style="margin-left:auto" data-act="go-shoes">＋ 추가</button></div></div>';
-  }
-  var show = act.slice(0, 2);
-  var h = '<div class="card" id="homeShoeCard"><div class="listhead">👟 러닝화 <em>' + act.length + '켤레</em></div>';
-  for (var i = 0; i < show.length; i++){
-    var s = show[i], km = shoeKm(s), tgt = shoeTarget(s), warn = shoeWarn(s), tag = shoeStatusLabel(s);
-    var w = Math.max(0, Math.min(100, Math.round(shoePct(s))));
-    h += '<div class="hshoe"><div class="hshoe-top"><b>' + esc(s.name) + '</b>' +
-      (tag ? '<span class="shoe-tag ' + warn + '">' + tag + '</span>' : '') +
-      '<span class="shoe-km">' + fmtKm(km) + ' / ' + fmtKm(tgt) + ' km</span></div>' +
-      '<div class="gbar shoebar"><i class="' + warn + '" style="width:' + w + '%"></i></div></div>';
-  }
-  if (act.length > 2) h += '<div class="hshoe-note">+ ' + (act.length - 2) + '켤레 더</div>';
-  h += '<button class="btn-ghost2" style="width:100%;margin-top:9px" data-act="go-shoes">신발 관리 →</button></div>';
-  return h;
-}
-function startShoeNew(){
-  state.shoeDraft = { id: '', name: '', baseKm: '', targetKm: '700' };
-  render();
 }
 function startShoeEdit(id){
   var s = shoeById(id);
@@ -12869,7 +12776,6 @@ function hrMaxSrcLabel(src){
   return '값 없음';
 }
 function hrMaxVal(){ return hrMaxSrcEff().bpm; }
-function hrMaxIsAuto(){ return hrMaxSrcEff().src === 'auto'; }
 /* ⌚ 가민 실측 최대심박 — 최근 365일 가민에서 받아온 러닝 중 가장 높은 maxHr.
    설정값(또는 220−나이)과 2bpm 이상 차이가 날 때만 1탭 제안으로 보여 준다 — 말없이 바꾸지는 않는다. */
 function garminMaxHrSeen(){
@@ -14456,34 +14362,6 @@ function mergeImport(raw){
 }
 
 /* ── 홈 대시보드 ── */
-function todayCardHtml(){
-  var t = todayStr(), rs = runsOn(t), km = sumKm(rs), sec = sumSec(rs);
-  var ws = workoutsOn(t), done = 0, total = 0, skipN = 0, i;
-  for (i = 0; i < ws.length; i++){ done += ws[i].done; total += ws[i].total; skipN += Math.max(0, Math.round(num(ws[i].skip))); }
-  var rec = state.recovery[t], rl = [];
-  if (rec && num(rec.sleep) > 0) rl.push('수면 ' + fmtSleep(rec.sleep));
-  if (rec && num(rec.rhr) > 0) rl.push('안정시 ' + num(rec.rhr) + 'bpm');
-  if (rec && num(rec.fatigue) > 0) rl.push('피로 ' + num(rec.fatigue) + '/5');
-  var l = logOf(t);
-  var h = '<div class="card">' +
-    '<div class="listhead">오늘 <em>' + mdKr(t) + ' (' + dowKr(t) + ')</em></div>' +
-    '<div class="tiles">' +
-      '<div class="tile"><span>러닝</span><b>' + fmtKm(km) + '<em>km</em></b><i>' +
-        (rs.length ? rs.length + '회 · ' + fmtClock(sec) : (l.type === '휴식' ? '😴 휴식' : '아직 없음')) + '</i></div>' +
-      '<div class="tile"><span>근력</span><b>' + (total ? (done + '<em>/' + total + '세트</em>') : '—') + '</b><i>' +
-        (ws.length ? dayBadges(ws) + (skipN ? ' · 건너뜀 ' + skipN : '') : '아직 없음') + '</i></div>' +
-      '<div class="tile"><span>회복</span><b>' + (rec ? '기록' : '—') + '</b><i>' +
-        (rl.length ? rl.join(' · ') : '수면·심박 적기') + '</i></div>' +
-      '<div class="tile"><span>RPE</span><b>' + (num(l.rpe) > 0 ? num(l.rpe) : '—') + '</b><i>' +
-        (l.cond ? esc(l.cond) : '일지에 기록') + '</i></div>' +
-    '</div>' +
-    '<div class="frow" style="margin-top:9px">' +
-      '<button class="btn-ghost2" data-act="go-day" data-day="' + (ws.length ? ws[0].day : 1) + '">운동 계속</button>' +
-      '<button class="btn-ghost2" data-act="go-run">러닝 기록</button>' +
-      '<button class="btn-ghost2" data-act="go-rec">회복 기록</button>' +
-    '</div></div>';
-  return h;
-}
 /* ── 🗓️ 오늘 추천 러닝 훈련 ── */
 /* 이번 주 7일 칩 — 실제 뛴/휴식 기록이 있으면 그걸 반영하고, 남은 요일은 남은 주간 목표를 배분 */
 function planWeekStripHtml(ds){
@@ -14842,7 +14720,6 @@ function longSwitchHintHtml(rc, ds){
    내일 기록이 오늘로 잘못 저장되지 않게 한다. 선택(planDayOff)은 저장하지 않는다 — 앱을 열면 오늘.
    2026-12-08 사용자: "러닝탭이나 홈에서 러닝 추천시 내일껏도 미리볼수없어? 내일버튼누르면 미리나오게하면되지않아?" */
 var planDayOff = 0;                        /* 0 = 오늘 · 1 = 내일 미리보기 */
-function planPreviewDate(){ return planDayOff === 1 ? addDays(todayStr(), 1) : todayStr(); }
 function planCardHtml(opts){
   opts = opts || {};
   var compact = !!opts.compact;            /* 러닝 탭 — 칩·주간 진행·기록 버튼을 뺀 짧은 카드 */

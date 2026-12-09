@@ -55,6 +55,7 @@ iframe{border:0;display:block;background:#0b0d12}
     }
     setTimeout(function(){
       clickTab();
+      setTimeout(clickTab, 700);
       setTimeout(function(){
         if (sheet){
           var a = sheet.split('-');
@@ -77,8 +78,8 @@ iframe{border:0;display:block;background:#0b0d12}
           if (si){ si.value = steps; si.dispatchEvent(new w.Event('input', { bubbles: true })); }
         }
         setTimeout(probe, 400);
-      }, 350);
-    }, 250);
+      }, 500);
+    }, 600);
   };
   function probe(){
     var w = f.contentWindow, d = f.contentDocument;

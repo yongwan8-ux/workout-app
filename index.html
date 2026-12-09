@@ -3195,9 +3195,8 @@ function cloudSaveSoon(delay){
 }
 /* 오래된 러닝에서 무거운 배열만 뺀 사본 — 라이브 state·localStorage 는 건드리지 않는다 */
 function cloudSlimState(){
-  var cut = addDays(todayStr(), -CLOUD_TRIM_DAYS), out = {}, slim = [], runs = state.runs || [];
+  var cut = addDays(todayStr(), -CLOUD_TRIM_DAYS), out = stateNoSecret(), slim = [], runs = state.runs || [];
   var k, i, r, c, n = 0;
-  for (k in state) if (Object.prototype.hasOwnProperty.call(state, k)) out[k] = state[k];
   for (i = 0; i < runs.length; i++){
     r = runs[i];
     if (r && String(r.date || '') < cut && ((r.splits && r.splits.length) || (r.hrZones && r.hrZones.length))){
@@ -3242,7 +3241,7 @@ function cloudPush(){
   if (cloudStop || cloudBusy || cloudRoute() !== '1') return;
   if (!cloudReady || cloudRestoring) return;   /* 🛡️ v49 — 첫 확인 전·되살리는 중에는 올리지 않는다 */
   var body;
-  try { body = JSON.stringify({ state: state }); } catch(e){ return; }
+  try { body = JSON.stringify({ state: stateNoSecret() }); } catch(e){ return; }   /* v76 — 드라이브 토큰은 서버 사본에도 남기지 않는다 */
   var size = utf8Bytes(body);
   cloudRawBytes = size;
   cloudTrimmedN = 0;
@@ -10802,6 +10801,20 @@ var driveRestorePending = null;             /* { name, whenText, txt, runs, days
 
 function driveBlank(){
   return { url: '', token: '', auto: true, lastAt: 0, lastStatus: '', lastName: '', setupOpen: true };
+}
+/* ☁️ v76 — 상태의 얇은 사본에서 드라이브 토큰만 빼기(백업 JSON·미니앱 서버 사본용).
+   토큰은 이 기기 localStorage 에만 남긴다. */
+function stateNoSecret(st){
+  st = st || state;
+  var out = {}, k, d, k2;
+  for (k in st) if (Object.prototype.hasOwnProperty.call(st, k)) out[k] = st[k];
+  if (out.driveBackup && typeof out.driveBackup === 'object'){
+    d = {};
+    for (k2 in out.driveBackup) if (Object.prototype.hasOwnProperty.call(out.driveBackup, k2)) d[k2] = out.driveBackup[k2];
+    delete d.token;
+    out.driveBackup = d;
+  }
+  return out;
 }
 function driveCfg(){
   if (!state.driveBackup || typeof state.driveBackup !== 'object') state.driveBackup = driveBlank();

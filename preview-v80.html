@@ -6837,8 +6837,8 @@ function volumePlanCardHtml(){
     if (!peak && r.km >= PEAK_KM_LO) peak = r;
   }
   if (!peak){ for (i = 0; i < rows.length; i++) if (!peak || rows[i].km > peak.km) peak = rows[i]; }
-  var h = '<div class="card volplan" id="volPlan"><div class="lhead-row"><div class="listhead">📅 주간 볼륨 계획 <em>3주 증량 + 1주 회복' +
-    (peak ? ' · 피크 ' + fmtW(peak.km) + 'km' : '') + '</em></div>' + foldBtnHtml('vol-card', !!volPlanCardOpen) + '</div>' +
+  var h = '<div class="card volplan" id="volPlan"><div class="lhead-row"><div class="listhead">📅 주간 볼륨 계획 <em>' +
+    (peak ? '피크 ' + fmtW(peak.km) + 'km · 3주 증량+1주 회복' : '3주 증량 + 1주 회복') + '</em></div>' + foldBtnHtml('vol-card', !!volPlanCardOpen) + '</div>' +
     '<div class="foldbody"' + (volPlanCardOpen ? '' : ' style="display:none"') + '>';
   h += '<div class="vpbadges">' +
     '<span>증량 주 <b>+' + (RAMP_RATE * 100).toFixed(1) + '%</b> 안</span>' +
@@ -16477,7 +16477,7 @@ function fourWeekCardHtml(){
   var c = fourWeekCheck(todayStr());
   if (!c.enough) return '';
   var head = '<div class="lhead-row"><div class="listhead">🗓️ 4주 점검 <em>' +
-    mdKr(c.start) + ' ~ ' + mdKr(c.end) + ' · ' + c.runs + '회 · 달성률 ' + c.pct + '%</em></div>' +
+    mdKr(c.start) + ' ~ ' + mdKr(c.end) + ' · ' + c.runs + '회 · ' + c.pct + '%</em></div>' +
     foldBtnHtml('fw-card', !!fwCardOpen) + '</div>';
   /* 🎯 v70 — 값은 '최근 2주 MAF 페이스'. 비교(그 앞 2주)는 2주씩 2회가 모여야 하고,
      모자라도 최근 2주 기록이 2회 이상이면 페이스는 보여 준다(— 로 비우지 않는다).

@@ -6835,7 +6835,7 @@ function volumePlanCardHtml(){
   }
   if (!peak){ for (i = 0; i < rows.length; i++) if (!peak || rows[i].km > peak.km) peak = rows[i]; }
   var h = '<div class="card volplan" id="volPlan"><div class="lhead-row"><div class="listhead">📅 주간 볼륨 계획 <em>' +
-    (peak ? '피크 ' + fmtW(peak.km) + 'km · 3주 증량+1주 회복' : '3주 증량 + 1주 회복') + '</em></div>' + foldBtnHtml('vol-card', !!volPlanCardOpen) + '</div>' +
+    (peak ? '피크 ' + fmtW(peak.km) + 'km' : '3주 증량 + 1주 회복') + '</em></div>' + foldBtnHtml('vol-card', !!volPlanCardOpen) + '</div>' +
     '<div class="foldbody"' + (volPlanCardOpen ? '' : ' style="display:none"') + '>';
   h += '<div class="vpbadges">' +
     '<span>증량 주 <b>+' + (RAMP_RATE * 100).toFixed(1) + '%</b> 안</span>' +

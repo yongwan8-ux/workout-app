@@ -1020,7 +1020,7 @@ body.v-home main,body.v-recovery main{padding-bottom:calc(28px + env(safe-area-i
 .bwpro>span{font-size:9.5px;color:#8b98ab;line-height:1.45}
 .liftrow .bwpct{color:#8dd;border:1px solid rgba(141,223,224,.3);background:rgba(141,223,224,.1);border-radius:99px;padding:1px 6px;font-size:9.5px;font-weight:800;white-space:nowrap}
 
-/* ═══════════ 🥗 오늘 탄·단·지 (v72) ═══════════ */
+/* ═══════════ 🥗 오늘 탄·단·지 (v72 → v75 끼니별 기록) ═══════════ */
 .nuthead{display:flex;align-items:flex-end;gap:9px;padding:2px 1px 0;min-width:0}
 .nuthead .nh-l{flex:1;min-width:0}
 .nuthead .nh-l>b{font-size:23px;font-weight:800;letter-spacing:-1px;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -1029,31 +1029,119 @@ body.v-home main,body.v-recovery main{padding-bottom:calc(28px + env(safe-area-i
 .nhb{flex:0 0 auto;font-size:10px;font-weight:800;border-radius:99px;padding:3px 8px;white-space:nowrap;letter-spacing:-.2px}
 .nhb.lose{color:#f2dfb4;background:rgba(233,188,87,.11);border:1px solid rgba(233,188,87,.3)}
 .nhb.keep{color:#7fd7ad;background:rgba(48,189,118,.1);border:1px solid rgba(48,189,118,.26)}
-.nutmeta{font-size:10px;color:#8b98ab;line-height:1.5;margin-top:5px;padding:0 1px}
+.nutmeta{font-size:10px;color:#8b98ab;line-height:1.5;margin-top:5px;padding:0 1px;word-break:keep-all}
 .nutmeta b{color:#e6c877}
 .nutday{display:flex;align-items:center;gap:7px;margin-top:8px;padding:7px 9px;border-radius:11px;background:#121821;border:1px solid var(--line);min-width:0}
 .nutday .nd-i{flex:0 0 auto;font-size:14px;line-height:1}
 .nutday .nd-t{flex:1;min-width:0}
 .nutday .nd-t b{display:block;font-size:11.5px;font-weight:800;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nutday .nd-t em{display:block;font-style:normal;font-size:9.5px;color:#7c8a9d;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.nutday .nd-c{flex:0 0 auto;font-size:9px;font-weight:800;color:#8dd;background:rgba(141,223,224,.09);border:1px solid rgba(141,223,224,.24);border-radius:99px;padding:2px 6px;white-space:nowrap;font-variant-numeric:tabular-nums}
-.nutrow{display:flex;align-items:center;gap:8px;margin-top:7px;padding:7px 9px;border-radius:11px;background:#0a0e14;border:1px solid var(--line);min-width:0}
-.nutrow.on{border-color:rgba(48,189,118,.28);background:rgba(48,189,118,.055)}
+.nutday .nd-c{flex:0 0 auto;font-size:9px;font-weight:800;color:#8dd;background:rgba(141,223,224,.09);border:1px solid rgba(141,223,224,.24);border-radius:99px;padding:2px 6px;white-space:nowrap}
+/* 게이지 3개 */
+.nutgauge{margin-top:9px;padding:9px 10px 8px;border-radius:12px;background:#0a0e14;border:1px solid var(--line);min-width:0}
+.ng-h{display:flex;align-items:baseline;gap:7px;min-width:0}
+.ng-h b{font-size:11.5px;font-weight:800;letter-spacing:-.2px;white-space:nowrap}
+.ng-h em{font-style:normal;font-size:9px;color:#6f7d90;margin-left:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.ngrow{margin-top:7px;min-width:0}
+.ng-t{display:flex;align-items:center;gap:6px;min-width:0}
+.ng-l{flex:0 0 auto;font-size:10.5px;font-weight:800;color:#bfcad8;white-space:nowrap;display:flex;align-items:center;gap:4px;min-width:0}
+.ng-unk{font-style:normal;font-size:8.5px;font-weight:800;color:#e6c877;background:rgba(233,188,87,.12);border:1px solid rgba(233,188,87,.3);border-radius:99px;padding:1px 5px;white-space:nowrap}
+.ng-v{flex:0 0 auto;font-size:13px;font-weight:800;letter-spacing:-.4px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ng-v i{font-style:normal;font-size:9.5px;font-weight:700;color:#7c8a9d;margin-left:2px}
+.ng-r{flex:0 0 auto;font-style:normal;font-size:8.5px;color:#6f7d90;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ng-p{margin-left:auto;flex:0 0 auto;font-size:9.5px;font-weight:800;color:#8dd;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ngrow.full .ng-p{color:#7fd7ad}
+.ngbar{display:block;height:5px;margin-top:4px;border-radius:99px;background:#1b222b;overflow:hidden}
+.ngbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent2),var(--accent));transition:width .2s ease}
+.ngsum{display:flex;align-items:center;gap:8px;margin-top:8px;padding-top:7px;border-top:1px solid rgba(255,255,255,.06);min-width:0}
+.ngsum b{font-size:10.5px;font-weight:800;color:#bfcad8;white-space:nowrap}
+.ngsum em{font-style:normal;font-size:9.5px;color:#7c8a9d;margin-left:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums;min-width:0}
+/* 걸음수 */
+.nsteps{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:9px;padding:8px 10px;border-radius:12px;background:#121821;border:1px solid var(--line);min-width:0}
+.ns-l{flex:0 0 auto;font-size:10.5px;font-weight:800;color:#bfcad8;white-space:nowrap}
+.ns-in{flex:0 1 92px;min-width:56px;width:92px;height:30px;border-radius:8px;border:1px solid rgba(255,255,255,.14);background:#0a0e14;color:#e9eef6;font-size:13px;font-weight:800;text-align:right;padding:0 7px;font-family:inherit;font-variant-numeric:tabular-nums}
+.ns-u{flex:0 0 auto;font-size:10px;font-weight:700;color:#7c8a9d}
+.ns-k{flex:1 1 100%;order:4;font-style:normal;font-size:9.5px;font-weight:700;color:#8dd;font-variant-numeric:tabular-nums;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ns-k.off{color:#6f7d90}
+.ns-hint{font-size:8.5px;color:#66748a;line-height:1.4;margin-top:4px;padding:0 1px;word-break:keep-all}
+/* 끼니 4블록 */
+.mlblk{margin-top:9px;border-radius:12px;border:1px solid var(--line);background:#0d1219;overflow:hidden;min-width:0}
+.ml-h{display:flex;align-items:center;gap:7px;padding:8px 10px;background:#121821;min-width:0}
+.ml-h b{font-size:11.5px;font-weight:800;letter-spacing:-.2px;white-space:nowrap}
+.ml-h em{flex:1;min-width:0;font-style:normal;font-size:9px;color:#8b98ab;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ml-unk{font-style:normal;color:#e6c877}
+.ml-all{flex:0 0 auto;height:24px;padding:0 8px;border-radius:99px;border:1px solid rgba(255,255,255,.14);background:#0a0e14;color:#9aa8ba;font-size:9.5px;font-weight:800;font-family:inherit}
+.ml-all.on{color:#7fd7ad;border-color:rgba(48,189,118,.4);background:rgba(48,189,118,.12)}
+.mlrow{display:flex;align-items:center;gap:7px;padding:7px 9px;border-top:1px solid rgba(255,255,255,.05);min-width:0}
+.mlrow.on{background:rgba(48,189,118,.04)}
 .nutchk{flex:0 0 auto;width:26px;height:26px;border-radius:8px;border:1px solid rgba(255,255,255,.14);background:#121821;display:flex;align-items:center;justify-content:center;padding:0}
 .nutchk i{font-style:normal;font-size:13px;font-weight:800;color:transparent;line-height:1}
 .nutchk.on{border-color:rgba(48,189,118,.5);background:rgba(48,189,118,.16)}
 .nutchk.on i{color:var(--accent)}
-.nutrow .nxl{flex:1;min-width:0;font-size:12px;font-weight:700;letter-spacing:-.2px}
-.nutrow .nxl em{display:block;font-style:normal;font-size:9px;font-weight:600;color:#6f7d90;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.nutrow .nxr{flex:0 0 auto;font-size:14px;font-weight:800;letter-spacing:-.4px;white-space:nowrap;font-variant-numeric:tabular-nums}
-.nutrow .nxr i{font-style:normal;font-size:9.5px;font-weight:700;color:#7c8a9d;margin-left:2px}
-.nutsum{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:9px;padding:8px 10px;border-radius:11px;border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.025);min-width:0}
-.nutsum.done{border-color:rgba(48,189,118,.3);background:rgba(48,189,118,.07)}
-.nutsum b{font-size:11.5px;font-weight:800;letter-spacing:-.2px;color:#bfcad8;white-space:nowrap}
-.nutsum.done b{color:#7fd7ad}
-.nutsum em{font-style:normal;font-size:9.5px;color:#7c8a9d;margin-left:auto;white-space:nowrap;font-variant-numeric:tabular-nums}
-.nutsum .nbar{flex:0 0 100%;order:3;height:4px;border-radius:99px;background:#1b222b;overflow:hidden}
-.nutsum .nbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent2),var(--accent));transition:width .2s ease}
+.ml-nm{flex:1;min-width:0;padding:0;border:0;background:transparent;color:inherit;font-family:inherit;text-align:left;display:block}
+.ml-nm b{display:block;font-size:11.5px;font-weight:700;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ml-nm em{display:block;font-style:normal;font-size:8.5px;font-weight:600;color:#6f7d90;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ml-mac{flex:0 0 auto;font-size:8.5px;font-weight:700;color:#8b98ab;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ml-mac i{font-style:normal;color:#e6c877;margin-left:2px}
+.ml-q{flex:0 0 auto;display:flex;align-items:center;gap:1px}
+.ml-q button{width:26px;height:28px;border-radius:7px;border:1px solid rgba(255,255,255,.12);background:#121821;color:#cfd8e4;font-size:13px;font-weight:800;font-family:inherit;padding:0}
+.ml-q b{min-width:26px;text-align:center;font-size:10px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ml-empty{padding:10px;font-size:9.5px;color:#66748a;border-top:1px solid rgba(255,255,255,.05)}
+.ml-add{display:block;width:100%;height:32px;border:0;border-top:1px dashed rgba(255,255,255,.1);background:transparent;color:#8dd;font-size:10.5px;font-weight:800;font-family:inherit}
+/* 남은 몫 */
+.nutleft{margin-top:9px;padding:9px 10px;border-radius:12px;border:1px solid rgba(141,223,224,.22);background:rgba(141,223,224,.05);min-width:0}
+.nl-h{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:800;color:#bfe8ea;min-width:0}
+.nl-h em{margin-left:auto;font-style:normal;font-size:8.5px;font-weight:600;color:#6f7d90;white-space:nowrap}
+.nll{font-size:10px;line-height:1.5;color:#b6c2d0;margin-top:5px;padding-left:9px;position:relative;word-break:keep-all}
+.nll:before{content:'';position:absolute;left:0;top:6px;width:4px;height:4px;border-radius:2px;background:#8dd}
+.nll.over{color:#e6c877}
+.nll.over:before{background:#e6c877}
+.nl-n{margin-top:6px;font-size:8.5px;color:#e6c877;line-height:1.4;word-break:keep-all}
+/* 소비 추정 */
+.nutburn{margin-top:9px;padding:8px 10px;border-radius:12px;border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.025);min-width:0}
+.nb-h{display:flex;align-items:center;gap:7px;min-width:0}
+.nb-h b{font-size:13px;font-weight:800;letter-spacing:-.3px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.nb-h em{margin-left:auto;font-style:normal;font-size:8.5px;color:#6f7d90;white-space:nowrap}
+.nb-l{font-size:9px;color:#8b98ab;margin-top:4px;line-height:1.45;word-break:keep-all}
+.nb-l i{font-style:normal;color:#6f7d90}
+.nb-n{font-size:8.5px;color:#6f7d90;margin-top:4px;line-height:1.45;word-break:keep-all}
+/* 분수 선택 · 음식 추가 시트 */
+.msheet{position:fixed;left:0;right:0;top:0;bottom:0;z-index:70;display:flex;align-items:flex-end;justify-content:center}
+.ms-bg{position:absolute;left:0;right:0;top:0;bottom:0;background:rgba(3,5,8,.62)}
+.ms-card{position:relative;width:100%;max-width:520px;max-height:86vh;overflow:auto;-webkit-overflow-scrolling:touch;background:#0e131a;border:1px solid var(--line);border-radius:18px 18px 0 0;padding:12px 12px calc(12px + env(safe-area-inset-bottom));box-shadow:0 -12px 40px rgba(0,0,0,.5);min-width:0}
+.ms-card.tall{max-height:88vh;display:flex;flex-direction:column}
+.ms-h{display:flex;align-items:center;gap:7px;min-width:0}
+.ms-h b{font-size:15px;font-weight:800;letter-spacing:-.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.ms-h em{flex:1;min-width:0;font-style:normal;font-size:9.5px;color:#8b98ab;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ms-x{flex:0 0 auto;width:28px;height:28px;border-radius:8px;border:1px solid rgba(255,255,255,.12);background:#121821;color:#cfd8e4;font-size:13px;font-family:inherit;padding:0}
+.ms-sec{margin-top:11px;min-width:0}
+.ms-l{display:block;font-size:10px;font-weight:800;color:#8b98ab;letter-spacing:-.2px;margin-bottom:6px}
+.ms-fracs,.ms-shares,.ms-sizes{display:flex;gap:6px;min-width:0}
+.ms-fracs button,.ms-shares button,.ms-sizes button{flex:1 1 0;min-width:0;height:38px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:#121821;color:#cfd8e4;font-size:12px;font-weight:800;font-family:inherit;padding:0}
+.ms-shares button,.ms-sizes button{height:32px;font-size:10.5px}
+.ms-fracs button.on,.ms-shares button.on,.ms-sizes button.on{border-color:rgba(48,189,118,.55);background:rgba(48,189,118,.16);color:#8fe8bf}
+.ms-cur{margin-top:11px;padding:8px 9px;border-radius:10px;background:#0a0e14;border:1px solid var(--line);font-size:10.5px;font-weight:800;color:#bfcad8;font-variant-numeric:tabular-nums;word-break:keep-all}
+.ms-det{display:block;width:100%;margin-top:8px;height:30px;border:0;border-radius:9px;background:transparent;color:#8dd;font-size:9.5px;font-weight:700;font-family:inherit;text-align:left;padding:0 2px}
+.ms-detb{margin-top:4px;padding:8px 9px;border-radius:9px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);font-size:9px;color:#8b98ab;line-height:1.5;word-break:keep-all}
+.ms-foot{display:flex;gap:7px;margin-top:11px;min-width:0}
+.ms-del{flex:0 0 88px;height:42px;border-radius:11px;border:1px solid rgba(238,100,100,.32);background:rgba(238,100,100,.08);color:#ee9a9a;font-size:11.5px;font-weight:800;font-family:inherit;padding:0}
+.ms-ok{flex:1;height:42px;border-radius:11px;border:1px solid rgba(48,189,118,.5);background:rgba(48,189,118,.16);color:#8fe8bf;font-size:12.5px;font-weight:800;font-family:inherit;padding:0}
+.ms-search{position:relative;margin-top:10px;min-width:0}
+.ms-search input{width:100%;height:40px;border-radius:11px;border:1px solid rgba(255,255,255,.14);background:#0a0e14;color:#e9eef6;font-size:12.5px;font-family:inherit;padding:0 34px 0 11px;min-width:0}
+.ms-search button{position:absolute;right:4px;top:6px;width:28px;height:28px;border:0;border-radius:8px;background:#121821;color:#9aa8ba;font-size:12px;font-family:inherit}
+.ms-cats{display:flex;gap:5px;overflow-x:auto;margin-top:8px;padding-bottom:2px;min-width:0;-webkit-overflow-scrolling:touch}
+.ms-cats button{flex:0 0 auto;height:28px;padding:0 10px;border-radius:99px;border:1px solid rgba(255,255,255,.12);background:#121821;color:#9aa8ba;font-size:9.5px;font-weight:800;font-family:inherit;white-space:nowrap}
+.ms-cats button.on{color:#8fe8bf;border-color:rgba(48,189,118,.5);background:rgba(48,189,118,.14)}
+.ms-added{margin-top:8px;font-size:9.5px;color:#7fd7ad}
+.ms-list{flex:1;min-height:0;overflow-y:auto;margin-top:8px;-webkit-overflow-scrolling:touch}
+.fl-h{font-size:9px;font-weight:800;color:#6f7d90;margin:9px 2px 4px;letter-spacing:-.2px}
+.fl-none{padding:14px 4px;font-size:10px;color:#6f7d90;line-height:1.6}
+.frow{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid rgba(255,255,255,.05);background:transparent;color:inherit;font-family:inherit;padding:8px 3px;min-width:0}
+.frow:active{background:rgba(48,189,118,.06)}
+.fr-n{display:block;font-size:11.5px;font-weight:700;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fr-b{font-style:normal;font-size:8px;font-weight:800;color:#e6c877;background:rgba(233,188,87,.12);border:1px solid rgba(233,188,87,.28);border-radius:99px;padding:0 4px;margin-left:4px;vertical-align:1px}
+.fr-s{display:block;font-size:9px;color:#7c8a9d;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 🏠 홈 한 줄 요약 */
 .nutchip{display:block;width:100%;margin:0 0 9px;padding:8px 11px;border-radius:13px;border:1px solid rgba(48,189,118,.24);background:linear-gradient(180deg,rgba(48,189,118,.08),rgba(14,18,24,.6));color:inherit;font-family:inherit;text-align:left;min-width:0}
 .nutchip.done{border-color:rgba(48,189,118,.42);background:linear-gradient(180deg,rgba(48,189,118,.13),rgba(14,18,24,.6))}
 .nutchip .nc-h{display:flex;align-items:center;gap:6px;min-width:0}
@@ -2283,7 +2371,10 @@ function fresh(){
     logs: {}, recovery: {}, lifts: {}, injuries: [], injDraft: blankInjDraft(),
     inbody: {}, inbDate: todayStr(),
     inbodyGoal: 0,                /* v72 — 목표 체중(kg). 0 = 미설정 — 인바디 체중과 견줘 감량기/유지기를 가른다 */
-    nutritionCheck: {},           /* v72 — 🥗 날짜별 탄·단·지 섭취 체크 { c, p, f } */
+    nutritionCheck: {},           /* v72 — 🥗 날짜별 탄·단·지 섭취 체크 { c, p, f } (v75부터 읽기만) */
+    mealLog: {},                  /* v75 — 끼니별 식단 { 'YYYY-MM-DD': { breakfast:[{id,qty,frac}], lunch:[], dinner:[], snack:[] } } */
+    steps: {},                    /* v75 — 날짜별 걸음수(수동 입력) */
+    riceBowlG: 210,               /* v75 — 우리 집 밥그릇 1공기 무게(g). 흰쌀밥 unitGrams 를 덮어쓴다 */
     backup: { at: 0, sig: 0 },
     settings: { backupDays: 7 },
     c2: { goal: 42195, gh: '3', gm: '15', gs: '00', lapDist: 400, lapTxt: '' },
@@ -2843,6 +2934,56 @@ function normalize(raw){
     ncKeys.sort();
     while (ncKeys.length > 400) delete st.nutritionCheck[ncKeys.shift()];
   }
+  /* v75 — 끼니별 식단 기록. 모르는 음식 id·모양이 깨진 값은 버리고, 180일치만 남긴다 */
+  if (raw.mealLog && typeof raw.mealLog === 'object'){
+    var mlKeys = [], mlk, mlLog, mlOne, mlArr, mlDate, mlOut, mlSum, mlj, mlm;
+    for (mlk in raw.mealLog){
+      if (!raw.mealLog.hasOwnProperty(mlk) || !isYMD(mlk)) continue;
+      if (todayStr(parseYMD(mlk)) !== String(mlk).slice(0, 10)) continue;
+      mlLog = raw.mealLog[mlk];
+      if (!mlLog || typeof mlLog !== 'object') continue;
+      mlOut = {}; mlSum = 0;
+      for (mlm = 0; mlm < NUT_MEAL_KEYS.length; mlm++){
+        mlArr = mlLog[NUT_MEAL_KEYS[mlm]];
+        if (!mlArr || typeof mlArr.length !== 'number') continue;
+        var mlList = [];
+        for (mlj = 0; mlj < mlArr.length && mlj < 40; mlj++){
+          mlOne = mealCleanOne(mlArr[mlj]);
+          if (mlOne){ mlList.push(mlOne); mlSum++; }
+        }
+        if (mlList.length) mlOut[NUT_MEAL_KEYS[mlm]] = mlList;
+      }
+      if (mlSum){
+        mlDate = String(mlk).slice(0, 10);
+        st.mealLog[mlDate] = mlOut;
+        mlKeys.push(mlDate);
+      }
+    }
+    mlKeys.sort();
+    while (mlKeys.length > NUT_LOG_KEEP){
+      mlk = mlKeys.shift();
+      if (mlk !== todayStr()) delete st.mealLog[mlk];
+      else mlKeys.push(mlk);
+    }
+  }
+  /* v75 — 걸음수: 0~200,000보 정수만 */
+  if (raw.steps && typeof raw.steps === 'object'){
+    var stKeys = [], stk;
+    for (stk in raw.steps){
+      if (!raw.steps.hasOwnProperty(stk) || !isYMD(stk)) continue;
+      if (todayStr(parseYMD(stk)) !== String(stk).slice(0, 10)) continue;
+      var stv = Math.round(num(raw.steps[stk]));
+      if (stv > 0 && stv <= 200000){
+        st.steps[String(stk).slice(0, 10)] = stv;
+        stKeys.push(String(stk).slice(0, 10));
+      }
+    }
+    stKeys.sort();
+    while (stKeys.length > 400) delete st.steps[stKeys.shift()];
+  }
+  /* v75 — 우리 집 밥그릇 무게(80~500 g). 범위 밖이면 기본 210 g */
+  var rb0 = num(raw.riceBowlG);
+  st.riceBowlG = (rb0 >= 80 && rb0 <= 500) ? Math.round(rb0) : 210;
   /* 📝 일지에서 고른 신발을 그날 러닝에 이어 준다 — 예전 버전에서 일지만 골라 둔 날도 누적에 들어간다 */
   try { syncLogShoes(st); } catch(e){}
   return st;
@@ -5129,6 +5270,95 @@ function handleAct(el){
     ntc[ntk] = !ntc[ntk];
     if (ntc.c || ntc.p || ntc.f) state.nutritionCheck[ntd] = ntc;
     else delete state.nutritionCheck[ntd];
+    save(); render(); return;
+  }
+  /* v75 — 🥗 끼니별 식단: 항목 체크·수량·분수 시트·음식 추가 */
+  if (act === 'meal-tgl'){
+    var mtM = el.getAttribute('data-m'), mtI = +el.getAttribute('data-i'), mtLog = mealEnsure(todayStr());
+    if (!mtLog[mtM] || !mtLog[mtM][mtI]) return;
+    if (mtLog[mtM][mtI].off) delete mtLog[mtM][mtI].off; else mtLog[mtM][mtI].off = 1;
+    save(); render(); return;
+  }
+  if (act === 'meal-qty'){
+    var mqM = el.getAttribute('data-m'), mqI = +el.getAttribute('data-i'), mqD = +el.getAttribute('data-d');
+    var mqLog = mealEnsure(todayStr()), mqIt = mqLog[mqM] && mqLog[mqM][mqI];
+    if (!mqIt) return;
+    var mqF = foodById(mqIt.id), mqStep = mqF ? (num(mqF.step) > 0 ? num(mqF.step) : 1) : 1;
+    var mqMin = mqF && num(mqF.minQty) > 0 ? num(mqF.minQty) : mqStep;
+    var mqMax = mqF && num(mqF.maxQty) > 0 ? num(mqF.maxQty) : 20;
+    var mqQ = Math.round((num(mqIt.qty) + mqD * mqStep) * 10) / 10;
+    mqQ = Math.min(mqMax, Math.max(mqMin, mqQ));
+    mqIt.qty = Math.round(mqQ * 2) / 2;
+    save(); render(); return;
+  }
+  if (act === 'meal-item'){
+    var miM = el.getAttribute('data-m'), miI = +el.getAttribute('data-i');
+    if (!mealItems(todayStr(), miM)[miI]) return;
+    mealUI.t = 'frac'; mealUI.m = miM; mealUI.i = miI; mealUI.det = false;
+    render(); return;
+  }
+  if (act === 'meal-sheet-close'){ mealUI.t = ''; mealUI.i = -1; render(); return; }
+  if (act === 'meal-frac'){
+    if (mealUI.t !== 'frac') return;
+    var mfLog = mealEnsure(todayStr()), mfIt = mfLog[mealUI.m] && mfLog[mealUI.m][mealUI.i];
+    if (!mfIt) return;
+    mfIt.frac = mealFracV(el.getAttribute('data-f'));
+    delete mfIt.share;                 /* 분수를 고르면 '나눠 먹기'는 해제된다 */
+    save(); render(); return;
+  }
+  if (act === 'meal-share'){
+    if (mealUI.t !== 'frac') return;
+    var msLog = mealEnsure(todayStr()), msIt = msLog[mealUI.m] && msLog[mealUI.m][mealUI.i];
+    if (!msIt) return;
+    var msN = mealShareV(el.getAttribute('data-s'));
+    if (msN) msIt.share = msN; else delete msIt.share;
+    save(); render(); return;
+  }
+  if (act === 'meal-size'){
+    if (mealUI.t !== 'frac') return;
+    var mzLog = mealEnsure(todayStr()), mzIt = mzLog[mealUI.m] && mzLog[mealUI.m][mealUI.i];
+    if (!mzIt) return;
+    var mzS = mealSizeV(el.getAttribute('data-sz'));
+    if (mzS === 1) delete mzIt.size; else mzIt.size = mzS;
+    save(); render(); return;
+  }
+  if (act === 'meal-detail'){ mealUI.det = !mealUI.det; render(); return; }
+  if (act === 'meal-del'){
+    if (mealUI.t !== 'frac') return;
+    var mdLog = mealEnsure(todayStr());
+    if (mdLog[mealUI.m]) mdLog[mealUI.m].splice(mealUI.i, 1);
+    mealUI.t = ''; mealUI.i = -1;
+    save(); render(); return;
+  }
+  if (act === 'meal-all'){
+    var maM = el.getAttribute('data-m'), maLog = mealEnsure(todayStr());
+    var maArr = maLog[maM] || [], maAll = maArr.length > 0, maI;
+    for (maI = 0; maI < maArr.length; maI++) if (maArr[maI].off) maAll = false;
+    for (maI = 0; maI < maArr.length; maI++){
+      if (maAll) maArr[maI].off = 1; else delete maArr[maI].off;
+    }
+    save(); render(); return;
+  }
+  if (act === 'meal-add-open'){
+    mealUI.t = 'add'; mealUI.m = el.getAttribute('data-m') || 'breakfast';
+    mealUI.q = ''; mealUI.cat = ''; mealUI.last = '';
+    render(); return;
+  }
+  if (act === 'meal-add-close'){ mealUI.t = ''; mealUI.q = ''; mealUI.cat = ''; mealUI.last = ''; render(); return; }
+  if (act === 'meal-cat'){
+    var mcC = el.getAttribute('data-c');
+    mealUI.cat = (mealUI.cat === mcC) ? '' : mcC;
+    mealUI.q = '';
+    render(); return;
+  }
+  if (act === 'food-q-clear'){ mealUI.q = ''; render(); return; }
+  if (act === 'meal-add'){
+    var maddId = String(el.getAttribute('data-id') || ''), maddF = foodById(maddId);
+    if (!maddF || mealUI.t !== 'add') return;
+    var maddLog = mealEnsure(todayStr());
+    if (!maddLog[mealUI.m]) maddLog[mealUI.m] = [];
+    maddLog[mealUI.m].push({ id: maddId, qty: 1, frac: 1 });
+    mealUI.last = maddF.name;
     save(); render(); return;
   }
   if (act === 'rec-set'){
@@ -11201,33 +11431,217 @@ function inbCardHtml(){
     '</div>';
   return h;
 }
-/* ═════════ 🥗 오늘 탄·단·지 (v72) ═════════
-   최신 인바디 체중(kg) × g/kg 로 하루 탄수·단백질·지방 목표를 낸다.
-   · 감량기 — 체중 > 목표 체중이고 대회 D-14 밖: 단백질 1.8~2.2 · 지방 0.7~0.9 g/kg
-   · 유지·경기 준비 — 목표 도달했거나 D-14 이내(또는 목표 미설정): 단백질 1.6~2.0 · 지방 0.8~1.0 g/kg
-   · 탄수는 오늘 강도 4단계 — ①휴식·가벼운 회복 3.0~4.0 ②MAF·웨이트 4.5~5.5
-     ③품질훈련·75분+ 5.5~6.5 ④롱런(90분+·20km+)·대회 D-3~D-1 탄수 로딩 7.0~9.0 g/kg
-   · 급감(inbRapid)이면 적자를 멈추고 유지 기준으로 보여 준다(회복 우선).
-   · 섭취 체크는 날짜별 state.nutritionCheck[d] = { c, p, f } — 원터치 3칸. */
-var NUT_CARB = [[3.0, 4.0], [4.5, 5.5], [5.5, 6.5], [7.0, 9.0]];
+/* ═════════ 🥗 오늘 탄·단·지 (v72 → v75 끼니별 기록) ═════════
+   v75 — g 입력을 없애고 '무엇을 먹었나 + 얼마나 먹었나'만 기록한다.
+   · 끼니 4블록(아침·점심·저녁·간식)에 음식을 담고, 항목을 누르면 분수(전부·2/3·1/2·1/3)와
+     나눠 먹기(2·3·4명), 적음·보통·많음(0.8·1·1.2)을 고른다. g 은 상세를 펼칠 때만 보인다.
+   · 목표는 체중 × g/kg — 탄수 휴식 2.8 / 이지 3.5 / 품질 4.3 / 롱런 5.0 (D-3~D-1 로딩 7.0~9.0),
+     단백질 2.0(4끼 40g), 지방 0.75(에너지 20% 하한). 목표는 범위로 보여 주고 막대는 가운데 값.
+   · 강도 판정은 기존 nutDayInfo() 를 그대로 쓰고, 감량기/유지기·D-14·급감 판정도 그대로 둔다.
+   · 식품 DB 는 js/08-식품DB.js (FOOD_DB 115개 · foodById). carb/fat 가 null 인 항목은 합계에 0으로
+     더하지 않고 '미상'으로 따로 센다 — 그날 탄수 판정은 '일부 미상'이 된다.
+   · 기록은 state.mealLog[날짜], 걸음수는 state.steps[날짜], 밥그릇 무게는 state.riceBowlG.
+     v72 의 원터치 3칸(state.nutritionCheck)은 지우지 않고 읽기만 한다(옛 백업 호환). */
+var NUT_CARB_GKG = [2.8, 3.5, 4.3, 5.0];      /* 휴식 · 이지 · 품질 · 롱런 g/kg */
+var NUT_CARB_SPAN = 0.2;                      /* 탄수 범위 ± g/kg */
+var NUT_PRO_GKG = 2.0;                        /* 단백질 2.0 g/kg — 4끼 40g씩 */
+var NUT_PRO_SPAN = 0.1;
+var NUT_FAT_GKG = 0.75;                       /* 지방 0.75 g/kg · 에너지 20% 하한 */
+var NUT_FAT_SPAN = 0.05;
+var NUT_CARB_LOAD = [7.0, 9.0];               /* 대회 D-3~D-1 탄수 로딩 */
 var NUT_LEVEL = [
-  { name: '휴식·가벼운 회복', emoji: '🛌',
+  { name: '휴식·가벼운 회복', short: '휴식일', emoji: '🛌',
     tip: '쉬는 날은 탄수를 조금 낮추고 단백질·채소 위주로 — 감량기에는 적자를 만드는 날이에요.' },
-  { name: '일반 훈련·웨이트', emoji: '🏃',
+  { name: '이지한 날', short: '이지한 날', emoji: '🏃',
     tip: '운동 1시간 전 탄수, 끝난 뒤 30분 안에 단백질 35~40g을 챙기면 회복이 빨라요.' },
-  { name: '품질훈련·75분+', emoji: '⚡',
+  { name: '품질훈련 날', short: '품질훈련 날', emoji: '⚡',
     tip: '품질훈련 1~2시간 전 탄수를 몰아 주고, 끝나고 단백질 35~40g + 탄수 1g/kg를 더하세요.' },
-  { name: '롱런·탄수 로딩', emoji: '🏁',
+  { name: '롱런 날', short: '롱런 날', emoji: '🏁',
     tip: '롱런 전날·당일은 탄수를 올리고, 1시간 넘는 러닝은 시간당 30~60g(젤 1~2개) 보충하세요.' }
 ];
+/* 끼니 4블록 — key 는 state.mealLog[날짜] 의 키와 같다 */
+var NUT_MEALS = [
+  { k: 'breakfast', n: '아침', e: '🌅' },
+  { k: 'lunch',     n: '점심', e: '☀️' },
+  { k: 'dinner',    n: '저녁', e: '🌙' },
+  { k: 'snack',     n: '간식', e: '🍎' }
+];
+var NUT_MEAL_KEYS = ['breakfast', 'lunch', 'dinner', 'snack'];
+var NUT_FRACS = [1, 0.667, 0.5, 0.333];
+var NUT_SIZES = [0.8, 1, 1.2];
+var NUT_RICE_ID = 'rice_white_bowl';
+var NUT_RICE_CARB = 66.5;                     /* 밥 1공기(210g) 탄수 — 남은 몫 '밥 몇 공기' 환산 */
+var NUT_LOG_KEEP = 180;                       /* 날짜별 식단 기록은 180일치만 남긴다 */
+var NUT_STEP_KCAL = 0.00045;                  /* kcal = 체중kg × 걸음수 × 0.00045 */
+/* 화면 상태(저장하지 않음) — 열려 있는 시트와 검색어 */
+var mealUI = { t: '', m: '', i: -1, q: '', cat: '', det: false, last: '' };
+
+function mealDate(ds){
+  return isYMD(ds) ? String(ds).slice(0, 10) : todayStr();
+}
+function mealFracV(v){
+  var n = num(v), i, best = 1, bd = 9;
+  if (!(n > 0)) return 1;
+  for (i = 0; i < NUT_FRACS.length; i++){
+    var d = Math.abs(NUT_FRACS[i] - n);
+    if (d < bd){ bd = d; best = NUT_FRACS[i]; }
+  }
+  return best;
+}
+function mealSizeV(v){
+  var n = num(v);
+  if (!(n > 0)) return 1;
+  return (Math.abs(n - 0.8) < Math.abs(n - 1)) ? ((Math.abs(n - 0.8) < Math.abs(n - 1.2)) ? 0.8 : 1.2)
+                                                : ((Math.abs(n - 1) < Math.abs(n - 1.2)) ? 1 : 1.2);
+}
+function mealShareV(v){
+  var n = Math.round(num(v));
+  return (n >= 2 && n <= 6) ? n : 0;
+}
+/* 기록 한 줄을 저장 모양으로 다듬는다 — 모르는 음식 id 는 버린다 */
+function mealCleanOne(one){
+  if (!one || typeof one !== 'object') return null;
+  /* 식품 DB 를 보지 않는다 — normalize() 는 js/08(식품 DB)보다 먼저 돌기 때문.
+     모르는 id 는 화면에서만 걸러낸다(백업에 남은 옛 id 를 지우지 않는다). */
+  var id = String(one.id == null ? '' : one.id).slice(0, 40);
+  if (!id) return null;
+  var qty = Math.round(num(one.qty) * 2) / 2;
+  if (!(qty > 0)) qty = 1;
+  qty = Math.min(20, Math.max(0.5, qty));
+  var o = { id: id, qty: qty, frac: mealFracV(one.frac) };
+  var sh = mealShareV(one.share);
+  if (sh) o.share = sh;
+  var sz = mealSizeV(one.size);
+  if (sz !== 1) o.size = sz;
+  if (one.off) o.off = 1;
+  return o;
+}
+/* 그날 기록(읽기) — 없으면 빈 4끼니를 돌려주고 저장하지는 않는다 */
+function mealLogOf(ds){
+  var d = mealDate(ds);
+  var log = state.mealLog && state.mealLog[d];
+  var out = { breakfast: [], lunch: [], dinner: [], snack: [] }, i, j, arr, one;
+  if (!log || typeof log !== 'object') return out;
+  for (i = 0; i < NUT_MEAL_KEYS.length; i++){
+    arr = log[NUT_MEAL_KEYS[i]];
+    if (!arr || typeof arr.length !== 'number') continue;
+    for (j = 0; j < arr.length && j < 40; j++){
+      one = mealCleanOne(arr[j]);
+      if (one && foodById(one.id)) out[NUT_MEAL_KEYS[i]].push(one);
+    }
+  }
+  return out;
+}
+/* 그날 기록(쓰기) — 없으면 만들고, 180일치만 남긴다 */
+function mealEnsure(ds){
+  var d = mealDate(ds);
+  if (!state.mealLog || typeof state.mealLog !== 'object') state.mealLog = {};
+  var log = state.mealLog[d];
+  if (!log || typeof log !== 'object') log = state.mealLog[d] = {};
+  for (var i = 0; i < NUT_MEAL_KEYS.length; i++){
+    var k = NUT_MEAL_KEYS[i];
+    if (!log[k] || typeof log[k].length !== 'number') log[k] = [];
+  }
+  mealPrune();
+  return log;
+}
+function mealPrune(){
+  var mp = state.mealLog, keys = [], k, t = todayStr();
+  if (!mp || typeof mp !== 'object') return;
+  for (k in mp) if (mp.hasOwnProperty(k) && isYMD(k)) keys.push(k);
+  if (keys.length <= NUT_LOG_KEEP) return;
+  keys.sort();
+  while (keys.length > NUT_LOG_KEEP){
+    k = keys.shift();
+    if (k !== t) delete mp[k];
+    else keys.push(k);
+  }
+}
+function mealItems(ds, mk){
+  return mealLogOf(ds)[mk] || [];
+}
+/* 밥그릇 무게 — 설정(state.riceBowlG)이 있으면 흰쌀밥 1공기 무게를 덮어쓴다 */
+function foodUnitGrams(f){
+  if (!f) return 0;
+  var g = num(f.unitGrams);
+  if (f.id === NUT_RICE_ID){
+    var rb = num(state.riceBowlG);
+    if (rb >= 80 && rb <= 500) g = rb;
+  }
+  return g;
+}
+/* 항목의 배수 — 인분 × (나눠 먹으면 1/n, 아니면 분수) × 적음/보통/많음 */
+function mealFactor(it){
+  var share = mealShareV(it.share);
+  var frac = share ? (1 / share) : mealFracV(it.frac);
+  return num(it.qty) * frac * mealSizeV(it.size);
+}
+/* 항목 하나의 영양값. carb/fat 가 null 이면 0 으로 더하지 않고 unk 플래그로 알린다 */
+function mealItemMacro(it){
+  var f = foodById(it.id);
+  if (!f) return null;
+  var ratio = 1, ug = num(f.unitGrams), rg = foodUnitGrams(f);
+  if (ug > 0 && rg > 0) ratio = rg / ug;
+  var x = mealFactor(it) * ratio;
+  function mv(v){ return v == null ? 0 : num(v) * x; }
+  return {
+    id: f.id, name: f.name, unit: f.unit, brand: f.brand,
+    qty: num(it.qty), frac: mealFracV(it.frac), share: mealShareV(it.share), size: mealSizeV(it.size),
+    on: !it.off, grams: rg > 0 ? rg * mealFactor(it) : 0,
+    kcal: mv(f.kcal), c: mv(f.carb), p: mv(f.protein), fat: mv(f.fat),
+    unkC: f.carb == null, unkP: f.protein == null, unkF: f.fat == null, unkK: f.kcal == null
+  };
+}
+/* 항목 목록 합계 — 먹은 것(on)만 */
+function mealMacroSum(items){
+  var o = { kcal: 0, c: 0, p: 0, f: 0, n: 0, unkC: 0, unkP: 0, unkF: 0, unkK: 0 }, i, m;
+  for (i = 0; i < items.length; i++){
+    m = items[i];
+    if (!m || !m.on) continue;
+    o.kcal += m.kcal; o.c += m.c; o.p += m.p; o.f += m.fat;
+    if (m.unkC) o.unkC++;
+    if (m.unkP) o.unkP++;
+    if (m.unkF) o.unkF++;
+    if (m.unkK) o.unkK++;
+    o.n++;
+  }
+  return o;
+}
+function nutDaySum(ds){
+  var log = mealLogOf(ds), all = [], i, j, arr;
+  for (i = 0; i < NUT_MEAL_KEYS.length; i++){
+    arr = log[NUT_MEAL_KEYS[i]];
+    for (j = 0; j < arr.length; j++){
+      var m = mealItemMacro(arr[j]);
+      if (m){ m.mk = NUT_MEAL_KEYS[i]; m.i = j; all.push(m); }
+    }
+  }
+  var sum = mealMacroSum(all);
+  sum.items = all;
+  return sum;
+}
+/* 걸음수 — 그날 값, 최근 7일 평균(오늘 제외), kcal 환산 */
+function nutStepsOf(ds){
+  var v = num((state.steps || {})[mealDate(ds)]);
+  return v > 0 ? Math.round(v) : 0;
+}
+function nutStepsKcal(steps, w){
+  return Math.round(num(w) * Math.max(0, num(steps)) * NUT_STEP_KCAL);
+}
+function nutStepsAvg(){
+  var t = todayStr(), tot = 0, n = 0, i, v;
+  for (i = 1; i <= 7; i++){
+    v = nutStepsOf(addDays(t, -i));
+    if (v > 0){ tot += v; n++; }
+  }
+  return { avg: n ? Math.round(tot / n) : 0, n: n };
+}
+/* ───────── 목표 계산 (g/kg) ───────── */
 function inbGoalW(){ var g = num(state.inbodyGoal); return (g > 0 && g <= 300) ? g : 0; }
+/* v72 호환 — 옛 원터치 체크는 읽기만 한다(화면에는 쓰지 않음) */
 function nutCheckOf(ds){
   var o = (state.nutritionCheck || {})[isYMD(ds) ? ds : todayStr()];
   return { c: !!(o && o.c), p: !!(o && o.p), f: !!(o && o.f) };
-}
-function nutDoneCount(ds){
-  var c = nutCheckOf(ds);
-  return (c.c ? 1 : 0) + (c.p ? 1 : 0) + (c.f ? 1 : 0);
 }
 /* 오늘 훈련 강도 — 실제 뛴 기록이 있으면 그걸, 없으면 오늘 추천(planReco)을 본다 */
 function nutDayInfo(){
@@ -11239,17 +11653,17 @@ function nutDayInfo(){
   for (i = 0; i < runs.length; i++){
     var rt = String(runs[i].type || '');
     if (!runType) runType = rt;
-    if (isQualityType(rt)) runType = rt;          /* 품질 기록이 하나라도 있으면 품질로 */
+    if (isQualityType(rt)) runType = rt;
   }
   var plannedKm = rc ? num(rc.km) : 0;
   var type = ran ? (runType || (rc ? rc.type : '')) : (rc ? rc.type : '');
-  var estSec = sec > 0 ? sec : Math.round(plannedKm * 380);   /* 계획 거리 × 약 6'20"/km */
+  var estSec = sec > 0 ? sec : Math.round(plannedKm * 380);
   var days = daysToRaceOn(t);
   var loading = days != null && days >= 1 && days <= 3;
   var longRun = km >= 20 || sec >= 5400 || (!ran && (plannedKm >= 20 || estSec >= 5400));
-  var quality = isQualityType(type) || estSec >= 4500;         /* 75분+ */
+  var quality = isQualityType(type) || estSec >= 4500;
   var restRun = !ran && !!(rc && rc.rest);
-  var lightRun = type === '회복주';                             /* 가벼운 회복 러닝 */
+  var lightRun = type === '회복주';
   var wr = null;
   try { wr = weightReco(); } catch(e){ wr = null; }
   var gym = !!(wr && (wr.td > 0 || !homeWeightSkipped(wr)));
@@ -11273,34 +11687,137 @@ function nutWhyText(d){
   if (d.gym) s += ' · 웨이트 ' + d.gymTxt;
   return s;
 }
+/* 이 카드가 어느 기준으로 계산됐는지 — 카드 맨 아래 한 줄 */
+function nutBasisText(p){
+  var day = p.loading ? '탄수 로딩' : NUT_LEVEL[p.level - 1].short;
+  if (!(p.w > 0)) return day;
+  return fmtW(p.w) + 'kg × ' + (p.loading ? '7~9' : String(NUT_CARB_GKG[p.level - 1])) +
+    ' g/kg · ' + day + ' · 고정값이 아니라 2주 추세로 조정';
+}
 function nutPlan(){
   var d = nutDayInfo();
-  var p = inbAt(todayStr());
-  var w = p.date ? num(state.inbody[p.date].w) : 0;
+  var ib = inbAt(todayStr());
+  var w = ib.date ? num(state.inbody[ib.date].w) : 0;
   var gw = inbGoalW();
   var rapid = null;
   try { rapid = inbRapid(todayStr()); } catch(e){ rapid = null; }
-  /* 대회가 지난 뒤(days < 0)에는 그 대회 기준을 쓰지 않는다 — 'D--5' 같은 표기를 막고 감량 목표로 돌아간다 */
   var days = (d.days != null && d.days >= 0) ? d.days : null;
   var nearRace = days != null && days <= 14;
   var lose = gw > 0 && w > gw && !nearRace && !rapid;
-  var pro = lose ? [1.8, 2.2] : [1.6, 2.0];
-  var fat = lose ? [0.7, 0.9] : [0.8, 1.0];
-  var carb = NUT_CARB[d.level - 1];
-  function gr(r){ return [Math.round(w * r[0]), Math.round(w * r[1])]; }
-  var carbG = gr(carb), proG = gr(pro), fatG = gr(fat);
+  function gr(kg){ return [Math.round(w * kg[0]), Math.round(w * kg[1])]; }
+  var base = d.loading ? 8.0 : NUT_CARB_GKG[d.level - 1];
+  var carbR = d.loading ? NUT_CARB_LOAD.slice() : [base - NUT_CARB_SPAN, base + NUT_CARB_SPAN];
+  var proR = [NUT_PRO_GKG - NUT_PRO_SPAN, NUT_PRO_GKG + NUT_PRO_SPAN];
+  var fatR = [NUT_FAT_GKG - NUT_FAT_SPAN, NUT_FAT_GKG + NUT_FAT_SPAN];
+  var carbG = gr(carbR), proG = gr(proR), fatG = gr(fatR);
+  var mid = { c: Math.round((carbG[0] + carbG[1]) / 2),
+              p: Math.round((proG[0] + proG[1]) / 2),
+              f: Math.round((fatG[0] + fatG[1]) / 2) };
+  /* 지방은 전체 에너지의 20% 아래로 내려가지 않는다(호르몬·회복 하한) */
+  var kcalMid = mid.c * 4 + mid.p * 4 + mid.f * 9;
+  var fatFloor = Math.ceil(kcalMid * 0.2 / 9);
+  if (mid.f < fatFloor){
+    mid.f = fatFloor;
+    fatG = [Math.max(fatG[0], fatFloor), Math.max(fatG[1], fatFloor)];
+  }
   var cal = [Math.round((carbG[0] * 4 + proG[0] * 4 + fatG[0] * 9) / 10) * 10,
              Math.round((carbG[1] * 4 + proG[1] * 4 + fatG[1] * 9) / 10) * 10];
+  var calMid = Math.round((mid.c * 4 + mid.p * 4 + mid.f * 9) / 10) * 10;
   var left = gw > 0 ? Math.round((w - gw) * 10) / 10 : 0;
-  function gkg(r){ return r[0].toFixed(1) + '~' + r[1].toFixed(1) + 'g/kg'; }
-  return { w: w, wDate: p.date, gw: gw, lose: lose, rapid: rapid, nearRace: nearRace, days: days,
+  var perKg = d.loading ? '7~9' : String(Math.round(base * 10) / 10);
+  return { w: w, wDate: ib.date, gw: gw, lose: lose, rapid: rapid, nearRace: nearRace, days: days,
            left: left, weeks: left > 0 ? Math.ceil(left / 0.5) : 0,
-           carb: carbG, pro: proG, fat: fatG, cal: cal,
-           carbPer: gkg(carb), proPer: gkg(pro), fatPer: gkg(fat),
-           level: d.level, levelName: NUT_LEVEL[d.level - 1].name, levelEmoji: NUT_LEVEL[d.level - 1].emoji,
-           tip: NUT_LEVEL[d.level - 1].tip, why: nutWhyText(d),
-           check: nutCheckOf(todayStr()) };
+           carb: carbG, pro: proG, fat: fatG, cal: cal, calMid: calMid, tgt: mid,
+           carbPer: perKg + ' g/kg', fatFloor: fatFloor,
+           level: d.level, levelName: NUT_LEVEL[d.level - 1].name, levelShort: NUT_LEVEL[d.level - 1].short,
+           levelEmoji: NUT_LEVEL[d.level - 1].emoji, tip: NUT_LEVEL[d.level - 1].tip,
+           why: nutWhyText(d), loading: d.loading, check: nutCheckOf(todayStr()) };
 }
+/* 게이지가 견줄 만큼 찼는지 — 탄·단·지 중 목표를 넘긴 개수(v72 nutDoneCount 자리) */
+function nutDoneCount(ds){
+  var p = nutPlan(), s = nutDaySum(ds), n = 0;
+  if (!(p.w > 0)) return 0;
+  if (s.c >= p.tgt.c) n++;
+  if (s.p >= p.tgt.p) n++;
+  if (s.f >= p.tgt.f) n++;
+  return n;
+}
+
+/* ───────── 남은 몫 문장 ───────── */
+function nutRiceText(carbG){
+  var thirds = Math.round(carbG / NUT_RICE_CARB * 3) / 3;
+  if (!(thirds > 0)) return '';
+  if (thirds <= 1) return '밥 ' + (thirds === 0.333 ? '1/3' : '2/3') + '공기';
+  var whole = Math.floor(thirds), rem = Math.round((thirds - whole) * 3) / 3;
+  return '밥 ' + whole + (rem ? (rem === 0.333 ? '과 1/3' : '과 2/3') : '') + '공기';
+}
+function nutCarbAdvice(gap, unk){
+  var more = unk ? ' 이상' : '';
+  if (gap > 8){
+    var rice = nutRiceText(gap), got = Math.round(Math.round(gap / NUT_RICE_CARB * 3) / 3 * NUT_RICE_CARB);
+    return '탄수 ' + Math.round(gap) + 'g' + more + ' 남음 — ' + rice + '면 ' + got + 'g';
+  }
+  if (gap < -8){
+    return '탄수 +' + Math.round(-gap) + 'g — ' + nutRiceText(-gap) + ' 줄이면 맞아요';
+  }
+  return '탄수는 거의 맞았어요';
+}
+function nutProteinAdvice(gap){
+  if (gap > 6){
+    /* 남은 양을 닭가슴살(생 23g/100g) → 두부(9.6) → 계란(6.4) 순으로 채운다.
+       90g 넘게 남으면 한 끼에 다 먹기 어려워 프로틴 스쿱을 먼저 쓴다. */
+    var leftP = gap, got = 0, parts = [], scoopN = 0;
+    if (leftP >= 90){
+      scoopN = Math.min(2, Math.floor(leftP / 70));
+      leftP -= scoopN * 23; got += scoopN * 23;
+      parts.push('프로틴 ' + scoopN + '스쿱');
+    }
+    var chickenG = Math.min(300, Math.max(0, Math.round(leftP * 0.72 / 0.23 / 50) * 50));
+    if (chickenG){ leftP -= chickenG * 0.23; got += chickenG * 0.23; parts.push('닭가슴살 ' + chickenG + 'g'); }
+    if (leftP > 5){
+      var tofuG = Math.min(300, Math.max(0, Math.round(leftP / 0.096 / 50) * 50));
+      if (tofuG){ leftP -= tofuG * 0.096; got += tofuG * 0.096; parts.push('두부 ' + tofuG + 'g'); }
+    }
+    if (leftP > 3.2){
+      var eggN = Math.min(3, Math.max(1, Math.round(leftP / 6.4)));
+      leftP -= eggN * 6.4; got += eggN * 6.4; parts.push('계란 ' + eggN + '개');
+    }
+    return '단백질 ' + Math.round(gap) + 'g 남음 — ' + parts.join(' + ') + '이면 ' + Math.round(got) + 'g';
+  }
+  if (gap < -6) return '단백질 +' + Math.round(-gap) + 'g — 닭가슴살 ' +
+    Math.max(50, Math.round(-gap / 0.23 / 50) * 50) + 'g 줄이면 맞아요';
+  return '단백질은 거의 찼어요';
+}
+function nutFatAdvice(gap){
+  if (gap > 6){
+    var leftF = gap, partsF = [], nuts = Math.min(2, Math.max(1, Math.round(Math.min(gap, 30) / 12.5)));
+    leftF -= nuts * 12.5;
+    partsF.push('견과류 ' + nuts + '줌');
+    var gotF = nuts * 12.5;
+    if (leftF > 5){
+      var oil = Math.min(2, Math.max(1, Math.round(leftF / 15)));
+      partsF.push('올리브유 ' + oil + '큰술');
+      gotF += oil * 15;
+    }
+    return '지방 ' + Math.round(gap) + 'g 남음 — ' + partsF.join(' + ') + '이면 ' + Math.round(gotF) + 'g';
+  }
+  if (gap < -6) return '지방 +' + Math.round(-gap) + 'g — 올리브유 ' +
+    Math.max(1, Math.round(-gap / 15)) + '큰술 줄이면 맞아요';
+  return '지방은 거의 맞았어요';
+}
+function nutLeftHtml(p, s){
+  function row(k, cls, txt){
+    return '<div class="nll ' + cls + '" id="nutLeft-' + k + '">' + esc(txt) + '</div>';
+  }
+  return '<div class="nutleft" id="nutLeftBox">' +
+    '<div class="nl-h">남은 몫 <em>먹은 것만 셉니다</em></div>' +
+    row('c', p.tgt.c - s.c < -8 ? 'over' : '', nutCarbAdvice(p.tgt.c - s.c, s.unkC > 0)) +
+    row('p', p.tgt.p - s.p < -6 ? 'over' : '', nutProteinAdvice(p.tgt.p - s.p)) +
+    row('f', p.tgt.f - s.f < -6 ? 'over' : '', nutFatAdvice(p.tgt.f - s.f)) +
+    (s.unkC ? '<div class="nl-n">탄수 미공개 음식 ' + s.unkC + '개 — 탄수 판정은 보류(일부 미상)</div>' : '') +
+    '</div>';
+}
+
 /* ⚖️ 인바디 카드 — 목표 체중 한 칸 (data-inbgoal) */
 function inbGoalField(){
   var g = inbGoalW();
@@ -11309,20 +11826,330 @@ function inbGoalField(){
       '<input class="ninput" data-inbgoal="1" inputmode="decimal" autocomplete="off" placeholder="70" value="' +
       (g > 0 ? fmtW(g) : '') + '"><em>kg</em></b></label></div>';
 }
-function nutRowHtml(k, label, range, perKg, hint, on){
-  return '<div class="nutrow' + (on ? ' on' : '') + '" id="nutRow-' + k + '">' +
-    '<button class="nutchk' + (on ? ' on' : '') + '" data-act="nut-tgl" data-n="' + k + '" role="checkbox" aria-checked="' +
-      (on ? 'true' : 'false') + '" aria-label="' + esc(label) + ' 챙김"><i>✓</i></button>' +
-    '<span class="nxl">' + esc(label) + '<em>' + esc(perKg + ' · ' + hint) + '</em></span>' +
-    '<b class="nxr">' + range[0] + '~' + range[1] + '<i>g</i></b></div>';
+
+/* ───────── 화면 ───────── */
+function nutGaugeRow(k, label, val, tgt, range, unk, unknownWord){
+  var v = Math.round(val), pct = tgt > 0 ? Math.round(val / tgt * 100) : 0;
+  var full = tgt > 0 && val >= tgt * 0.95;
+  return '<div class="ngrow' + (full ? ' full' : '') + '" id="nutG-' + k + '">' +
+    '<div class="ng-t"><span class="ng-l">' + esc(label) +
+      (unk ? '<i class="ng-unk">' + esc(unknownWord || '일부 미상') + '</i>' : '') + '</span>' +
+      '<b class="ng-v">' + v + '<i>/ ' + tgt + 'g</i></b>' +
+      '<em class="ng-r">' + range[0] + '~' + range[1] + 'g</em>' +
+      '<span class="ng-p">' + (full ? '✓' : pct + (unk ? '%+' : '%')) + '</span></div>' +
+    '<span class="ngbar"><i style="width:' + Math.min(100, pct) + '%"></i></span></div>';
+}
+function nutGaugeHtml(p, s){
+  return '<div class="nutgauge" id="nutGauge">' +
+    '<div class="ng-h"><b>오늘 충족</b><em>목표는 범위의 가운데 값 · g은 상세에서만</em></div>' +
+    nutGaugeRow('c', '탄수', s.c, p.tgt.c, p.carb, s.unkC > 0) +
+    nutGaugeRow('p', '단백질', s.p, p.tgt.p, p.pro, s.unkP > 0) +
+    nutGaugeRow('f', '지방', s.f, p.tgt.f, p.fat, s.unkF > 0) +
+    '<div class="ngsum" id="nutSum"><b>' + s.n + '개 먹음</b>' +
+      '<em>' + fmtNum(s.kcal) + (s.unkK ? '+' : '') + ' / 약 ' + fmtNum(p.calMid) + 'kcal' +
+      (s.unkK ? ' (열량 미상 ' + s.unkK + ')' : '') + '</em></div></div>';
+}
+function nutStepsHtml(p){
+  var d = todayStr(), v = nutStepsOf(d), avg = nutStepsAvg();
+  var use = v || avg.avg, kcal = nutStepsKcal(use, p.w);
+  var hint;
+  if (v) hint = '<em class="ns-k" id="stepsKcal">' + fmtNum(v) + '보 ≈ ' + fmtNum(kcal) + 'kcal</em>';
+  else if (avg.avg) hint = '<em class="ns-k off" id="stepsKcal">최근 7일 평균 ' + fmtNum(avg.avg) + '보 ≈ ' + fmtNum(kcal) + 'kcal</em>';
+  else hint = '<em class="ns-k off" id="stepsKcal">걸음수를 넣으면 소비에 더해져요</em>';
+  return '<div class="nsteps" id="nutStepsBox">' +
+    '<span class="ns-l">👟 오늘 걸음수</span>' +
+    '<input class="ns-in" data-steps="1" inputmode="numeric" autocomplete="off" ' +
+      'placeholder="' + (avg.avg ? fmtNum(avg.avg) : '8,000') + '" value="' + (v ? String(v) : '') + '" ' +
+      'aria-label="오늘 걸음수">' +
+    '<span class="ns-u">보</span>' + hint + '</div>' +
+    '<div class="ns-hint">비우면 최근 7일 평균으로 보여만 줘요 — 값은 저장하지 않아요. ' +
+      (avg.n ? '(' + avg.n + '일 기록)' : '(기록 없음)') + '</div>';
+}
+function nutFracLabel(it){
+  var sh = mealShareV(it.share), fr = mealFracV(it.frac);
+  var t = sh ? (sh + '명이 나눠 ' + mealFracText(1 / sh))
+             : (fr === 1 ? '전부' : mealFracText(fr));
+  return t;
+}
+function mealFracText(f){
+  if (Math.abs(f - 1) < 0.01) return '전부';
+  if (Math.abs(f - 0.667) < 0.01) return '2/3';
+  if (Math.abs(f - 0.5) < 0.01) return '1/2';
+  if (Math.abs(f - 0.333) < 0.01) return '1/3';
+  return String(Math.round(f * 100) / 100);
+}
+function nutQtyLabel(it, f){
+  var q = Math.round(num(it.qty) * 10) / 10;
+  var u = f ? String(f.unit || '') : '';
+  return (q % 1 === 0 ? String(q) : q.toFixed(1)) + u;
+}
+function nutMealBlockHtml(m, items){
+  var sum = mealMacroSum(items.map(mealItemMacro).filter(function(x){ return !!x; }));
+  var allOn = items.length > 0, i, mm, it, f;
+  for (i = 0; i < items.length; i++) if (items[i].off) allOn = false;
+  var h = '<div class="mlblk" id="meal-' + m.k + '">' +
+    '<div class="ml-h"><b>' + m.e + ' ' + esc(m.n) + '</b>' +
+      '<em>탄 ' + Math.round(sum.c) + ' · 단 ' + Math.round(sum.p) + ' · 지 ' + Math.round(sum.f) + 'g' +
+      (sum.unkC || sum.unkF ? ' <i class="ml-unk">일부 미상</i>' : '') + '</em>' +
+      '<button class="ml-all' + (allOn ? ' on' : '') + '" data-act="meal-all" data-m="' + m.k + '" ' +
+        'aria-label="' + esc(m.n) + ' 전체 체크">' + (allOn ? '전체 ✓' : '전체') + '</button></div>';
+  for (i = 0; i < items.length; i++){
+    it = items[i]; f = foodById(it.id); mm = mealItemMacro(it);
+    if (!mm) continue;
+    var badges = nutFracLabel(it) + (mealSizeV(it.size) < 1 ? ' · 적음' : (mealSizeV(it.size) > 1 ? ' · 많음' : ''));
+    h += '<div class="mlrow' + (it.off ? '' : ' on') + '">' +
+      '<button class="nutchk' + (it.off ? '' : ' on') + '" data-act="meal-tgl" data-m="' + m.k + '" data-i="' + i + '" ' +
+        'role="checkbox" aria-checked="' + (it.off ? 'false' : 'true') + '" aria-label="' + esc(mm.name) + ' 먹음"><i>✓</i></button>' +
+      '<button class="ml-nm" data-act="meal-item" data-m="' + m.k + '" data-i="' + i + '" aria-label="' + esc(mm.name) + ' 양 고르기">' +
+        '<b>' + esc(mm.name) + '</b>' +
+        '<em>' + esc(nutQtyLabel(it, f) + ' · ' + badges) + '</em></button>' +
+      '<span class="ml-mac">탄 ' + Math.round(mm.c) + '·단 ' + Math.round(mm.p) +
+        (mm.unkC ? '<i>미상</i>' : '') + '</span>' +
+      '<span class="ml-q"><button data-act="meal-qty" data-m="' + m.k + '" data-i="' + i + '" data-d="-1" ' +
+          'aria-label="' + esc(mm.name) + ' 줄이기">−</button>' +
+        '<b>' + esc(nutQtyLabel(it, f)) + '</b>' +
+        '<button data-act="meal-qty" data-m="' + m.k + '" data-i="' + i + '" data-d="1" ' +
+          'aria-label="' + esc(mm.name) + ' 늘리기">+</button></span>' +
+      '</div>';
+  }
+  if (!items.length)
+    h += '<div class="ml-empty">아직 없어요 — 먹은 음식을 담아 보세요</div>';
+  h += '<button class="ml-add" data-act="meal-add-open" data-m="' + m.k + '">+ 음식 추가</button></div>';
+  return h;
+}
+/* ── 분수 선택 시트 ── */
+function mealSheetItem(){
+  if (mealUI.m !== '' && mealUI.t === 'frac'){
+    var items = mealItems(todayStr(), mealUI.m);
+    return items[mealUI.i] ? { it: items[mealUI.i], f: foodById(items[mealUI.i].id) } : null;
+  }
+  return null;
+}
+function mealSheetHtml(){
+  var o = mealSheetItem();
+  if (!o) return '';
+  var it = o.it, f = o.f, mm = mealItemMacro(it), fr = mealFracV(it.frac), sh = mealShareV(it.share), sz = mealSizeV(it.size);
+  var h = '<div class="msheet" id="mealSheet">' +
+    '<div class="ms-bg" data-act="meal-sheet-close"></div>' +
+    '<div class="ms-card" role="dialog" aria-modal="true" aria-label="' + esc(mm.name) + ' 양 고르기">' +
+    '<div class="ms-h"><b>' + esc(mm.name) + '</b>' +
+      '<em>' + esc(nutQtyLabel(it, f)) + '</em>' +
+      '<button class="ms-x" data-act="meal-sheet-close" aria-label="닫기">✕</button></div>' +
+    '<div class="ms-sec"><span class="ms-l">얼마나 먹었어요?</span><div class="ms-fracs">';
+  var labels = [['1', '전부'], ['0.667', '2/3'], ['0.5', '1/2'], ['0.333', '1/3']];
+  for (var i = 0; i < labels.length; i++){
+    h += '<button class="' + (Math.abs(fr - parseFloat(labels[i][0])) < 0.01 ? 'on' : '') + '" ' +
+      'data-act="meal-frac" data-f="' + labels[i][0] + '">' + labels[i][1] + '</button>';
+  }
+  h += '</div></div>' +
+    '<div class="ms-sec"><span class="ms-l">여럿이 나눠 먹었어요?</span><div class="ms-shares">' +
+      '<button class="' + (!sh ? 'on' : '') + '" data-act="meal-share" data-s="0">혼자</button>' +
+      '<button class="' + (sh === 2 ? 'on' : '') + '" data-act="meal-share" data-s="2">2명</button>' +
+      '<button class="' + (sh === 3 ? 'on' : '') + '" data-act="meal-share" data-s="3">3명</button>' +
+      '<button class="' + (sh === 4 ? 'on' : '') + '" data-act="meal-share" data-s="4">4명</button>' +
+    '</div></div>' +
+    '<div class="ms-sec"><span class="ms-l">양이 어땠어요?</span><div class="ms-sizes">' +
+      '<button class="' + (sz < 1 ? 'on' : '') + '" data-act="meal-size" data-sz="0.8">적음</button>' +
+      '<button class="' + (Math.abs(sz - 1) < 0.01 ? 'on' : '') + '" data-act="meal-size" data-sz="1">보통</button>' +
+      '<button class="' + (sz > 1 ? 'on' : '') + '" data-act="meal-size" data-sz="1.2">많음</button>' +
+    '</div></div>' +
+    '<div class="ms-cur" id="mealCur">지금: 탄 ' + Math.round(mm.c) + 'g · 단 ' + Math.round(mm.p) + 'g · 지 ' +
+      Math.round(mm.fat) + 'g · ' + fmtNum(mm.kcal) + 'kcal' + (mm.unkC ? ' (탄수 미상)' : '') + '</div>' +
+    '<button class="ms-det' + (mealUI.det ? ' open' : '') + '" data-act="meal-detail">' +
+      (mealUI.det ? '상세 접기' : '상세 보기 (g·영양값)') + '</button>';
+  if (mealUI.det)
+    h += '<div class="ms-detb">1' + esc(f.unit || '') + ' = ' + Math.round(foodUnitGrams(f)) + 'g · ' +
+      (f.kcal == null ? '열량 미상' : fmtNum(f.kcal) + 'kcal') + ' · 탄 ' + (f.carb == null ? '미상' : f.carb) + 'g · 단 ' +
+      (f.protein == null ? '미상' : f.protein) + 'g · 지 ' + (f.fat == null ? '미상' : f.fat) + 'g' +
+      (f.provisional ? ' · 임시값' : '') +
+      (f.note ? '<br>' + esc(String(f.note).slice(0, 120)) : '') + '</div>';
+  h += '<div class="ms-foot"><button class="ms-del" data-act="meal-del">지우기</button>' +
+    '<button class="ms-ok" data-act="meal-sheet-close">확인</button></div></div></div>';
+  return h;
+}
+/* ── 음식 추가 시트 ── */
+function nutFoodMatch(f, q){
+  var s = (String(f.name || '') + ' ' + String(f.brand || '') + ' ' + String(f.category || '')).toLowerCase();
+  return s.indexOf(q) >= 0;
+}
+function nutFoodSearch(q){
+  var out = [], i, f;
+  q = String(q || '').trim().toLowerCase();
+  if (!q) return out;
+  for (i = 0; i < FOOD_DB.length; i++){
+    f = FOOD_DB[i];
+    if (nutFoodMatch(f, q)) out.push(f);
+  }
+  return out;
+}
+function nutRecentIds(){
+  var out = [], seen = {}, t = todayStr(), i, j, k, log, arr, id, d;
+  for (i = 0; i < 21 && out.length < 10; i++){
+    d = addDays(t, -i);
+    log = state.mealLog && state.mealLog[d];
+    if (!log || typeof log !== 'object') continue;
+    for (j = 0; j < NUT_MEAL_KEYS.length; j++){
+      arr = log[NUT_MEAL_KEYS[j]];
+      if (!arr || typeof arr.length !== 'number') continue;
+      for (k = 0; k < arr.length; k++){
+        id = arr[k] && String(arr[k].id || '');
+        if (!id || seen[id] || !foodById(id)) continue;
+        seen[id] = 1; out.push(id);
+        if (out.length >= 10) return out;
+      }
+    }
+  }
+  return out;
+}
+function nutFrequentIds(){
+  var cnt = {}, t = todayStr(), i, j, k, log, arr, id, ids;
+  for (i = 0; i < 30; i++){
+    log = state.mealLog && state.mealLog[addDays(t, -i)];
+    if (!log || typeof log !== 'object') continue;
+    for (j = 0; j < NUT_MEAL_KEYS.length; j++){
+      arr = log[NUT_MEAL_KEYS[j]];
+      if (!arr || typeof arr.length !== 'number') continue;
+      for (k = 0; k < arr.length; k++){
+        id = arr[k] && String(arr[k].id || '');
+        if (!id || !foodById(id)) continue;
+        cnt[id] = (cnt[id] || 0) + 1;
+      }
+    }
+  }
+  ids = Object.keys(cnt).sort(function(a, b){ return cnt[b] - cnt[a]; });
+  return ids.slice(0, 10);
+}
+function nutFoodRowHtml(f){
+  var good = f.carb == null ? '탄 미상' : ('탄 ' + (f.carb % 1 ? (Math.round(f.carb * 10) / 10) : f.carb));
+  var pg = f.protein == null ? '단 미상' : ('단 ' + (f.protein % 1 ? (Math.round(f.protein * 10) / 10) : f.protein));
+  var ug = num(f.unitGrams);
+  return '<button class="frow" data-act="meal-add" data-id="' + esc(f.id) + '">' +
+    '<span class="fr-n">' + esc(f.name) + (f.provisional ? '<i class="fr-b">임시</i>' : '') + '</span>' +
+    '<span class="fr-s">' + esc('1' + String(f.unit || '') + (ug ? ' ' + Math.round(ug) + 'g' : '') + ' · ' +
+      fmtMany(f.kcal) + 'kcal · ' + good + ' · ' + pg) + '</span></button>';
+}
+function fmtMany(v){ return v == null ? '미상' : fmtNum(v); }
+function nutFoodListHtml(){
+  var q = String(mealUI.q || '').trim(), list = [], h = '', i, ids, f;
+  if (q){
+    list = nutFoodSearch(q);
+    if (!list.length) return '<div class="fl-none">찾는 음식이 없어요 — 이름을 짧게 넣어 보세요.<br>' +
+      '예: 짬뽕 · 김밥 · 닭가슴살 · 라면</div>';
+    for (i = 0; i < list.length && i < 60; i++) h += nutFoodRowHtml(list[i]);
+    return h;
+  }
+  if (mealUI.cat){
+    for (i = 0; i < FOOD_DB.length; i++){
+      f = FOOD_DB[i];
+      if (String(f.category) === mealUI.cat) h += nutFoodRowHtml(f);
+    }
+    return h || '<div class="fl-none">이 분류에 음식이 없어요.</div>';
+  }
+  ids = nutRecentIds();
+  if (ids.length){
+    h += '<div class="fl-h">최근 먹은 것</div>';
+    for (i = 0; i < ids.length; i++) h += nutFoodRowHtml(foodById(ids[i]));
+  }
+  ids = nutFrequentIds();
+  if (ids.length){
+    h += '<div class="fl-h">자주 먹은 것</div>';
+    for (i = 0; i < ids.length; i++) h += nutFoodRowHtml(foodById(ids[i]));
+  }
+  if (!h) h = '<div class="fl-none">먼저 이름으로 찾거나 분류를 골라 보세요.</div>';
+  return h;
+}
+/* 음식 검색 — 입력할 때마다 목록만 다시 그린다(입력칸·커서 유지) */
+function refreshFoodList(){
+  var box = document.getElementById('foodList');
+  if (box) box.innerHTML = nutFoodListHtml();
+}
+/* 걸음수 — 입력할 때마다 환산 줄과 소비 추정만 다시 쓴다(입력칸 유지) */
+function refreshStepsKcal(){
+  var p = nutPlan(), v = nutStepsOf(todayStr()), avg = nutStepsAvg();
+  var burn = document.getElementById('nutBurn');
+  if (burn){
+    try {
+      var tmp = document.createElement('div');
+      tmp.innerHTML = nutBurnHtml(p, nutDaySum(todayStr()));
+      if (tmp.firstChild) burn.innerHTML = tmp.firstChild.innerHTML;
+    } catch(e){}
+  }
+  var el = document.getElementById('stepsKcal');
+  if (!el) return;
+  if (v){
+    el.className = 'ns-k';
+    el.innerHTML = fmtNum(v) + '보 ≈ ' + fmtNum(nutStepsKcal(v, p.w)) + 'kcal';
+  } else if (avg.avg){
+    el.className = 'ns-k off';
+    el.innerHTML = '최근 7일 평균 ' + fmtNum(avg.avg) + '보 ≈ ' + fmtNum(nutStepsKcal(avg.avg, p.w)) + 'kcal';
+  } else {
+    el.className = 'ns-k off';
+    el.innerHTML = '걸음수를 넣으면 소비에 더해져요';
+  }
+}
+function nutFoodCats(){
+  var cats = ['집밥', '한그릇', '프랜차이즈', '분식', '편의점', '재료'], h = '', i;
+  for (i = 0; i < cats.length; i++)
+    h += '<button class="' + (mealUI.cat === cats[i] ? 'on' : '') + '" data-act="meal-cat" data-c="' + cats[i] + '">' + cats[i] + '</button>';
+  return h;
+}
+function foodSheetHtml(){
+  if (mealUI.t !== 'add') return '';
+  var meal = null, i;
+  for (i = 0; i < NUT_MEALS.length; i++) if (NUT_MEALS[i].k === mealUI.m) meal = NUT_MEALS[i];
+  return '<div class="msheet" id="foodSheet">' +
+    '<div class="ms-bg" data-act="meal-add-close"></div>' +
+    '<div class="ms-card tall" role="dialog" aria-modal="true" aria-label="음식 추가">' +
+    '<div class="ms-h"><b>음식 추가</b><em>' + (meal ? esc(meal.e + ' ' + meal.n) : '') + '</em>' +
+      '<button class="ms-x" data-act="meal-add-close" aria-label="닫기">✕</button></div>' +
+    '<div class="ms-search"><input data-foodq="1" autocomplete="off" placeholder="이름으로 찾기 (짬뽕 · 김밥 · 닭가슴살)" ' +
+      'value="' + esc(mealUI.q) + '" aria-label="음식 이름 검색">' +
+      (mealUI.q ? '<button data-act="food-q-clear" aria-label="검색어 지우기">✕</button>' : '') + '</div>' +
+    '<div class="ms-cats">' + nutFoodCats() + '</div>' +
+    (mealUI.last ? '<div class="ms-added">방금 추가: <b>' + esc(mealUI.last) + '</b> — 더 담거나 닫으세요</div>' : '') +
+    '<div class="ms-list" id="foodList">' + nutFoodListHtml() + '</div></div></div>';
+}
+function nutBurnHtml(p, s){
+  var d = todayStr(), b = nutBmrOf(p), km = 0, runK = 0, gymK = 0, hist;
+  try { km = sumKm(runsOn(d)); } catch(e){ km = 0; }
+  runK = Math.round(km * p.w);
+  hist = (state.history || {})[d];
+  if (hist){
+    var done = 0, tot = 0, i, w;
+    for (i = 0; i < (hist.workouts || []).length; i++){
+      w = hist.workouts[i];
+      done += num(w.done); tot += num(w.total);
+    }
+    var mins = num(hist.min) || done * 3;
+    if (done > 0 && mins > 0) gymK = Math.round(p.w * 5 * mins / 60);
+  }
+  var stepK = nutStepsKcal(nutStepsOf(d) || nutStepsAvg().avg, p.w);
+  var totK = b.v + stepK + runK + gymK;
+  return '<div class="nutburn" id="nutBurn">' +
+    '<div class="nb-h">오늘 소비 추정 <b>' + fmtNum(totK) + 'kcal</b><em>참고</em></div>' +
+    '<div class="nb-l">기초 ' + fmtNum(b.v) + (b.src ? ' <i>(' + esc(b.src) + ')</i>' : '') +
+      ' · 걸음 ' + fmtNum(stepK) + ' · 러닝 ' + fmtNum(runK) + ' · 웨이트 ' + fmtNum(gymK) + '</div>' +
+    '<div class="nb-n">먹은 ' + fmtNum(s.kcal) + (s.unkK ? '+' : '') + 'kcal · 소비가 더 크면 그만큼 적자예요. ' +
+      '2주 뒤 주 평균 체중 변화로 목표를 다시 맞춰요(자동 적용 없음).</div></div>';
+}
+function nutBmrOf(p){
+  var o = (state.inbody || {})[p.wDate] || {};
+  if (num(o.bmr) > 0) return { v: Math.round(num(o.bmr)), src: '인바디' };
+  var fat = num(o.fat);
+  if (p.w > 0 && fat > 0){
+    var ffm = p.w * (1 - fat / 100);
+    return { v: Math.round(370 + 21.6 * ffm), src: 'Katch-McArdle' };
+  }
+  if (p.w > 0) return { v: Math.round(22 * p.w), src: '체중 추정' };
+  return { v: 0, src: '' };
 }
 function inbNutritionCardHtml(){
   var p = nutPlan();
-  var h = '<div class="card" id="inbNutritionCard"><div class="listhead">🥗 오늘 탄·단·지 <em>체중 · 오늘 훈련 강도 기준</em></div>';
+  var h = '<div class="card" id="inbNutritionCard"><div class="listhead">🥗 오늘 탄·단·지 <em>끼니별 · 먹은 만큼만</em></div>';
   if (!(p.w > 0))
     return h + '<div class="note" style="padding:2px 2px 0">위 <b>⚖️ 인바디</b>에 체중을 적으면, 체중과 오늘 훈련 강도에 맞춰 하루 탄수화물·단백질·지방 목표를 계산해 드려요.</div>' +
       '<button class="btn-ghost2" style="width:100%;margin-top:8px" data-act="inb-focus">⚖️ 인바디에 체중 적기</button></div>';
-  var n = (p.check.c ? 1 : 0) + (p.check.p ? 1 : 0) + (p.check.f ? 1 : 0);
+  var s = nutDaySum(todayStr());
   h += '<div class="nuthead">' +
       '<div class="nh-l"><b>' + fmtW(p.w) + '<i>kg</i></b><em>' + mdKr(p.wDate) + ' 인바디' +
       (p.gw > 0 ? ' · 목표 ' + fmtW(p.gw) + 'kg' : ' · 목표 미설정') + '</em></div>' +
@@ -11340,31 +12167,55 @@ function inbNutritionCardHtml(){
   else
     h += '<div class="nutmeta">목표 체중을 넣으면 감량기 계획으로 바뀌어요 · 지금은 유지 기준</div>';
   h += '<div class="nutday"><span class="nd-i">' + p.levelEmoji + '</span>' +
-      '<div class="nd-t"><b>' + esc(p.levelName) + '</b><em>' + esc(p.why) + '</em></div>' +
-      '<span class="nd-c">' + esc(p.carbPer.replace('g/kg', '')) + '</span></div>';
+      '<div class="nd-t"><b>' + esc(p.levelShort) + ' · ' + esc(p.carbPer) + '</b><em>' + esc(p.why) + '</em></div>' +
+      '<span class="nd-c">' + esc(nutSizeState(s)) + '</span></div>';
   if (p.rapid)
     h += '<div class="tipbox warn" id="inbNutRapid">⚠️ <b>체중 급감</b> — 최근 ' + p.rapid.days + '일 사이 -' + fmtW(p.rapid.pct) +
       '%. 감량 적자를 멈추고 수분·탄수·단백질을 먼저 챙기세요.</div>';
-  h += nutRowHtml('c', '탄수화물', p.carb, p.carbPer, '끼니 60~80g씩 나눠', p.check.c);
-  h += nutRowHtml('p', '단백질', p.pro, p.proPer, '끼니 35~40g씩 3~4번', p.check.p);
-  h += nutRowHtml('f', '지방', p.fat, p.fatPer, '호르몬·회복 최소치', p.check.f);
-  h += '<div class="nutsum' + (n === 3 ? ' done' : '') + '" id="nutSum">' +
-      '<b>' + (n === 3 ? '3/3 모두 챙김 ✓' : '오늘 ' + n + '/3 챙김') + '</b>' +
-      '<em>약 ' + fmtNum(p.cal[0]) + '~' + fmtNum(p.cal[1]) + 'kcal</em>' +
-      '<span class="nbar"><i style="width:' + Math.round(n / 3 * 100) + '%"></i></span></div>';
-  h += '<div class="note" style="padding:8px 2px 0">' + esc(p.tip) + ' ※ 탄수×4 + 단백질×4 + 지방×9로 낸 참고 열량이에요.</div>';
+  h += nutGaugeHtml(p, s);
+  h += nutStepsHtml(p);
+  var log = mealLogOf(todayStr()), i;
+  for (i = 0; i < NUT_MEALS.length; i++)
+    h += nutMealBlockHtml(NUT_MEALS[i], log[NUT_MEALS[i].k]);
+  h += nutLeftHtml(p, s);
+  h += nutBurnHtml(p, s);
+  h += '<div class="note" style="padding:8px 2px 0">기준: <b>' + esc(nutBasisText(p)) + '</b><br>' +
+      '음식은 <b>무엇을 · 얼마나(전부/2/3/1/2/1/3 · 나눠 먹기)</b>만 고르면 돼요. g은 항목 상세에서만 봐요. ' +
+      '단백질 4끼 40g씩, 지방은 에너지 20% 아래로 내리지 않아요. ※ 탄수×4 + 단백질×4 + 지방×9로 낸 참고 열량이에요. ' +
+      esc(p.tip) + '</div>';
+  h += mealSheetHtml() + foodSheetHtml();
   return h + '</div>';
+}
+/* 머리줄 오른쪽 — 그날 적음/많음 보정 상태 */
+function nutSizeState(s){
+  var l = 0, m = 0, i, it;
+  for (i = 0; i < s.items.length; i++){
+    it = s.items[i];
+    if (it.size < 1) l++;
+    else if (it.size > 1) m++;
+  }
+  if (!l && !m) return '양 보정 없음';
+  return '적음 ' + l + ' · 많음 ' + m;
 }
 /* 🏠 홈 — 오늘 탄·단·지 한 줄 요약 (누르면 🧘 회복의 카드로) */
 function nutChipHtml(){
   var p = nutPlan();
   if (!(p.w > 0)) return '';
-  var n = (p.check.c ? 1 : 0) + (p.check.p ? 1 : 0) + (p.check.f ? 1 : 0);
-  return '<button class="nutchip' + (n === 3 ? ' done' : '') + '" id="nutChip" data-act="go-nut">' +
-    '<span class="nc-h"><b>🥗 오늘 탄·단·지</b><em class="nc-b">' + (n === 3 ? '3/3 완료 ✓' : n + '/3') + '</em></span>' +
-    '<span class="nc-n">탄 ' + p.carb[0] + '~' + p.carb[1] + 'g · 단 ' + p.pro[0] + '~' + p.pro[1] + 'g · 지 ' + p.fat[0] + '~' + p.fat[1] + 'g' +
-      ' <i>· ' + (p.lose ? '감량기' : '유지') + '</i></span></button>';
+  var s = null;
+  try { s = nutDaySum(todayStr()); } catch(e){ s = null; }
+  var steps = nutStepsOf(todayStr());
+  var line = s
+    ? ('탄 ' + Math.round(s.c) + (s.unkC ? '+' : '') + '/' + p.tgt.c + 'g · 단 ' + Math.round(s.p) + '/' + p.tgt.p + 'g · 지 ' +
+       Math.round(s.f) + '/' + p.tgt.f + 'g' + (steps ? ' · ' + fmtNum(steps) + '보' : ''))
+    : ('탄 ' + p.carb[0] + '~' + p.carb[1] + 'g · 단 ' + p.pro[0] + '~' + p.pro[1] + 'g · 지 ' + p.fat[0] + '~' + p.fat[1] + 'g');
+  var pc = (s && p.tgt.c > 0) ? Math.round(s.c / p.tgt.c * 100) : 0;
+  var done = !!s && s.c >= p.tgt.c && s.p >= p.tgt.p && s.f >= p.tgt.f;
+  return '<button class="nutchip' + (done ? ' done' : '') + '" id="nutChip" data-act="go-nut">' +
+    '<span class="nc-h"><b>🥗 오늘 탄·단·지</b><em class="nc-b">' +
+      (done ? '다 채움 ✓' : (s ? '탄 ' + pc + '%' + (s.unkC ? '+' : '') : '아직')) + '</em></span>' +
+    '<span class="nc-n">' + line + ' <i>· ' + (p.lose ? '감량기' : '유지') + '</i></span></button>';
 }
+
 /* ── ⚖️ 체중 대비 중량 · 하루 단백질 — 헬스·통계 공통 ── */
 var BW_MAIN = [
   { re:/^바벨 벤치프레스$/, name:'벤치프레스' },
@@ -14178,7 +15029,7 @@ function backupBannerHtml(){
     '<button class="x" data-act="banner-off" aria-label="닫기">✕</button></div>';
 }
 function mergeImport(raw){
-  var add = 0, dup = 0, histAdd = 0, liftAdd = 0, recAdd = 0, logAdd = 0, injAdd = 0, inbAdd = 0, i, k, q;
+  var add = 0, dup = 0, histAdd = 0, liftAdd = 0, recAdd = 0, logAdd = 0, injAdd = 0, inbAdd = 0, mealAdd = 0, i, k, q;
   if (raw.runs && raw.runs.length){
     for (i = 0; i < raw.runs.length && i < 4000; i++){
       var nr = cleanRun(raw.runs[i]);
@@ -14238,6 +15089,36 @@ function mergeImport(raw){
         if (inbHas(nib)){ state.inbody[k] = nib; inbAdd++; }
       }
   }
+  /* 🥗 v75 — 끼니별 식단·걸음수는 그 날짜 기록이 없을 때만 더한다(지금 기기 기록 우선) */
+  if (raw.mealLog && typeof raw.mealLog === 'object'){
+    for (k in raw.mealLog){
+      if (!raw.mealLog.hasOwnProperty(k) || !isYMD(k)) continue;
+      if (state.mealLog[k]) continue;
+      var srcMl = raw.mealLog[k];
+      if (!srcMl || typeof srcMl !== 'object') continue;
+      var dstMl = {}, mAny = 0, mKey, mArr, mList, mOne, mj;
+      for (mKey = 0; mKey < NUT_MEAL_KEYS.length; mKey++){
+        mArr = srcMl[NUT_MEAL_KEYS[mKey]];
+        if (!mArr || typeof mArr.length !== 'number') continue;
+        mList = [];
+        for (mj = 0; mj < mArr.length && mj < 40; mj++){
+          mOne = mealCleanOne(mArr[mj]);
+          if (mOne) mList.push(mOne);
+        }
+        if (mList.length){ dstMl[NUT_MEAL_KEYS[mKey]] = mList; mAny += mList.length; }
+      }
+      if (mAny){ state.mealLog[String(k).slice(0, 10)] = dstMl; mealAdd++; }
+    }
+  }
+  if (raw.steps && typeof raw.steps === 'object'){
+    for (k in raw.steps){
+      if (!raw.steps.hasOwnProperty(k) || !isYMD(k) || state.steps[k]) continue;
+      var msv = Math.round(num(raw.steps[k]));
+      if (msv > 0 && msv <= 200000) state.steps[String(k).slice(0, 10)] = msv;
+    }
+  }
+  var mrb = num(raw.riceBowlG);
+  if (mrb >= 80 && mrb <= 500 && num(state.riceBowlG) === 210) state.riceBowlG = Math.round(mrb);
   if (raw.injuries && raw.injuries.length){
     for (i = 0; i < raw.injuries.length && i < 200; i++){
       var nij = cleanInj(raw.injuries[i]);
@@ -14353,6 +15234,7 @@ function mergeImport(raw){
     ' · 근력 +' + histAdd + '일' + (liftAdd ? ' · 종목기록 +' + liftAdd : '') +
     (recAdd ? ' · 회복 +' + recAdd : '') + (logAdd ? ' · 일지 +' + logAdd : '') +
     (inbAdd ? ' · 인바디 +' + inbAdd : '') +
+    (mealAdd ? ' · 식단 +' + mealAdd + '일' : '') +
     (injAdd ? ' · 부상 +' + injAdd : '') + (shoeAdd ? ' · 신발 +' + shoeAdd : '') +
     (raceAdd ? ' · 목표 대회' : '');
   flashBad = false;
@@ -16139,6 +17021,25 @@ document.addEventListener('input', function(ev){
     saveSoon();
     return;
   }
+  /* v75 — 👟 걸음수 칸: 숫자만 받고, 환산 줄만 바로 갱신한다(키보드·커서 유지) */
+  if (el && el.getAttribute && el.getAttribute('data-steps') !== null){
+    var stD = String(el.value == null ? '' : el.value).replace(/[^0-9]/g, '').slice(0, 6);
+    if (el.value !== stD) el.value = stD;
+    var stV = Math.round(num(stD));
+    if (!state.steps || typeof state.steps !== 'object') state.steps = {};
+    if (stV > 0) state.steps[todayStr()] = Math.min(200000, stV);
+    else delete state.steps[todayStr()];
+    refreshStepsKcal();
+    saveSoon();
+    return;
+  }
+  /* v75 — 음식 이름 검색: 목록만 다시 그린다(입력칸 유지) */
+  if (el && el.getAttribute && el.getAttribute('data-foodq') !== null){
+    mealUI.q = String(el.value == null ? '' : el.value).slice(0, 24);
+    if (mealUI.q) mealUI.cat = '';
+    refreshFoodList();
+    return;
+  }
   if (el && el.getAttribute){
     var gd = el.getAttribute('data-garmin');
     if (gd){
@@ -16609,8 +17510,8 @@ function tick(){
   } else if (gymDimActive() && !gymDimTimer) gymDimArm();   /* v73 — 운동·휴식 중이면 다시 6초를 센다 */
 }
 
-render();
-gymDimArm();                 /* v66 — 운동·휴식 중이면 첫 6초 대기 시작 (v73 — 대기 중엔 세지 않음) */
+/* v75 — 첫 render() 는 js/09-부팅.js 로 옮겼다. 🥗 카드가 식품 DB(js/08)를 쓰는데
+   이 파일이 끝나는 시점에는 08이 아직 정의되지 않았기 때문(부트 순서는 09 참고). */
 cloudBoot();                 /* ☁️ 미니앱 백엔드가 있으면 서버 사본 확인·되샐리기 (깃허브 페이지·파일은 조용히 건너뛴다) */
 wxSync(false);               /* 홈 상단 날씨 · 미세먼지 — 10분 지났으면 새로 (실패해도 조용히 캐시 표시) */
 wxAutoLocate();              /* 권한이 이미 허락돼 있으면 지금 위치로 조용히 다시 찾는다 */
@@ -16632,6 +17533,34 @@ try {
   n.textContent = '이 브라우저에서는 기록 저장이 막혀 있어요(화면은 정상 동작). Chrome이나 삼성인터넷에서 파일을 열면 기록이 저장됩니다.';
   document.body.appendChild(n);
 }
+
+/* ═══════════════════════════════════════════════════════════
+   🍚 식품 DB (v75) — github-pages/build-food-db.py 가 만든 파일. 직접 고치지 말 것.
+   원본: downloads/food-db-v5-2026-12-09.json (115개, 2026-12-09)
+   · kcal/carb/protein/fat 는 unit(1 unitGrams) 기준 값이다.
+   · carb·fat 가 null 인 항목은 '미공개' — 합계에 0으로 더하지 않고 미상으로 센다.
+   · provisional:true 는 임시값(목록에 '임시' 배지).
+   · unitGrams 를 바꾸려면 설정(state.riceBowlG)으로 덮어쓰는 밥만 앱에서 처리한다.
+   ═══════════════════════════════════════════════════════════ */
+var FOOD_DB = [  {"id":"rice_white_bowl","name":"흰쌀밥","category":"집밥","brand":null,"unit":"공기","unitGrams":210,"kcal":303,"carb":66.5,"protein":5.5,"fat":0.6,"sodium":null,"fiber":null,"step":0.5,"minQty":0.5,"maxQty":4,"source":"식약처 K-FIND 백미밥 145 kcal/100 g(1차 조사 인용)","sourceType":"secondary","sourceUrl":null,"verified":false,"checkedAt":"2026-12-09","confidence":"official","tags":["탄수보충","훈련전"],"allergen":[],"swapFor":["흰쌀밥"],"mealFit":{"slot":"한 끼","kcalPct":12,"carbPct":21,"proteinPct":4,"fatPct":1,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"기본 210 g. 집 그릇은 180~320 g까지 차이 나므로 첫 실행 시 한 번 무게를 재서 unitGrams를 덮어쓰고, 그 뒤에는 중량에 비례해 계산한다(kcal/탄·단·지 × 실제 g/210).","provisional":true},  {"id":"rice_brown_bowl","name":"현미밥","category":"집밥","brand":null,"unit":"공기","unitGrams":210,"kcal":318,"carb":69.5,"protein":6.5,"fat":2.1,"sodium":null,"fiber":null,"step":0.5,"minQty":0.5,"maxQty":4,"source":"식약처 식품영양성분DB 2차 요약","sourceType":"secondary","sourceUrl":"https://www.foodsafetykorea.go.kr/fcdb/","verified":false,"checkedAt":"2026-12-09","confidence":"range","tags":["탄수보충","훈련전"],"allergen":[],"swapFor":["흰쌀밥"],"mealFit":{"slot":"한 끼","kcalPct":13,"carbPct":22,"proteinPct":4,"fatPct":4,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"310~325 kcal. 식약처 음식 DB(2020) 현미밥 1회 230 g=396 kcal(172 kcal/100 g)과 15% 차이 — 물 양에 따라 100 g당 150~172로 갈린다. 대표값 151 kcal/100 g 유지","provisional":true},  {"id":"rice_mixed_bowl","name":"잡곡밥","category":"집밥","brand":null,"unit":"공기","unitGrams":210,"kcal":307,"carb":61.6,"protein":11.1,"fat":1.8,"sodium":5.6,"fiber":12.8,"step":0.5,"minQty":0.5,"maxQty":4,"source":"식약처 통합 식품영양성분DB(음식) 잡곡밥 [품목대표] 1회 200 g","sourceType":"primary","sourceUrl":"https://www.foodsafetykorea.go.kr/fcdb/","verified":true,"checkedAt":"2026-12-09","confidence":"official","tags":["탄수보충","훈련전"],"allergen":[],"swapFor":["흰쌀밥"],"mealFit":{"slot":"한 끼","kcalPct":13,"carbPct":19,"proteinPct":7,"fatPct":3,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"공식 1회 200 g=292.6 kcal을 210 g으로 환산. 단백질 11.1 g·식이섬유 12.8 g으로 밥류 중 가장 높다(잡곡·콩 함량 영향)","provisional":false},  {"id":"gimbap_roll","name":"김밥(집·시판 1줄 250 g)","category":"집밥","brand":null,"unit":"줄","unitGrams":250,"kcal":351,"carb":50.0,"protein":12.1,"fat":11.4,"sodium":766,"fiber":3.4,"step":0.5,"minQty":0.5,"maxQty":2,"source":"식약처 통합 식품영양성분DB(음식) 김밥 [품목대표] 230 g의 100 g당 값 × 2.5","sourceType":"primary","sourceUrl":"https://www.foodsafetykorea.go.kr/fcdb/","verified":true,"checkedAt":"2026-12-09","confidence":"official","tags":["탄수보충"],"allergen":[],"swapFor":["흰쌀밥"],"mealFit":{"slot":"한 끼","kcalPct":14,"carbPct":16,"proteinPct":8,"fatPct":19,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"공식 행은 1회 230 g(322.56 kcal, 140.2 kcal/100 g). 집·시판 1줄을 250 g으로 볼 때의 환산값이며, 분식집 230 g은 bunsik_gimbap 항목을 쓴다","provisional":false},  {"id":"ramen","name":"라면","category":"집밥","brand":null,"unit":"봉","unitGrams":120,"kcal":508,"carb":82,"protein":9,"fat":16,"sodium":null,"fiber":null,"step":1,"minQty":1,"maxQty":2,"source":"한국소비자원 매운맛 라면 비교(신라면 120 g) — 1차 조사 인용","sourceType":"secondary","sourceUrl":null,"verified":false,"checkedAt":"2026-12-09","confidence":"official","tags":["고탄수","나트륨높음"],"allergen":["밀","대두"],"swapFor":[],"mealFit":{"slot":"한 끼","kcalPct":21,"carbPct":26,"proteinPct":6,"fatPct":27,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"신라면 508 kcal·탄 82·단 9·지 16. 소비자원 원문 표를 이번에 다시 열지 못해 2차 인용 유지. 나트륨은 확인 못 함(null)","provisional":true},  {"id":"samgyeopsal_grilled","name":"삼겹살(구운 뒤 200 g)","category":"집밥","brand":null,"unit":"인분","unitGrams":200,"kcal":968,"carb":0,"protein":45.6,"fat":82.4,"sodium":160,"fiber":0,"step":0.5,"minQty":0.5,"maxQty":3,"source":"농촌진흥청 국가표준식품성분 DB 10.4 — 돼지고기, 삼겹살, 구운것(팬) 484 kcal/100 g","sourceType":"primary","sourceUrl":"https://www.nics.go.kr/food/kfi/fct/fctIntro/list?menuId=PS03562","verified":true,"checkedAt":"2026-12-09","confidence":"official","tags":["고지방","저탄수","훈련후"],"allergen":[],"swapFor":[],"mealFit":{"slot":"한 끼","kcalPct":40,"carbPct":0,"proteinPct":30,"fatPct":137,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"익힌 뒤 무게 200 g 기준(농진청 484 kcal/100 g). 생것으로는 약 280 g이라 1인분(200 g)보다 많은 양. 보통은 \"삼겹살(생 200 g 주문)\" 702 kcal 쪽을 쓴다.","provisional":false},  {"id":"samgyeopsal_raw_200","name":"삼겹살(생 200 g 주문)","category":"재료","brand":null,"unit":"인분","unitGrams":200,"kcal":702.0,"carb":0,"protein":33.0,"fat":59.7,"sodium":56,"fiber":0,"step":0.5,"minQty":0.5,"maxQty":3,"source":"농진청 DB 10.4 — 생것 372 kcal/100 g과 구운것(팬) 484 kcal/100 g를 함께 사용(수율 약 72% 가정)","sourceType":"primary","sourceUrl":"https://www.nics.go.kr/food/kfi/fct/fctIntro/list?menuId=PS03562","verified":true,"checkedAt":"2026-12-09","confidence":"range","tags":["외식","삼겹살","고지방","저탄수"],"allergen":[],"swapFor":["밥+닭가슴살"],"mealFit":{"slot":"저녁","carbPct":0},"note":"식당에서 생 200 g을 주문해 구워 먹는 양. 굽는 동안 기름·수분이 빠져 실제 섭취는 약 650~744 kcal 범위. \"구운 뒤 200 g\"(=968)은 생것 280 g 상당이라 보통 1인분보다 많다.","provisional":false},  {"id":"kimchi","name":"김치","category":"집밥","brand":null,"unit":"접시","unitGrams":50,"kcal":19,"carb":3.2,"protein":1.0,"fat":0.2,"sodium":275,"fiber":1.3,"step":0.5,"minQty":0.5,"maxQty":6,"source":"농진청 DB 10.4 — 배추김치 100 g 38 kcal의 50 g 환산","sourceType":"primary","sourceUrl":"https://www.nics.go.kr/food/kfi/fct/fctIntro/list?menuId=PS03562","verified":true,"checkedAt":"2026-12-09","confidence":"official","tags":["채소","나트륨높음"],"allergen":[],"swapFor":[],"mealFit":{"slot":"한 끼","kcalPct":1,"carbPct":1,"proteinPct":1,"fatPct":0,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"50 g 한 접시. 식약처 값(13)과 갈려 농진청 기준(19)을 채택.","provisional":false},  {"id":"namul","name":"나물무침","category":"집밥","brand":null,"unit":"접시","unitGrams":100,"kcal":65,"carb":6,"protein":3,"fat":3.5,"sodium":180,"fiber":2.0,"step":0.5,"minQty":0.5,"maxQty":3,"source":"식약처 음식 DB 나물무침 여러 행의 범위(시금치 68·가지 36·고사리 90 kcal/100 g)","sourceType":"estimate","sourceUrl":"https://www.foodsafetykorea.go.kr/fcdb/","verified":false,"checkedAt":"2026-12-09","confidence":"range","tags":["채소"],"allergen":[],"swapFor":[],"mealFit":{"slot":"한 끼","kcalPct":3,"carbPct":2,"proteinPct":2,"fatPct":6,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"전용 '나물무침' 행이 없어 대표값 65 kcal/100 g. 기름·소금 양에 따라 36~90으로 2배 이상 벌어진다. 제품·반찬은 실제 조리 기준으로 기록","provisional":true},  {"id":"sweet_potato_steamed","name":"고구마(찐)","category":"재료","brand":null,"unit":"개","unitGrams":150,"kcal":245,"carb":59.1,"protein":1.6,"fat":0.2,"sodium":9,"fiber":5.7,"step":0.5,"minQty":0.5,"maxQty":6,"source":"농촌진흥청 국가표준식품성분 DB 10.4 — 고구마, 찐것 163 kcal/100 g (2013)","sourceType":"primary","sourceUrl":"https://www.nics.go.kr/food/kfi/fct/fctIntro/list?menuId=PS03562","verified":true,"checkedAt":"2026-12-09","confidence":"range","tags":["탄수보충","훈련전"],"allergen":[],"swapFor":["흰쌀밥"],"mealFit":{"slot":"끼니 구성","kcalPct":10,"carbPct":18,"proteinPct":1,"fatPct":0,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"농진청 163 kcal/100 g(→245)을 기본값으로 쓰되, 식약처 가식부 139 kcal/100 g(→209)도 있어 1개 150 g은 209~245 범위. 두 값을 섞지 않고 이 범위 안에서만 쓴다.","provisional":false},  {"id":"banana","name":"바나나","category":"재료","brand":null,"unit":"개","unitGrams":100,"kcal":77,"carb":20,"protein":1.1,"fat":0.2,"sodium":0,"fiber":2.2,"step":1,"minQty":0.5,"maxQty":6,"source":"농촌진흥청 국가표준식품성분 DB 10.4 — 바나나, 생것 77 kcal/100 g (2020)","sourceType":"primary","sourceUrl":"https://www.nics.go.kr/food/kfi/fct/fctIntro/list?menuId=PS03562","verified":true,"checkedAt":"2026-12-09","confidence":"official","tags":["탄수보충","훈련전","훈련후"],"allergen":[],"swapFor":["흰쌀밥"],"mealFit":{"slot":"끼니 구성","kcalPct":3,"carbPct":6,"proteinPct":1,"fatPct":0,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"껍질 제외 100 g=77 kcal. 국내 원표는 77, 수입 자료(USDA)는 89~105로 갈렸다. 1차본 90은 중간값이었고 이번에 국내 원표로 확정","provisional":false},  {"id":"bread_white","name":"식빵","category":"재료","brand":null,"unit":"장","unitGrams":35,"kcal":97,"carb":17.5,"protein":3,"fat":1.5,"sodium":null,"fiber":null,"step":1,"minQty":1,"maxQty":6,"source":"식약처 가공식품 DB — 1차 조사 인용","sourceType":"secondary","sourceUrl":null,"verified":false,"checkedAt":"2026-12-09","confidence":"range","tags":["탄수보충"],"allergen":["밀","우유"],"swapFor":["흰쌀밥"],"mealFit":{"slot":"끼니 구성","kcalPct":4,"carbPct":5,"proteinPct":2,"fatPct":2,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"1장 35 g, 95~100 kcal. 가공식품 DB 원표를 이번에 직접 열지 못해 2차 인용 유지","provisional":true},  {"id":"egg","name":"계란","category":"재료","brand":null,"unit":"개","unitGrams":50,"kcal":70,"carb":0.5,"protein":6.4,"fat":4.3,"sodium":69,"fiber":0,"step":1,"minQty":1,"maxQty":6,"source":"농촌진흥청 국가표준식품성분 DB 10.4 — 달걀, 생것 140 kcal/100 g (2020)","sourceType":"primary","sourceUrl":"https://www.nics.go.kr/food/kfi/fct/fctIntro/list?menuId=PS03562","verified":true,"checkedAt":"2026-12-09","confidence":"official","tags":["고단백","저탄수","훈련후"],"allergen":["계란"],"swapFor":["닭가슴살(생)"],"mealFit":{"slot":"끼니 구성","kcalPct":3,"carbPct":0,"proteinPct":4,"fatPct":7,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"1개 50 g=70 kcal. 삶은것 145 kcal/100 g. 1차본 지방 5.0 g은 원표 4.3 g보다 높았다","provisional":false},  {"id":"chicken_breast_raw","name":"닭가슴살(생)","category":"재료","brand":null,"unit":"100g","unitGrams":100,"kcal":106,"carb":0,"protein":23.0,"fat":1.0,"sodium":45,"fiber":0,"step":0.5,"minQty":0.5,"maxQty":6,"source":"농촌진흥청 국가표준식품성분 DB 10.4 — 닭고기, 가슴, 생것 106 kcal/100 g (2015)","sourceType":"primary","sourceUrl":"https://www.nics.go.kr/food/kfi/fct/fctIntro/list?menuId=PS03562","verified":true,"checkedAt":"2026-12-09","confidence":"official","tags":["고단백","저탄수","감량추천","훈련후"],"allergen":[],"swapFor":["닭가슴살(생)"],"mealFit":{"slot":"끼니 구성","kcalPct":4,"carbPct":0,"proteinPct":15,"fatPct":2,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"100 g 기준. 편의점 제품은 110~115 kcal·단 23~24로 조금 높다(양념·조리)","provisional":false},  {"id":"chicken_breast_cooked","name":"닭가슴살(조리)","category":"재료","brand":null,"unit":"100g","unitGrams":100,"kcal":164,"carb":0,"protein":35.5,"fat":1.5,"sodium":61,"fiber":0,"step":0.5,"minQty":0.5,"maxQty":6,"source":"농촌진흥청 국가표준식품성분 DB 10.4 — 닭고기, 가슴, 구운것(팬) 164 kcal/100 g (2015)","sourceType":"primary","sourceUrl":"https://www.nics.go.kr/food/kfi/fct/fctIntro/list?menuId=PS03562","verified":true,"checkedAt":"2026-12-09","confidence":"official","tags":["고단백","저탄수","감량추천","훈련후"],"allergen":[],"swapFor":["닭가슴살(생)"],"mealFit":{"slot":"끼니 구성","kcalPct":7,"carbPct":0,"proteinPct":24,"fatPct":2,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"100 g 기준. 삶은것은 127 kcal·단 28.1로 더 낮다. 1차본 단백질 31 g은 원표 35.5 g보다 낮았다","provisional":false},  {"id":"tofu_firm","name":"두부(단단한)","category":"재료","brand":null,"unit":"100g","unitGrams":100,"kcal":97,"carb":3.8,"protein":9.6,"fat":4.6,"sodium":1,"fiber":2.9,"step":0.5,"minQty":0.5,"maxQty":10,"source":"농촌진흥청 국가표준식품성분 DB 10.4 — 두부 97 kcal/100 g (2014)","sourceType":"primary","sourceUrl":"https://www.nics.go.kr/food/kfi/fct/fctIntro/list?menuId=PS03562","verified":true,"checkedAt":"2026-12-09","confidence":"official","tags":["고단백","감량추천","채소"],"allergen":["대두"],"swapFor":["닭가슴살(생)"],"mealFit":{"slot":"끼니 구성","kcalPct":4,"carbPct":1,"proteinPct":6,"fatPct":8,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"100 g. 값이 원표와 정확히 일치. 식이섬유 2.9 g은 원표에만 있는 항목","provisional":false},  {"id":"tofu_soft","name":"연두부","category":"재료","brand":null,"unit":"100g","unitGrams":100,"kcal":50,"carb":1.9,"protein":4.7,"fat":2.5,"sodium":55,"fiber":0.3,"step":0.5,"minQty":0.5,"maxQty":4,"source":"농촌진흥청 국가표준식품성분 DB 10.4 — 두부, 연두부 50 kcal/100 g (2018)","sourceType":"primary","sourceUrl":"https://www.nics.go.kr/food/kfi/fct/fctIntro/list?menuId=PS03562","verified":true,"checkedAt":"2026-12-09","confidence":"official","tags":["고단백","감량추천"],"allergen":["대두"],"swapFor":["닭가슴살(생)"],"mealFit":{"slot":"끼니 구성","kcalPct":2,"carbPct":1,"proteinPct":3,"fatPct":4,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"100 g. 1차본은 열량만 있고 탄·단·지가 비어 있었다. 순두부는 44 kcal·단 6.9로 단백질이 더 높다","provisional":false},  {"id":"milk","name":"우유","category":"재료","brand":null,"unit":"컵","unitGrams":200,"kcal":134,"carb":9.7,"protein":6.2,"fat":7.7,"sodium":80,"fiber":0,"step":0.5,"minQty":0.5,"maxQty":5,"source":"농촌진흥청 국가표준식품성분 DB 10.4 — 우유 67 kcal/100 ml (2022)","sourceType":"primary","sourceUrl":"https://www.nics.go.kr/food/kfi/fct/fctIntro/list?menuId=PS03562","verified":true,"checkedAt":"2026-12-09","confidence":"official","tags":["고단백","훈련후"],"allergen":["우유"],"swapFor":["닭가슴살(생)"],"mealFit":{"slot":"끼니 구성","kcalPct":5,"carbPct":3,"proteinPct":4,"fatPct":13,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"1컵 200 ml 기준(unitGrams는 부피 ml). 저지방우유는 46 kcal/100 ml","provisional":false},  {"id":"greek_yogurt_nonfat","name":"그릭요거트(무지방)","category":"재료","brand":null,"unit":"100g","unitGrams":100,"kcal":83,"carb":5,"protein":10,"fat":0,"sodium":40,"fiber":0,"step":0.5,"minQty":0.5,"maxQty":4,"source":"제품 표시 종합(식약처 DB·제품 라벨) — 1차 조사","sourceType":"estimate","sourceUrl":null,"verified":false,"checkedAt":"2026-12-09","confidence":"range","tags":["고단백","저탄수","감량추천"],"allergen":["우유"],"swapFor":["닭가슴살(생)"],"mealFit":{"slot":"끼니 구성","kcalPct":2,"carbPct":2,"proteinPct":7,"fatPct":0,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"무가당·무지방 제품 대표값 83 kcal/100 g(식약처 DB 사례). 라벨 우선.","provisional":true},  {"id":"greek_yogurt_plain","name":"그릭요거트(플레인·고지방)","category":"재료","brand":null,"unit":"100g","unitGrams":100,"kcal":110,"carb":5,"protein":8.5,"fat":7,"sodium":45,"fiber":0,"step":0.5,"minQty":0.5,"maxQty":4,"source":"제품 표시 종합(식약처 DB·제품 라벨) — 1차 조사","sourceType":"estimate","sourceUrl":null,"verified":false,"checkedAt":"2026-12-09","confidence":"range","tags":["고단백"],"allergen":["우유"],"swapFor":["닭가슴살(생)"],"mealFit":{"slot":"끼니 구성","kcalPct":5,"carbPct":2,"proteinPct":6,"fatPct":12,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"꾸덕한 무가당 플레인 대표값 110 kcal/100 g(제품 100~135). 제품 라벨 우선.","provisional":true},  {"id":"protein_scoop","name":"프로틴 1스쿱","category":"재료","brand":null,"unit":"스쿱","unitGrams":30,"kcal":115,"carb":2.5,"protein":23,"fat":1.5,"sodium":60,"fiber":0,"step":1,"minQty":1,"maxQty":3,"source":"제품 표시 종합(마이프로틴 등) — 1차 조사","sourceType":"estimate","sourceUrl":null,"verified":false,"checkedAt":"2026-12-09","confidence":"range","tags":["고단백","저탄수","훈련후"],"allergen":["우유","대두"],"swapFor":["닭가슴살(생)"],"mealFit":{"slot":"끼니 구성","kcalPct":5,"carbPct":1,"proteinPct":15,"fatPct":2,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"1스쿱 30 g, 110~120 kcal·단 22~24. 제품 라벨 우선","provisional":true},  {"id":"misugaru","name":"미숫가루","category":"재료","brand":null,"unit":"1회","unitGrams":40,"kcal":165,"carb":30.7,"protein":5.7,"fat":2.1,"sodium":2,"fiber":5.1,"step":0.5,"minQty":0.5,"maxQty":3,"source":"농촌진흥청 국가표준식품성분 DB 10.4 — 미숫가루, 혼합곡물 412 kcal/100 g (2022)","sourceType":"primary","sourceUrl":"https://www.nics.go.kr/food/kfi/fct/fctIntro/list?menuId=PS03562","verified":true,"checkedAt":"2026-12-09","confidence":"official","tags":["탄수보충","훈련전","롱런"],"allergen":["대두","견과"],"swapFor":["흰쌀밥"],"mealFit":{"slot":"끼니 구성","kcalPct":7,"carbPct":10,"proteinPct":4,"fatPct":4,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"1회 40 g(가루 기준)=165 kcal. 물·우유에 타면 액체 열량 별도","provisional":false},  {"id":"nuts_handful","name":"견과류 한 줌","category":"재료","brand":null,"unit":"한 줌","unitGrams":25,"kcal":145,"carb":5.0,"protein":5.9,"fat":12.5,"sodium":1.5,"fiber":3.6,"step":1,"minQty":0.5,"maxQty":4,"source":"농촌진흥청 국가표준식품성분 DB 10.4 — 아몬드, 말린것 581 kcal/100 g (2013)","sourceType":"primary","sourceUrl":"https://www.nics.go.kr/food/kfi/fct/fctIntro/list?menuId=PS03562","verified":true,"checkedAt":"2026-12-09","confidence":"official","tags":["고지방","견과"],"allergen":["견과"],"swapFor":[],"mealFit":{"slot":"끼니 구성","kcalPct":6,"carbPct":2,"proteinPct":4,"fatPct":21,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"25 g=145 kcal. 아몬드 기준. 호두 단독은 지방이 더 높고(654 kcal/100 g), 믹스넛은 제품 라벨 우선","provisional":false},  {"id":"cooking_oil","name":"식용유 1큰술","category":"재료","brand":null,"unit":"큰술","unitGrams":15,"kcal":135,"carb":0,"protein":0,"fat":15,"sodium":null,"fiber":null,"step":0.5,"minQty":0.5,"maxQty":4,"source":"식약처 K-FIND 식용유 900 kcal/100 g(1차 조사 인용)","sourceType":"secondary","sourceUrl":null,"verified":false,"checkedAt":"2026-12-09","confidence":"official","tags":["고지방"],"allergen":["대두"],"swapFor":[],"mealFit":{"slot":"끼니 구성","kcalPct":6,"carbPct":0,"proteinPct":0,"fatPct":25,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"15 g=135 kcal. 조리할 때 기름을 별도 항목으로 기록해야 지방이 정확해진다","provisional":true},  {"id":"mst_white_garlic","name":"화이트갈릭버거","category":"프랜차이즈","brand":"맘스터치","unit":"개","unitGrams":null,"kcal":638,"carb":null,"protein":40,"fat":null,"sodium":1268,"fiber":null,"step":1,"minQty":1,"maxQty":2,"source":"맘스터치 공식 「제품 영양성분 정보」 공지(2026-11-19) — 공식표 전재본","sourceType":"secondary","sourceUrl":null,"verified":false,"checkedAt":"2026-12-09","confidence":"estimated","tags":["고단백","나트륨높음"],"allergen":["밀","우유","계란"],"swapFor":["닭가슴살(생)"],"mealFit":{"slot":"한 끼","kcalPct":26,"carbPct":null,"proteinPct":27,"fatPct":null,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"열량·단백질·나트륨=공식 / 탄수·지방=공식 미공개(null). 당류 13·포화 9.0 | 공식 영양표에 탄수·지방이 없어 null 유지 — 추정값으로 채우지 않는다.","provisional":true},  {"id":"mst_deep_cheese","name":"딥치즈버거","category":"프랜차이즈","brand":"맘스터치","unit":"개","unitGrams":null,"kcal":543,"carb":null,"protein":33,"fat":null,"sodium":1087,"fiber":null,"step":1,"minQty":1,"maxQty":2,"source":"맘스터치 공식 「제품 영양성분 정보」 공지(2026-11-19) — 공식표 전재본","sourceType":"secondary","sourceUrl":null,"verified":false,"checkedAt":"2026-12-09","confidence":"estimated","tags":["고단백","나트륨높음"],"allergen":["밀","우유","계란"],"swapFor":["닭가슴살(생)"],"mealFit":{"slot":"한 끼","kcalPct":22,"carbPct":null,"proteinPct":22,"fatPct":null,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"열량·단백질·나트륨=공식 / 탄·지 미공개(null). 당류 9·포화 7.1. 단품 권장 | 공식 영양표에 탄수·지방이 없어 null 유지 — 추정값으로 채우지 않는다.","provisional":true},  {"id":"mst_wheellet","name":"휠렛버거","category":"프랜차이즈","brand":"맘스터치","unit":"개","unitGrams":null,"kcal":545,"carb":null,"protein":32,"fat":null,"sodium":939,"fiber":null,"step":1,"minQty":1,"maxQty":2,"source":"맘스터치 공식 「제품 영양성분 정보」 공지(2026-11-19) — 공식표 전재본","sourceType":"secondary","sourceUrl":null,"verified":false,"checkedAt":"2026-12-09","confidence":"estimated","tags":["고단백","나트륨높음"],"allergen":["밀","우유","계란"],"swapFor":["닭가슴살(생)"],"mealFit":{"slot":"한 끼","kcalPct":22,"carbPct":null,"proteinPct":21,"fatPct":null,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"열량·단백질·나트륨=공식 / 탄·지 미공개(null). 당류 13·포화 4.2 | 공식 영양표에 탄수·지방이 없어 null 유지 — 추정값으로 채우지 않는다.","provisional":true},  {"id":"mst_ssai","name":"싸이버거","category":"프랜차이즈","brand":"맘스터치","unit":"개","unitGrams":null,"kcal":594,"carb":null,"protein":28,"fat":null,"sodium":1009,"fiber":null,"step":1,"minQty":1,"maxQty":2,"source":"맘스터치 공식 「제품 영양성분 정보」 공지(2026-11-19) — 공식표 전재본","sourceType":"secondary","sourceUrl":null,"verified":false,"checkedAt":"2026-12-09","confidence":"estimated","tags":["나트륨높음"],"allergen":["밀","우유","계란"],"swapFor":[],"mealFit":{"slot":"한 끼","kcalPct":24,"carbPct":null,"proteinPct":19,"fatPct":null,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"열량·단백질·나트륨=공식 / 탄·지 미공개(null). 당류 14·포화 8.6. 식약처 외식 DB 2019년 값은 200 g 506 kcal·단 23 — 레시피 변경으로 현행과 다름 | 공식 영양표에 탄수·지방이 없어 null 유지 — 추정값으로 채우지 않는다.","provisional":true},  {"id":"mst_grilled","name":"그릴드버거","category":"프랜차이즈","brand":"맘스터치","unit":"개","unitGrams":null,"kcal":409,"carb":null,"protein":17,"fat":null,"sodium":507,"fiber":null,"step":1,"minQty":1,"maxQty":2,"source":"맘스터치 공식 「제품 영양성분 정보」 공지(2026-11-19) — 공식표 전재본","sourceType":"secondary","sourceUrl":null,"verified":false,"checkedAt":"2026-12-09","confidence":"estimated","tags":["저열량"],"allergen":["밀","우유","계란"],"swapFor":[],"mealFit":{"slot":"한 끼","kcalPct":17,"carbPct":null,"proteinPct":11,"fatPct":null,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"열량·단백질·나트륨=공식 / 탄·지 미공개(null). 당류 9·포화 5.7. 저열량 선택 | 공식 영양표에 탄수·지방이 없어 null 유지 — 추정값으로 채우지 않는다.","provisional":true},  {"id":"mst_bulgogi","name":"불고기버거","category":"프랜차이즈","brand":"맘스터치","unit":"개","unitGrams":null,"kcal":403,"carb":null,"protein":14,"fat":null,"sodium":615,"fiber":null,"step":1,"minQty":1,"maxQty":2,"source":"맘스터치 공식 「제품 영양성분 정보」 공지(2026-11-19) — 공식표 전재본","sourceType":"secondary","sourceUrl":null,"verified":false,"checkedAt":"2026-12-09","confidence":"estimated","tags":["저열량"],"allergen":["밀","우유","계란"],"swapFor":[],"mealFit":{"slot":"한 끼","kcalPct":16,"carbPct":null,"proteinPct":9,"fatPct":null,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"열량·단백질·나트륨=공식 / 탄·지 미공개(null). 당류 14·포화 5.1 | 공식 영양표에 탄수·지방이 없어 null 유지 — 추정값으로 채우지 않는다.","provisional":true},  {"id":"mst_cajun_potato_100","name":"케이준양념감자","category":"프랜차이즈","brand":"맘스터치","unit":"100g","unitGrams":100,"kcal":313,"carb":null,"protein":5,"fat":null,"sodium":750,"fiber":null,"step":1,"minQty":1,"maxQty":2,"source":"맘스터치 공식 「제품 영양성분 정보」 공지(2026-11-19) — 공식표 전재본","sourceType":"secondary","sourceUrl":null,"verified":false,"checkedAt":"2026-12-09","confidence":"estimated","tags":["고지방","나트륨높음"],"allergen":["밀","우유","계란"],"swapFor":[],"mealFit":{"slot":"한 끼","kcalPct":13,"carbPct":null,"proteinPct":3,"fatPct":null,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"열량·단백질·나트륨=공식 / 탄·지 미공개(null). 세트 감자 1봉이 단품 버거의 절반 이상 열량 | 공식 영양표에 탄수·지방이 없어 null 유지 — 추정값으로 채우지 않는다.","provisional":true},  {"id":"mst_cajun_potato_large","name":"케이준양념감자(대용량)","category":"프랜차이즈","brand":"맘스터치","unit":"봉","unitGrams":180,"kcal":564,"carb":null,"protein":8,"fat":null,"sodium":1351,"fiber":null,"step":1,"minQty":1,"maxQty":2,"source":"맘스터치 공식 「제품 영양성분 정보」 공지(2026-11-19) — 공식표 전재본","sourceType":"secondary","sourceUrl":null,"verified":false,"checkedAt":"2026-12-09","confidence":"estimated","tags":["고지방","나트륨높음"],"allergen":["밀","우유","계란"],"swapFor":[],"mealFit":{"slot":"한 끼","kcalPct":23,"carbPct":null,"proteinPct":5,"fatPct":null,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"180 g, 나트륨 1,351 mg. 탄·지 미공개(null) | 공식 영양표에 탄수·지방이 없어 null 유지 — 추정값으로 채우지 않는다.","provisional":true},  {"id":"mst_cheese_stick","name":"치즈스틱(2조각)","category":"프랜차이즈","brand":"맘스터치","unit":"세트","unitGrams":40,"kcal":129,"carb":null,"protein":6,"fat":null,"sodium":217,"fiber":null,"step":1,"minQty":1,"maxQty":3,"source":"맘스터치 공식 「제품 영양성분 정보」 공지(2026-11-19) — 공식표 전재본","sourceType":"secondary","sourceUrl":null,"verified":false,"checkedAt":"2026-12-09","confidence":"estimated","tags":["사이드"],"allergen":["밀","우유","계란"],"swapFor":[],"mealFit":{"slot":"한 끼","kcalPct":5,"carbPct":null,"proteinPct":4,"fatPct":null,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"40 g, 나트륨 217 mg. 사이드 중 손해가 가장 적다. 탄·지 미공개(null) | 공식 영양표에 탄수·지방이 없어 null 유지 — 추정값으로 채우지 않는다.","provisional":true},  {"id":"bk_whopper_jr","name":"와퍼주니어","category":"프랜차이즈","brand":"버거킹","unit":"개","unitGrams":156,"kcal":376,"carb":null,"protein":17,"fat":null,"sodium":556,"fiber":null,"step":1,"minQty":1,"maxQty":2,"source":"버거킹 공식 영양성분표(중량·열량·단백질·나트륨·당류·포화지방만 공개) — 전재본","sourceType":"secondary","sourceUrl":null,"verified":false,"checkedAt":"2026-12-09","confidence":"estimated","tags":["고단백"],"allergen":["밀","우유"],"swapFor":["닭가슴살(생)"],"mealFit":{"slot":"한 끼","kcalPct":15,"carbPct":null,"proteinPct":11,"fatPct":null,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"열량·단백질·나트륨=공식 / 탄·지 미공개(null). 당류 4·포화 5. 열량 대비 단백질 최고 | 공식 영양표에 탄수·지방이 없어 null 유지 — 추정값으로 채우지 않는다.","provisional":true},  {"id":"bk_cheeseburger","name":"치즈버거","category":"프랜차이즈","brand":"버거킹","unit":"개","unitGrams":null,"kcal":380,"carb":null,"protein":16,"fat":null,"sodium":766,"fiber":null,"step":1,"minQty":1,"maxQty":2,"source":"버거킹 공식 영양성분표(중량·열량·단백질·나트륨·당류·포화지방만 공개) — 전재본","sourceType":"secondary","sourceUrl":null,"verified":false,"checkedAt":"2026-12-09","confidence":"estimated","tags":["고단백"],"allergen":["밀","우유"],"swapFor":["닭가슴살(생)"],"mealFit":{"slot":"한 끼","kcalPct":16,"carbPct":null,"proteinPct":11,"fatPct":null,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"열량·단백질·나트륨=공식 / 탄·지 미공개(null). 당류 6·포화 7. 중량 미공개 | 공식 영양표에 탄수·지방이 없어 null 유지 — 추정값으로 채우지 않는다.","provisional":true},  {"id":"bk_beef_bulgogi","name":"비프불고기버거","category":"프랜차이즈","brand":"버거킹","unit":"개","unitGrams":null,"kcal":384,"carb":null,"protein":15,"fat":null,"sodium":492,"fiber":null,"step":1,"minQty":1,"maxQty":2,"source":"버거킹 공식 영양성분표(중량·열량·단백질·나트륨·당류·포화지방만 공개) — 전재본","sourceType":"secondary","sourceUrl":null,"verified":false,"checkedAt":"2026-12-09","confidence":"estimated","tags":["저열량"],"allergen":["밀","우유"],"swapFor":[],"mealFit":{"slot":"한 끼","kcalPct":16,"carbPct":null,"proteinPct":10,"fatPct":null,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"열량·단백질·나트륨=공식 / 탄·지 미공개(null). 당류 5·포화 5 | 공식 영양표에 탄수·지방이 없어 null 유지 — 추정값으로 채우지 않는다.","provisional":true},  {"id":"bk_cheese_whopper_jr","name":"치즈와퍼주니어","category":"프랜차이즈","brand":"버거킹","unit":"개","unitGrams":168,"kcal":422,"carb":null,"protein":18,"fat":null,"sodium":778,"fiber":null,"step":1,"minQty":1,"maxQty":2,"source":"버거킹 공식 영양성분표(중량·열량·단백질·나트륨·당류·포화지방만 공개) — 전재본","sourceType":"secondary","sourceUrl":null,"verified":false,"checkedAt":"2026-12-09","confidence":"estimated","tags":["고단백"],"allergen":["밀","우유"],"swapFor":["닭가슴살(생)"],"mealFit":{"slot":"한 끼","kcalPct":17,"carbPct":null,"proteinPct":12,"fatPct":null,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"열량·단백질·나트륨=공식 / 탄·지 미공개(null). 당류 4·포화 7 | 공식 영양표에 탄수·지방이 없어 null 유지 — 추정값으로 채우지 않는다.","provisional":true},  {"id":"bk_long_chicken","name":"롱치킨버거","category":"프랜차이즈","brand":"버거킹","unit":"개","unitGrams":null,"kcal":621,"carb":null,"protein":23,"fat":null,"sodium":1235,"fiber":null,"step":1,"minQty":1,"maxQty":2,"source":"버거킹 공식 영양성분표(중량·열량·단백질·나트륨·당류·포화지방만 공개) — 전재본","sourceType":"secondary","sourceUrl":null,"verified":false,"checkedAt":"2026-12-09","confidence":"estimated","tags":["나트륨높음"],"allergen":["밀","우유"],"swapFor":[],"mealFit":{"slot":"한 끼","kcalPct":25,"carbPct":null,"proteinPct":15,"fatPct":null,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"열량·단백질·나트륨=공식 / 탄·지 미공개(null). 당류 7·포화 7. 식약처 외식 DB 2019년 값은 210 g 571 kcal·단 25 | 공식 영양표에 탄수·지방이 없어 null 유지 — 추정값으로 채우지 않는다.","provisional":true},  {"id":"bk_whopper","name":"와퍼","category":"프랜차이즈","brand":"버거킹","unit":"개","unitGrams":286,"kcal":706,"carb":null,"protein":30,"fat":null,"sodium":1098,"fiber":null,"step":1,"minQty":1,"maxQty":2,"source":"버거킹 공식 영양성분표(중량·열량·단백질·나트륨·당류·포화지방만 공개) — 전재본","sourceType":"secondary","sourceUrl":null,"verified":false,"checkedAt":"2026-12-09","confidence":"estimated","tags":["고단백","나트륨높음"],"allergen":["밀","우유"],"swapFor":["닭가슴살(생)"],"mealFit":{"slot":"한 끼","kcalPct":29,"carbPct":null,"proteinPct":20,"fatPct":null,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"열량·단백질·나트륨=공식 / 탄·지 미공개(null). 당류 10·포화 12. 세트(프라이M+콜라R)는 1,135~1,141 kcal | 공식 영양표에 탄수·지방이 없어 null 유지 — 추정값으로 채우지 않는다.","provisional":true},  {"id":"bk_cheese_whopper","name":"치즈와퍼","category":"프랜차이즈","brand":"버거킹","unit":"개","unitGrams":310,"kcal":799,"carb":null,"protein":35,"fat":null,"sodium":1571,"fiber":null,"step":1,"minQty":1,"maxQty":2,"source":"버거킹 공식 영양성분표(중량·열량·단백질·나트륨·당류·포화지방만 공개) — 전재본","sourceType":"secondary","sourceUrl":null,"verified":false,"checkedAt":"2026-12-09","confidence":"estimated","tags":["고단백","나트륨높음"],"allergen":["밀","우유"],"swapFor":["닭가슴살(생)"],"mealFit":{"slot":"한 끼","kcalPct":33,"carbPct":null,"proteinPct":23,"fatPct":null,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"열량·단백질·나트륨=공식 / 탄·지 미공개(null). 당류 7·포화 18. 나트륨이 하루 기준의 79% | 공식 영양표에 탄수·지방이 없어 null 유지 — 추정값으로 채우지 않는다.","provisional":true},  {"id":"bk_fries_m","name":"프렌치프라이(M)","category":"프랜차이즈","brand":"버거킹","unit":"봉","unitGrams":102,"kcal":279,"carb":null,"protein":4,"fat":null,"sodium":null,"fiber":null,"step":1,"minQty":1,"maxQty":2,"source":"버거킹 공식 영양성분표(중량·열량·단백질·나트륨·당류·포화지방만 공개) — 전재본","sourceType":"secondary","sourceUrl":null,"verified":false,"checkedAt":"2026-12-09","confidence":"estimated","tags":["고지방","사이드"],"allergen":["밀","우유"],"swapFor":[],"mealFit":{"slot":"한 끼","kcalPct":11,"carbPct":null,"proteinPct":3,"fatPct":null,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"102 g, 279~285 kcal. 코울슬로(130 kcal)로 바꾸면 −150 kcal | 공식 영양표에 탄수·지방이 없어 null 유지 — 추정값으로 채우지 않는다.","provisional":true},  {"id":"bk_cola_r","name":"코카콜라(R)","category":"프랜차이즈","brand":"버거킹","unit":"잔","unitGrams":376,"kcal":150,"carb":39,"protein":0,"fat":0,"sodium":null,"fiber":null,"step":1,"minQty":1,"maxQty":3,"source":"버거킹 공식 영양성분표(당류 39 g) — 콜라는 당류=탄수로 기록","sourceType":"secondary","sourceUrl":null,"verified":false,"checkedAt":"2026-12-09","confidence":"official","tags":["당류높음"],"allergen":[],"swapFor":[],"mealFit":{"slot":"한 끼","kcalPct":6,"carbPct":12,"proteinPct":0,"fatPct":0,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"376 ml·당류 39 g → 탄수 39 g. 제로로 바꾸면 −150 kcal","provisional":true},  {"id":"bk_coleslaw","name":"코울슬로","category":"프랜차이즈","brand":"버거킹","unit":"개","unitGrams":90,"kcal":130,"carb":null,"protein":null,"fat":null,"sodium":null,"fiber":null,"step":1,"minQty":1,"maxQty":2,"source":"버거킹 공식 영양성분표","sourceType":"secondary","sourceUrl":null,"verified":false,"checkedAt":"2026-12-09","confidence":"estimated","tags":["사이드","저열량"],"allergen":["계란"],"swapFor":[],"mealFit":{"slot":"한 끼","kcalPct":5,"carbPct":null,"proteinPct":null,"fatPct":null,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"90 g, 130 kcal만 확인 — 탄·단·지 미공개(null). 프라이 대신 쓰는 사이드 | 공식 영양표에 탄수·지방이 없어 null 유지 — 추정값으로 채우지 않는다.","provisional":true},  {"id":"sb_americano_tall","name":"카페 아메리카노(Tall)","category":"프랜차이즈","brand":"스타벅스","unit":"잔","unitGrams":355,"kcal":10,"carb":0,"protein":1,"fat":0,"sodium":null,"fiber":0,"step":1,"minQty":1,"maxQty":3,"source":"스타벅스 공식 음료 영양정보(Tall) — 1차 조사","sourceType":"secondary","sourceUrl":"https://www.starbucks.co.kr/menu/drink_list.do","verified":false,"checkedAt":"2026-12-09","confidence":"official","tags":["훈련전","저열량"],"allergen":[],"swapFor":[],"mealFit":{"slot":"한 끼","kcalPct":0,"carbPct":0,"proteinPct":1,"fatPct":0,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"당류 0·포화 0·카페인 150 mg. Tall 용량은 355 ml(콜드브루 공식 행과 동일 규격으로 확인). 탄·단·지가 모두 0/1로 반올림되어 합산이 맞지 않는다","provisional":true},  {"id":"sb_cold_brew_tall","name":"콜드 브루(Tall)","category":"프랜차이즈","brand":"스타벅스","unit":"잔","unitGrams":355,"kcal":5,"carb":0,"protein":0,"fat":0,"sodium":11,"fiber":0,"step":1,"minQty":1,"maxQty":3,"source":"스타벅스 공식 음료 영양정보(Tall) + 식약처 외식 DB(2019) 스타벅스 콜드브루 355 ml 5 kcal","sourceType":"primary","sourceUrl":"https://www.starbucks.co.kr/menu/drink_list.do","verified":true,"checkedAt":"2026-12-09","confidence":"official","tags":["훈련전","저열량"],"allergen":[],"swapFor":[],"mealFit":{"slot":"한 끼","kcalPct":0,"carbPct":0,"proteinPct":0,"fatPct":0,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"355 ml, 5 kcal·나트륨 11 mg. 공식 음료 영양정보와 식약처 외식 DB가 일치. 카페인 155 mg","provisional":false},  {"id":"sb_greek_yogurt","name":"무지방 그릭요거트","category":"프랜차이즈","brand":"스타벅스","unit":"개","unitGrams":150,"kcal":86,"carb":9,"protein":14,"fat":0,"sodium":71,"fiber":0,"step":1,"minQty":1,"maxQty":2,"source":"스타벅스 푸드 포장지 라벨(공식 웹은 2023-06-23부터 푸드 영양정보 미노출)","sourceType":"secondary","sourceUrl":null,"verified":false,"checkedAt":"2026-12-09","confidence":"official","tags":["고단백","저탄수","훈련후"],"allergen":["우유"],"swapFor":["닭가슴살(생)"],"mealFit":{"slot":"한 끼","kcalPct":4,"carbPct":3,"proteinPct":9,"fatPct":0,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"150 g, 나트륨 71 mg. 탄 9·단 14·지 0 합산 92 kcal vs 표기 86(7% 차, 반올림)","provisional":true},  {"id":"sb_egg_club","name":"에그 클럽 샌드위치","category":"프랜차이즈","brand":"스타벅스","unit":"개","unitGrams":155,"kcal":333,"carb":31,"protein":14,"fat":17,"sodium":678,"fiber":1.5,"step":1,"minQty":1,"maxQty":2,"source":"스타벅스 푸드 포장지 라벨","sourceType":"secondary","sourceUrl":null,"verified":false,"checkedAt":"2026-12-09","confidence":"official","tags":["아침"],"allergen":["밀","계란","우유"],"swapFor":[],"mealFit":{"slot":"한 끼","kcalPct":14,"carbPct":10,"proteinPct":9,"fatPct":28,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"155 g, 포화 5·나트륨 678 mg. 탄단지 합산 333 kcal로 표기와 일치","provisional":true},  {"id":"sb_double_chicken","name":"더블 치킨 브레스트 체다&에그 샌드위치","category":"프랜차이즈","brand":"스타벅스","unit":"개","unitGrams":165,"kcal":392,"carb":35,"protein":18,"fat":20,"sodium":1040,"fiber":2.0,"step":1,"minQty":1,"maxQty":2,"source":"스타벅스 푸드 포장지 라벨","sourceType":"secondary","sourceUrl":null,"verified":false,"checkedAt":"2026-12-09","confidence":"official","tags":["고단백"],"allergen":["밀","계란","우유"],"swapFor":["닭가슴살(생)"],"mealFit":{"slot":"한 끼","kcalPct":16,"carbPct":11,"proteinPct":12,"fatPct":33,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"165 g, 포화 6·나트륨 1,040 mg. 아메리카노와 함께 402 kcal·탄 35·단 19·지 20","provisional":true},  {"id":"kimgane_gimbap","name":"김밥","category":"프랜차이즈","brand":"김가네","unit":"줄","unitGrams":250,"kcal":360,"carb":null,"protein":11.0,"fat":null,"sodium":null,"fiber":null,"step":1,"minQty":0.5,"maxQty":2,"source":"김가네 공식 영양정보(식약처 식품영양성분 DB 등재, 100 g 기준)","sourceType":"secondary","sourceUrl":null,"verified":false,"checkedAt":"2026-12-09","confidence":"estimated","tags":["탄수보충"],"allergen":["밀","계란"],"swapFor":["흰쌀밥"],"mealFit":{"slot":"한 끼","kcalPct":15,"carbPct":null,"proteinPct":7,"fatPct":null,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"100 g 144.0 kcal·단 4.4 × 2.5(1줄 중량 미확인, 메뉴판이 이미지). 탄·지 미공개(null) | 공식 영양표에 탄수·지방이 없어 null 유지 — 추정값으로 채우지 않는다.","provisional":true},  {"id":"kimgane_tuna","name":"참치김밥","category":"프랜차이즈","brand":"김가네","unit":"줄","unitGrams":250,"kcal":416,"carb":null,"protein":15.5,"fat":null,"sodium":null,"fiber":null,"step":1,"minQty":0.5,"maxQty":2,"source":"김가네 공식 영양정보(식약처 식품영양성분 DB 등재, 100 g 기준)","sourceType":"secondary","sourceUrl":null,"verified":false,"checkedAt":"2026-12-09","confidence":"estimated","tags":["탄수보충"],"allergen":["밀","계란"],"swapFor":["흰쌀밥"],"mealFit":{"slot":"한 끼","kcalPct":17,"carbPct":null,"proteinPct":10,"fatPct":null,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"100 g 166.4 kcal·단 6.2 × 2.5. 김밥류 중 단백질 최고. 탄·지 미공개(null) | 공식 영양표에 탄수·지방이 없어 null 유지 — 추정값으로 채우지 않는다.","provisional":true},  {"id":"kimgane_egg_spam","name":"에그스팸김밥","category":"프랜차이즈","brand":"김가네","unit":"줄","unitGrams":250,"kcal":477,"carb":null,"protein":16.5,"fat":null,"sodium":null,"fiber":null,"step":1,"minQty":0.5,"maxQty":2,"source":"김가네 공식 영양정보(식약처 식품영양성분 DB 등재, 100 g 기준)","sourceType":"secondary","sourceUrl":null,"verified":false,"checkedAt":"2026-12-09","confidence":"estimated","tags":["탄수보충"],"allergen":["밀","계란"],"swapFor":["흰쌀밥"],"mealFit":{"slot":"한 끼","kcalPct":19,"carbPct":null,"proteinPct":11,"fatPct":null,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"100 g 190.6 kcal·단 6.6 × 2.5. 탄·지 미공개(null) | 공식 영양표에 탄수·지방이 없어 null 유지 — 추정값으로 채우지 않는다.","provisional":true},  {"id":"kimgane_odeng","name":"모듬오뎅","category":"프랜차이즈","brand":"김가네","unit":"접시","unitGrams":200,"kcal":117,"carb":null,"protein":8.0,"fat":null,"sodium":null,"fiber":null,"step":1,"minQty":0.5,"maxQty":2,"source":"김가네 공식 영양정보(식약처 식품영양성분 DB 등재, 100 g 기준)","sourceType":"secondary","sourceUrl":null,"verified":false,"checkedAt":"2026-12-09","confidence":"estimated","tags":["탄수보충"],"allergen":["밀","계란"],"swapFor":["흰쌀밥"],"mealFit":{"slot":"한 끼","kcalPct":5,"carbPct":null,"proteinPct":5,"fatPct":null,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"100 g 58.7 kcal·단 4.0 × 2(200 g). 탄·지 미공개(null). 국물은 나트륨 높아 제외 권장 | 공식 영양표에 탄수·지방이 없어 null 유지 — 추정값으로 채우지 않는다.","provisional":true},  {"id":"kimgane_donkatsu","name":"등심돈까스","category":"프랜차이즈","brand":"김가네","unit":"인분","unitGrams":200,"kcal":441,"carb":null,"protein":18.2,"fat":null,"sodium":null,"fiber":null,"step":1,"minQty":0.5,"maxQty":1,"source":"김가네 공식 영양정보(식약처 식품영양성분 DB 등재, 100 g 기준)","sourceType":"secondary","sourceUrl":null,"verified":false,"checkedAt":"2026-12-09","confidence":"estimated","tags":["탄수보충"],"allergen":["밀","계란"],"swapFor":["흰쌀밥"],"mealFit":{"slot":"한 끼","kcalPct":18,"carbPct":null,"proteinPct":12,"fatPct":null,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"100 g 220.5 kcal·단 9.1 × 2(200 g). 튀김류라 감량기 비권장. 탄·지 미공개(null) | 공식 영양표에 탄수·지방이 없어 null 유지 — 추정값으로 채우지 않는다.","provisional":true},  {"id":"bj_samgye","name":"삼계죽","category":"프랜차이즈","brand":"본죽","unit":"그릇","unitGrams":650,"kcal":670,"carb":100,"protein":31.5,"fat":null,"sodium":null,"fiber":null,"step":1,"minQty":0.5,"maxQty":1,"source":"본죽 공식 영양정보(1인분 650 g)","sourceType":"secondary","sourceUrl":null,"verified":false,"checkedAt":"2026-12-09","confidence":"estimated","tags":["탄수보충"],"allergen":[],"swapFor":["흰쌀밥"],"mealFit":{"slot":"한 끼","kcalPct":27,"carbPct":31,"proteinPct":21,"fatPct":null,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"탄수 약 100 g 추정·지방 미공개(null). 당류 2.5. 죽 중 단백질 최고(31.5 g) | 공식 영양표에 탄수·지방이 없어 null 유지 — 추정값으로 채우지 않는다.","provisional":true},  {"id":"bj_jeonbok","name":"전복죽","category":"프랜차이즈","brand":"본죽","unit":"그릇","unitGrams":650,"kcal":585,"carb":105,"protein":18.5,"fat":null,"sodium":null,"fiber":null,"step":1,"minQty":0.5,"maxQty":1,"source":"본죽 공식 영양정보(1인분 650 g)","sourceType":"secondary","sourceUrl":null,"verified":false,"checkedAt":"2026-12-09","confidence":"estimated","tags":["탄수보충"],"allergen":[],"swapFor":["흰쌀밥"],"mealFit":{"slot":"한 끼","kcalPct":24,"carbPct":33,"proteinPct":12,"fatPct":null,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"탄수 100~110 g 추정 → 105, 지방 미공개(null). 당류 2.5 | 공식 영양표에 탄수·지방이 없어 null 유지 — 추정값으로 채우지 않는다.","provisional":true},  {"id":"bj_nakji_kimchi","name":"낙지김치죽","category":"프랜차이즈","brand":"본죽","unit":"그릇","unitGrams":650,"kcal":610,"carb":null,"protein":24,"fat":null,"sodium":null,"fiber":null,"step":1,"minQty":0.5,"maxQty":1,"source":"본죽 공식 영양정보(1인분 650 g)","sourceType":"secondary","sourceUrl":null,"verified":false,"checkedAt":"2026-12-09","confidence":"estimated","tags":["탄수보충"],"allergen":[],"swapFor":["흰쌀밥"],"mealFit":{"slot":"한 끼","kcalPct":25,"carbPct":null,"proteinPct":16,"fatPct":null,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"열량·단백질=공식 / 탄·지 미공개(null). 당류 5.5 | 공식 영양표에 탄수·지방이 없어 null 유지 — 추정값으로 채우지 않는다.","provisional":true},  {"id":"bj_beef_veg","name":"소고기야채죽","category":"프랜차이즈","brand":"본죽","unit":"그릇","unitGrams":650,"kcal":625,"carb":null,"protein":22.5,"fat":null,"sodium":null,"fiber":null,"step":1,"minQty":0.5,"maxQty":1,"source":"본죽 공식 영양정보(1인분 650 g)","sourceType":"secondary","sourceUrl":null,"verified":false,"checkedAt":"2026-12-09","confidence":"estimated","tags":["탄수보충"],"allergen":[],"swapFor":["흰쌀밥"],"mealFit":{"slot":"한 끼","kcalPct":26,"carbPct":null,"proteinPct":15,"fatPct":null,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"열량·단백질=공식 / 탄·지 미공개(null). 당류 3.2 | 공식 영양표에 탄수·지방이 없어 null 유지 — 추정값으로 채우지 않는다.","provisional":true},  {"id":"bj_pumpkin","name":"단호박죽","category":"프랜차이즈","brand":"본죽","unit":"그릇","unitGrams":650,"kcal":640,"carb":null,"protein":8.5,"fat":null,"sodium":null,"fiber":null,"step":1,"minQty":0.5,"maxQty":1,"source":"본죽 공식 영양정보(1인분 650 g)","sourceType":"secondary","sourceUrl":null,"verified":false,"checkedAt":"2026-12-09","confidence":"estimated","tags":["탄수보충"],"allergen":[],"swapFor":["흰쌀밥"],"mealFit":{"slot":"한 끼","kcalPct":26,"carbPct":null,"proteinPct":6,"fatPct":null,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"당류 46 g으로 감량기 불리, 단백질 8.5 g뿐. 탄·지 미공개(null) | 공식 영양표에 탄수·지방이 없어 null 유지 — 추정값으로 채우지 않는다.","provisional":true},  {"id":"bunsik_gimbap","name":"김밥(분식집 1줄 230 g)","category":"분식","brand":null,"unit":"줄","unitGrams":230,"kcal":323,"carb":46.0,"protein":11.1,"fat":10.5,"sodium":705,"fiber":3.1,"step":0.5,"minQty":0.5,"maxQty":2,"source":"식약처 통합 식품영양성분DB(음식) 김밥 [품목대표] 1회 230 g","sourceType":"primary","sourceUrl":"https://www.foodsafetykorea.go.kr/fcdb/","verified":true,"checkedAt":"2026-12-09","confidence":"official","tags":["탄수보충"],"allergen":["계란"],"swapFor":["흰쌀밥"],"mealFit":{"slot":"한 끼","kcalPct":13,"carbPct":14,"proteinPct":7,"fatPct":18,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"230 g=322.6 kcal. 같은 '김밥 1줄'이라도 집·시판 250 g(gimbap_roll, 351 kcal)과 28 kcal 차이 — 앱 검색에서 이름으로 구분","provisional":false},  {"id":"bunsik_tteokbokki","name":"떡볶이","category":"분식","brand":null,"unit":"인분","unitGrams":180,"kcal":260,"carb":46.7,"protein":6.3,"fat":5.3,"sodium":703,"fiber":1.9,"step":1,"minQty":1,"maxQty":2,"source":"식약처 통합 식품영양성분DB(음식) 떡볶이 [품목대표] 1회 180 g","sourceType":"primary","sourceUrl":"https://www.foodsafetykorea.go.kr/fcdb/","verified":true,"checkedAt":"2026-12-09","confidence":"official","tags":["탄수보충","나트륨높음"],"allergen":["밀","대두"],"swapFor":["흰쌀밥"],"mealFit":{"slot":"한 끼","kcalPct":11,"carbPct":15,"proteinPct":4,"fatPct":9,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"180 g=260 kcal. 어묵 2꼬치(bunsik_odeng)를 더하면 약 530 kcal·탄 80·단 25","provisional":false},  {"id":"bunsik_sundae","name":"순대(내장 제외)","category":"분식","brand":null,"unit":"인분","unitGrams":220,"kcal":411,"carb":78.6,"protein":6.0,"fat":8.0,"sodium":1328,"fiber":4.2,"step":1,"minQty":0.5,"maxQty":2,"source":"식약처 통합 식품영양성분DB(음식) 순대 [품목대표] 1회 220 g (2020)","sourceType":"primary","sourceUrl":"https://www.foodsafetykorea.go.kr/fcdb/","verified":true,"checkedAt":"2026-12-09","confidence":"official","tags":["탄수보충","나트륨높음"],"allergen":["대두"],"swapFor":["흰쌀밥"],"mealFit":{"slot":"한 끼","kcalPct":17,"carbPct":25,"proteinPct":4,"fatPct":13,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"220 g, 탄수 78.6 g. 같은 이름 300 g 행(내장 포함)은 별도 항목","provisional":false},  {"id":"bunsik_sundae_full","name":"순대(내장 포함)","category":"분식","brand":null,"unit":"인분","unitGrams":300,"kcal":542,"carb":58.4,"protein":19.6,"fat":25.6,"sodium":1019,"fiber":12.6,"step":1,"minQty":0.5,"maxQty":2,"source":"식약처 통합 식품영양성분DB(음식) 순대 [품목대표] 1회 300 g (2019)","sourceType":"primary","sourceUrl":"https://www.foodsafetykorea.go.kr/fcdb/","verified":true,"checkedAt":"2026-12-09","confidence":"official","tags":["고지방","나트륨높음"],"allergen":["대두"],"swapFor":[],"mealFit":{"slot":"한 끼","kcalPct":22,"carbPct":18,"proteinPct":13,"fatPct":43,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"300 g, 단백질 19.6·지방 25.6 g. 220 g 행(2020)보다 지방·단백질이 크게 높다","provisional":false},  {"id":"bunsik_odeng","name":"어묵 큰 꼬치","category":"분식","brand":null,"unit":"꼬치","unitGrams":80,"kcal":135,"carb":16.6,"protein":9.2,"fat":3.6,"sodium":559,"fiber":0.2,"step":1,"minQty":1,"maxQty":4,"source":"농촌진흥청 국가표준식품성분 DB 10.4 — 어묵 169 kcal/100 g (2017)","sourceType":"primary","sourceUrl":"https://www.nics.go.kr/food/kfi/fct/fctIntro/list?menuId=PS03562","verified":true,"checkedAt":"2026-12-09","confidence":"official","tags":["나트륨높음"],"allergen":["생선","밀"],"swapFor":[],"mealFit":{"slot":"한 끼","kcalPct":6,"carbPct":5,"proteinPct":6,"fatPct":6,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"80 g=135 kcal. 1차본의 110 kcal과 탄21·단8·지6(합산 170)은 서로 다른 기준이 섞인 값이었다. 원표 100 g은 169 kcal·탄 20.7·단 11.4·지 4.5로 합산과 일치","provisional":false},  {"id":"bunsik_gimmalyi","name":"김말이튀김","category":"분식","brand":null,"unit":"개","unitGrams":150,"kcal":385,"carb":39.8,"protein":3.0,"fat":23.8,"sodium":482,"fiber":3.3,"step":1,"minQty":1,"maxQty":3,"source":"식약처 통합 식품영양성분DB(음식) 김말이튀김 [품목대표] 1회 150 g","sourceType":"primary","sourceUrl":"https://www.foodsafetykorea.go.kr/fcdb/","verified":true,"checkedAt":"2026-12-09","confidence":"official","tags":["고지방"],"allergen":["밀","대두"],"swapFor":[],"mealFit":{"slot":"한 끼","kcalPct":16,"carbPct":12,"proteinPct":2,"fatPct":40,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"150 g, 지방 23.8 g","provisional":false},  {"id":"bunsik_squid_fry","name":"오징어튀김","category":"분식","brand":null,"unit":"개","unitGrams":150,"kcal":506,"carb":33.7,"protein":18.6,"fat":33.0,"sodium":505,"fiber":3.4,"step":1,"minQty":1,"maxQty":3,"source":"식약처 통합 식품영양성분DB(음식) 오징어튀김 [품목대표] 1회 150 g","sourceType":"primary","sourceUrl":"https://www.foodsafetykorea.go.kr/fcdb/","verified":true,"checkedAt":"2026-12-09","confidence":"official","tags":["고지방"],"allergen":["밀","오징어"],"swapFor":[],"mealFit":{"slot":"한 끼","kcalPct":21,"carbPct":11,"proteinPct":12,"fatPct":55,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"150 g, 단백질 18.6 g이지만 지방 33 g","provisional":false},  {"id":"bunsik_shrimp_fry","name":"새우튀김","category":"분식","brand":null,"unit":"개","unitGrams":150,"kcal":430,"carb":28.4,"protein":25.5,"fat":23.8,"sodium":729,"fiber":3.1,"step":1,"minQty":1,"maxQty":3,"source":"식약처 통합 식품영양성분DB(음식) 새우튀김 [품목대표] 1회 150 g","sourceType":"primary","sourceUrl":"https://www.foodsafetykorea.go.kr/fcdb/","verified":true,"checkedAt":"2026-12-09","confidence":"official","tags":["고단백"],"allergen":["밀","갑각류"],"swapFor":["닭가슴살(생)"],"mealFit":{"slot":"한 끼","kcalPct":18,"carbPct":9,"proteinPct":17,"fatPct":40,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"150 g — 같은 150 g 오징어튀김(506)보다 지방 적고 단백질 많다","provisional":false},  {"id":"cu_chicken_deuktem","name":"듬템 뉴닭가슴살오리지널","category":"편의점","brand":"CU","unit":"팩","unitGrams":100,"kcal":112,"carb":0,"protein":23.5,"fat":1.2,"sodium":45,"fiber":0,"step":1,"minQty":1,"maxQty":3,"source":"CU 판매가 + 일반 편의점 닭가슴살 100 g 값","sourceType":"estimate","sourceUrl":"https://cu.bgfretail.com/product/search.do","verified":false,"checkedAt":"2026-12-09","confidence":"estimated","tags":["고단백","편의점","저탄수"],"allergen":[],"swapFor":["닭가슴살(생)"],"mealFit":{"slot":"간식·한끼","kcalPct":5,"carbPct":0,"proteinPct":16,"fatPct":2,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"1,900원(확인일 기준 행사 없음). CU는 영양표를 제공하지 않아 100 g·단백질 23.5 g을 가정 — 라벨 확인 전까지 참고값 | 제품 라벨 미확인 — 시즈닝·형태에 따라 100 g당 120~190 kcal, 단백질 18~26 g 편차. 라벨 확인 전 임시값.","provisional":true},  {"id":"cu_chicken_cj","name":"CJ 닭가슴살통살구이","category":"편의점","brand":"CU","unit":"팩","unitGrams":100,"kcal":112,"carb":0,"protein":23.5,"fat":1.2,"sodium":45,"fiber":0,"step":1,"minQty":1,"maxQty":3,"source":"CU 판매가 + 일반 편의점 닭가슴살 100 g 값","sourceType":"estimate","sourceUrl":"https://cu.bgfretail.com/product/search.do","verified":false,"checkedAt":"2026-12-09","confidence":"estimated","tags":["고단백","편의점","저탄수"],"allergen":[],"swapFor":["닭가슴살(생)"],"mealFit":{"slot":"간식·한끼","kcalPct":5,"carbPct":0,"proteinPct":16,"fatPct":2,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"4,500원(2+1). 100 g. 제품 라벨 미확인 — 제조사 표시는 110~115 kcal·단 23~24 구간 | 제품 라벨 미확인 — 시즈닝·형태에 따라 100 g당 120~190 kcal, 단백질 18~26 g 편차. 라벨 확인 전 임시값.","provisional":true},  {"id":"cu_chicken_harim","name":"하림 닭가슴살갈릭","category":"편의점","brand":"CU","unit":"팩","unitGrams":100,"kcal":112,"carb":0,"protein":23.5,"fat":1.2,"sodium":45,"fiber":0,"step":1,"minQty":1,"maxQty":3,"source":"CU 판매가 + 일반 편의점 닭가슴살 100 g 값","sourceType":"estimate","sourceUrl":"https://cu.bgfretail.com/product/search.do","verified":false,"checkedAt":"2026-12-09","confidence":"estimated","tags":["고단백","편의점"],"allergen":[],"swapFor":["닭가슴살(생)"],"mealFit":{"slot":"간식·한끼","kcalPct":5,"carbPct":0,"proteinPct":16,"fatPct":2,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"5,000원(1+1 → 개당 2,500원). 100 g. 갈릭 시즈닝으로 탄수·나트륨은 더 높을 수 있음 | 제품 라벨 미확인 — 시즈닝·형태에 따라 100 g당 120~190 kcal, 단백질 18~26 g 편차. 라벨 확인 전 임시값.","provisional":true},  {"id":"cu_egg_15","name":"계란 15입","category":"편의점","brand":"CU","unit":"개","unitGrams":50,"kcal":70,"carb":0.5,"protein":6.4,"fat":4.3,"sodium":69,"fiber":0,"step":1,"minQty":1,"maxQty":6,"source":"농진청 달걀 생것 1개 환산 + CU 판매가(4,900원, 개당 327원)","sourceType":"primary","sourceUrl":"https://www.nics.go.kr/food/kfi/fct/fctIntro/list?menuId=PS03562","verified":true,"checkedAt":"2026-12-09","confidence":"official","tags":["고단백","편의점","저탄수"],"allergen":["계란"],"swapFor":["닭가슴살(생)"],"mealFit":{"slot":"간식·한끼","kcalPct":3,"carbPct":0,"proteinPct":4,"fatPct":7,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"영양=농진청 원표 1개 환산, 가격=CU 확인일. CU에서 가장 저렴한 단백질 공급원","provisional":false},  {"id":"cu_grilled_egg","name":"구운계란","category":"편의점","brand":"CU","unit":"개","unitGrams":50,"kcal":70,"carb":0.5,"protein":6.4,"fat":4.3,"sodium":69,"fiber":0,"step":1,"minQty":1,"maxQty":6,"source":"농진청 달걀 생것 1개 환산 + CU 판매가","sourceType":"estimate","sourceUrl":null,"verified":false,"checkedAt":"2026-12-09","confidence":"estimated","tags":["고단백","편의점"],"allergen":["계란"],"swapFor":["닭가슴살(생)"],"mealFit":{"slot":"간식·한끼","kcalPct":3,"carbPct":0,"proteinPct":4,"fatPct":7,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"3입 3,400원(개당 1,133원)·2입 2,600원. 구운것은 수분 손실로 100 g당 열량이 더 높아 과소추정 가능","provisional":true},  {"id":"cu_greek_pulmuone_400","name":"풀무원 그릭요거트 설탕무첨가","category":"편의점","brand":"CU","unit":"100g","unitGrams":100,"kcal":115,"carb":5,"protein":8.5,"fat":7,"sodium":45,"fiber":0,"step":0.5,"minQty":0.5,"maxQty":4,"source":"CU 판매가 + 제품 표시 종합","sourceType":"estimate","sourceUrl":"https://cu.bgfretail.com/product/search.do","verified":false,"checkedAt":"2026-12-09","confidence":"estimated","tags":["고단백","편의점"],"allergen":["우유"],"swapFor":["닭가슴살(생)"],"mealFit":{"slot":"간식·한끼","kcalPct":5,"carbPct":2,"proteinPct":6,"fatPct":12,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"400 g 4,900원(1,225원/100 g). 100 g 60~130 범위의 중간값 — 제품 라벨 우선","provisional":true},  {"id":"cu_greek_maeil_150","name":"매일 바이오그릭 플레인","category":"편의점","brand":"CU","unit":"개","unitGrams":150,"kcal":172,"carb":7.5,"protein":12.8,"fat":10.5,"sodium":68,"fiber":0,"step":1,"minQty":1,"maxQty":2,"source":"CU 판매가 + 제품 표시 종합","sourceType":"estimate","sourceUrl":"https://cu.bgfretail.com/product/search.do","verified":false,"checkedAt":"2026-12-09","confidence":"estimated","tags":["고단백","편의점"],"allergen":["우유"],"swapFor":["닭가슴살(생)"],"mealFit":{"slot":"간식·한끼","kcalPct":7,"carbPct":2,"proteinPct":9,"fatPct":18,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"150 g 3,900원(1+1). 100 g 중간값(115/5/8.5/7)×1.5 — 제품 라벨 우선","provisional":true},  {"id":"cu_protein_bar_pbick","name":"PBICK 하루한봉 프로틴","category":"편의점","brand":"CU","unit":"봉","unitGrams":null,"kcal":null,"carb":null,"protein":15,"fat":null,"sodium":null,"fiber":null,"step":1,"minQty":1,"maxQty":3,"source":"CU 판매가(상품명 기준)","sourceType":"estimate","sourceUrl":"https://cu.bgfretail.com/product/search.do","verified":false,"checkedAt":"2026-12-09","confidence":"estimated","tags":["편의점"],"allergen":[],"swapFor":[],"mealFit":{"slot":"간식·한끼","kcalPct":null,"carbPct":null,"proteinPct":10,"fatPct":null,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"800원. 상품명의 '15 g'을 단백질량으로 읽음(라벨 미확인). 열량·탄수·지방 미확인(null) — 앱에서 단백질만 참고","provisional":true},  {"id":"cu_protein_drink_altive","name":"CJ 얼티브 프로틴","category":"편의점","brand":"CU","unit":"병","unitGrams":null,"kcal":null,"carb":null,"protein":null,"fat":null,"sodium":null,"fiber":null,"step":1,"minQty":1,"maxQty":3,"source":"CU 판매가","sourceType":"estimate","sourceUrl":"https://cu.bgfretail.com/product/search.do","verified":false,"checkedAt":"2026-12-09","confidence":"estimated","tags":["편의점"],"allergen":[],"swapFor":[],"mealFit":{"slot":"간식·한끼","kcalPct":null,"carbPct":null,"proteinPct":null,"fatPct":null,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"2,900원(1+1/2+1). 영양표 미확인 — 가격·행사 정보만. 단백질 계산에 쓰지 말 것","provisional":true},  {"id":"oatmeal","name":"오트밀(건조)","category":"재료","brand":null,"unit":"1회","unitGrams":40,"kcal":153,"carb":26.0,"protein":5.3,"fat":3.3,"sodium":2,"fiber":7.5,"step":0.5,"minQty":0.5,"maxQty":2,"source":"농촌진흥청 국가표준식품성분 DB 10.4 — 귀리, 오트밀 382 kcal/100 g (2011)","sourceType":"primary","sourceUrl":"https://www.nics.go.kr/food/kfi/fct/fctIntro/list?menuId=PS03562","verified":true,"checkedAt":"2026-12-09","confidence":"official","tags":["탄수보충","훈련전","아침"],"allergen":[],"swapFor":["흰쌀밥"],"mealFit":{"slot":"끼니 구성","kcalPct":6,"carbPct":8,"proteinPct":4,"fatPct":6,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"건조 40 g=153 kcal(물 넣어 끓이면 중량은 늘고 열량은 불변). 식이섬유 7.5 g으로 쌀밥보다 포만감이 크다","provisional":false},  {"id":"beef_woosul","name":"소고기 우둔(생)","category":"재료","brand":null,"unit":"100g","unitGrams":100,"kcal":191,"carb":0,"protein":20.4,"fat":11.1,"sodium":50,"fiber":0,"step":0.5,"minQty":0.5,"maxQty":3,"source":"농촌진흥청 국가표준식품성분 DB 10.4 — 소고기 우둔(생)","sourceType":"primary","sourceUrl":"https://www.nics.go.kr/food/kfi/fct/fctIntro/list?menuId=PS03562","verified":true,"checkedAt":"2026-12-09","confidence":"official","tags":["고단백","저탄수","훈련후"],"allergen":[],"swapFor":["닭가슴살(생)"],"mealFit":{"slot":"끼니 구성","kcalPct":8,"carbPct":0,"proteinPct":14,"fatPct":18,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"100 g. 한우 1++ 우둔. 단백질 g당 가격이 좋은 부위. 구우면 수분이 빠져 100 g당 열량이 오른다","provisional":false},  {"id":"beef_yangji","name":"소고기 양지(생)","category":"재료","brand":null,"unit":"100g","unitGrams":100,"kcal":253,"carb":0,"protein":18.6,"fat":18.6,"sodium":55,"fiber":0,"step":0.5,"minQty":0.5,"maxQty":3,"source":"농촌진흥청 국가표준식품성분 DB 10.4 — 소고기 양지(생)","sourceType":"primary","sourceUrl":"https://www.nics.go.kr/food/kfi/fct/fctIntro/list?menuId=PS03562","verified":true,"checkedAt":"2026-12-09","confidence":"official","tags":["고단백","저탄수","훈련후","고지방"],"allergen":[],"swapFor":["닭가슴살(생)"],"mealFit":{"slot":"끼니 구성","kcalPct":10,"carbPct":0,"proteinPct":12,"fatPct":31,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"100 g. 한우 양지. 국거리·장조림용이라 지방이 우둔의 1.7배","provisional":false},  {"id":"beef_moksim","name":"소고기 목심(생)","category":"재료","brand":null,"unit":"100g","unitGrams":100,"kcal":217,"carb":0,"protein":20.2,"fat":14.0,"sodium":57,"fiber":0,"step":0.5,"minQty":0.5,"maxQty":3,"source":"농촌진흥청 국가표준식품성분 DB 10.4 — 소고기 목심(생)","sourceType":"primary","sourceUrl":"https://www.nics.go.kr/food/kfi/fct/fctIntro/list?menuId=PS03562","verified":true,"checkedAt":"2026-12-09","confidence":"official","tags":["고단백","저탄수","훈련후"],"allergen":[],"swapFor":["닭가슴살(생)"],"mealFit":{"slot":"끼니 구성","kcalPct":9,"carbPct":0,"proteinPct":13,"fatPct":23,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"100 g. 한우 1++ 목심. 불고기·구이용","provisional":false},  {"id":"fish_salmon","name":"연어(생)","category":"재료","brand":null,"unit":"100g","unitGrams":100,"kcal":106,"carb":0.2,"protein":20.6,"fat":1.9,"sodium":95,"fiber":0,"step":0.5,"minQty":0.5,"maxQty":3,"source":"농촌진흥청 국가표준식품성분 DB 10.4 — 연어(생)","sourceType":"primary","sourceUrl":"https://www.nics.go.kr/food/kfi/fct/fctIntro/list?menuId=PS03562","verified":true,"checkedAt":"2026-12-09","confidence":"official","tags":["고단백","저탄수","훈련후"],"allergen":["생선"],"swapFor":["닭가슴살(생)"],"mealFit":{"slot":"끼니 구성","kcalPct":4,"carbPct":0,"proteinPct":14,"fatPct":3,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"100 g. 수산물성분표(2009) 값으로 지방이 낮은 부위 — 양식 연어는 180~200 kcal로 더 높다","provisional":false},  {"id":"fish_mackerel","name":"고등어(생)","category":"재료","brand":null,"unit":"100g","unitGrams":100,"kcal":183,"carb":0.0,"protein":20.2,"fat":10.4,"sodium":75,"fiber":0,"step":0.5,"minQty":0.5,"maxQty":3,"source":"농촌진흥청 국가표준식품성분 DB 10.4 — 고등어(생)","sourceType":"primary","sourceUrl":"https://www.nics.go.kr/food/kfi/fct/fctIntro/list?menuId=PS03562","verified":true,"checkedAt":"2026-12-09","confidence":"official","tags":["고단백","저탄수","훈련후"],"allergen":["생선"],"swapFor":["닭가슴살(생)"],"mealFit":{"slot":"끼니 구성","kcalPct":7,"carbPct":0,"proteinPct":13,"fatPct":17,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"100 g. 고등어는 산지·계절 편차 큼(서해 285 kcal 행도 있음). 구우면 100 g당 250 kcal대","provisional":false},  {"id":"fish_pollack","name":"명태(생)","category":"재료","brand":null,"unit":"100g","unitGrams":100,"kcal":80,"carb":0.0,"protein":17.5,"fat":0.7,"sodium":132,"fiber":0,"step":0.5,"minQty":0.5,"maxQty":3,"source":"농촌진흥청 국가표준식품성분 DB 10.4 — 명태(생)","sourceType":"primary","sourceUrl":"https://www.nics.go.kr/food/kfi/fct/fctIntro/list?menuId=PS03562","verified":true,"checkedAt":"2026-12-09","confidence":"official","tags":["고단백","저탄수","훈련후"],"allergen":["생선"],"swapFor":["닭가슴살(생)"],"mealFit":{"slot":"끼니 구성","kcalPct":3,"carbPct":0,"proteinPct":12,"fatPct":1,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"100 g. 지방 0.7 g으로 생선 중 가장 담백 — 감량기 단백질원","provisional":false},  {"id":"tteok_garae","name":"가래떡","category":"재료","brand":null,"unit":"100g","unitGrams":100,"kcal":213,"carb":48.8,"protein":3.7,"fat":0.4,"sodium":261,"fiber":0.7,"step":0.5,"minQty":0.5,"maxQty":3,"source":"농촌진흥청 국가표준식품성분 DB 10.4 — 멥쌀떡, 가래떡 213 kcal/100 g (2016)","sourceType":"primary","sourceUrl":"https://www.nics.go.kr/food/kfi/fct/fctIntro/list?menuId=PS03562","verified":true,"checkedAt":"2026-12-09","confidence":"official","tags":["탄수보충","훈련전","롱런"],"allergen":[],"swapFor":["흰쌀밥"],"mealFit":{"slot":"끼니 구성","kcalPct":9,"carbPct":15,"proteinPct":2,"fatPct":1,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"100 g. 나트륨 261 mg은 제조 시 소금. 현미·흑미 가래떡은 217~222 kcal","provisional":false},  {"id":"tteok_baekseolgi","name":"백설기","category":"재료","brand":null,"unit":"100g","unitGrams":100,"kcal":245,"carb":53.5,"protein":4.0,"fat":0.5,"sodium":212,"fiber":0.5,"step":0.5,"minQty":0.5,"maxQty":3,"source":"농촌진흥청 국가표준식품성분 DB 10.4 — 멥쌀떡, 백설기 245 kcal/100 g (2018)","sourceType":"primary","sourceUrl":"https://www.nics.go.kr/food/kfi/fct/fctIntro/list?menuId=PS03562","verified":true,"checkedAt":"2026-12-09","confidence":"official","tags":["탄수보충","훈련전"],"allergen":[],"swapFor":["흰쌀밥"],"mealFit":{"slot":"끼니 구성","kcalPct":10,"carbPct":17,"proteinPct":3,"fatPct":1,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"100 g. 가래떡보다 수분이 적어 100 g당 열량이 높다. 송편(깨)은 223 kcal","provisional":false},  {"id":"samgakgimbap_tuna","name":"삼각김밥(참치마요)","category":"편의점","brand":null,"unit":"개","unitGrams":100,"kcal":172,"carb":32.0,"protein":3.9,"fat":3.2,"sodium":282,"fiber":1.2,"step":1,"minQty":1,"maxQty":3,"source":"식약처 통합 식품영양성분DB(음식) 참치마요네즈 삼각김밥 [품목대표] 1회 100 g (2019)","sourceType":"primary","sourceUrl":"https://www.foodsafetykorea.go.kr/fcdb/","verified":true,"checkedAt":"2026-12-09","confidence":"official","tags":["편의점","탄수보충"],"allergen":["생선","계란","밀"],"swapFor":["흰쌀밥"],"mealFit":{"slot":"간식·한끼","kcalPct":7,"carbPct":10,"proteinPct":3,"fatPct":5,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"100 g=172 kcal. CU·GS25 개별 제품 라벨이 아니라 전국 대표값 — 편의점 제품은 브랜드별 ±15%. CU는 영양표를 제공하지 않아 제품별 값은 확인 못 함","provisional":false},  {"id":"samgakgimbap_bulgogi","name":"삼각김밥(고추장불고기)","category":"편의점","brand":null,"unit":"개","unitGrams":100,"kcal":165,"carb":34.1,"protein":3.7,"fat":1.6,"sodium":343,"fiber":1.3,"step":1,"minQty":1,"maxQty":3,"source":"식약처 통합 식품영양성분DB(음식) 고추장불고기 삼각김밥 [품목대표] 1회 100 g (2019)","sourceType":"primary","sourceUrl":"https://www.foodsafetykorea.go.kr/fcdb/","verified":true,"checkedAt":"2026-12-09","confidence":"official","tags":["편의점","탄수보충"],"allergen":["밀","대두"],"swapFor":["흰쌀밥"],"mealFit":{"slot":"간식·한끼","kcalPct":7,"carbPct":11,"proteinPct":2,"fatPct":3,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"100 g=165 kcal. 참치마요(172)보다 지방이 절반. CU 개별 제품 라벨은 미확인","provisional":false},  {"id":"pork_tenderloin","name":"돼지고기 안심(생)","category":"재료","brand":null,"unit":"100g","unitGrams":100,"kcal":123,"carb":0,"protein":22.2,"fat":3.2,"sodium":46,"fiber":0,"step":0.5,"minQty":0.5,"maxQty":3,"source":"농촌진흥청 국가표준식품성분 DB 10.4 — 돼지고기, 안심, 생것 123 kcal/100 g (2014)","sourceType":"primary","sourceUrl":"https://www.nics.go.kr/food/kfi/fct/fctIntro/list?menuId=PS03562","verified":true,"checkedAt":"2026-12-09","confidence":"official","tags":["고단백","저탄수","감량추천"],"allergen":[],"swapFor":["닭가슴살(생)"],"mealFit":{"slot":"끼니 구성","kcalPct":5,"carbPct":0,"proteinPct":15,"fatPct":5,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"100 g. 돼지고기 중 지방이 가장 적은 부위(삼겹살의 1/10). 구우면 172 kcal","provisional":false},  {"id":"chicken_thigh","name":"닭고기 넓적다리(생)","category":"재료","brand":null,"unit":"100g","unitGrams":100,"kcal":190,"carb":0,"protein":18.6,"fat":11.8,"sodium":62,"fiber":0,"step":0.5,"minQty":0.5,"maxQty":3,"source":"농촌진흥청 국가표준식품성분 DB 10.4 — 닭고기, 다리(넓적다리), 생것 190 kcal/100 g","sourceType":"primary","sourceUrl":"https://www.nics.go.kr/food/kfi/fct/fctIntro/list?menuId=PS03562","verified":true,"checkedAt":"2026-12-09","confidence":"official","tags":["고단백","고지방"],"allergen":[],"swapFor":["닭가슴살(생)"],"mealFit":{"slot":"끼니 구성","kcalPct":8,"carbPct":0,"proteinPct":12,"fatPct":20,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"100 g. 가슴(106)보다 지방 12배지만 단백질은 18.6 g. 닭가슴살이 질릴 때 대체","provisional":false},  {"id":"black_soybean","name":"서리태(삶은 것)","category":"재료","brand":null,"unit":"100g","unitGrams":100,"kcal":184,"carb":11.7,"protein":17.9,"fat":7.6,"sodium":2,"fiber":9.7,"step":0.5,"minQty":0.5,"maxQty":2,"source":"농촌진흥청 국가표준식품성분 DB 10.4 — 대두, 검은색, 서리태, 삶은것 184 kcal/100 g (2021)","sourceType":"primary","sourceUrl":"https://www.nics.go.kr/food/kfi/fct/fctIntro/list?menuId=PS03562","verified":true,"checkedAt":"2026-12-09","confidence":"official","tags":["고단백","채소"],"allergen":["대두"],"swapFor":["닭가슴살(생)"],"mealFit":{"slot":"끼니 구성","kcalPct":8,"carbPct":4,"proteinPct":12,"fatPct":13,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"100 g(삶은 무게). 건조 100 g은 401 kcal·단백질 38 g. 식이섬유 9.7 g","provisional":false},  {"id":"soy_milk","name":"두유(무가당)","category":"재료","brand":null,"unit":"컵","unitGrams":200,"kcal":94,"carb":3.4,"protein":9.5,"fat":4.7,"sodium":128,"fiber":1.6,"step":0.5,"minQty":0.5,"maxQty":3,"source":"농촌진흥청 국가표준식품성분 DB 10.4 — 두유, 대두, 무가당 47 kcal/100 ml (2025)","sourceType":"primary","sourceUrl":"https://www.nics.go.kr/food/kfi/fct/fctIntro/list?menuId=PS03562","verified":true,"checkedAt":"2026-12-09","confidence":"official","tags":["고단백","훈련후"],"allergen":["대두"],"swapFor":["닭가슴살(생)"],"mealFit":{"slot":"끼니 구성","kcalPct":4,"carbPct":1,"proteinPct":6,"fatPct":8,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"200 ml=94 kcal. 가당 두유(대두 62 kcal/100 ml)나 검은콩 두유(86)는 더 높다 — 포장 라벨 우선","provisional":false},  {"id":"yogurt_plain","name":"플레인 요거트(농후)","category":"재료","brand":null,"unit":"100g","unitGrams":100,"kcal":85,"carb":11.7,"protein":3.0,"fat":3.0,"sodium":39,"fiber":0,"step":0.5,"minQty":0.5,"maxQty":3,"source":"농촌진흥청 국가표준식품성분 DB 10.4 — 요구르트, 액상(농후), 플레인 85 kcal/100 g (2014)","sourceType":"primary","sourceUrl":"https://www.nics.go.kr/food/kfi/fct/fctIntro/list?menuId=PS03562","verified":true,"checkedAt":"2026-12-09","confidence":"official","tags":["훈련후"],"allergen":["우유"],"swapFor":[],"mealFit":{"slot":"끼니 구성","kcalPct":3,"carbPct":4,"proteinPct":2,"fatPct":5,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"100 g. 그릭요거트보다 되고 단백질이 1/3 — 대신 값이 싸다. 액상 요구르트는 65 kcal","provisional":false},  {"id":"salad_dressing_oriental","name":"오리엔탈 드레싱","category":"재료","brand":null,"unit":"큰술","unitGrams":15,"kcal":28,"carb":3.7,"protein":0.4,"fat":1.3,"sodium":208,"fiber":0,"step":0.5,"minQty":0.5,"maxQty":4,"source":"농촌진흥청 국가표준식품성분 DB 10.4 — 샐러드 드레싱, 오리엔탈 189 kcal/100 g (2023)","sourceType":"primary","sourceUrl":"https://www.nics.go.kr/food/kfi/fct/fctIntro/list?menuId=PS03562","verified":true,"checkedAt":"2026-12-09","confidence":"official","tags":["고지방","나트륨높음"],"allergen":["대두","밀"],"swapFor":[],"mealFit":{"slot":"끼니 구성","kcalPct":1,"carbPct":1,"proteinPct":0,"fatPct":2,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"1큰술 15 g=28 kcal. 사우전드아일랜드는 287 kcal/100 g(1큰술 43 kcal)로 1.5배","provisional":false},  {"id":"laver","name":"김(마른김 1장)","category":"재료","brand":null,"unit":"장","unitGrams":5,"kcal":9,"carb":2.3,"protein":1.9,"fat":0.1,"sodium":45,"fiber":2.3,"step":1,"minQty":1,"maxQty":5,"source":"농촌진흥청 국가표준식품성분 DB 10.4 — 김, 김밥용김, 말린것 182 kcal/100 g (2019)","sourceType":"primary","sourceUrl":"https://www.nics.go.kr/food/kfi/fct/fctIntro/list?menuId=PS03562","verified":true,"checkedAt":"2026-12-09","confidence":"official","tags":["채소","저탄수"],"allergen":[],"swapFor":[],"mealFit":{"slot":"끼니 구성","kcalPct":0,"carbPct":1,"proteinPct":1,"fatPct":0,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"전장 5 g=9 kcal. 탄수 2.3 g 중 2.3 g이 식이섬유라 실질 탄수는 거의 0. 조미김(기름·소금)은 307 kcal/100 g","provisional":false},  {"id":"egg_white","name":"달걀 흰자(1개)","category":"재료","brand":null,"unit":"개","unitGrams":33,"kcal":17,"carb":0.05,"protein":3.8,"fat":0.02,"sodium":57,"fiber":0,"step":1,"minQty":1,"maxQty":8,"source":"농촌진흥청 국가표준식품성분 DB 10.4 — 달걀, 난백, 생것 50 kcal/100 g (2018)","sourceType":"primary","sourceUrl":"https://www.nics.go.kr/food/kfi/fct/fctIntro/list?menuId=PS03562","verified":true,"checkedAt":"2026-12-09","confidence":"official","tags":["고단백","저탄수","감량추천"],"allergen":["계란"],"swapFor":["닭가슴살(생)"],"mealFit":{"slot":"끼니 구성","kcalPct":1,"carbPct":0,"proteinPct":3,"fatPct":0,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"1개 33 g=17 kcal. 단백질 3.8 g에 지방 0 — 노른자를 뺀 조합","provisional":false},  {"id":"spinach","name":"시금치(생)","category":"재료","brand":null,"unit":"100g","unitGrams":100,"kcal":29,"carb":4.9,"protein":3.4,"fat":0.4,"sodium":23,"fiber":3.1,"step":0.5,"minQty":0.5,"maxQty":3,"source":"농촌진흥청 국가표준식품성분 DB 10.4 — 시금치, 생것 29 kcal/100 g (2014)","sourceType":"primary","sourceUrl":"https://www.nics.go.kr/food/kfi/fct/fctIntro/list?menuId=PS03562","verified":true,"checkedAt":"2026-12-09","confidence":"official","tags":["채소","저탄수","감량추천"],"allergen":[],"swapFor":[],"mealFit":{"slot":"끼니 구성","kcalPct":1,"carbPct":2,"proteinPct":2,"fatPct":1,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"100 g. 나물로 무치면 기름이 붙어 열량이 2배 이상이 된다(나물무침 항목 참고)","provisional":false},  {"id":"ramen_restaurant","name":"라면(식당 1인분)","category":"한그릇","brand":null,"unit":"인분","unitGrams":550,"kcal":450.9,"carb":75.1,"protein":9.5,"fat":12.5,"sodium":1559,"fiber":5.5,"step":0.5,"minQty":0.5,"maxQty":2,"source":"식약처 통합 식품영양성분DB(음식) — 라면 2020 · 1회 550 g","sourceType":"primary","sourceUrl":"https://www.foodsafetykorea.go.kr/fcdb/","verified":true,"checkedAt":"2026-12-09","confidence":"official","tags":["한끼","외식","나트륨높음"],"allergen":[],"swapFor":["밥+닭가슴살"],"mealFit":{"slot":"점심·저녁","kcalPct":18,"carbPct":23,"proteinPct":6,"fatPct":21,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"봉지 라면(건면 120 g, 508 kcal)과 다르다 — 조리 후 국물 포함 550 g 기준. 먹었을 때: 라면 1그릇이면 탄수 75 g·나트륨 1,559 mg이니 같은 날 다른 끼는 밥 반 공기+계란 2개로 탄수·염분을 낮춘다","provisional":false},  {"id":"jjamppong","name":"짬뽕","category":"한그릇","brand":null,"unit":"인분","unitGrams":800,"kcal":464.5,"carb":66.1,"protein":22.3,"fat":12.3,"sodium":1446,"fiber":12.8,"step":0.5,"minQty":0.5,"maxQty":2,"source":"식약처 통합 식품영양성분DB(음식) — 짬뽕 2020 · 1회 800 g","sourceType":"primary","sourceUrl":"https://www.foodsafetykorea.go.kr/fcdb/","verified":true,"checkedAt":"2026-12-09","confidence":"official","tags":["한끼","외식","나트륨높음"],"allergen":[],"swapFor":["밥+닭가슴살"],"mealFit":{"slot":"점심·저녁","kcalPct":19,"carbPct":21,"proteinPct":15,"fatPct":20,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"국물 포함 800 g. 먹었을 때: 짬뽕 1그릇이면 그날 탄수가 거의 채워지니 저녁은 두부 200 g+계란 2개로 단백질만 채운다","provisional":false},  {"id":"jajangmyeon","name":"짜장면(중국집 1그릇)","category":"한그릇","brand":null,"unit":"그릇","unitGrams":650,"kcal":796.5,"carb":133.6,"protein":19.8,"fat":20.3,"sodium":1844,"fiber":8.2,"step":0.5,"minQty":0.5,"maxQty":2,"source":"식약처 통합 식품영양성분DB(음식) — 자장면 2019 전국(대표) 650 g / 796.5 kcal","sourceType":"primary","sourceUrl":"https://www.foodsafetykorea.go.kr/fcdb/","verified":true,"checkedAt":"2026-12-09","confidence":"range","tags":["외식","중식","고탄수"],"allergen":[],"swapFor":["밥+닭가슴살"],"mealFit":{"slot":"점심·저녁","kcalPct":22,"carbPct":27,"proteinPct":11,"fatPct":22,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"중국집 기준 기본값. 같은 DB의 짜장면(2020, 600 g)은 529 kcal로 530~920 범위로 갈린다. 업소·레시피에 따라 크게 달라지므로 \"적음/보통/많음\"으로만 보정한다.","provisional":false},  {"id":"udon","name":"우동(일식)","category":"한그릇","brand":null,"unit":"인분","unitGrams":700,"kcal":421.5,"carb":74.2,"protein":13.4,"fat":7.9,"sodium":2390,"fiber":20.2,"step":0.5,"minQty":0.5,"maxQty":2,"source":"식약처 통합 식품영양성분DB(음식) — 우동(일식) 2019 · 1회 700 g","sourceType":"primary","sourceUrl":"https://www.foodsafetykorea.go.kr/fcdb/","verified":true,"checkedAt":"2026-12-09","confidence":"official","tags":["한끼","외식","나트륨높음"],"allergen":[],"swapFor":["밥+닭가슴살"],"mealFit":{"slot":"점심·저녁","kcalPct":17,"carbPct":23,"proteinPct":9,"fatPct":13,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"나트륨 2,390 mg으로 면류 중 최고. 먹었을 때: 국물은 남기고 다음 끼는 싱겁게, 단백질은 계란·두부로 보충","provisional":false},  {"id":"kalguksu","name":"칼국수","category":"한그릇","brand":null,"unit":"인분","unitGrams":700,"kcal":540.6,"carb":104.3,"protein":23.1,"fat":3.5,"sodium":1542,"fiber":10.9,"step":0.5,"minQty":0.5,"maxQty":2,"source":"식약처 통합 식품영양성분DB(음식) — 칼국수 2020 · 1회 700 g","sourceType":"primary","sourceUrl":"https://www.foodsafetykorea.go.kr/fcdb/","verified":true,"checkedAt":"2026-12-09","confidence":"official","tags":["한끼","외식","나트륨높음"],"allergen":[],"swapFor":["밥+닭가슴살"],"mealFit":{"slot":"점심·저녁","kcalPct":22,"carbPct":33,"proteinPct":15,"fatPct":6,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"탄수 104 g으로 면류 최고. 먹었을 때: 하루 탄수 상한에 가까우니 저녁은 단백질+채소만 먹는다","provisional":false},  {"id":"janchi_guksu","name":"잔치국수","category":"한그릇","brand":null,"unit":"인분","unitGrams":700,"kcal":310.2,"carb":56.3,"protein":13.5,"fat":3.4,"sodium":1515,"fiber":5.5,"step":0.5,"minQty":0.5,"maxQty":2,"source":"식약처 통합 식품영양성분DB(음식) — 잔치국수 2020 · 1회 700 g","sourceType":"primary","sourceUrl":"https://www.foodsafetykorea.go.kr/fcdb/","verified":true,"checkedAt":"2026-12-09","confidence":"official","tags":["한끼","외식","나트륨높음"],"allergen":[],"swapFor":["밥+닭가슴살"],"mealFit":{"slot":"점심·저녁","kcalPct":13,"carbPct":18,"proteinPct":9,"fatPct":6,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"면류 중 가장 가볍다(310 kcal). 먹었을 때: 단백질이 13.5 g뿐이라 계란 2개나 두부 100 g을 더한다","provisional":false},  {"id":"donkatsu_meal","name":"돈까스(식당 1인분)","category":"한그릇","brand":null,"unit":"인분","unitGrams":200,"kcal":463.9,"carb":22.6,"protein":33.8,"fat":26.5,"sodium":815,"fiber":2.2,"step":0.5,"minQty":0.5,"maxQty":2,"source":"식약처 통합 식품영양성분DB(음식) — 등심돈까스 2020 · 1회 200 g","sourceType":"primary","sourceUrl":"https://www.foodsafetykorea.go.kr/fcdb/","verified":true,"checkedAt":"2026-12-09","confidence":"official","tags":["한끼","외식","고단백"],"allergen":[],"swapFor":["밥+닭가슴살","삼겹살(구이)"],"mealFit":{"slot":"점심·저녁","kcalPct":19,"carbPct":7,"proteinPct":23,"fatPct":44,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"소스 포함 여부는 원표에 표기 없음. 2019년 등심돈가스 행은 200 g 623.8 kcal로 더 높다. 먹었을 때: 지방 26.5 g이니 다음 끼는 닭가슴살+나물로 지방을 빼고 밥은 반 공기","provisional":false},  {"id":"jokbal_200","name":"족발(200 g)","category":"한그릇","brand":null,"unit":"인분","unitGrams":200,"kcal":466.1,"carb":1.9,"protein":52.1,"fat":27.8,"sodium":689,"fiber":4.5,"step":0.5,"minQty":0.5,"maxQty":2,"source":"식약처 통합 식품영양성분DB(음식) — 족발 2020 · 1회 250 g을 200 g으로 환산","sourceType":"primary","sourceUrl":"https://www.foodsafetykorea.go.kr/fcdb/","verified":true,"checkedAt":"2026-12-09","confidence":"official","tags":["한끼","외식","고단백"],"allergen":[],"swapFor":["삼겹살(구이)","닭가슴살(조리)"],"mealFit":{"slot":"점심·저녁","kcalPct":19,"carbPct":1,"proteinPct":35,"fatPct":46,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"단백질 52 g·지방 28 g. 먹었을 때: 지방이 크니 다음 끼 탄수를 낮추고(밥 1/3공기) 채소·김치로 부피를 낸다","provisional":false},  {"id":"pork_suyuk_200","name":"보쌈·수육(200 g)","category":"한그릇","brand":null,"unit":"인분","unitGrams":200,"kcal":624.6,"carb":4.7,"protein":39.8,"fat":49.6,"sodium":81,"fiber":3.2,"step":0.5,"minQty":0.5,"maxQty":2,"source":"식약처 통합 식품영양성분DB(음식) — 돼지고기 수육 2020 · 1회 300 g을 200 g으로 환산","sourceType":"primary","sourceUrl":"https://www.foodsafetykorea.go.kr/fcdb/","verified":true,"checkedAt":"2026-12-09","confidence":"official","tags":["한끼","외식","고단백"],"allergen":[],"swapFor":["삼겹살(구이)"],"mealFit":{"slot":"점심·저녁","kcalPct":25,"carbPct":1,"proteinPct":27,"fatPct":83,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"보쌈 전용 원표 행이 없어 삶은 돼지고기(수육) 값으로 대체. 먹었을 때: 지방 50 g이므로 쌈채소와 먹고 다음 끼는 지방을 줄인다","provisional":false},  {"id":"fried_chicken_100","name":"후라이드치킨(100 g)","category":"한그릇","brand":null,"unit":"100g","unitGrams":100,"kcal":265.0,"carb":10.6,"protein":17.7,"fat":16.8,"sodium":193,"fiber":0.4,"step":0.5,"minQty":0.5,"maxQty":2,"source":"식약처 통합 식품영양성분DB(음식) — 후라이드치킨 2020 · 1회 200 g을 100 g으로 환산","sourceType":"primary","sourceUrl":"https://www.foodsafetykorea.go.kr/fcdb/","verified":true,"checkedAt":"2026-12-09","confidence":"official","tags":["한끼","외식"],"allergen":[],"swapFor":["닭가슴살(조리)"],"mealFit":{"slot":"점심·저녁","kcalPct":11,"carbPct":3,"proteinPct":12,"fatPct":28,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"뼈 제외 살코기 기준. 먹었을 때: 100 g이면 밥 2/3공기와 맞바꾸고, 튀김옷 때문에 탄수 10 g이 붙는다","provisional":false},  {"id":"yangnyeom_chicken_100","name":"양념치킨(100 g)","category":"한그릇","brand":null,"unit":"100g","unitGrams":100,"kcal":276.0,"carb":21.1,"protein":17.8,"fat":13.4,"sodium":403,"fiber":1.1,"step":0.5,"minQty":0.5,"maxQty":2,"source":"식약처 통합 식품영양성분DB(음식) — 양념치킨 2019 · 1회 200 g을 100 g으로 환산","sourceType":"primary","sourceUrl":"https://www.foodsafetykorea.go.kr/fcdb/","verified":true,"checkedAt":"2026-12-09","confidence":"official","tags":["한끼","외식"],"allergen":[],"swapFor":["닭가슴살(조리)"],"mealFit":{"slot":"점심·저녁","kcalPct":11,"carbPct":7,"proteinPct":12,"fatPct":22,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"후라이드(265)보다 탄수가 2배(양념). 먹었을 때: 다음 끼 탄수를 1/3공기 줄인다","provisional":false},  {"id":"pizza_slice_100","name":"피자 1조각(100 g)","category":"한그릇","brand":null,"unit":"조각","unitGrams":100,"kcal":276.5,"carb":35.6,"protein":15.7,"fat":7.9,"sodium":475,"fiber":3.1,"step":0.5,"minQty":0.5,"maxQty":2,"source":"식약처 통합 식품영양성분DB(음식) — 치즈피자 2019 · 1회 200 g을 100 g으로 환산","sourceType":"primary","sourceUrl":"https://www.foodsafetykorea.go.kr/fcdb/","verified":true,"checkedAt":"2026-12-09","confidence":"official","tags":["한끼","외식"],"allergen":[],"swapFor":["밥+닭가슴살"],"mealFit":{"slot":"점심·저녁","kcalPct":11,"carbPct":11,"proteinPct":10,"fatPct":13,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"일반 치즈피자 기준 조각 100 g. 먹었을 때: 2조각이면 한 끼(550 kcal), 3조각 이상이면 그날 탄수가 넘친다","provisional":false},  {"id":"kimchi_jjigae","name":"김치찌개(1인분)","category":"한그릇","brand":null,"unit":"인분","unitGrams":400,"kcal":243.0,"carb":11.9,"protein":15.1,"fat":15.0,"sodium":1962,"fiber":8.4,"step":0.5,"minQty":0.5,"maxQty":2,"source":"식약처 통합 식품영양성분DB(음식) — 김치찌개 2019 · 1회 400 g","sourceType":"primary","sourceUrl":"https://www.foodsafetykorea.go.kr/fcdb/","verified":true,"checkedAt":"2026-12-09","confidence":"official","tags":["한끼","외식","나트륨높음"],"allergen":[],"swapFor":["밥+두부"],"mealFit":{"slot":"점심·저녁","kcalPct":10,"carbPct":4,"proteinPct":10,"fatPct":25,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"돼지고기 포함. 먹었을 때: 나트륨 1,962 mg(하루 기준 98%)이니 국물은 남기고 밥은 반 공기, 단백질은 두부·계란으로","provisional":false},  {"id":"doenjang_jjigae","name":"된장찌개(1인분)","category":"한그릇","brand":null,"unit":"인분","unitGrams":200,"kcal":91.9,"carb":8.9,"protein":6.8,"fat":3.3,"sodium":636,"fiber":3.2,"step":0.5,"minQty":0.5,"maxQty":2,"source":"식약처 통합 식품영양성분DB(음식) — 된장찌개 2020 · 1회 200 g","sourceType":"primary","sourceUrl":"https://www.foodsafetykorea.go.kr/fcdb/","verified":true,"checkedAt":"2026-12-09","confidence":"official","tags":["한끼","외식"],"allergen":[],"swapFor":["밥+두부"],"mealFit":{"slot":"점심·저녁","kcalPct":4,"carbPct":3,"proteinPct":5,"fatPct":6,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"원표 1회가 200 g으로 작다 — 식당 그릇은 300~400 g이므로 1.5~2배로 잡아야 한다. 먹었을 때: 밥 반 공기+계란 1개로 한 끼를 맞춘다","provisional":false},  {"id":"budae_jjigae","name":"부대찌개(1인분)","category":"한그릇","brand":null,"unit":"인분","unitGrams":600,"kcal":737.2,"carb":61.6,"protein":35.2,"fat":38.9,"sodium":1436,"fiber":13.9,"step":0.5,"minQty":0.5,"maxQty":2,"source":"식약처 통합 식품영양성분DB(음식) — 부대찌개 2020 · 1회 600 g","sourceType":"primary","sourceUrl":"https://www.foodsafetykorea.go.kr/fcdb/","verified":true,"checkedAt":"2026-12-09","confidence":"official","tags":["한끼","외식","나트륨높음","고단백"],"allergen":[],"swapFor":["밥+닭가슴살"],"mealFit":{"slot":"점심·저녁","kcalPct":30,"carbPct":19,"proteinPct":23,"fatPct":65,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"라면사리·햄 포함. 먹었을 때: 737 kcal·나트륨 1,436 mg이니 사리는 빼고 밥은 반 공기만","provisional":false},  {"id":"bokkeumbap","name":"볶음밥(1인분)","category":"한그릇","brand":null,"unit":"인분","unitGrams":350,"kcal":640.5,"carb":118.9,"protein":19.5,"fat":9.7,"sodium":744,"fiber":5.8,"step":0.5,"minQty":0.5,"maxQty":2,"source":"식약처 통합 식품영양성분DB(음식) — 볶음밥 2020 · 1회 350 g","sourceType":"primary","sourceUrl":"https://www.foodsafetykorea.go.kr/fcdb/","verified":true,"checkedAt":"2026-12-09","confidence":"official","tags":["한끼","외식"],"allergen":[],"swapFor":["밥+계란"],"mealFit":{"slot":"점심·저녁","kcalPct":26,"carbPct":37,"proteinPct":13,"fatPct":16,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"기름·계란 포함. 먹었을 때: 탄수 119 g이므로 그날 다른 끼는 탄수를 절반으로","provisional":false},  {"id":"omurice","name":"오므라이스(1인분)","category":"한그릇","brand":null,"unit":"인분","unitGrams":400,"kcal":692.7,"carb":82.1,"protein":26.0,"fat":28.9,"sodium":1730,"fiber":9.6,"step":0.5,"minQty":0.5,"maxQty":2,"source":"식약처 통합 식품영양성분DB(음식) — 오므라이스 2020 · 1회 400 g","sourceType":"primary","sourceUrl":"https://www.foodsafetykorea.go.kr/fcdb/","verified":true,"checkedAt":"2026-12-09","confidence":"official","tags":["한끼","외식","나트륨높음"],"allergen":[],"swapFor":["밥+계란"],"mealFit":{"slot":"점심·저녁","kcalPct":28,"carbPct":26,"proteinPct":17,"fatPct":48,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"케첩·버터 포함. 먹었을 때: 693 kcal·지방 29 g이니 다음 끼는 단백질+채소만","provisional":false},  {"id":"samgyeopsal_raw_100","name":"삼겹살(생 100 g)","category":"재료","brand":null,"unit":"100g","unitGrams":100,"kcal":372,"carb":0,"protein":13.9,"fat":33.3,"sodium":56,"fiber":0,"step":0.5,"minQty":0.5,"maxQty":3,"source":"농촌진흥청 국가표준식품성분 DB 10.4 — 돼지고기, 삼겹살, 생것 372 kcal/100 g (농진청 2016)","sourceType":"primary","sourceUrl":"https://www.nics.go.kr/food/kfi/fct/fctIntro/list?menuId=PS03562","verified":true,"checkedAt":"2026-12-09","confidence":"official","tags":["고단백","고지방","저탄수"],"allergen":[],"swapFor":["삼겹살(구이)"],"mealFit":{"slot":"끼니 구성","kcalPct":15,"carbPct":0,"proteinPct":9,"fatPct":55,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"100 g. 구우면 484 kcal로 오른다(수분 손실). 먹었을 때: 100 g이면 지방 33 g — 다음 끼 기름을 빼고 밥은 1/3공기","provisional":false},  {"id":"samgyeopsal_grilled_100","name":"삼겹살(구이 100 g)","category":"재료","brand":null,"unit":"100g","unitGrams":100,"kcal":484,"carb":0,"protein":22.8,"fat":41.2,"sodium":80,"fiber":0,"step":0.5,"minQty":0.5,"maxQty":3,"source":"농촌진흥청 국가표준식품성분 DB 10.4 — 돼지고기, 삼겹살, 구운것(팬) 484 kcal/100 g (농진청 2014)","sourceType":"primary","sourceUrl":"https://www.nics.go.kr/food/kfi/fct/fctIntro/list?menuId=PS03562","verified":true,"checkedAt":"2026-12-09","confidence":"official","tags":["고단백","고지방","저탄수"],"allergen":[],"swapFor":["삼겹살(구이)"],"mealFit":{"slot":"끼니 구성","kcalPct":20,"carbPct":0,"proteinPct":15,"fatPct":69,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"100 g. 팬 구이 기준. 먹었을 때: 지방 41 g이므로 다음 끼는 닭가슴살+나물로 바꾼다","provisional":false},  {"id":"pork_neck_raw_100","name":"목살(생 100 g)","category":"재료","brand":null,"unit":"100g","unitGrams":100,"kcal":227,"carb":0,"protein":17.2,"fat":16.4,"sodium":51,"fiber":0,"step":0.5,"minQty":0.5,"maxQty":3,"source":"농촌진흥청 국가표준식품성분 DB 10.4 — 돼지고기, 목심, 생것 227 kcal/100 g (농진청 2014)","sourceType":"primary","sourceUrl":"https://www.nics.go.kr/food/kfi/fct/fctIntro/list?menuId=PS03562","verified":true,"checkedAt":"2026-12-09","confidence":"official","tags":["고단백","고지방","저탄수"],"allergen":[],"swapFor":["삼겹살(구이)"],"mealFit":{"slot":"끼니 구성","kcalPct":9,"carbPct":0,"proteinPct":11,"fatPct":27,"ref":"하루 목표 2,450 kcal·탄 320 g·단 150 g·지 60 g 대비 %"},"note":"100 g. 지방이 삼겹살의 절반. 먹었을 때: 삼겹살 대신 쓰면 같은 100 g에서 245 kcal를 아낀다","provisional":false}];
+var FOOD_MAP = null;
+function foodById(id){
+  var k = String(id || '');
+  if (!k) return null;
+  if (!FOOD_MAP){
+    FOOD_MAP = {};
+    for (var i = 0; i < FOOD_DB.length; i++) FOOD_MAP[FOOD_DB[i].id] = FOOD_DB[i];
+  }
+  return FOOD_MAP[k] || null;
+}
+/* ═══════════════════════════════════════════════════════════
+   🚀 부팅 (v75) — 앱 IIFE 의 마지막 모듈
+   js/07 이 첫 render() 를 부르면 🏠 홈의 🥗 칩이 아직 정의되지 않은 식품 DB(js/08)를
+   건드려 첫 화면이 깨진다. 그래서 08 다음에 이 파일이 render() 를 부르고 IIFE 를 닫는다.
+   (07 의 나머지 부팅 호출 — cloudBoot·wxSync·가민·타이머 — 은 식품 DB 와 상관없어 그대로 둔다.)
+   ═══════════════════════════════════════════════════════════ */
+render();
+gymDimArm();                 /* v66 — 운동·휴식 중이면 첫 6초 대기 시작 (v73 — 대기 중엔 세지 않음) */
 
 })();
 </script>

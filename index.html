@@ -10895,11 +10895,17 @@ function drivePost(url, token, dataText){
   var body;
   try { body = JSON.stringify({ token: String(token || ''), data: String(dataText || '') }); }
   catch(e){ return Promise.resolve({ ok: false, error: 'BODY' }); }
-  return fetch(driveUrlNorm(url), {
-    method: 'POST',
-    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: body
-  }).then(function(res){
+  var req;
+  try {
+    req = fetch(driveUrlNorm(url), {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: body
+    });
+  } catch(e){
+    return Promise.resolve({ ok: false, status: 0, error: String((e && e.message) || e || 'network') });
+  }
+  return req.then(function(res){
     var status = num(res && res.status);
     return res.text().then(function(t){
       var j = null;
@@ -10957,7 +10963,10 @@ function driveLatestUrl(d){
 }
 function driveGet(url){
   if (typeof fetch !== 'function') return Promise.resolve({ ok: false, error: 'NO_FETCH' });
-  return fetch(url, { method: 'GET', cache: 'no-store' }).then(function(res){
+  var req;
+  try { req = fetch(url, { method: 'GET', cache: 'no-store' }); }
+  catch(e){ return Promise.resolve({ ok: false, status: 0, error: String((e && e.message) || e || 'network') }); }
+  return req.then(function(res){
     var status = num(res && res.status);
     return res.text().then(function(t){
       var j = null;

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>v75 확인 — 끼니별 식단</title>
+<style>
+html,body{margin:0;background:#05070a;color:#8fa;font:11px/1.4 -apple-system,monospace}
+#info{padding:4px 8px;height:16px;white-space:nowrap;overflow:hidden}
+#wrap{padding-left:8px}
+iframe{border:0;display:block;background:#0b0d12}
+</style></head>
+<body>
+<div id="info">v75 · ready</div>
+<div id="wrap"><iframe id="f"></iframe></div>
+<script>
+(function(){
+  var q = new URLSearchParams(location.search);
+  var W = +(q.get('w') || 390), H = +(q.get('h') || 2400);
+  var m = q.get('m') || 'recovery', y = +(q.get('y') || 0);
+  var sheet = q.get('sheet') || '', add = q.get('add') || '', qtext = q.get('q') || '';
+  var steps = q.get('steps') || '';
+  function p2(n){ return String(n).padStart(2,'0'); }
+  function ymd(d){ return d.getFullYear() + '-' + p2(d.getMonth()+1) + '-' + p2(d.getDate()); }
+  function addD(s, n){ var a = s.split('-').map(Number), d = new Date(a[0], a[1]-1, a[2]); d.setDate(d.getDate()+n); return ymd(d); }
+  var T = ymd(new Date());
+  var seed = {
+    lastDate: T, view: m, goals: { km: 42, strength: 3, autoRamp: false, rampCap: 70 },
+    race: { name: '2027 동아마라톤', date: '2027-03-21', goalSec: 10740 },
+    runs: [
+      { id:'s1', date: T, type:'템포', distanceKm: 10, durSec: 3480, paceSec: 348, avgHr: 152, maxHr: 168, source:'manual' },
+      { id:'s2', date: addD(T,-2), type:'MAF', distanceKm: 8, durSec: 3000, paceSec: 375, avgHr: 131, maxHr: 140, source:'garmin' }
+    ],
+    logs: {}, recovery: {}, history: {}, days: {}, lifts: {}, offDays: [], shoes: [],
+    inbody: { '2026-11-25': { w: 79.6, smm: 31.6, fat: 24.6 }, [T]: { w: 78.5, smm: 31.7, fat: 24.1, bmr: 1580 } },
+    inbodyGoal: 69,
+    weekPlan: ['MAF','MAF','MAF','MAF','MAF','MAF','롱런'],
+    mealLog: {}, steps: {}, riceBowlG: 210
+  };
+  var meal = {}; meal[T] = {
+    breakfast: [ {id:'rice_mixed_bowl', qty:1, frac:1}, {id:'egg', qty:3, frac:1}, {id:'namul', qty:1, frac:1} ],
+    lunch: [ {id:'jjamppong', qty:1, frac:1, size:1.2}, {id:'kimchi', qty:1, frac:1} ],
+    snack: [ {id:'protein_scoop', qty:1, frac:1}, {id:'banana', qty:1, frac:1} ],
+    dinner: []
+  };
+  seed.mealLog = meal;
+  seed.steps = {}; seed.steps[T] = 8400;
+  try { localStorage.setItem('workout3split.v1', JSON.stringify(seed)); localStorage.setItem('workout3split.v2', JSON.stringify(seed)); } catch(e){}
+
+  var f = document.getElementById('f');
+  f.style.width = W + 'px'; f.style.height = H + 'px';
+  f.src = './index.html?chk=v75';
+  f.onload = function(){
+    var w = f.contentWindow, d = f.contentDocument;
+    function clickTab(){
+      var tab = d.querySelector('#tabs .tab[data-view="' + m + '"]');
+      if (tab) tab.click();
+      if (y) w.scrollTo(0, y);
+    }
+    setTimeout(function(){
+      clickTab();
+      setTimeout(function(){
+        if (sheet){
+          var a = sheet.split('-');
+          var row = d.querySelector('#meal-' + a[0] + ' .ml-nm[data-i="' + (+a[1] || 0) + '"]');
+          if (row) row.click();
+        }
+        if (add){
+          var b = d.querySelector('#meal-' + add + ' .ml-add');
+          if (b) b.click();
+          setTimeout(function(){
+            var inp = d.querySelector('#foodSheet input[data-foodq]');
+            if (inp && qtext){
+              inp.value = qtext;
+              inp.dispatchEvent(new w.Event('input', { bubbles: true }));
+            }
+          }, 250);
+        }
+        if (steps){
+          var si = d.querySelector('#nutStepsBox input[data-steps]');
+          if (si){ si.value = steps; si.dispatchEvent(new w.Event('input', { bubbles: true })); }
+        }
+        setTimeout(probe, 400);
+      }, 350);
+    }, 250);
+  };
+  function probe(){
+    var w = f.contentWindow, d = f.contentDocument;
+    var main = d.getElementById('main');
+    var bad = [], all = d.querySelectorAll('#main *'), i, el, r;
+    for (i = 0; i < all.length; i++){
+      el = all[i];
+      r = el.getBoundingClientRect();
+      if (r.width > 0 && el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).overflowX === 'visible'){
+        bad.push((el.id || el.className || el.tagName).toString().slice(0, 28) + ':' + el.scrollWidth + '>' + el.clientWidth);
+      }
+    }
+    var card = d.getElementById('inbNutritionCard');
+    var cr = card ? card.getBoundingClientRect() : null;
+    document.getElementById('info').textContent =
+      'v75 · ' + W + 'px · ' + m + ' · docW ' + d.documentElement.scrollWidth + '/' + d.documentElement.clientWidth +
+      ' · card ' + (cr ? Math.round(cr.top + w.scrollY) + '+' + Math.round(cr.height) : '-') +
+      ' · 넘침 ' + bad.length + (bad.length ? ' [' + bad.slice(0, 3).join(' | ') + ']' : '');
+    document.title = 'v75 ' + W + ' overflow=' + bad.length;
+  }
+})();
+</script>
+</body></html>

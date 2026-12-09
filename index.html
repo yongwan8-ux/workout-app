@@ -11834,7 +11834,7 @@ function nutGaugeRow(k, label, val, tgt, range, unk, unknownWord){
   return '<div class="ngrow' + (full ? ' full' : '') + '" id="nutG-' + k + '">' +
     '<div class="ng-t"><span class="ng-l">' + esc(label) +
       (unk ? '<i class="ng-unk">' + esc(unknownWord || '일부 미상') + '</i>' : '') + '</span>' +
-      '<b class="ng-v">' + v + '<i>/ ' + tgt + 'g</i></b>' +
+      '<b class="ng-v">' + v + '<i> / ' + tgt + 'g</i></b>' +
       '<em class="ng-r">' + range[0] + '~' + range[1] + 'g</em>' +
       '<span class="ng-p">' + (full ? '✓' : pct + (unk ? '%+' : '%')) + '</span></div>' +
     '<span class="ngbar"><i style="width:' + Math.min(100, pct) + '%"></i></span></div>';

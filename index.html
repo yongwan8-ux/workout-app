@@ -632,6 +632,25 @@ body.v-run main,body.v-stats main{padding-bottom:calc(28px + env(safe-area-inset
 .backup-toggle.open i{transform:rotate(180deg);color:var(--accent)}
 .backup-paste{margin-top:2px}
 
+/* ☁️ v76 — 구글 드라이브 자동 백업 블록 (백업 카드 안) */
+.drvbox{margin-top:9px;padding:10px 11px;border-radius:13px;border:1px solid rgba(108,166,255,.22);background:linear-gradient(180deg,rgba(88,146,255,.07),rgba(12,16,22,.5));min-width:0}
+.drvbox[data-on="0"]{border-color:rgba(255,255,255,.09);background:rgba(255,255,255,.02)}
+.drvh{display:flex;align-items:center;gap:6px;min-width:0;font-size:11.5px;font-weight:800;letter-spacing:-.2px;white-space:nowrap}
+.drvh em{flex:1;min-width:0;font-style:normal;font-size:9px;font-weight:600;color:#8b98ab;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.drvst{margin-top:5px;font-size:10px;line-height:1.45;color:#9fb0c4;word-break:keep-all;overflow-wrap:anywhere}
+.drvst.bad{color:#ff9d9d}
+.drvrow{display:flex;gap:7px;margin-top:8px;min-width:0}
+.drvrow button{flex:1 1 0;min-width:0;height:36px;padding:0 6px;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.drvrow button.on{color:#8fe8bf;border-color:rgba(48,189,118,.45);background:rgba(48,189,118,.12)}
+.drvset{margin-top:2px}
+.drvl{display:block;font-size:9.5px;font-weight:800;color:#8b98ab;margin:9px 0 4px}
+.drvi{display:block;width:100%;height:38px;border-radius:10px;border:1px solid rgba(255,255,255,.13);background:#0a0e14;color:#e9eef6;font-size:11px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;padding:0 10px;min-width:0}
+.drvi:focus{outline:none;border-color:rgba(108,166,255,.5)}
+.drvi::placeholder{color:#54637a}
+.drvbar{margin-top:8px;padding:9px 10px;border-radius:11px;border:1px solid rgba(233,188,87,.38);background:rgba(233,188,87,.07);min-width:0}
+.drvbt{font-size:10px;line-height:1.5;color:#ffe1a1;word-break:keep-all;overflow-wrap:anywhere}
+.drvbt b{color:#ffd067}
+
 /* ═══════════ v2: 홈 대시보드 · 기록 가져오기 · 훈련 일지 · 근력 성장 · 회복 · 예상기록 · 백업 ═══════════ */
 body.v-home .clock,body.v-recovery .clock,body.v-home .bar,body.v-recovery .bar,
 body.v-home .prog,body.v-recovery .prog{display:none}
@@ -2376,6 +2395,9 @@ function fresh(){
     steps: {},                    /* v75 — 날짜별 걸음수(수동 입력) */
     riceBowlG: 210,               /* v75 — 우리 집 밥그릇 1공기 무게(g). 흰쌀밥 unitGrams 를 덮어쓴다 */
     backup: { at: 0, sig: 0 },
+    /* ☁️ v76 — 구글 드라이브 자동 백업(Apps Script 웹 앱). token 은 이 기기에만 저장하고
+       백업 JSON 에는 담지 않는다(파일이 드라이브에 남으므로). */
+    driveBackup: { url: '', token: '', auto: true, lastAt: 0, lastStatus: '', lastName: '', setupOpen: true },
     settings: { backupDays: 7 },
     c2: { goal: 42195, gh: '3', gm: '15', gs: '00', lapDist: 400, lapTxt: '' },
     vdot: { mode: 'race', raceDist: 42195, raceH: '3', raceM: '15', raceS: '35', custom: {} },
@@ -2807,6 +2829,17 @@ function normalize(raw){
     st.backup.at = Math.max(0, num(raw.backup.at));
     st.backup.sig = Math.max(0, num(raw.backup.sig));
   }
+  /* ☁️ v76 — 드라이브 백업 설정(주소·토큰·자동·마지막 결과). 토큰은 120자까지만 */
+  if (raw.driveBackup && typeof raw.driveBackup === 'object'){
+    var drb = raw.driveBackup;
+    st.driveBackup.url = driveUrlNorm(drb.url);
+    st.driveBackup.token = String(drb.token == null ? '' : drb.token).replace(/\s+/g, '').slice(0, 120);
+    st.driveBackup.auto = (drb.auto !== false);
+    st.driveBackup.lastAt = Math.max(0, num(drb.lastAt));
+    st.driveBackup.lastStatus = (drb.lastStatus === 'ok' || drb.lastStatus === 'fail') ? drb.lastStatus : '';
+    st.driveBackup.lastName = String(drb.lastName == null ? '' : drb.lastName).slice(0, 80);
+    st.driveBackup.setupOpen = (drb.setupOpen !== false);
+  }
   if (raw.settings && typeof raw.settings === 'object'){
     var bd = num(raw.settings.backupDays);
     if (bd >= 1 && bd <= 90) st.settings.backupDays = Math.round(bd);
@@ -3099,6 +3132,7 @@ function save(){
   saveWarnSync();
   sizeNoteSync();
   cloudSaveSoon();             /* ☁️ 미니앱이면 서버 사본도 조용히 따라온다(4초 모아 한 번) */
+  driveBackupSoon();           /* ☁️ v76 — 구글 드라이브 자동 백업도 오늘 아직 안 했으면 조용히(하루 1회) */
 }
 function saveSoon(){
   if (saveTimer) return;
@@ -4911,6 +4945,31 @@ function handleAct(el){
     if (f && f.click) f.click();
     return;
   }
+  /* ── ☁️ v76 — 구글 드라이브 자동 백업·복원 ── */
+  if (act === 'drive-set'){
+    var dcS = driveCfg();
+    dcS.setupOpen = (dcS.setupOpen === false);
+    save(); render();
+    return;
+  }
+  if (act === 'drive-auto'){
+    var dcA = driveCfg();
+    dcA.auto = !driveAutoOn(dcA);
+    driveBackupSoon(1200);      /* 자동을 켜면 오늘 백업이 빈 경우 곰 바로 한 번(save() 보다 먼저 걸어 지연을 앞당긴다) */
+    save();
+    render();
+    return;
+  }
+  if (act === 'drive-now'){ driveBackupRun(false); return; }
+  if (act === 'drive-restore'){ driveRestoreRun(); return; }
+  if (act === 'drive-restore-merge'){ driveRestoreApply('merge'); return; }
+  if (act === 'drive-restore-overwrite'){
+    if (!armedTap(el)){ armTap(el); return; }     /* 덮어쓰기는 두 번 탭 */
+    disarmTap(true);
+    driveRestoreApply('overwrite');
+    return;
+  }
+  if (act === 'drive-restore-cancel'){ driveRestoreCancel(); return; }
   if (act === 'import-text'){
     var ta = $('#backupText');
     if (ta){ if (ta.value) backupText = ta.value; importText(ta.value); }
@@ -9582,6 +9641,7 @@ function backupHtml(){
       '<button class="btn-ghost2" data-act="import">📂 백업 파일 열기</button>' +
     '</div>' +
     '<input type="file" id="importFile" accept=".json,application/json" style="display:none">' +
+    driveBackupHtml() +
     '<button class="backup-toggle' + (pasteOpen ? ' open' : '') + '" data-act="backup-paste-toggle" aria-expanded="' + (pasteOpen ? 'true' : 'false') + '">' +
       '<span>📥 텍스트 붙여넣기 복원</span><i>▼</i></button>' +
     '<div class="backup-paste" id="backupPaste"' + (pasteOpen ? '' : ' style="display:none"') + '>' +
@@ -9966,6 +10026,8 @@ function exportPayload(){
   delete copy.rfn;
   delete copy.injDraft;
   delete copy.shoeDraft;
+  /* ☁️ v76 — 토큰은 이 기기에만 둔다. 드라이브에 쌓이는 파일에 비밀값을 넣지 않는다 */
+  if (copy.driveBackup && typeof copy.driveBackup === 'object') delete copy.driveBackup.token;
   return JSON.stringify({ app: 'workout-3split', v: 3, at: new Date().toISOString(), state: copy });
 }
 function doExport(){
@@ -10003,7 +10065,10 @@ function importText(txt, mode){
   mode = (mode === 'overwrite') ? 'overwrite' : 'merge';
   if (mode === 'merge'){ backupText = ''; backupPasteOpen = false; return mergeImport(raw); }
   var view = state.view, rtv = runTabVal(), mode2 = state.stat && state.stat.mode;
+  var drvKeep = { url: driveCfg().url, token: driveCfg().token };   /* ☁️ v76 — 백업 JSON 에는 토큰이 없다 → 이 기기 값을 지킨다 */
   state = normalize(raw);
+  if (!state.driveBackup.token && drvKeep.token) state.driveBackup.token = drvKeep.token;
+  if (!state.driveBackup.url && drvKeep.url) state.driveBackup.url = drvKeep.url;
   state.view = (view === 'home' || view === 'recovery' || view === 'gym' || view === 'list') ? view : 'run';
   state.runTab = state.view === 'run' ? rtv : 'log';
   soundOn = state.sound;
@@ -10718,6 +10783,293 @@ function runShoeChipsHtml(){
   return h + '</div>';
 }
 
+
+/* ═══════════════════════════════════════════════════════════════════
+   ☁️ v76 · 구글 드라이브 자동 백업·복원
+   · `downloads/apps-script-backup.gs` 를 '웹 앱'으로 배포한 주소로 백업 JSON 을 POST 하면
+     본인 드라이브의 '운동앱 백업' 폴더에 workout-backup-날짜-시각.json 으로 쌓인다.
+   · 앱을 열 때·기록을 저장할 때, 오늘 아직 안 했으면(또는 마지막에서 24시간 지났으면)
+     조용히 한 번 보낸다. 실패는 화면 흐름을 막지 않고 상태 줄에만 적는다.
+   · 복원은 그 웹 앱에 ?action=latest&token=… 로 물어 최신 파일을 받고, 인라인 확인 바를 거쳐
+     기존 복원(importText → 병합/덮어쓰기)으로 넘긴다. alert/confirm 은 쓰지 않는다.
+   · Apps Script 웹 앱은 CORS preflight(OPTIONS)를 처리하지 못하므로 text/plain 으로 POST 한다.
+   ═══════════════════════════════════════════════════════════════════ */
+var driveTimer = 0, drivePostBusy = false, driveRestoreBusy = false;
+var driveTryAt = 0;                        /* 마지막 전송 시도 시각 — 실패 뒤 30분은 다시 보내지 않는다 */
+var DRIVE_RETRY_MS = 30 * 60 * 1000;
+var DRIVE_GAP_MS = 24 * 60 * 60 * 1000;     /* 같은 날 했어도 하루가 지나면 새로 */
+var driveRestorePending = null;             /* { name, whenText, txt, runs, days } — 확인 바를 기다리는 최신 백업 */
+
+function driveBlank(){
+  return { url: '', token: '', auto: true, lastAt: 0, lastStatus: '', lastName: '', setupOpen: true };
+}
+function driveCfg(){
+  if (!state.driveBackup || typeof state.driveBackup !== 'object') state.driveBackup = driveBlank();
+  var d = state.driveBackup;
+  if (d.auto == null) d.auto = true;
+  if (!(num(d.lastAt) > 0)) d.lastAt = 0;
+  return d;
+}
+/* 붙여넣은 주소 정리 — 앞뒤 공백·줄바꿈을 지우고, 스킴이 없으면 https:// 를 붙인다 */
+function driveUrlNorm(v){
+  var u = String(v == null ? '' : v).replace(/[\s\u200b]+/g, '');
+  if (!u) return '';
+  if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
+  return u.slice(0, 400);
+}
+/* Apps Script 웹 앱 주소인지 — …/exec 로 끝나야 실제로 응답한다(붙이는 중인 반토막 주소로 보내지 않게) */
+function driveUrlOk(v){ return /^https?:\/\/[^\s/]+\S*\/exec\/?$/i.test(driveUrlNorm(v)); }
+function driveReady(d){
+  d = d || driveCfg();
+  return !!(String(d.url || '').trim() && String(d.token || '').trim() && driveUrlOk(d.url));
+}
+function driveAutoOn(d){ d = d || driveCfg(); return d.auto !== false; }
+function driveLastText(d){
+  d = d || driveCfg();
+  var at = num(d.lastAt);
+  return at > 0 ? (dateOfMs(at) + ' ' + clockAt(at)) : '';
+}
+/* 설정 줄 — 무엇이 비었는지, 마지막 백업이 언제였는지 한 줄로 */
+function driveStatusLine(){
+  var d = driveCfg();
+  var u = String(d.url || '').trim(), t = String(d.token || '').trim();
+  var autoT = driveAutoOn(d) ? '자동 켜짐' : '자동 꺼짐';
+  var last = driveLastText(d);
+  if (!u && !t) return '미설정 — 웹 앱 URL과 토큰을 넣으면 하루 1번 조용히 백업해요';
+  if (!u) return '미설정 — 웹 앱 URL을 넣어 주세요';
+  if (!t) return '미설정 — 토큰을 넣어 주세요';
+  if (!driveUrlOk(u)) return '주소 확인 — …/exec 로 끝나는 웹 앱 URL을 넣어 주세요';
+  if (drivePostBusy) return '☁️ 백업하는 중… · ' + autoT;
+  if (d.lastStatus === 'fail')
+    return '마지막 백업 실패 — 네트워크 확인' + (last ? ' · 마지막 성공 ' + last : '') + ' · ' + autoT;
+  if (last) return '마지막 백업: ' + last + (d.lastName ? ' · ' + d.lastName : '') + ' · ' + autoT;
+  return '아직 백업 없음 · ' + autoT;
+}
+function driveStatusSync(){
+  if (typeof document === 'undefined' || !document.getElementById) return;
+  var el = document.getElementById('driveStatus');
+  if (!el) return;
+  el.textContent = driveStatusLine();
+  el.setAttribute('data-bad', (driveCfg().lastStatus === 'fail' && driveReady()) ? '1' : '0');
+  var box = document.getElementById('driveBox');
+  if (box) box.setAttribute('data-on', driveReady() ? '1' : '0');
+}
+/* 오늘 아직 안 했거나(날짜가 바뀜) 마지막 백업에서 24시간이 지났으면 보낼 때다 */
+function driveDue(now){
+  var d = driveCfg();
+  if (!driveAutoOn(d) || !driveReady(d)) return false;
+  if (drivePostBusy || driveRestoreBusy || driveRestorePending) return false;
+  now = num(now) || Date.now();
+  if (driveTryAt && (now - driveTryAt) < DRIVE_RETRY_MS) return false;   /* 방금 실패 — 잠시 쉰다 */
+  var at = num(d.lastAt);
+  if (!(at > 0)) return true;
+  if (dateOfMs(at) !== todayStr()) return true;
+  return (now - at) >= DRIVE_GAP_MS;
+}
+function driveBackupSoon(delay){
+  if (driveTimer || drivePostBusy) return;
+  if (!driveDue()) return;
+  driveTimer = setTimeout(function(){ driveTimer = 0; driveBackupRun(true); },
+    num(delay) > 0 ? num(delay) : 2500);
+}
+function driveBackupBoot(){
+  if (!driveReady()) return;
+  driveBackupSoon(5000);      /* 앱을 연 뒤 조용히 — 첫 화면 그리기를 방해하지 않게 */
+}
+/* POST — Apps Script 는 OPTIONS(preflight)를 못 받아들이므로 text/plain 으로 보낸다 */
+function drivePost(url, token, dataText){
+  if (typeof fetch !== 'function') return Promise.resolve({ ok: false, error: 'NO_FETCH' });
+  var body;
+  try { body = JSON.stringify({ token: String(token || ''), data: String(dataText || '') }); }
+  catch(e){ return Promise.resolve({ ok: false, error: 'BODY' }); }
+  return fetch(driveUrlNorm(url), {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: body
+  }).then(function(res){
+    var status = num(res && res.status);
+    return res.text().then(function(t){
+      var j = null;
+      try { j = JSON.parse(t); } catch(e){}
+      if (j && j.ok === false) return { ok: false, json: j, status: status, error: String(j.error || '') };
+      return { ok: true, json: j, status: status, name: (j && j.saved) || '' };
+    }, function(){
+      /* 본문을 못 읽어도(리다이렉트·CORS) 응답이 왔으면 저장된 것으로 본다 */
+      return { ok: (status === 0 || status < 400), json: null, status: status, name: '' };
+    });
+  }, function(e){
+    return { ok: false, status: 0, error: String((e && e.message) || e || 'network') };
+  });
+}
+function driveFailMsg(r){
+  if (r && r.error === 'invalid token') return '토큰이 맞지 않아요 — Apps Script 의 TOKEN 과 같게 넣어 주세요';
+  if (r && r.json && r.json.error === 'no data') return '보낼 기록이 없어요';
+  if (r && r.error === 'NO_FETCH') return '이 화면에서는 전송을 지원하지 않아요';
+  return '백업 실패 — 네트워크 확인';
+}
+function driveBackupRun(silent){
+  var d = driveCfg();
+  if (drivePostBusy) return false;
+  if (!driveReady(d)){
+    if (!silent){
+      flashMsg = driveUrlOk(d.url) ? '웹 앱 URL과 토큰을 먼저 넣어 주세요'
+                                   : '웹 앱 URL(…/exec)과 토큰을 먼저 넣어 주세요';
+      flashBad = true; render();
+    }
+    return false;
+  }
+  drivePostBusy = true;
+  driveTryAt = Date.now();
+  if (!silent) driveStatusSync();
+  drivePost(d.url, d.token, exportPayload()).then(function(r){
+    drivePostBusy = false;
+    if (r && r.ok){
+      d.lastAt = Date.now(); d.lastStatus = 'ok'; d.lastName = String(r.name || '');
+      driveTryAt = 0;
+    } else {
+      d.lastStatus = 'fail';
+    }
+    save();                        /* lastAt·lastStatus 저장 — save() 안의 driveBackupSoon 은 조건에 걸리지 않는다 */
+    driveStatusSync();
+    if (silent) return;             /* 자동 — 화면 흐름을 막지 않는다 */
+    flashMsg = (r && r.ok) ? ('☁️ 방금 백업했어요' + (r.name ? ' · ' + r.name : '')) : driveFailMsg(r);
+    flashBad = !(r && r.ok);
+    render();
+  });
+  return true;
+}
+function driveLatestUrl(d){
+  var u = driveUrlNorm((d || driveCfg()).url);
+  return u + (u.indexOf('?') > -1 ? '&' : '?') + 'action=latest&token=' + encodeURIComponent(String((d || driveCfg()).token || ''));
+}
+function driveGet(url){
+  if (typeof fetch !== 'function') return Promise.resolve({ ok: false, error: 'NO_FETCH' });
+  return fetch(url, { method: 'GET', cache: 'no-store' }).then(function(res){
+    var status = num(res && res.status);
+    return res.text().then(function(t){
+      var j = null;
+      try { j = JSON.parse(t); } catch(e){}
+      if (!j || typeof j !== 'object') return { ok: false, status: status, error: 'BAD_JSON' };
+      return { ok: (j.ok !== false), json: j, status: status, error: String(j.error || '') };
+    }, function(){ return { ok: false, status: status, error: 'READ' }; });
+  }, function(e){
+    return { ok: false, status: 0, error: String((e && e.message) || e || 'network') };
+  });
+}
+function driveRestoreFailMsg(r){
+  if (r && r.error === 'invalid token') return '토큰이 맞지 않아요 — Apps Script 의 TOKEN 과 같게 넣어 주세요';
+  if (r && r.error === 'no backup') return '드라이브에 백업 파일이 아직 없어요 — 먼저 지금 백업을 눌러 주세요';
+  if (r && r.error === 'BAD_JSON') return '웹 앱 응답을 읽지 못했어요 — 주소와 배포 상태를 확인해 주세요';
+  if (r && r.error === 'NO_FETCH') return '이 화면에서는 불러오기를 지원하지 않아요';
+  return '드라이브 백업을 불러오지 못했어요 — 네트워크 확인';
+}
+/* 백업 파일 내용이 이 앱의 백업인지 보고, 복원 규모(러닝·헬스 일수)를 센다 */
+function drivePayloadInfo(txt){
+  var o;
+  try { o = JSON.parse(String(txt == null ? '' : txt)); } catch(e){ return null; }
+  var raw = (o && o.state) ? o.state : o;
+  if (!raw || typeof raw !== 'object') return null;
+  if (!raw.days && !raw.runs && !raw.history && !raw.shoes && !raw.race && !raw.inbody) return null;
+  var days = 0;
+  if (raw.history && typeof raw.history === 'object') days = Object.keys(raw.history).length;
+  return { runs: (raw.runs && raw.runs.length) || 0, days: days };
+}
+/* 파일 이름(workout-backup-2026-12-09-1305.json)에서 시각을 읽고, 없으면 만든 시각으로 */
+function driveWhenText(iso, name){
+  var m = /(\d{4}-\d{2}-\d{2})-(\d{2})(\d{2})/.exec(String(name || ''));
+  if (m) return m[1] + ' ' + m[2] + ':' + m[3];
+  var ms = Date.parse(String(iso || ''));
+  return ms > 0 ? (dateOfMs(ms) + ' ' + clockAt(ms)) : '';
+}
+function driveRestoreBarHtml(){
+  if (!driveRestorePending) return '';
+  var p = driveRestorePending;
+  return '<div class="drvbar" id="driveRestoreBar">' +
+    '<div class="drvbt">⬇️ <b>' + esc(p.name) + '</b>' + (p.whenText ? ' · ' + esc(p.whenText) : '') +
+      ' · 러닝 ' + p.runs + '회 · 헬스 ' + p.days + '일' +
+      '<br>지금 기록에 <b>병합</b>하면 같은 기록은 건너뛰어요. <b>덮어쓰기</b>는 이 기기 기록을 모두 바꿉니다.</div>' +
+    '<div class="drvrow">' +
+      '<button class="btn-ghost2" data-act="drive-restore-merge">병합해서 복원</button>' +
+      '<button class="btn-ghost2" data-act="drive-restore-overwrite">덮어쓰기</button>' +
+    '</div>' +
+    '<div class="drvrow" style="margin-top:6px">' +
+      '<button class="btn-ghost2" data-act="drive-restore-cancel">취소</button>' +
+    '</div>' +
+    '</div>';
+}
+function driveBackupHtml(){
+  var d = driveCfg();
+  var on = driveReady(d), auto = driveAutoOn(d);
+  var setup = (d.setupOpen !== false);     /* 연결 전에는 기본으로 펼침 — 한 번 접으면 기억한다 */
+  var bad = (d.lastStatus === 'fail' && on);
+  return '<div class="drvbox" id="driveBox" data-on="' + (on ? '1' : '0') + '">' +
+    '<div class="drvh">☁️ 구글 드라이브 자동 백업 <em>폰을 바꿔도 기록이 살아나요</em></div>' +
+    '<div class="drvst' + (bad ? ' bad' : '') + '" id="driveStatus" data-bad="' + (bad ? '1' : '0') + '">' + esc(driveStatusLine()) + '</div>' +
+    '<div class="drvrow">' +
+      '<button class="btn-ghost2" data-act="drive-now">☁️ 지금 백업</button>' +
+      '<button class="btn-ghost2" data-act="drive-restore">⬇️ 드라이브에서 복원</button>' +
+    '</div>' +
+    driveRestoreBarHtml() +
+    '<button class="backup-toggle' + (setup ? ' open' : '') + '" data-act="drive-set" aria-expanded="' + (setup ? 'true' : 'false') + '">' +
+      '<span>⚙️ 드라이브 연결 설정</span><i>▼</i></button>' +
+    '<div class="drvset" id="driveSetup"' + (setup ? '' : ' style="display:none"') + '>' +
+      '<label class="drvl" for="driveUrl">웹 앱 URL</label>' +
+      '<input class="drvi" id="driveUrl" data-drive="url" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false"' +
+        ' placeholder="https://script.google.com/macros/s/…/exec" value="' + esc(d.url || '') + '">' +
+      '<label class="drvl" for="driveToken">토큰</label>' +
+      '<input class="drvi" id="driveToken" data-drive="token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"' +
+        ' placeholder="Apps Script 의 TOKEN" value="' + esc(d.token || '') + '">' +
+      '<div class="drvrow" style="margin-top:7px">' +
+        '<button class="btn-ghost2' + (auto ? ' on' : '') + '" data-act="drive-auto" aria-pressed="' + (auto ? 'true' : 'false') + '">' +
+          (auto ? '🔔 자동 백업 켜짐' : '🔕 자동 백업 꺼짐') + '</button>' +
+      '</div>' +
+      '<div class="note" style="padding:8px 2px 0">구글 계정으로 <b>script.google.com</b> 에서 백업 스크립트를 <b>웹 앱</b>으로 배포하면 주소가 나와요. ' +
+        '그 주소와 같은 TOKEN 을 넣으면 앱이 하루 1번 조용히 백업하고, 새 폰에서는 주소와 토큰만 넣고 <b>드라이브에서 복원</b>을 누르면 돼요. ' +
+        '토큰은 이 기기에만 저장되고 백업 파일에는 담기지 않아요.</div>' +
+    '</div>' +
+    '</div>';
+}
+/* ⬇️ 최신 백업 받아 오기 — 성공하면 확인 바를 띄운다(복원은 그 다음 탭) */
+function driveRestoreRun(){
+  var d = driveCfg();
+  if (driveRestoreBusy) return false;
+  if (!driveReady(d)){
+    flashMsg = driveUrlOk(d.url) ? '웹 앱 URL과 토큰을 먼저 넣어 주세요'
+                                 : '웹 앱 URL(…/exec)과 토큰을 먼저 넣어 주세요';
+    flashBad = true; render(); return false;
+  }
+  driveRestoreBusy = true;
+  driveRestorePending = null;
+  flashMsg = '☁️ 드라이브에서 최신 백업을 불러오는 중…'; flashBad = false;
+  render();
+  driveGet(driveLatestUrl(d)).then(function(r){
+    driveRestoreBusy = false;
+    if (!r || !r.ok || !r.json || !r.json.data){
+      flashMsg = driveRestoreFailMsg(r); flashBad = true; render(); return;
+    }
+    var txt = (typeof r.json.data === 'string') ? r.json.data : JSON.stringify(r.json.data);
+    var info = drivePayloadInfo(txt);
+    if (!info){
+      flashMsg = '드라이브 파일이 이 앱의 백업이 아니에요'; flashBad = true; render(); return;
+    }
+    driveRestorePending = { name: String(r.json.name || '최신 백업'), whenText: driveWhenText(r.json.date, r.json.name),
+                            txt: txt, runs: info.runs, days: info.days };
+    flashMsg = ''; flashBad = false;
+    render();
+  });
+  return true;
+}
+function driveRestoreApply(mode){
+  if (!driveRestorePending) return false;
+  var txt = driveRestorePending.txt;
+  driveRestorePending = null;
+  return importText(txt, mode === 'overwrite' ? 'overwrite' : 'merge');   /* 기존 복원 그대로 */
+}
+function driveRestoreCancel(){
+  driveRestorePending = null;
+  flashMsg = '복원을 취소했어요'; flashBad = false;
+  render();
+}
 /* ── 근력 세션 · 운동 시간 ── */
 function histMin(h){
   if (!h || !h.workouts || !h.workouts.length) return 0;
@@ -17042,6 +17394,15 @@ document.addEventListener('input', function(ev){
     refreshFoodList();
     return;
   }
+  /* ☁️ v76 — 드라이브 백업 설정 칸: 상태 줄만 갈아 끼우고 화면은 다시 그리지 않는다(커서·키보드 유지) */
+  if (el && el.getAttribute && el.getAttribute('data-drive') !== null){
+    var dvk = el.getAttribute('data-drive'), dvc = driveCfg();
+    if (dvk === 'url') dvc.url = String(el.value == null ? '' : el.value).replace(/[\r\n\t]+/g, '').trim().slice(0, 400);
+    else if (dvk === 'token') dvc.token = String(el.value == null ? '' : el.value).replace(/\s+/g, '').slice(0, 120);
+    saveSoon();
+    driveStatusSync();
+    return;
+  }
   if (el && el.getAttribute){
     var gd = el.getAttribute('data-garmin');
     if (gd){
@@ -17515,11 +17876,12 @@ function tick(){
 /* v75 — 첫 render() 는 js/09-부팅.js 로 옮겼다. 🥗 카드가 식품 DB(js/08)를 쓰는데
    이 파일이 끝나는 시점에는 08이 아직 정의되지 않았기 때문(부트 순서는 09 참고). */
 cloudBoot();                 /* ☁️ 미니앱 백엔드가 있으면 서버 사본 확인·되샐리기 (깃허브 페이지·파일은 조용히 건너뛴다) */
+driveBackupBoot();           /* ☁️ v76 — 구글 드라이브 자동 백업(설정이 있고 오늘 아직 안 했을 때만, 조용히) */
 wxSync(false);               /* 홈 상단 날씨 · 미세먼지 — 10분 지났으면 새로 (실패해도 조용히 캐시 표시) */
 wxAutoLocate();              /* 권한이 이미 허락돼 있으면 지금 위치로 조용히 다시 찾는다 */
 garminAutoSyncRun();         /* ⌚ 앱을 열 때 가민 기록을 조용히 맞춤 (키가 있고 1시간 지났을 때만) */
 document.addEventListener('visibilitychange', function(){
-  if (document.visibilityState === 'visible'){ cloudStop = false; wxSync(false); wxAutoLocate(); garminAutoSyncRun(); }
+  if (document.visibilityState === 'visible'){ cloudStop = false; wxSync(false); wxAutoLocate(); garminAutoSyncRun(); driveBackupSoon(3000); }
 });
 syncAwake();                 /* v45 — 앱을 열면(홈부터) 헬스 탭이 아니므로 화면 꺼짐 방지를 잡지 않는다 */
 setInterval(tick, 250);

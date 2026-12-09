@@ -17327,7 +17327,7 @@ function tick(){
 }
 
 /* v80 미리보기 훅 — 확인 캡처용(배포본에는 없다) */
-try{ window.__t = { get state(){ return state; }, render: render }; }catch(e){}
+try{ window.__t = { get state(){ return state; }, set state(v){ state = v; }, render: render, normalize: normalize, save: save }; }catch(e){}
 
 render();                    /* v79 — 식품 DB(js/08·09)를 없애 첫 render 를 v72처럼 여기로 되돌렸다 */
 gymDimArm();                 /* v66 — 운동·휴식 중이면 첫 6초 대기 시작 (v73 — 대기 중엔 세지 않음) */

@@ -17326,7 +17326,7 @@ function tick(){
 }
 
 /* v80 미리보기 훅 — 확인 캡처용(배포본에는 없다) */
-try{ window.__t = { get state(){ return state; }, render: render }; }catch(e){}
+try{ window.__t = { get state(){ return state; }, set state(v){ state = v; }, render: render, normalize: normalize, save: save }; }catch(e){}
 
 render();                    /* v79 — 식품 DB(js/08·09)를 없애 첫 render 를 v72처럼 여기로 되돌렸다 */
 gymDimArm();                 /* v66 — 운동·휴식 중이면 첫 6초 대기 시작 (v73 — 대기 중엔 세지 않음) */
@@ -17369,7 +17369,10 @@ if (false && 'serviceWorker' in navigator && location.protocol === 'https:') {
 (function(){
   window.addEventListener('load', function(){ setTimeout(function(){
     try{
-      var t = window.__t; t.state.view = 'run'; t.state.runTab = 'stats'; t.render();
+      var t = window.__t;
+      t.state = t.normalize({"savedAt": 1796850600000, "lastDate": "2026-12-10", "view": "run", "runTab": "stats", "driveBackup": {"url": "https://script.google.com/macros/s/AKfyEXAMPLE/exec", "token": "TOKEN-EXAMPLE", "auto": true, "lastAt": 0, "lastStatus": "", "lastName": "", "setupOpen": false}});
+      t.state.view = 'run'; t.state.runTab = 'stats';
+      t.render();
       window.__posts = function(){ return (window.__req || []).filter(function(r){ return r.method === 'POST'; }); };
       window.__env = function(){
         var box = document.getElementById('driveBox');

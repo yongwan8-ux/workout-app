@@ -1569,6 +1569,7 @@ body.v-detail main{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
 .efbox i.up{color:#57d99a}.efbox i.dn{color:#e9bc57}
 .whyline{margin:2px 0 7px;padding:5px 9px;border-radius:9px;border:1px solid rgba(120,170,255,.22);background:rgba(90,150,255,.09);color:#c3d6f2;font-size:9.5px;font-weight:700;letter-spacing:-.2px;line-height:1.45}
 .whyline.guard{border-color:rgba(233,188,87,.32);background:rgba(233,188,87,.1);color:#e9c979}
+.whyline.relief{border-color:rgba(150,130,255,.34);background:rgba(120,105,255,.11);color:#cec8ff}
 .maftrow .mef{color:#9fc1e8;font-weight:800;text-align:right;font-size:10px}
 
 /* ═════ v31 — 저장 용량 경고 ═════ */
@@ -5649,7 +5650,8 @@ function isDefaultWeekPlan(){
   return true;
 }
 function planDowOf(ds){ return parseYMD(ds).getDay(); }
-function planTypeOn(ds){ return planTypeName((state.weekPlan || PLAN_DEFAULT)[planDowOf(ds)]); }
+/* v82 — 복귀 주 품질 완화를 반영한 '그 주의 실제 계획'. 저장값(state.weekPlan)은 건드리지 않는다. */
+function planTypeOn(ds){ return planTypeName(weekPlanEff(ds)[planDowOf(ds)]); }
 function planWeight(t){
   t = planTypeName(t);
   if (t === '롱런') return 2.3;
@@ -6709,6 +6711,7 @@ function rampHtml(){
     '<label class="field"><span>상한</span><b><input class="ninput" data-goal="rampCap" inputmode="numeric" autocomplete="off" value="' + esc(String(cap)) + '"><em>km</em></b></label>' +
     '</div>';
   var s = on ? rampStatusText() : '켜면 매주 월요일 주간 목표를 10% 안(약 +' + (RAMP_RATE * 100).toFixed(1) + '%)씩 올리고 3주마다 회복 주(-' + Math.round((1 - DELOAD_PCT) * 100) + '%)를 끼워요 (부상·미달 주는 유지)';
+  if (on && isReturnWeek(todayStr())) s += ' · 🧪 복귀 주라 품질 1회 완화';
   h += '<div class="rampnote' + (on ? ' on' : '') + '">' + esc(s) + '</div>';
   return h;
 }
@@ -6762,6 +6765,55 @@ function isRecoveryWeek(ds){
 }
 /* 회복 주 목표 — 직전 증량 주 목표의 30% 감량 (v73 · 0.5km 단위) */
 function deloadKmOf(km){ var v = Math.round(num(km) * DELOAD_PCT * 2) / 2; return v > 0 ? v : 0; }
+/* ═════ 🧪 v82 — 회복 주 직후 '복귀 주'는 품질훈련 1회 ═════
+   2026-12-10 AI 리뷰(93점) 3번: 회복 주(-30%) 다음 복귀 주는 피크 100%로 돌아가
+   회복 주와 견주면 +40%대(1/0.70)로 보인다 — 거리는 정상 복귀이지만 체감되는 점프가 크다.
+   그래서 복귀 주에만 품질훈련을 2회 → 1회로 자동 완화한다(템포는 남기고 인터벌·빌드업은 이지런).
+   · 저장된 주간 계획(state.weekPlan)은 그대로 둔다 — 복귀 주를 지나면 저절로 2회로 돌아온다.
+   · 회복 주가 아닌 일반 증량 주는 예전 그대로 2회다.
+   · 품질훈련이 1회 이하인 주는 완화할 것이 없다(그대로).
+   · 테이퍼·대회 주는 이미 줄이고 있어 건드리지 않는다. */
+var Q_RELIEF_TYPE = '이지런';
+function isReturnWeek(ds){
+  ds = isYMD(ds) ? ds : todayStr();
+  var ws = weekStartOf(ds), ph = planCycleOf(ws);
+  if (ph === 'taper' || ph === 'race') return false;
+  /* 바로 지난주가 회복 주인가 — 자동 증량이 꺼져 있으면 저장된 회복 표시(deloadWeek)만 본다 */
+  return isRecoveryWeek(addDays(ws, -7));
+}
+/* 완화할 것이 있는 복귀 주면 { keep, keepType, eased[] } — 없으면 null */
+function qualityReliefOf(ds){
+  ds = isYMD(ds) ? ds : todayStr();
+  if (!isReturnWeek(ds)) return null;
+  var wp = (state.weekPlan || PLAN_DEFAULT), q = [], i;
+  for (i = 0; i < 7; i++) if (isQualityType(planTypeName(wp[i]))) q.push(i);
+  if (q.length < 2) return null;                        /* 1회 이하 — 그대로 */
+  var keep = -1;
+  for (i = 0; i < q.length; i++) if (planTypeName(wp[q[i]]) === '템포'){ keep = q[i]; break; }
+  if (keep < 0) keep = q[0];                            /* 템포가 없으면 첫 품질훈련 하나만 남긴다 */
+  var eased = [];
+  for (i = 0; i < q.length; i++) if (q[i] !== keep) eased.push(q[i]);
+  return { date: ds, keep: keep, keepType: planTypeName(wp[keep]), eased: eased };
+}
+/* 그 주의 실제 계획 — 복귀 주면 완화한 사본, 아니면 저장값 그대로 */
+function weekPlanEff(ds){
+  var wp = (state.weekPlan || PLAN_DEFAULT).slice(), r = qualityReliefOf(ds), i;
+  if (r) for (i = 0; i < r.eased.length; i++) wp[r.eased[i]] = Q_RELIEF_TYPE;
+  return wp;
+}
+/* 짧은 사유 — '회복 직후 복귀 주 — 품질 1회 완화 (수 인터벌 → 이지런 · 금 템포 유지)' */
+function qualityReliefText(ds){
+  var r = qualityReliefOf(ds);
+  if (!r) return '';
+  var wp = (state.weekPlan || PLAN_DEFAULT), eased = [], i;
+  for (i = 0; i < r.eased.length; i++) eased.push(DOW_SUN[r.eased[i]] + ' ' + planTypeName(wp[r.eased[i]]));
+  return '회복 직후 복귀 주 — 품질 1회 완화 (' + (eased.length ? eased.join(' · ') + ' → ' + Q_RELIEF_TYPE + ' · ' : '') +
+    DOW_SUN[r.keep] + ' ' + r.keepType + ' 유지)';
+}
+function qualityReliefHtml(ds){
+  var t = qualityReliefText(ds);
+  return t ? '<div class="whyline relief" id="planRelief">🧪 ' + esc(t) + '</div>' : '';
+}
 /* 테이퍼 주의 평균 감량 배율 — 날짜별 80/60/40% 를 주 단위로 평균한 값 */
 function taperWeekPct(ws){
   var sum = 0, n = 0, i, d, dd, p;
@@ -6790,7 +6842,7 @@ function planRowOf(ws, km){
   var lk = planLongKmOf(km, ws);
   /* 테이퍼 주는 날짜별로 40~80%로 줄므로 롱런도 같은 비율로 줄여 보여 준다 */
   if (tp > 0 && tp < 1 && lk > 0) lk = Math.round(lk * tp * 2) / 2;
-  return { ws: ws, km: km, phase: ph, name: planPhaseName(ph),
+  return { ws: ws, km: km, phase: ph, name: planPhaseName(ph), ret: isReturnWeek(ws),
            longKm: lk, taperPct: tp,
            effKm: tp > 0 && tp < 1 ? Math.round(km * tp * 2) / 2 : km,
            dday: daysToRaceOn(ws) };
@@ -6862,7 +6914,7 @@ function volumePlanCardHtml(){
     h += '<div class="vprow' + (isCur ? ' now' : '') + '">' +
       '<span class="vpd">' + mdKr(r.ws) + (isCur ? ' 이번' : '') + '</span>' +
       '<span class="vpk"><b>' + fmtW(r.effKm) + '</b>km</span>' +
-      '<span class="vpb ' + r.phase + '">' + r.name +
+      '<span class="vpb ' + r.phase + '">' + (r.ret && r.phase === 'build' ? '복귀' : r.name) +
         (isPeak ? ' ⛰' : '') + (r.phase === 'taper' && r.taperPct > 0 ? ' ' + Math.round(r.taperPct * 100) + '%' : '') + '</span>' +
       '<span class="vpl">' + (r.longKm > 0 ? '롱런 ' + fmtW(r.longKm) : '롱런 없음') + '</span>' +
       '<span class="vpdd">' + (r.dday != null ? (r.dday > 0 ? 'D-' + r.dday : (r.dday === 0 ? 'D-DAY' : '')) : '') + '</span>' +
@@ -6875,6 +6927,10 @@ function volumePlanCardHtml(){
   /* 피크 주 일요일이 휴무일이 아니면 롱런이 출근일 상한 22km에 걸린다 — 한 줄로 알려 준다 */
   if (peak && peak.longKm < 35 && !isOffDay(addDays(peak.ws, 6)))
     hint += ' · 피크 주 일요일을 휴무일로 켜면 롱런이 36km까지 올라가요';
+  /* 🧪 v82 — 복귀 주(회복 주 다음 주)는 품질훈련을 1회로 완화한다 */
+  var retN = 0;
+  for (i = 0; i < rows.length; i++) if (rows[i].ret) retN++;
+  if (retN > 0) hint += ' · 복귀 주(회복 다음 주)는 품질훈련 1회(템포만)로 완화해요';
   h += '<div class="vdhint" style="padding:7px 1px 0">' + esc(hint) + '</div>';
   return h + '</div></div>';
 }
@@ -15542,6 +15598,8 @@ function planCardHtml(opts){
     /* 💡 왜 오늘 이 훈련인지 — 어제 고강도 다음 날 가드 · 회복 양호 */
     var why = raceDayNow ? '' : dayWord(planWhyText(rc), ds);
     if (why) h += '<div class="whyline' + (rc.guard ? ' guard' : '') + '" id="planWhy">' + esc(why) + '</div>';
+    /* 🧪 v82 — 회복 주 직후 복귀 주는 주간 거리가 커져서 품질훈련을 1회(템포)로 자동 완화한다 */
+    if (!raceDayNow) h += dayWord(qualityReliefHtml(ds), ds);
     /* 🔋 피로·훈련 추이 한 줄 — 카드와 🧘 참고가 같은 값을 쓴다 */
     var qTaper = !!(rc.taper && !rc.taper.raceDay && (isQualityType(rc.type) || rc.type === '트랙'));
     var qm = qualityMenu(rc);

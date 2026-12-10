@@ -3548,7 +3548,7 @@ function bonusTailHasData(t){
         if (v[q] !== undefined && v[q] !== null && String(v[q]) !== '') return true;
     }
   }
-  /* 건넌뛴 종목 */
+  /* 건너뛴 종목 */
   arr = t.skip || [];
   for (i = 0; i < arr.length; i++) if (arr[i] === true) return true;
   return false;

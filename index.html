@@ -1428,6 +1428,12 @@ body.v-detail main{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
 .raceform .field{background:#0a0e14}
 .race-goal{display:flex;gap:5px;margin-top:7px}
 .race-goal .field{flex:1;min-width:0}
+/* v81 — 목표 기록 입력 줄 아래 빠른 선택 칩 (3:10 · 3:05 권장 · 2:59) */
+.race-goalchips{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:6px;padding:0 1px}
+.race-goalchips .rgc-lbl{font-size:9.5px;font-weight:700;color:#7c8a9d;letter-spacing:-.2px;margin-right:1px}
+.race-goalchips .chip{font-size:10.5px;font-weight:800;padding:4px 9px;letter-spacing:-.2px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.race-goalchips .chip em{font-style:normal;font-size:8.5px;font-weight:800;color:#e9c979;margin-left:3px;letter-spacing:-.2px}
+.race-goalchips .chip.on{border-color:rgba(233,188,87,.55);background:rgba(233,188,87,.16);color:#ffe6a8}
 .race-btns{display:flex;gap:6px;margin-top:9px}
 .race-btns .pill,.race-btns .btnn{flex:1;height:38px;font-size:12px;font-weight:800;border-radius:11px}
 .race-btns .btnn{border:1px solid var(--line);background:#0f141a;color:#7e8b9d}
@@ -2280,10 +2286,11 @@ function fresh(){
     runTab: 'log',
     calc: { paceSec: 240, lane: 1 },
     stat: { mode: 'week', w: '', m: '', sel: '', years: {} },
-    goals: { km: 40, strength: 3, autoRamp: false, rampCap: 70, lastRampWeek: '', rampNote: '',
+    goals: { km: 40, strength: 3, autoRamp: false, rampCap: 67, lastRampWeek: '', rampNote: '',
              rampBuild: 0, deloadWeek: '', rampPeak: 0,
              weekGoals: {} },        /* 📅 v58 — 주 시작일(월요일) → 그 주에 쓰던 목표 km */
     planVolOpen: false,                     /* 📅 v65 — 주간 볼륨 계획 카드를 펼쳤는지 */
+    v81Goal305: false,                      /* v81 — 대회 목표 2:59:00(10740)→3:05:00(11100) 1회 전환을 마쳤는지 */
     fwWeekOpen: false,                      /* 🗓️ v70 — 4주 점검의 주별 표를 펼쳤는지 */
     sober: { start: '', log: {}, best: 0, lastDays: 0, lastEnd: '' },
     weekPlan: defaultWeekPlan(),
@@ -2658,9 +2665,11 @@ function normalize(raw){
     if (gar === true || gar === 1 || gar === '1' || gar === 'true') st.goals.autoRamp = true;
     if (raw.goals.rampCap != null) st.goals.rampCap = rampCapOf(raw.goals.rampCap);
     /* v65 — 옛 기본 상한 65km 는 피크 72~75km 계획에 모자라 새 기본값 75 로 올렸다.
-       v73 — 기본 상한이 70km 로 내려가면서, 저장된 옛 기본값(65 · 75)은 70 으로 맞춘다.
+       v73 — 기본 상한이 70km 로 내려갔다. v81 — 3:05 목표의 권장 피크 67km 로 내려갔다.
+       저장된 옛 기본값(65 · 70 · 75)은 새 기본값으로 맞춘다.
        사용자가 직접 다른 값(예: 68·72·80)을 넣었으면 그대로 둔다. */
-    if (raw.goals.rampCap != null && (Math.round(num(raw.goals.rampCap)) === 65 || Math.round(num(raw.goals.rampCap)) === 75))
+    if (raw.goals.rampCap != null && (Math.round(num(raw.goals.rampCap)) === 65 ||
+        Math.round(num(raw.goals.rampCap)) === 70 || Math.round(num(raw.goals.rampCap)) === 75))
       st.goals.rampCap = RAMP_CAP_DEF;
     if (isYMD(raw.goals.lastRampWeek)) st.goals.lastRampWeek = String(raw.goals.lastRampWeek).slice(0,10);
     if (typeof raw.goals.rampNote === 'string') st.goals.rampNote = String(raw.goals.rampNote).slice(0, 140);
@@ -2711,6 +2720,10 @@ function normalize(raw){
   /* 목표 대회 · 러닝화 (v3) */
   var nr0 = cleanRace(raw.race);
   if (nr0) st.race = nr0;
+  /* v81 — 목표 2:59→3:05 1회 전환 플래그. 이 값을 읽어 두지 않으면 다음에 열 때마다
+     (또는 백업에서 복원할 때마다) 10740 이 다시 11100 으로 바뀐다. */
+  st.v81Goal305 = (raw.v81Goal305 === true || raw.v81Goal305 === 1 ||
+                   raw.v81Goal305 === '1' || raw.v81Goal305 === 'true');
   if (raw.shoes && raw.shoes.length){
     for (var shi = 0; shi < raw.shoes.length && shi < 40; shi++){
       var nsh = cleanShoe(raw.shoes[shi]);
@@ -5030,6 +5043,11 @@ function handleAct(el){
   if (act === 'race-save'){ saveRace(); return; }
   if (act === 'race-cancel'){ raceDraft = null; render(); return; }
   if (act === 'race-preset'){ applyRacePreset(); return; }
+  /* v81 — 목표 기록 '빠른 선택' 칩 (3:10 · 3:05 권장 · 2:59) — 입력칸을 채우고 저장은 기존 버튼 */
+  if (act === 'race-goal-chip'){
+    if (raceGoalChipPick(el.getAttribute('data-sec'))) render();
+    return;
+  }
   if (act === 'race-chip'){
     var rcp = RACE_PRESETS[num(el.getAttribute('data-i'))];
     if (rcp && raceDraft){
@@ -6485,7 +6503,7 @@ function volumeGuardHtml(){
    · 달성률이 90% 미만이면 목표를 유지하고, 빌드 3주 뒤 4주째는 70%(30% 감량) 회복 주간을 끼운다.
    · 통증 부상 중이거나 대회 D-21 테이퍼 기간이면 목표를 올리지 않는다.
    · 상한(rampCap)을 넘지 않는다. */
-var RAMP_CAP_DEF = 70;            /* v73 — 기본 상한 70km (예전 75) */
+var RAMP_CAP_DEF = 67;            /* v81 — 기본 상한 67km (3:05 목표 권장 피크 · 예전 70) */
 function rampCapOf(v){
   var n = Math.round(num(v));
   if (!(n > 0)) n = RAMP_CAP_DEF;
@@ -6493,9 +6511,9 @@ function rampCapOf(v){
 }
 function rampNextOf(km, cap){
   var g = num(km) > 0 ? num(km) : 40;
-  var nxt = Math.round(g * (1 + RAMP_RATE) * 2) / 2;   /* 증량 주 +6% (5~7% 범위 안, v73) — 0.5km 단위 */
-  var top7 = Math.floor(g * (1 + RAMP_RATE_MAX) * 2) / 2;   /* 반올림해도 7% 를 넘기지 않게 */
-  if (nxt > top7) nxt = top7;
+  var nxt = Math.round(g * (1 + RAMP_RATE) * 2) / 2;   /* 증량 주 +9% (10% 범위 안, v81) — 0.5km 단위 */
+  var top10 = Math.floor(g * (1 + RAMP_RATE_MAX) * 2) / 2;   /* 반올림해도 10% 를 넘기지 않게 */
+  if (nxt > top10) nxt = top10;
   cap = rampCapOf(cap);
   return nxt > cap ? cap : nxt;
 }
@@ -6611,7 +6629,7 @@ function rampCheck(){
     g.lastRampWeek = cur;
     g.rampBuild = rampBuildOf();
     g.deloadWeek = '';
-    g.rampNote = '📈 자동 증량 시작 · 이번 주는 그대로, 다음 주부터 달성률 90% 이상이면 +6%';
+    g.rampNote = '📈 자동 증량 시작 · 이번 주는 그대로, 다음 주부터 달성률 90% 이상이면 +9%';
     setWeekGoal(cur, num(g.km) || 40);        /* 📅 v58 — 이번 주에 쓰는 목표를 남긴다 */
     save();
     return true;
@@ -6664,7 +6682,7 @@ function rampCheck(){
     g.rampBuild = build + 1;
     g.rampNote = '📉 지난주 ' + Math.round(rate * 100) + '% 달성 — 목표 유지 (' + fmtW(prevActual) + ' / ' + fmtW(goal) + 'km)';
   } else {
-    /* 지난주 실제 거리(prevActual)에서 +6%(v73) — 상한 rampCap */
+    /* 지난주 실제 거리(prevActual)에서 +9%(v81) — 상한 rampCap */
     g.deloadWeek = '';
     g.rampBuild = build + 1;
     nxt = rampNextOf(prevActual, cap);
@@ -6690,7 +6708,7 @@ function rampHtml(){
       '📈 주간 자동 증량 <b>' + (on ? 'ON' : 'OFF') + '</b></button>' +
     '<label class="field"><span>상한</span><b><input class="ninput" data-goal="rampCap" inputmode="numeric" autocomplete="off" value="' + esc(String(cap)) + '"><em>km</em></b></label>' +
     '</div>';
-  var s = on ? rampStatusText() : '켜면 매주 월요일 주간 목표를 5~7%(+' + (RAMP_RATE * 100).toFixed(1) + '%)씩 올리고 3주마다 회복 주(-' + Math.round((1 - DELOAD_PCT) * 100) + '%)를 끼워요 (부상·미달 주는 유지)';
+  var s = on ? rampStatusText() : '켜면 매주 월요일 주간 목표를 10% 안(약 +' + (RAMP_RATE * 100).toFixed(1) + '%)씩 올리고 3주마다 회복 주(-' + Math.round((1 - DELOAD_PCT) * 100) + '%)를 끼워요 (부상·미달 주는 유지)';
   h += '<div class="rampnote' + (on ? ' on' : '') + '">' + esc(s) + '</div>';
   return h;
 }
@@ -6700,15 +6718,17 @@ var DOW_KR = ['월','화','수','목','금','토','일'];
    피크 72~75km · 대회 3주 전부터 테이퍼. 목표 2:59:00 은 그대로 둔다.
    v73 (2026-12-09 Claude 90점 리뷰): 증량 주 +5~7%(+6%) · 회복 주 -30% · 회복 뒤 복귀 주는
    회복 전 피크의 100%(0~2%) · 기본 상한 70km — '회복 직후 +40% 점프'를 없앴다.
+   v81 (2026-12-10 사용자 목표 3:05:00): 증량 주 +9%(10% 안) · 기본 상한 67km —
+   40km 에서 출발해 테이퍼 직전 피크 주가 67.0km(66~68km)에 닿는다(+6%·70km 였던 v73 은 56.5km).
    · 회복 주는 '대회에서 거꾸로' 정한다 — 테이퍼 시작 전 마지막 주를 빌드 3번째(피크)로 두고
      4주마다 그 앞에 회복 주를 놓는다. 그래야 피크가 테이퍼 바로 앞에 와서 72~75km 에 닿는다.
    · 이미 지난 주 기록(state.goals.weekGoals)은 건드리지 않는다. 앞으로 올 주만 이 규칙으로 채운다.
    · 테이퍼 기간(D-21~D-1)에는 주간 목표를 올리지 않는다(기존 taperInfo 규칙 그대로). */
-var RAMP_RATE = 0.06;             /* v73 — 증량 주 +6% (5~7% 범위 안) */
-var RAMP_RATE_MAX = 0.07;         /* v73 — 증량 상한 — 0.5km 반올림해도 7% 를 넘지 않는다 */
+var RAMP_RATE = 0.09;             /* v81 — 증량 주 +9% (10% 범위 안 · 40→67km 피크) */
+var RAMP_RATE_MAX = 0.10;         /* v81 — 증량 상한 10% — 0.5km 반올림해도 10% 를 넘지 않는다 */
 var RAMP_BACK_PCT = 1.0;          /* v73 — 복귀 주 = 회복 전 피크의 100% (0~2% 범위) */         /* 증량 상한 — 0.5km 반올림해도 10% 를 넘기지 않는다 */
 var DELOAD_LONG_RATIO = 0.70;     /* v73 — 회복 주 롱런도 주간 총량과 같은 -30% (지난주 롱런의 70%) */
-var PEAK_KM_LO = 65;              /* v73 — 피크 판정 하한(기본 상한 70km) */
+var PEAK_KM_LO = 65;              /* v73 — 피크 판정 하한(기본 상한 67km · 3:05 권장 피크 67) */
 var PLAN_SHOW_WEEKS = 5;          /* 접힌 상태에서 보여 줄 주 수 */
 function raceDateStr(){
   var r = state && state.race;
@@ -6830,7 +6850,7 @@ function volumePlanCardHtml(){
     (peak ? '피크 ' + fmtW(peak.km) + 'km' : '3주 증량 + 1주 회복') + '</em></div>' + foldBtnHtml('vol-card', !!volPlanCardOpen) + '</div>' +
     '<div class="foldbody"' + (volPlanCardOpen ? '' : ' style="display:none"') + '>';
   h += '<div class="vpbadges">' +
-    '<span>증량 주 <b>+' + (RAMP_RATE * 100).toFixed(1) + '%</b> 안</span>' +
+    '<span>증량 주 <b>+' + Math.round(RAMP_RATE * 100) + '%</b> 안</span>' +
     '<span>회복 주 <b>-' + Math.round((1 - DELOAD_PCT) * 100) + '%</b></span>' +
     '<span>피크 <b>' + (peak ? fmtW(peak.km) + 'km' : '—') + '</b></span>' +
     (incMax > 0 ? '<span>최대 증량 <b>+' + (Math.round(incMax * 10) / 10) + '%</b></span>' : '') +
@@ -10102,7 +10122,7 @@ function runPaceSec(r){
 }
 
 /* ═══════════ 🏆 목표 대회 D-Day · 👟 러닝화 마일리지 ═══════════ */
-var RACE_PRESET = { name: '2027 동아마라톤', date: '2027-03-21' };   /* 2027 서울마라톤(제97회 동아마라톤) */
+var RACE_PRESET = { name: '2027 동아마라톤', date: '2027-03-21', goalSec: 11100 };   /* 2027 서울마라톤(제97회 동아마라톤) · v81 기본 목표 3:05:00 */
 var raceDraft = null;      /* 대회 수정 중 임시값 (저장 전에는 state에 넣지 않음) */
 
 function ymdDiff(from, to){
@@ -10171,6 +10191,59 @@ function cleanRace(o){
 }
 function raceSet(){ return !!(state.race && isYMD(state.race.date)); }
 function raceGoalSec(){ return Math.max(0, Math.round(num(state.race && state.race.goalSec))); }
+/* v81 — 2026-12-10 사용자가 동아마라톤 목표를 3:05:00(11100초)으로 정했다.
+   목표 기록 입력 줄(시·분·초) 아래 '빠른 선택' 칩으로 한 번에 바꾼다.
+   3:10 은 여유 목표 · 3:05 는 권장 · 2:59 는 예전 목표(서브3)를 그대로 다시 고를 수 있게 남긴다. */
+var RACE_GOAL_CHIPS = [
+  { sec: 11400, label: '3:10' },
+  { sec: 11100, label: '3:05', tag: '권장' },
+  { sec: 10740, label: '2:59' }
+];
+function raceGoalDraftSec(d){
+  d = d || raceDraft || {};
+  return Math.max(0, Math.round(num(d.goalH) * 3600 + num(d.goalM) * 60 + num(d.goalS)));
+}
+function raceGoalChipsHtml(d){
+  var cur = raceGoalDraftSec(d), h = '<span class="rgc-lbl">빠른 선택</span>', i, c, on;
+  for (i = 0; i < RACE_GOAL_CHIPS.length; i++){
+    c = RACE_GOAL_CHIPS[i]; on = cur === c.sec;
+    h += '<button class="chip rgc' + (on ? ' on' : '') + '" data-act="race-goal-chip" data-sec="' + c.sec +
+         '" aria-pressed="' + on + '">' + fmtClock(c.sec) +
+         (c.tag ? ' <em>' + c.tag + '</em>' : '') + '</button>';
+  }
+  return h;
+}
+/* 칩 → 입력칸 3개를 채운다(저장은 기존 '저장' 버튼). 이름·날짜 수정 중인 초안은 건드리지 않는다. */
+function raceGoalChipPick(sec){
+  if (!raceDraft) return false;
+  var s = Math.max(0, Math.round(num(sec)));
+  if (!(s > 0)) return false;
+  raceDraft.goalH = s >= 3600 ? String(Math.floor(s / 3600)) : '';
+  raceDraft.goalM = String(Math.floor((s % 3600) / 60));
+  raceDraft.goalS = pad(s % 60);
+  return true;
+}
+/* 시·분·초를 직접 고쳐도 칩의 선택 표시가 따라간다(화면을 다시 그리지 않고 칩 줄만) */
+function raceGoalChipsRefresh(){
+  var el = document.getElementById('raceGoalChips');
+  if (el) el.innerHTML = raceGoalChipsHtml(raceDraft);
+}
+/* v81 — 2026-12-10 사용자가 동아마라톤 목표를 3:05:00(11100초)으로 정했다.
+   v80까지 기본값이던 2:59:00(10740)이 남아 있는 기기만 한 번 3:05:00 으로 옮긴다.
+   · state.v81Goal305 플래그가 서 있으면 아무것도 하지 않는다 — 나중에 사용자가 직접
+     고른 값(2:59 포함)을 덮지 않는다. 플래그는 첫 실행에서 무조건 서고 저장된다.
+   · 옮길 때 syncC2FromRace() 로 📋 목표 기록·🎯 목표 격차·품질 VDOT 이 같이 3:05:00 을 본다. */
+function migrateV81Goal305(){
+  if (!state || state.v81Goal305 === true) return false;
+  var moved = false, r = state.race;
+  if (r && Math.round(num(r.goalSec)) === 10740){
+    r.goalSec = 11100;
+    syncC2FromRace();
+    moved = true;
+  }
+  state.v81Goal305 = true;
+  return moved;
+}
 function raceLeftText(days){
   if (days < 0) return '지난 대회';
   if (days === 0) return '오늘 대회';
@@ -10359,6 +10432,7 @@ function raceCardHtml(){
           '<span><input class="ninput" data-race="goalM" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="15" value="' + esc(d.goalM) + '"><em>분</em></span>' +
           '<span><input class="ninput" data-race="goalS" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="00" value="' + esc(d.goalS) + '"><em>초</em></span>' +
         '</b></label></div>' +
+        '<div class="race-goalchips" id="raceGoalChips">' + raceGoalChipsHtml(d) + '</div>' +
         '<div class="err" id="raceErr"></div>' +
         '<div class="race-btns"><button class="pill" data-act="race-save">저장</button>' +
           '<button class="btnn" data-act="race-cancel">취소</button>' +
@@ -10450,7 +10524,9 @@ function saveRace(){
 function applyRacePreset(){
   var prev = state.race || {};
   var sameDay = isYMD(prev.date) && String(prev.date).slice(0, 10) === RACE_PRESET.date;
-  state.race = cleanRace({ name: RACE_PRESET.name, date: RACE_PRESET.date, goalSec: raceGoalSec(),
+  /* v81 — 기록이 이미 있으면 그대로, 없으면 RACE_PRESET 의 기본 목표 3:05:00 */
+  var goal = raceGoalSec() || Math.round(num(RACE_PRESET.goalSec));
+  state.race = cleanRace({ name: RACE_PRESET.name, date: RACE_PRESET.date, goalSec: goal,
                            raceShoeId: prev.raceShoeId,
                            checklist: sameDay ? prev.checklist : null }) ||
                { name: RACE_PRESET.name, date: RACE_PRESET.date, goalSec: 0, raceShoeId: '', checklist: { date: '', done: {} } };
@@ -16734,6 +16810,8 @@ state.inbAll = false;
 state.prAll = false;
 state.view = 'home';          /* 앱을 새로 열면 항상 🏠 홈부터 (마지막 탭은 복원하지 않음) */
 if (rollover()) { /* 날짜가 바뀌었으면 전날 기록 보관 후 오늘 체크 새로 시작 */ }
+/* v81 — 2:59:00(10740) 목표가 남은 기기만 3:05:00(11100)으로 1회 전환하고 📋 목표 기록·격차 카드를 맞춘다 */
+migrateV81Goal305();
 ensurePhase();                /* 🔄 저장된 Phase 와 오늘의 21일 블록이 다르면 새 종목으로 */
 rampCheck();                  /* 📈 월요일이 바뀌었으면 주간 목표 +10% (같은 주에는 다시 올리지 않음) */
 ensureWeekGoal();             /* 📅 v58 — 자동 증량이 꺼져 있어도 이번 주 목표를 남긴다 */
@@ -17029,6 +17107,7 @@ document.addEventListener('input', function(ev){
         var rgn = String(el.value || '').replace(/[^0-9]/g, '').slice(0, rcv0 === 'goalH' ? 2 : 3);
         if (el.value !== rgn) el.value = rgn;
         raceDraft[rcv0] = rgn;
+        raceGoalChipsRefresh();   /* v81 — 직접 고쳐도 빠른 선택 칩 표시가 따라간다 */
       } else if (rcv0 === 'name'){
         /* 대회명을 치면 아래에 대회 칩을 보여 주고, 한 대회로 확실히 걸리면 날짜를 자동으로 채움 */
         raceDraft.name = String(el.value || '');

@@ -3520,6 +3520,39 @@ function bonusKeepStore(){
   if (!state.gymBonusKeep || typeof state.gymBonusKeep !== 'object') state.gymBonusKeep = {};
   return state.gymBonusKeep;
 }
+/* 보관할 것이 있는가 — 체크·무게·횟수·세트별 값·건너뜀 중 하나라도 있으면 기록으로 본다(휴식 설정만은 기록이 아니다) */
+function bonusTailHasData(t){
+  if (!t) return false;
+  var a, i, arr, v;
+  /* 체크된 세트 */
+  arr = t.sets || [];
+  for (i = 0; i < arr.length; i++){
+    v = arr[i];
+    if (v && v.length && v.indexOf(true) >= 0) return true;
+  }
+  /* 1세트 무게·횟수 */
+  var scal = ['w', 'r'];
+  for (a = 0; a < scal.length; a++){
+    arr = t[scal[a]] || [];
+    for (i = 0; i < arr.length; i++)
+      if (arr[i] !== undefined && arr[i] !== null && String(arr[i]) !== '') return true;
+  }
+  /* 세트별 무게·횟수 */
+  var rows = ['sw', 'sr'];
+  for (a = 0; a < rows.length; a++){
+    arr = t[rows[a]] || [];
+    for (i = 0; i < arr.length; i++){
+      v = arr[i];
+      if (!v || !v.length) continue;
+      for (var q = 0; q < v.length; q++)
+        if (v[q] !== undefined && v[q] !== null && String(v[q]) !== '') return true;
+    }
+  }
+  /* 건넌뛴 종목 */
+  arr = t.skip || [];
+  for (i = 0; i < arr.length; i++) if (arr[i] === true) return true;
+  return false;
+}
 /* 이 Day 에 보너스 세트를 하나라도 체크했는가 — 접을 때 안내 문구를 고르는 데 쓴다 */
 function bonusHasChecks(id){
   var ds = state && state.days ? state.days[id] : null;
@@ -3564,9 +3597,9 @@ function setGymBonus(day, on){
     bonusFitLen(ds, after, keep[id] || null);
     delete keep[id];
   } else {
-    /* 8 → 5: 6~8번 칸은 버리지 않고 보관했다가 다시 켜면 돌려준다 */
+    /* 8 → 5: 6~8번 칸은 버리지 않고 보관했다가 다시 켜면 돌려준다(적어 둔 것이 있을 때만) */
     var tail = bonusTailCopy(ds, bonusBaseLen(before), BONUS_COUNT);
-    if (tail) keep[id] = tail;
+    if (bonusTailHasData(tail)) keep[id] = tail; else delete keep[id];
     bonusFitLen(ds, after, null);
   }
   state.gymBonus[id] = want;
@@ -3582,7 +3615,7 @@ function setGymBonus(day, on){
   save(); render();
   return true;
 }
-function bonusHasStash(id){ var k = bonusKeepStore()[id]; return !!(k && k.sets); }
+function bonusHasStash(id){ var k = bonusKeepStore()[id]; return !!(k && bonusTailHasData(k)); }
 /* 이번 21일 블록 정보 — 남은 날·다음 변경일·자동/수동 */
 function gymPhaseInfo(){
   var start = isYMD(state.gymCycleStart) ? state.gymCycleStart : todayStr();

@@ -191,7 +191,7 @@ main.sw-p{animation:swInP .17s ease-out}
 .card.bonus .bb-tx{flex:1;min-width:0;line-height:1.35}
 .card.bonus .bb-tx b{display:block;font-size:12.5px;font-weight:800;color:#f3c39c;letter-spacing:-.3px}
 .card.bonus .bb-tx em{display:block;font-style:normal;font-size:9.5px;color:#96837a;margin-top:2px;line-height:1.35}
-.card.bonus .bb-r{flex:0 0 auto;font-size:10px;font-weight:800;color:#e08d5c;white-space:nowrap}
+.card.bonus .bb-r{flex:0 0 auto;width:12px;text-align:right;font-size:12px;font-weight:800;color:#e08d5c;line-height:1}
 .card.bonus.on{border-style:solid;border-color:rgba(255,140,80,.5);
   background:linear-gradient(180deg,rgba(255,120,60,.14),rgba(14,18,24,1) 76%)}
 .card.bonus.on .bb-tx b{color:#ffb47d}
@@ -4346,7 +4346,7 @@ function gymBonusHtml(d, ds){
     '<span class="bb-ico" aria-hidden="true">🔥</span>' +
     '<span class="bb-tx"><b>' + (on ? '러닝 보강 3종목 추가됨 · 접기' : '더 털기 (+러닝 보강 3종목)') + '</b>' +
       '<em>' + sub + '</em></span>' +
-    '<span class="bb-r">' + (on ? '접기 ▴' : '추가 ▾') + '</span>' +
+    '<span class="bb-r" aria-hidden="true">' + (on ? '▴' : '▾') + '</span>' +
   '</button>';
 }
 

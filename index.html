@@ -182,6 +182,23 @@ main.sw-p{animation:swInP .17s ease-out}
   border:1px dashed rgba(255,255,255,.16);background:transparent;color:#8b98ab;font-size:11px;font-weight:700;
 }
 .addset.on{border-style:solid;border-color:rgba(233,188,87,.4);background:rgba(233,188,87,.08);color:#e9bc57}
+/* v83 — 🔥 더 털기: Day 1·2·3 러닝 보강 3종목 토글 (종목 카드 목록 아래 · 완료 바 위) */
+.card.bonus{display:flex;align-items:center;gap:9px;width:100%;text-align:left;padding:10px 11px;
+  border-style:dashed;border-color:rgba(255,140,80,.34);
+  background:linear-gradient(180deg,rgba(255,120,60,.07),rgba(14,18,24,1) 72%)}
+.card.bonus .bb-ico{flex:0 0 auto;width:26px;height:26px;border-radius:9px;display:flex;align-items:center;justify-content:center;
+  font-size:13px;background:rgba(255,120,60,.12)}
+.card.bonus .bb-tx{flex:1;min-width:0;line-height:1.35}
+.card.bonus .bb-tx b{display:block;font-size:12.5px;font-weight:800;color:#f3c39c;letter-spacing:-.3px}
+.card.bonus .bb-tx em{display:block;font-style:normal;font-size:9.5px;color:#96837a;margin-top:2px;line-height:1.35}
+.card.bonus .bb-r{flex:0 0 auto;font-size:10px;font-weight:800;color:#e08d5c;white-space:nowrap}
+.card.bonus.on{border-style:solid;border-color:rgba(255,140,80,.5);
+  background:linear-gradient(180deg,rgba(255,120,60,.14),rgba(14,18,24,1) 76%)}
+.card.bonus.on .bb-tx b{color:#ffb47d}
+.card.bonus.on .bb-r{color:#ffb47d}
+/* 보너스 종목 카드(6~8번)의 작은 🏃 보강 배지 — 기본 5종목과 한눈에 구분 */
+.bnsb{font-style:normal;font-size:9px;font-weight:800;color:#ffb47d;background:rgba(255,120,60,.13);
+  border:1px solid rgba(255,140,80,.34);border-radius:99px;padding:1px 5px;margin-left:2px;white-space:nowrap}
 /* 종목 건너뛰기 — 오늘 못 하는 종목은 접어 두고 다음으로 */
 .skipbtn{flex:0 0 auto;border:1px solid rgba(255,255,255,.12);background:#0c1016;color:#8b98ab;font-size:9.5px;font-weight:800;padding:6px 7px;border-radius:9px;line-height:1.15;white-space:nowrap}
 .skipbtn.on{border-color:rgba(233,188,87,.42);background:rgba(233,188,87,.1);color:#e9bc57}
@@ -333,7 +350,7 @@ body.lock{overflow:hidden}
   color:#8b98ab;line-height:1.2;letter-spacing:-.2px;white-space:nowrap}
 .gmm-b.on{background:rgba(48,189,118,.14);border-color:rgba(48,189,118,.34);color:var(--accent)}
 /* 진행 점 — 1·2·3·4·5: 지금 종목은 밝게, 끝낸 종목은 초록 + ✓ */
-.gfo{display:flex;align-items:center;justify-content:center;gap:6px;margin:1px 0 8px}
+.gfo{display:flex;align-items:center;justify-content:center;gap:6px;margin:1px 0 8px;flex-wrap:wrap}
 .gfdot{position:relative;width:31px;height:28px;flex:0 0 auto;border-radius:9px;border:1px solid var(--line);
   background:#0b0f15;color:#7e8b9d;font-size:12px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
 .gfdot b{font-weight:800}
@@ -2174,6 +2191,75 @@ var PHASES = [
     } }
 ];
 
+/* ───────── 🔥 v83 — 더 털기: Day 1·2·3 고정 러닝 보강 3종목 ─────────
+   기본 5종목(1시간 컷)은 그대로 두고, 체력이 남는 날에만 한 번 눌러 3종목을 더 붙인다.
+   · 3주 로테이션(Phase 1·2·3)과 무관하게 Day 별로 같은 3종목 — 로테이션이 바뀌어도 이 셋은 그대로다.
+   · Day 4(🏅 마라톤 보강)에는 붙이지 않는다(이미 보강 탭).
+   · 켜고 끄는 값은 state.gymBonus = { 1:false, 2:false, 3:false } (기본 꺼짐).
+   · 끌 때 6~8번 칸의 기록은 state.gymBonusKeep 에 보관했다가 다시 켜면 되살린다. */
+var GYM_BONUS = {
+  1:[
+    { n:'페이스 풀', reps:'12-15', type:'보강', sets:3, rest:90, art:'reversefly',
+      tip:'후면 어깨·견갑을 모아 주는 힘 → 마라톤 후반 팔이 처지며 어깨가 말리는 것을 막아요',
+      alt:'케이블이 없으면 밴드를 문틀에 걸어 같은 동작으로 해 보세요',
+      vq:'페이스 풀 자세', mus:'후면 어깨 · 승모 · 견갑',
+      form:['로프를 얼굴 높이에 맞추고 팔꿈치를 어깨 높이로 들어 올립니다.',
+            '로프를 눈·귀 쪽으로 당기며 날개뼈를 모으고, 1초 멈췄다 천천히 놓습니다.'] },
+    { n:'행잉 레그 레이즈', reps:'12-15', type:'코어', sets:3, rest:90, bw:true, art:'latpull',
+      tip:'하복부·장요근 → 30km 이후에도 다리를 끌어올려 자세를 지키는 힘',
+      alt:'라잉 레그 레이즈로 대체 가능',
+      vq:'행잉 레그 레이즈 자세', mus:'하복부 · 장요근',
+      form:['바에 매달려 어깨를 귀에서 멀리 두고 몸이 흔들리지 않게 잡습니다.',
+            '골반을 말아 올려 다리를 들어 올리고, 내릴 때는 반동 없이 천천히 내립니다.'] },
+    { n:'팔로프 프레스', reps:'좌·우 10-12', type:'코어', sets:3, rest:90, art:'drawingin',
+      tip:'몸통이 돌아가려는 힘을 버티는 항회전 코어 → 달릴 때 상체 좌우 흔들림 억제',
+      alt:'케이블이 없으면 밴드를 문틀에 걸고 같은 동작으로 해 보세요',
+      vq:'팔로프 프레스 자세', mus:'코어 회전 안정근',
+      form:['케이블을 가슴 높이로 잡고 옆으로 서서 두 손을 가슴 앞으로 밀어냅니다.',
+            '10~12회 밀고 버틴 뒤 천천히 돌아옵니다(허리가 아니라 갈비뼈와 배로 버티기).'] }
+  ],
+  2:[
+    { n:'사이드 플랭크', reps:'좌·우 30-45초', type:'코어', sets:3, rest:90, bw:true, art:'sideplank', hold:true,
+      tip:'중둔근·옆구리 안정 → 착지할 때 골반이 흔들리지 않게 잡아 줘요',
+      alt:'버티기 시간은 휴식 칩 90초로 잡고, 끝나면 반대쪽으로 바로 이어 가세요',
+      vq:'사이드 플랭크 자세', mus:'중둔근 · 외복사근',
+      form:['팔꿈치를 어깨 바로 아래에 두고 발 옆면까지 머리~발끝을 한 줄로 만듭니다.',
+            '골반이 아래로 처지지 않게 들고, 숨은 참지 말고 계속 이어 갑니다.'] },
+    { n:'백 익스텐션', reps:'12-15', type:'보강', sets:3, rest:90, bw:true, art:'hiphinge',
+      tip:'척추기립근·햄스트링 → 장거리 후반에도 상체를 세우고 달리는 힘',
+      alt:'기구가 없으면 엎드려 상체 들어 올리기(슈퍼맨)로 대신할 수 있어요',
+      vq:'백 익스텐션 자세', mus:'척추기립근 · 햄스트링',
+      form:['엉덩이를 패드에 걸치고 발을 고정한 뒤 몸을 숙입니다.',
+            '허리를 젖히지 말고 엉덩이로 일어나듯 몸통을 들어 올려 1초 멈춥니다.'] },
+    { n:'파머스 워크', reps:'40초(30-40m)', type:'보강', sets:3, rest:120, art:'sldl',
+      tip:'보행 안정성·상체 지지력 → 지친 후반에도 몸이 좌우로 기울지 않게',
+      alt:'덤벨이 무거우면 한 손에만 들고 걷는 수트케이스 캐리로 바꿔도 좋아요',
+      vq:'파머스 워크 파머스 캐리 자세', mus:'전완 · 승모 · 코어 안정',
+      form:['덤벨을 양옆에 들고 가슴을 펴고 섭니다(어깨는 귀에서 멀어지게).',
+            '짧은 보폭으로 30~40m를 걷습니다. 몸이 기울면 무게를 줄이세요.'] }
+  ],
+  3:[
+    { n:'불가리안 스플릿 스쿼트', reps:'각 10', type:'복합', sets:3, rest:120, art:'bulgarian',
+      tip:'한 발 착지 지지력·무릎 좌우 밸런스 → 30km 이후 다리가 흔들려도 버티는 힘',
+      alt:'맨몸이 버거우면 벽을 짚고, 쉬우면 덤벨을 들어 보세요',
+      vq:'불가리안 스플릿 스쿼트 자세', mus:'대퇴사두 · 둔근 · 한발 균형',
+      form:['뒷발 발등을 벤치에 얹고 앞발은 무릎이 발끝을 넘지 않게 딛습니다.',
+            '엉덩이를 수직으로 내렸다 올리며 앞발 뒤꿈치로 바닥을 밀어냅니다.'] },
+    { n:'싱글 레그 데드리프트', reps:'각 10', type:'보강', sets:3, rest:120, art:'sldl',
+      tip:'편측 균형·햄스트링 보강 → 착지 때 무릎·발목이 흔들리지 않게 잡아 줘요',
+      alt:'균형이 흔들리면 한 손을 벽에 짚고, 무게보다 천천히 내리는 데 집중하세요',
+      vq:'싱글 레그 데드리프트 자세', mus:'햄스트링 · 둔근 · 발목 안정',
+      form:['한 발로 서서 무릎을 살짝 굽히고, 엉덩이를 뒤로 빼며 덤벨을 내립니다.',
+            '골반이 열리지 않게 하고, 뒤쪽 발이 바닥을 스치듯 내려갔다 올라옵니다.'] },
+    { n:'박스 스텝업', reps:'각 10-12', type:'보강', sets:3, rest:90, art:'singleleg',
+      tip:'둔근·고관절 추진력 → 언덕·계단에서도 페이스를 지키는 힘',
+      alt:'포고 홉 3×20회로 대체 가능',
+      vq:'박스 스텝업 자세', mus:'둔근 · 고관절 추진력',
+      form:['발 하나를 박스 위에 완전히 올리고, 그 발 뒤꿈치로 바닥을 밀어 일어납니다.',
+            '내려올 때는 반대발로 천천히 컨트롤하며 내려옵니다(무릎이 아프면 낮은 박스로).'] }
+  ]
+};
+
 /* ───────── 자세 일러스트 (인라인 SVG) ───────── */
 var ART = {
   "bench": "<svg viewBox=\"0 0 200 140\" xmlns=\"http://www.w3.org/2000/svg\" class=\"\" aria-hidden=\"true\" focusable=\"false\"><defs><radialGradient id=\"g_bench\" cx=\"50%\" cy=\"52%\" r=\"62%\"><stop offset=\"0\" stop-color=\"#2d3d51\" stop-opacity=\".9\"/><stop offset=\"1\" stop-color=\"#0e1218\" stop-opacity=\"0\"/></radialGradient></defs><ellipse cx=\"100\" cy=\"76\" rx=\"96\" ry=\"62\" fill=\"url(#g_bench)\"/><path d=\"M12,132 L188,132\" stroke=\"#ffffff\" stroke-opacity=\".13\" stroke-width=\"2.5\" stroke-linecap=\"round\"/><path d=\"M54,108 L50,132\" fill=\"none\" stroke=\"#5b6675\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M138,108 L142,132\" fill=\"none\" stroke=\"#5b6675\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"48\" y=\"97\" width=\"96\" height=\"9\" rx=\"4\" fill=\"#7e8a9c\"/><path d=\"M66,86 L66,97\" fill=\"none\" stroke=\"#5b6675\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M70,86 L118,86\" fill=\"none\" stroke=\"#5d6979\" stroke-width=\"22.2\" opacity=\".9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M70,86 L118,86\" fill=\"none\" stroke=\"#c2cddd\" stroke-width=\"19\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M66,86 L71,86\" fill=\"none\" stroke=\"#5d6979\" stroke-width=\"14.2\" opacity=\".9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M66,86 L71,86\" fill=\"none\" stroke=\"#c2cddd\" stroke-width=\"11\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"57\" cy=\"83\" r=\"9.5\" fill=\"#c2cddd\"/><path d=\"M118,86 L128,92\" fill=\"none\" stroke=\"#5d6979\" stroke-width=\"19.2\" opacity=\".9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M118,86 L128,92\" fill=\"none\" stroke=\"#c2cddd\" stroke-width=\"16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M126,91 L146,112 L149,129\" fill=\"none\" stroke=\"#5d6979\" stroke-width=\"16.2\" opacity=\".9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M126,91 L146,112 L149,129\" fill=\"none\" stroke=\"#c2cddd\" stroke-width=\"13\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M149,129 L159,130\" fill=\"none\" stroke=\"#5d6979\" stroke-width=\"13.2\" opacity=\".9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M149,129 L159,130\" fill=\"none\" stroke=\"#c2cddd\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78,84 L76,64 L77,46\" fill=\"none\" stroke=\"#5d6979\" stroke-width=\"15.2\" opacity=\".9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78,84 L76,64 L77,46\" fill=\"none\" stroke=\"#c2cddd\" stroke-width=\"12\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M96,84 L99,64 L98,46\" fill=\"none\" stroke=\"#5d6979\" stroke-width=\"14.2\" opacity=\".9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M96,84 L99,64 L98,46\" fill=\"none\" stroke=\"#9dabc0\" stroke-width=\"11\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M60,43 L112,43\" fill=\"none\" stroke=\"#7e8a9c\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"53\" y=\"31\" width=\"9\" height=\"22\" rx=\"3\" fill=\"#4c5666\"/><rect x=\"56\" y=\"33\" width=\"4\" height=\"18\" rx=\"1.5\" fill=\"#5b6675\"/><rect x=\"109\" y=\"31\" width=\"9\" height=\"22\" rx=\"3\" fill=\"#4c5666\"/><rect x=\"112\" y=\"33\" width=\"4\" height=\"18\" rx=\"1.5\" fill=\"#5b6675\"/><ellipse cx=\"78\" cy=\"82\" rx=\"15.2\" ry=\"10.2\" fill=\"#ff4a3d\" opacity=\"0.28\" transform=\"rotate(-4 78 82)\"/><ellipse cx=\"78\" cy=\"82\" rx=\"12\" ry=\"7\" fill=\"#ff4a3d\" opacity=\"0.95\" transform=\"rotate(-4 78 82)\"/><ellipse cx=\"80\" cy=\"66\" rx=\"8.2\" ry=\"12.2\" fill=\"#ff9a3c\" opacity=\"0.18\" transform=\"rotate(4 80 66)\"/><ellipse cx=\"80\" cy=\"66\" rx=\"5\" ry=\"9\" fill=\"#ff9a3c\" opacity=\"0.75\" transform=\"rotate(4 80 66)\"/></svg>",
@@ -2331,10 +2417,13 @@ function fresh(){
     gymEquip: {}, gymWeights: {},
     /* v63 — 헬스 Day 화면 보기 방식: 전체 카드 / 🎯 집중 카드 캐러셀, 그리고 Day 별로 보던 종목 */
     gymFocus: false, gymFocusEx: {},
+    /* 🔥 v83 — '더 털기' 러닝 보강 3종목: Day 1·2·3 별로 켜짐 여부(기본 모두 꺼짐 = 5종목 1시간 컷)
+       끌 때 6~8번 칸 기록은 gymBonusKeep 에 보관했다가 다시 켜면 되살린다. */
+    gymBonus: { 1: false, 2: false, 3: false }, gymBonusKeep: {},
     gymDim: true,                        /* v66 — 헬스 화면 6초 무조작이면 OLED 절전 화면 */
     qualityStart: todayStr(),           /* 🗓️ 품질훈련 4주 순환의 기준 주(월요일) */
   };
-  for (var i=0;i<DAYS.length;i++) s.days[DAYS[i].id] = blankDay(phaseDayDef(1, DAYS[i].id));
+  for (var i=0;i<DAYS.length;i++) s.days[DAYS[i].id] = blankDay(gymDayDef(1, DAYS[i].id, false));
   return s;
 }
 function clampRest(v){ v = Math.round(v); if (!(v>0)) v = 90; if (v<10) v=10; if (v>300) v=300; return v; }
@@ -2487,8 +2576,24 @@ function normalize(raw){
   st.gymPhase = (rph0 >= 1 && rph0 <= 3) ? rph0 : 0;          /* 0 = 자동 */
   var rpa0 = Math.round(num(raw.phaseActive));
   st.phaseActive = (rpa0 >= 1 && rpa0 <= 3) ? rpa0 : 1;
+  /* 🔥 v83 — Day 1·2·3 '더 털기' 켜짐 여부·보관해 둔 6~8번 칸.
+     아래에서 Day 칸을 만들기 전에 먼저 정해야 5종목/8종목 길이가 맞는다. */
+  st.gymBonus = { 1: false, 2: false, 3: false };
+  if (raw.gymBonus && typeof raw.gymBonus === 'object'){
+    for (var bk0 = 1; bk0 <= 3; bk0++){
+      var bv0 = raw.gymBonus[bk0];
+      st.gymBonus[bk0] = (bv0 === true || bv0 === 1 || bv0 === '1' || bv0 === 'true');
+    }
+  }
+  st.gymBonusKeep = {};
+  if (raw.gymBonusKeep && typeof raw.gymBonusKeep === 'object'){
+    for (var bk1 = 1; bk1 <= 3; bk1++){
+      var bkRaw = raw.gymBonusKeep[bk1];
+      if (bkRaw && typeof bkRaw === 'object') st.gymBonusKeep[bk1] = bonusTailCopy(bkRaw, 0, 3);
+    }
+  }
   st.phaseDays = {};                          /* 같은 날 안에서만 쓰는 임시 보관 */
-  for (var pd0 = 1; pd0 <= 3; pd0++) st.days[pd0] = blankDay(phaseDayDef(st.phaseActive, pd0));
+  for (var pd0 = 1; pd0 <= 3; pd0++) st.days[pd0] = blankDay(gymDayDef(st.phaseActive, pd0, st.gymBonus[pd0]));
   /* 종목 이름별 마지막 중량 — Phase 가 바뀌어도 같은 종목이면 그 무게에서 시작 */
   if (raw.exWeights && typeof raw.exWeights === 'object'){
     for (var ewk in raw.exWeights){
@@ -2537,9 +2642,12 @@ function normalize(raw){
     }
   }
   for (var k=0;k<DAYS.length;k++){
-    var d = phaseDayDef(st.phaseActive, DAYS[k].id), src = raw.days && raw.days[d.id], dst = st.days[d.id];
+    var d = gymDayDef(st.phaseActive, DAYS[k].id, st.gymBonus[DAYS[k].id]), src = raw.days && raw.days[d.id], dst = st.days[d.id];
     if (!src || typeof src !== 'object') continue;
     dst.warm = !!src.warm;
+    /* 🔥 v83 — 보너스가 꺼져 있는데 6~8번 칸이 더 들어 있으면(예전 기록·백업) 버리지 않고 보관한다 */
+    if (src.sets && src.sets.length > dst.sets.length)
+      st.gymBonusKeep[d.id] = bonusTailCopy(src, dst.sets.length, src.sets.length - dst.sets.length);
     for (var i=0;i<dst.sets.length;i++){
       var a = src.sets && src.sets[i];
       /* 저장된 세트 수(4세트)를 그대로 살린다 — 예전 3세트 기록은 손대지 않음 */
@@ -2579,7 +2687,7 @@ function normalize(raw){
       var gRaw = raw.gymFocusEx[gfx];
       if (gRaw === undefined || gRaw === null || gRaw === '') continue;
       var gfv = Math.round(num(gRaw));
-      var gfn = phaseDayDef(st.phaseActive, gfx).ex.length;
+      var gfn = gymDayDef(st.phaseActive, gfx, st.gymBonus[gfx]).ex.length;
       if (!(gfv >= 0)) continue;
       st.gymFocusEx[gfx] = Math.min(Math.max(0, gfv), Math.max(0, gfn - 1));
     }
@@ -3307,7 +3415,7 @@ function restLabel(sec){
   if (sec > 60) return Math.floor(sec/60) + '분 ' + (sec%60) + '초';
   return sec + '초';
 }
-function dayById(id){ return phaseDayDef(activePhase(), id); }
+function dayById(id){ return gymDayDef(activePhase(), id); }
 function curDay(){ return state.days[state.day]; }
 
 /* ───────── 🔄 3주 로테이션 — Phase 1·2·3 ───────── */
@@ -3352,6 +3460,129 @@ function phaseDayDef(ph, id){
   PHASE_DEF_CACHE[ck] = out;
   return out;
 }
+
+/* ═════ 🔥 v83 — Day 1·2·3 '더 털기' (러닝 보강 3종목) ═════
+   phaseDayDef() 는 로테이션 5종목 그대로 두고, 보너스가 켜진 Day 만 뒤에 GYM_BONUS 3종목을 붙인
+   새 정의를 돌려준다(원본 객체는 건드리지 않는다 — 캐시는 PHASE_EXT_CACHE).
+   on 을 안 주면 state.gymBonus[id] 를 따른다. 화면·기록 모두 이 정의를 쓴다(dayById). */
+var PHASE_EXT_CACHE = {};
+function bonusFlagOn(id, on){
+  if (on !== undefined) return !!on;
+  if (typeof state === 'undefined' || !state || !state.gymBonus) return false;
+  return !!state.gymBonus[id];
+}
+function bonusOn(id){ return bonusFlagOn(id, undefined); }
+function gymDayDef(ph, id, on){
+  var base = phaseDayDef(ph, id);
+  var bx = GYM_BONUS[id];
+  if (!bx || !bonusFlagOn(id, on)) return base;
+  var ck = (+ph || 1) + ':' + id + ':b';
+  if (PHASE_EXT_CACHE[ck]) return PHASE_EXT_CACHE[ck];
+  var out = {}, key;
+  for (key in base) if (base.hasOwnProperty(key)) out[key] = base[key];
+  out.ex = base.ex.concat(bx);
+  out.bonus = true;
+  out.bonusFrom = base.ex.length;
+  PHASE_EXT_CACHE[ck] = out;
+  return out;
+}
+/* 보너스 3종목이 붙는 칸 수와 시작 번호 */
+var BONUS_COUNT = 3, BONUS_ARRS = ['sets','w','r','rest','usedRest','sw','sr','skip'];
+function bonusBaseLen(d){ return (d && d.bonusFrom) ? d.bonusFrom : 5; }
+function bonusRowClone(v){ return Array.isArray(v) ? v.slice() : v; }
+/* ds(또는 저장된 원본) 의 from 부터 n 줄을 { sets:[], w:[], … } 모양으로 떠 온다 */
+function bonusTailCopy(src, from, n){
+  var o = {}, a, i, k, arr;
+  if (!src || !(n > 0)) return null;
+  for (a = 0; a < BONUS_ARRS.length; a++){
+    k = BONUS_ARRS[a]; arr = src[k]; o[k] = [];
+    for (i = 0; i < n; i++)
+      o[k].push((arr && arr[from + i] !== undefined && arr[from + i] !== null) ? bonusRowClone(arr[from + i]) : (k === 'skip' ? false : undefined));
+  }
+  return o;
+}
+/* 떠 둔 줄을 ds 의 from 자리에 되살린다 — 비어 있는 값은 blank 그대로 둔다 */
+function bonusTailApply(dst, from, stash, n){
+  if (!dst || !stash) return dst;
+  var a, i, k, v;
+  for (a = 0; a < BONUS_ARRS.length; a++){
+    k = BONUS_ARRS[a];
+    if (!dst[k]) dst[k] = [];
+    for (i = 0; i < n; i++){
+      v = stash[k] ? stash[k][i] : undefined;
+      if (v !== undefined && v !== null) dst[k][from + i] = bonusRowClone(v);
+    }
+  }
+  return dst;
+}
+function bonusKeepStore(){
+  if (typeof state === 'undefined' || !state) return {};
+  if (!state.gymBonusKeep || typeof state.gymBonusKeep !== 'object') state.gymBonusKeep = {};
+  return state.gymBonusKeep;
+}
+/* 이 Day 에 보너스 세트를 하나라도 체크했는가 — 접을 때 안내 문구를 고르는 데 쓴다 */
+function bonusHasChecks(id){
+  var ds = state && state.days ? state.days[id] : null;
+  if (!ds || !ds.sets) return false;
+  for (var i = (ds.sets.length - BONUS_COUNT); i < ds.sets.length; i++){
+    var arr = ds.sets[i];
+    if (!arr) continue;
+    for (var s = 0; s < arr.length; s++) if (arr[s]) return true;
+  }
+  return false;
+}
+/* ds 의 칸 수를 def 의 종목 수에 맞춘다 — 모자란 줄은 blankDay(def) 로, 보관한 보너스 기록은 되살린다 */
+function bonusFitLen(ds, def, stash){
+  if (!ds || !def) return ds;
+  var blank = blankDay(def), a, i, k;
+  for (a = 0; a < BONUS_ARRS.length; a++){
+    k = BONUS_ARRS[a];
+    if (!ds[k]) ds[k] = [];
+    for (i = 0; i < def.ex.length; i++){
+      if (ds[k][i] === undefined || ds[k][i] === null)
+        ds[k][i] = (blank[k][i] === undefined) ? '' : bonusRowClone(blank[k][i]);
+    }
+    if (ds[k].length > def.ex.length) ds[k].length = def.ex.length;
+  }
+  var from = bonusBaseLen(def), n = def.ex.length - from;
+  if (n > 0 && stash) bonusTailApply(ds, from, stash, n);
+  return ds;
+}
+/* 🔥 더 털기 켜기/끄기 — 5↔8종목. 1~5번 기록은 그대로, 6~8번 기록은 보관·복구된다. */
+function setGymBonus(day, on){
+  var id = Math.round(num(day));
+  if (!(id >= 1 && id <= 3) || !GYM_BONUS[id]) return false;
+  var want = !!on, cur = bonusOn(id);
+  if (cur === want) return false;
+  var ph = activePhase(), keep = bonusKeepStore();
+  var before = gymDayDef(ph, id, cur), after = gymDayDef(ph, id, want);
+  var ds = state.days[id];
+  if (!ds) ds = state.days[id] = phaseBlankDay(before);
+  else if ((ds.sets || []).length !== before.ex.length) ds = bonusFitLen(ds, before, keep[id] || null);
+  if (want){
+    /* 5 → 8: 보관해 둔 6~8번 칸을 그대로 되살린다 */
+    bonusFitLen(ds, after, keep[id] || null);
+    delete keep[id];
+  } else {
+    /* 8 → 5: 6~8번 칸은 버리지 않고 보관했다가 다시 켜면 돌려준다 */
+    var tail = bonusTailCopy(ds, bonusBaseLen(before), BONUS_COUNT);
+    if (tail) keep[id] = tail;
+    bonusFitLen(ds, after, null);
+  }
+  state.gymBonus[id] = want;
+  /* 접었을 때 보너스 종목의 휴식·집중 카드가 사라졌으면 정리 */
+  if (!want){
+    if (state.rest && state.rest.day === id && state.rest.ex >= after.ex.length) clearRest();
+  }
+  flashMsg = want
+    ? ('🔥 러닝 보강 3종목을 붙였어요 — ' + after.ex.length + '종목 ' + totalSetsOf(ds) + '세트')
+    : (bonusHasStash(id) ? '🔥 보너스 3종목을 접었어요 — 기록은 보관해 뒀어요(다시 켜면 그대로)'
+                        : '기본 5종목으로 접었어요');
+  flashBad = false;
+  save(); render();
+  return true;
+}
+function bonusHasStash(id){ var k = bonusKeepStore()[id]; return !!(k && k.sets); }
 /* 이번 21일 블록 정보 — 남은 날·다음 변경일·자동/수동 */
 function gymPhaseInfo(){
   var start = isYMD(state.gymCycleStart) ? state.gymCycleStart : todayStr();
@@ -3395,7 +3626,7 @@ function applyPhase(ph){
   var old = phaseActive(), store = phaseStore(), id;
   if (ph !== old) stashPhase();
   for (id = 1; id <= 3; id++){
-    var d = phaseDayDef(ph, id);
+    var d = gymDayDef(ph, id, bonusFlagOn(id, state.gymBonus ? state.gymBonus[id] : false));
     var cached = (ph !== old && store[ph]) ? store[ph][id] : null;
     if (cached && cached.sets && cached.sets.length === d.ex.length &&
         cached.w && cached.w.length === d.ex.length) state.days[id] = cached;
@@ -3411,7 +3642,8 @@ function applyPhase(ph){
 function phaseFresh(ph){
   if (!(ph >= 1 && ph <= 3)) ph = 1;
   state.phaseDays = {};
-  for (var id = 1; id <= 3; id++) state.days[id] = phaseBlankDay(phaseDayDef(ph, id));
+  for (var id = 1; id <= 3; id++)
+    state.days[id] = phaseBlankDay(gymDayDef(ph, id, bonusFlagOn(id, state.gymBonus ? state.gymBonus[id] : false)));
   state.phaseActive = ph;
 }
 function ensurePhase(){
@@ -4089,6 +4321,35 @@ if (typeof window !== 'undefined' && window.addEventListener){
   window.addEventListener('orientationchange', function(){ if (gymFocusOn()) gymCarFitSoon(); }, { passive: true });
 }
 
+/* 🔥 v83 — Day 1·2·3 '더 털기' 토글 (종목 카드 목록 아래, 완료 바 위)
+   꺼짐: 기본 5종목 1시간 컷 그대로 · 켜짐: 로테이션과 무관한 보강 3종목이 6~8번으로 붙는다. */
+function bonusEstMin(d){
+  var bx = (d && GYM_BONUS[d.id]) || [], sec = 0, i;
+  for (i = 0; i < bx.length; i++){
+    var n = bx[i].sets || 3;
+    sec += n * 45 + (n - 1) * bx[i].rest;
+  }
+  return Math.round(sec / 60);
+}
+function gymBonusHtml(d, ds){
+  var bx = d && GYM_BONUS[d.id];
+  if (!bx) return '';
+  var on = !!d.bonus, names = [], i;
+  for (i = 0; i < bx.length; i++) names.push(bx[i].n);
+  var first = names[0] || '';
+  var sub = on
+    ? (esc(first) + ' 등 ' + bx.length + '종목 · 기본 5종목과 함께 ' + d.ex.length + '종목 ' + totalSetsOf(ds) + '세트')
+    : ('로테이션 무관 고정 · ' + esc(first) + ' 등 3종목 추가 (약 ' + bonusEstMin(d) + '분)');
+  return '<button class="card bonus' + (on ? ' on' : '') + '" data-act="gym-bonus" data-day="' + d.id + '"' +
+    ' aria-pressed="' + (on ? 'true' : 'false') + '"' +
+    ' aria-label="' + (on ? '러닝 보강 3종목 접기 — 기본 5종목으로' : '러닝 보강 3종목을 더 붙이기') + '">' +
+    '<span class="bb-ico" aria-hidden="true">🔥</span>' +
+    '<span class="bb-tx"><b>' + (on ? '러닝 보강 3종목 추가됨 · 접기' : '더 털기 (+러닝 보강 3종목)') + '</b>' +
+      '<em>' + sub + '</em></span>' +
+    '<span class="bb-r">' + (on ? '접기 ▴' : '추가 ▾') + '</span>' +
+  '</button>';
+}
+
 function viewDay(pre){
   var d = dayById(state.day), ds = curDay();
   var total = totalSetsOf(ds);  var h = (pre || '');
@@ -4133,6 +4394,8 @@ function viewDay(pre){
   var cardsHtml = '';
   for (var i=0;i<d.ex.length;i++){
     var x = d.ex[i], st = ds.sets[i];
+    /* v83 — 6~8번은 '더 털기' 보강 종목 */
+    var isBns = (i >= bonusBaseLen(d));
     /* v68 — 이 종목의 지금 모드(프리/머신)와 그 모드의 이름 */
     var eqMach = (eqModeOf(x) === 'machine'), eqName = eqNameOf(x);
     var sets = '';
@@ -4168,6 +4431,7 @@ function viewDay(pre){
            '<div class="names gfn" data-act="gym-focus" data-ex="' + i + '" role="button" tabindex="0" aria-label="' + esc(eqName) + ' 집중 카드로 보기">' +
              '<div class="name' + (eqMach ? ' eqm' : '') + '">' + esc(eqName) + '</div>' +
              '<div class="meta">' + esc(x.type) + ' · 휴식 <em>' + restLabel(ds.rest[i]) + '</em>' +
+               (isBns ? ' <b class="bnsb">🏃 보강</b>' : '') +
                (skipped ? ' <b class="skbadge">건너뜀</b>' : '') +
                (tpLight && LEG_EX_RE.test(String(x.n)) && !x.bw ? ' <b class="skbadge taper">🎯 가볍게</b>' : '') +
                '<span class="gfi" aria-hidden="true">🎯</span></div></div>' +
@@ -4206,6 +4470,7 @@ function viewDay(pre){
   if (focus) h += '</div></div>' + gymCarNavHtml(d, ds) +
     '<div class="gc-hint">좌우로 밀거나 위 번호를 눌러 종목을 넘겨요 · 세트 체크는 그대로 저장돼요</div>';
 
+  h += gymBonusHtml(d, ds);                     /* 🔥 v83 — 더 털기(+러닝 보강 3종목) 토글 */
   h += bwCardHtml();
   h += '<div class="ctrl">' +
        '<button class="btn-ghost2" data-act="reset-day">이 날 기록 초기화</button>' +
@@ -4603,6 +4868,12 @@ function handleAct(el){
   if (act === 'gym-focus-jump'){ gymFocusGo(+el.getAttribute('data-ex')); return; }
   /* v68 — 종목 카드의 [프리 | 머신] 전환 */
   if (act === 'ex-equip'){ setGymEquip(+el.getAttribute('data-ex'), el.getAttribute('data-eq')); return; }
+  /* 🔥 v83 — 더 털기: Day 1·2·3 러닝 보강 3종목 켜기/끄기 */
+  if (act === 'gym-bonus'){
+    var gbd = Math.round(num(el.getAttribute('data-day')));
+    setGymBonus(gbd, !bonusOn(gbd));
+    return;
+  }
   if (act === 'phase-cycle'){ cycleGymPhase(); return; }
   if (act === 'run-type'){
     var wasRest = (state.rfn.type === '휴식');
@@ -7213,7 +7484,7 @@ function daySummary(ph){
   /* ph 를 주면 그 Phase 의 종목 이름으로 정리한다 — 날짜가 바뀔 때 어제 기록이 새 Phase 이름으로 바뀌지 않게 */
   var usePh = (ph >= 1 && ph <= 3) ? ph : phaseActive();
   for (var k=0;k<DAYS.length;k++){
-    var d = phaseDayDef(usePh, DAYS[k].id), ds = state.days[d.id];
+    var d = gymDayDef(usePh, DAYS[k].id, bonusOn(DAYS[k].id)), ds = state.days[d.id];
     if (!ds) continue;
     var done = countDone(ds), total = totalSetsOf(ds), skipN = countSkipSets(ds);
     if (done > 0 || ds.warm || skipN > 0)
@@ -7242,7 +7513,7 @@ function resetTodayChecks(){
   state.phaseDays = {};                     /* 같은 날 Phase 미리보기 보관은 새 날에 버린다 */
   state.phaseActive = ph;
   for (var k=0;k<DAYS.length;k++){
-    var d = phaseDayDef(ph, DAYS[k].id), old = state.days[d.id], blank = blankDay(d, old);
+    var d = gymDayDef(ph, DAYS[k].id, bonusOn(DAYS[k].id)), old = state.days[d.id], blank = blankDay(d, old);
     for (var i=0;i<blank.w.length;i++){
       blank.w[i] = (old && old.w && old.w[i] != null) ? old.w[i] : '';
       blank.r[i] = (old && old.r && old.r[i] != null) ? old.r[i] : '';
@@ -11462,7 +11733,7 @@ function prRows(){
     if (!rec || !rec.pr) continue;
     var lk = parseLiftKey(k);
     if (!lk) continue;
-    var d = phaseDayDef(lk.phase, lk.day), x = d && d.ex ? d.ex[lk.ex] : null;
+    var d = gymDayDef(lk.phase, lk.day, bonusOn(lk.day)), x = d && d.ex ? d.ex[lk.ex] : null;
     if (!x) continue;
     var di = lk.day;
     rows.push({ name: (lk.mach && x.mach) ? x.mach : x.n, pr: rec.pr, day: di, sets: (rec.hist[rec.hist.length - 1] || {}).sets || 0,

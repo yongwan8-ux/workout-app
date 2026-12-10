@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>pv84-on-w390.html</title>
+<style>html,body{margin:0;padding:0;background:#05070a}
+iframe{border:0;display:block;background:#0b0d12;width:390px;height:844px}
+</style></head><body>
+<iframe id="f" scrolling="no" src="preview-v84.html?v=on&n=1796944235"></iframe>
+<script>
+(function(){
+  var f = document.getElementById('f');
+  f.addEventListener('load', function(){
+    setTimeout(function(){
+      try{
+        var d = f.contentDocument;
+        window.__m = function(){
+          var de = d.documentElement;
+          var wn = d.getElementById('bbWarn');
+          var out = { docW: de.scrollWidth, clientW: de.clientWidth, overflow: de.scrollWidth - de.clientWidth,
+                      title: d.title, cards: d.querySelectorAll('.card.ex').length,
+                      badges: d.querySelectorAll('.card.ex .bnsb').length,
+                      warn: wn ? Math.round(wn.getBoundingClientRect().width) + 'px/' + Math.round(wn.getBoundingClientRect().height) + 'px' : 'none',
+                      warnText: wn ? wn.textContent.replace(/\s+/g, ' ').trim() : '' };
+          var bn = d.querySelector('.card.bonus');
+          if (bn) out.btn = bn.getBoundingClientRect().height;
+          return out;
+        };
+        document.title = 'ready ' + (d.title || '');
+      }catch(e){ document.title = 'err ' + e.message; }
+    }, 1200);
+  });
+})();
+</script></body></html>

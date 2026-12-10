@@ -196,6 +196,11 @@ main.sw-p{animation:swInP .17s ease-out}
   background:linear-gradient(180deg,rgba(255,120,60,.14),rgba(14,18,24,1) 76%)}
 .card.bonus.on .bb-tx b{color:#ffb47d}
 .card.bonus.on .bb-r{color:#ffb47d}
+/* v84 — Day 3 하체 '더 털기' 보강 경고 한 줄 (테이퍼 · 내일 롱런 · 복귀 주 · 60km+) — 토글 바로 아래 */
+.bb-warn{display:block;margin:-3px 0 9px;padding:7px 10px;border-radius:10px;border:1px solid rgba(233,188,87,.32);
+  background:rgba(233,188,87,.1);color:#e9c979;font-size:10.5px;font-weight:700;letter-spacing:-.2px;line-height:1.5;
+  word-break:keep-all;overflow-wrap:anywhere}
+.bb-warn span{display:block}
 /* 보너스 종목 카드(6~8번)의 작은 🏃 보강 배지 — 기본 5종목과 한눈에 구분 */
 .bnsb{font-style:normal;font-size:9px;font-weight:800;color:#ffb47d;background:rgba(255,120,60,.13);
   border:1px solid rgba(255,140,80,.34);border-radius:99px;padding:1px 5px;margin-left:2px;white-space:nowrap}
@@ -4364,6 +4369,32 @@ function bonusEstMin(d){
   }
   return Math.round(sec / 60);
 }
+/* ⚠️ v84 — Day 3(하체) '더 털기' 보강 경고 한 줄
+   하체 보강 3종목(불가리안 스플릿 스쿼트·싱글 레그 데드리프트·박스 스텝업)은 러닝과 같은 다리를 쓴다.
+   Day 3 에서만, 아래 순서로 가장 급한 것 **하나만** 보여 준다(Day 1·2 상체에는 띄우지 않는다).
+     1 테이퍼 D-10~D-1(하체 고중량 중단 구간 — taperInfo.legStop)
+     2 내일 롱런·장거리(planReco 내일 · '롱런' 또는 18km 이상 — LONG_HARD_KM)
+     3 복귀 주(v82 isReturnWeek)
+     4 주 60km+ 고볼륨 주간(weekGoalOf)
+   끄고 켜는 것을 막지 않는다 — 사용자가 켜 둔 상태에서도 경고는 그대로 보인다(강제 잠금·자동 접힘 없음). */
+var LEG_WARN = {
+  taper: '⚠️ 대회 테이퍼 기간 — 하체 보강은 가볍게 또는 쉬어 가세요',
+  long:  '⚠️ 내일 롱런 예정 — 하체 보강 3종목은 쉬어 가는 편이 좋아요',
+  ret:   '⚠️ 복귀 주간 — 기본 5종목만으로도 충분해요',
+  volt:  '⚠️ 주 60km+ 고볼륨 주간 — 하체 피로 누적 주의'
+};
+var LEG_WARN_VOL_KM = 60;                 /* 고볼륨 주간 기준 — 이번 주 목표 */
+function legBonusWarnOf(d){
+  if (!d || d.id !== 3) return '';        /* 하체 Day 에서만 */
+  var today = todayStr(), tp = null, r = null;
+  try { tp = taperInfo(today); } catch(e){}
+  if (tp && !tp.raceDay && tp.legStop) return LEG_WARN.taper;      /* 1) 테이퍼 D-10~D-1 */
+  try { r = planReco(addDays(today, 1)); } catch(e){ r = null; }   /* 2) 내일 롱런·장거리 */
+  if (r && (r.type === '롱런' || (num(r.plannedKm) >= LONG_HARD_KM && !r.rest))) return LEG_WARN.long;
+  try { if (isReturnWeek(today)) return LEG_WARN.ret; } catch(e){}  /* 3) 복귀 주 */
+  try { if (num(weekGoalOf(today)) >= LEG_WARN_VOL_KM) return LEG_WARN.volt; } catch(e){}  /* 4) 60km+ */
+  return '';
+}
 function gymBonusHtml(d, ds){
   var bx = d && GYM_BONUS[d.id];
   if (!bx) return '';
@@ -4373,6 +4404,7 @@ function gymBonusHtml(d, ds){
   var sub = on
     ? (esc(first) + ' 등 ' + bx.length + '종목 · 기본 5종목과 함께 ' + d.ex.length + '종목 ' + totalSetsOf(ds) + '세트')
     : ('로테이션 무관 고정 · ' + esc(first) + ' 등 3종목 추가 (약 ' + bonusEstMin(d) + '분)');
+  var warn = legBonusWarnOf(d);
   return '<button class="card bonus' + (on ? ' on' : '') + '" data-act="gym-bonus" data-day="' + d.id + '"' +
     ' aria-pressed="' + (on ? 'true' : 'false') + '"' +
     ' aria-label="' + (on ? '러닝 보강 3종목 접기 — 기본 5종목으로' : '러닝 보강 3종목을 더 붙이기') + '">' +
@@ -4380,7 +4412,8 @@ function gymBonusHtml(d, ds){
     '<span class="bb-tx"><b>' + (on ? '러닝 보강 3종목 추가됨 · 접기' : '더 털기 (+러닝 보강 3종목)') + '</b>' +
       '<em>' + sub + '</em></span>' +
     '<span class="bb-r" aria-hidden="true">' + (on ? '▴' : '▾') + '</span>' +
-  '</button>';
+  '</button>' +
+  (warn ? '<div class="bb-warn" id="bbWarn" role="note"><span>' + esc(warn) + '</span></div>' : '');
 }
 
 function viewDay(pre){

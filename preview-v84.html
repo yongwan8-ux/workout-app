@@ -17862,7 +17862,7 @@ if (false && 'serviceWorker' in navigator && location.protocol === 'https:') {
       t.render();
       window.__ready = true;
       var box = document.getElementById('main');
-      var el = (v === 'on') ? document.querySelector('.card.ex[data-ex="5"]') : document.querySelector('.card.bonus');
+      var el = document.querySelector('.card.bonus');
       if (el){
         var y = el.getBoundingClientRect().top + window.pageYOffset - 210;
         window.scrollTo(0, Math.max(0, y));

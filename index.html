@@ -1174,9 +1174,6 @@ body.v-home main,body.v-recovery main{padding-bottom:calc(28px + env(safe-area-i
 .qmenu.taper{border-color:rgba(120,170,255,.32);background:rgba(90,150,255,.09)}
 .qmenu.taper .qm-h b{color:#c3d6f2}
 
-/* 랩 비교 */
-.lap-hint{font-size:9.5px;color:#66748a;margin-top:5px;line-height:1.5}
-
 /* 백업 알림 배너 */
 .banner{display:flex;align-items:center;gap:8px;border:1px solid rgba(233,188,87,.34);background:rgba(233,188,87,.08);border-radius:12px;padding:8px 10px;margin-bottom:9px}
 .banner .bt{flex:1;min-width:0;font-size:10.5px;line-height:1.45;color:#f0d9a6}
@@ -14898,11 +14895,9 @@ function splitPointLabel(dM){
      → 전반이 1.5% 여유, 후반이 1.5% 빠름, **완주 합계는 목표 시간과 정확히 같다**.
    누적 시간은 구간 경계에서 이어 붙여 마지막 행이 목표 기록과 1초도 어긋나지 않는다. */
 var SPLIT_NEG_PCT = 1.5;                 /* 후반을 빠르게 하는 비율(%) */
-var SPLIT_MODE_NAME = { even: '이븐 스플릿', neg: '네거티브 스플릿' };
 /* 5km마다 + 하프 + 36km(작년 DNF 지점) + 40km. 목표보다 짧은 지점만 쓴다. */
 var SPLIT_CHECK_M = [5000, 10000, 15000, 20000, 21097.5, 25000, 30000, 35000, 36000, 40000];
 function splitModeVal(){ return state.splitMode === 'neg' ? 'neg' : 'even'; }
-function splitModeName(m){ return SPLIT_MODE_NAME[m === 'neg' ? 'neg' : 'even']; }
 /* 🎯 이 표가 따르는 목표 — **🏆 목표 대회가 있으면 그것**(대회 날 뛸 계획이다).
    '다른 목표로 계산'을 켰거나 대회가 없으면 📋 목표 기록(state.c2), 둘 다 없으면 기본 3:05:00.
    ※ 저장된 목표는 이 화면이 바꾸지 않는다 — 대회 카드·📋 칸에서만 고친다. */
@@ -14997,11 +14992,6 @@ function yassoSavedSec(){
   if (g.sec > 0) return g.sec;
   return YASSO_DEFAULT_SEC;
 }
-function yassoSavedSrcName(){
-  if (raceGoalSec() > 0) return '🏆 대회 목표';
-  var g = c2goal();
-  return (g.sec > 0) ? '📋 목표 기록' : '기본값';
-}
 /* 목표 「H시간 M분」 → 800m 랩(초) */
 function yassoLapFromGoal(sec){
   var t = Math.max(0, Math.round(num(sec)));
@@ -15028,7 +15018,6 @@ function yassoSecTenth(sec){
 function yassoKmPace(){ return yassoSec() / 0.8; }           /* 800m 랩 → 1km 페이스(초) */
 function yassoTotalSec(){ return yassoSec() * 2 * YASSO_SETS; }   /* 빠른 구간 + 같은 시간 휴식 */
 function yassoFastKm(){ return YASSO_SETS * 0.8; }
-function yassoLapText(){ return fmtClock(yassoSec()); }
 /* 목표 기록을 건드리지 않고 시험값만 바꾼다. 목표와 같아지면 시험값을 비켜 목표를 따라가게 한다. */
 function yassoSetTrial(lapSec){
   var t = Math.round(num(lapSec));

@@ -645,6 +645,10 @@ body.v-run main,body.v-stats main{padding-bottom:calc(28px + env(safe-area-inset
 .split .st{flex:0 0 auto;min-width:56px;text-align:right;font-weight:800;font-variant-numeric:tabular-nums;color:#c2cbd8;letter-spacing:-.3px}
 .split .ss{flex:0 0 46px;text-align:right;font-size:10px;color:#7c8a9d;font-variant-numeric:tabular-nums}
 .split.hi .sd,.split.hi .st{color:var(--accent)}
+.split.hi .sd i{color:rgba(233,188,87,.92)}
+/* v85 — 대회 구간 스플릿 표의 열 머리(지점 · 누적 · 구간 페이스) */
+.split.splithead{border-top:0;padding:3px 0 4px;align-items:center}
+.split.splithead .sd,.split.splithead .st,.split.splithead .ss{font-size:9px;font-weight:800;color:#66748a;letter-spacing:0}
 
 .backup-ta{width:100%;margin-top:8px;height:66px;resize:vertical;background:#0a0e14;border:1px solid var(--line);border-radius:10px;color:#7e8b9d;font-size:10px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;padding:8px;line-height:1.45;box-sizing:border-box}
 .backup-ta:focus{outline:none;border-color:rgba(48,189,118,.4)}
@@ -897,17 +901,36 @@ body.v-home main,body.v-recovery main{padding-bottom:calc(28px + env(safe-area-i
 /* 러닝 파일 가져오기 */
 .filebtn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:42px;border-radius:11px;
   border:1px dashed rgba(48,189,118,.4);background:rgba(48,189,118,.06);color:#8fd8b2;font-size:12px;font-weight:800}
-.imp{margin-top:9px;border:1px solid rgba(48,189,118,.22);background:rgba(48,189,118,.05);border-radius:11px;padding:8px 10px 9px}
-.imp-h{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;color:#8fd8b2;flex-wrap:wrap}
-.imp-h em{font-style:normal;font-size:9.5px;font-weight:600;color:#7c8a9d}
-.imp-row{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;padding:6px 0;border-top:1px solid rgba(255,255,255,.06);font-size:10.5px;color:#b7c3d2;font-variant-numeric:tabular-nums}
-.imp-row:first-of-type{border-top:0}
-.imp-row b{font-size:11.5px;color:#c2cbd8}
-.imp-row .idup{color:var(--amber);font-size:9px;font-weight:800;border:1px solid rgba(233,188,87,.35);border-radius:4px;padding:0 4px}
-.imp-row .iok{color:var(--accent);font-size:9px;font-weight:800}
-.imp-act{display:flex;gap:6px;margin-top:8px}
-.imp-act button{flex:1;height:36px;border-radius:10px;font-size:11.5px;font-weight:800;border:1px solid var(--line);background:#1a212b;color:#c6d2e0}
-.imp-act button.pri{background:rgba(48,189,118,.14);border-color:rgba(48,189,118,.4);color:var(--accent)}
+/* v85 — 점선 추가 버튼(.filebtn)은 러닝화 추가에 그대로 쓴다. .imp*(파일 가져오기 미리보기) 규칙은 지웠다. */
+
+/* ═════ v85 — 🏃 야소 800 계산기 (페이스 탭) ═════ */
+.yasso .ys-top{display:flex;align-items:center;gap:6px;margin:1px 0 8px;min-width:0}
+.yasso .ys-stepbtn{flex:0 0 auto;width:46px;height:36px;border-radius:10px;border:1px solid var(--line);background:#0c1016;color:#9fb0c4;font-size:10.5px;font-weight:800;font-family:inherit;padding:0;letter-spacing:-.4px;line-height:1;white-space:nowrap}
+.yasso .ys-stepbtn:active{background:rgba(48,189,118,.12);border-color:rgba(48,189,118,.4);color:var(--accent)}
+.yasso .ys-lap{flex:0 0 auto;font-size:29px;font-weight:800;letter-spacing:-1.5px;line-height:1;font-variant-numeric:tabular-nums;color:var(--accent);padding:0 1px}
+.yasso .ys-lap em{font-style:normal;font-size:9.5px;font-weight:700;color:#8b98ab;margin-left:3px;letter-spacing:0}
+.yasso .ys-src{flex:1 1 auto;min-width:0;text-align:right;font-size:9.5px;font-weight:700;color:#8b98ab;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}
+.yasso .ys-src b{color:#c2cbd8;font-variant-numeric:tabular-nums}
+.yasso .ys-src em{display:block;font-style:normal;font-size:9px;color:#66748a;font-weight:600;letter-spacing:-.2px}
+.yasso .ys-src.trial{color:#e9c979}
+.yasso .ys-src.trial b{color:#ffd067}
+.yasso .ys-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:8px}
+.yasso .ys-grid>div{background:#0f141b;border:1px solid rgba(255,255,255,.05);border-radius:9px;padding:5px 7px;min-width:0}
+.yasso .ys-grid span{display:block;font-size:9px;font-weight:700;color:#7c8a9d;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.yasso .ys-grid b{display:block;font-size:13.5px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.3px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.yasso .ys-grid b i{font-style:normal;font-size:8.5px;font-weight:600;color:#8b98ab;margin-left:1px}
+.yasso .ys-foot{margin-top:7px;font-size:10px;font-weight:600;color:#8b98ab;font-variant-numeric:tabular-nums;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}
+.yasso .ys-foot b{color:#c2cbd8;font-weight:800}
+
+/* ═════ v85 — 🩹 부상 · 통증 관리 접기 ═════ */
+.inj-fold{display:flex;align-items:center;gap:7px;width:100%;min-height:38px;padding:0 2px;border:0;background:transparent;color:#c2cbd8;font-family:inherit;font-size:13.5px;font-weight:800;letter-spacing:-.3px;text-align:left}
+.inj-fold span{flex:0 0 auto}
+.inj-fold em{flex:1 1 auto;min-width:0;font-style:normal;font-size:10.5px;font-weight:600;color:#7c8a9d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.inj-fold i{flex:0 0 auto;font-style:normal;font-size:9.5px;font-weight:800;color:#66748a}
+.inj-fold.on i{color:var(--accent)}
+.inj-fold.on em{color:#8b98ab}
+.inj-oneline{padding:1px 2px 3px;font-size:10px;color:#66748a;line-height:1.45}
+.inj-body{margin-top:2px}
 
 /* 훈련 일지 → 러닝 일지 안으로 합침 (계획·RPE·컨디션) */
 .rpe{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;margin-top:6px}
@@ -1056,9 +1079,7 @@ body.v-home main,body.v-recovery main{padding-bottom:calc(28px + env(safe-area-i
 .bwgrid span{display:block;font-size:9px;color:#7c8a9d;font-weight:700;letter-spacing:-.2px}
 .bwgrid b{display:block;font-size:15px;font-weight:800;letter-spacing:-.5px;font-variant-numeric:tabular-nums;margin-top:1px}
 .bwgrid i{display:block;font-style:normal;font-size:8.5px;color:#66748a;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bwpro{display:flex;align-items:center;gap:9px;margin-top:9px;padding:8px 10px;background:rgba(48,189,118,.07);border:1px solid rgba(48,189,118,.22);border-radius:11px}
-.bwpro>b{font-size:17px;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums;letter-spacing:-.5px;white-space:nowrap}
-.bwpro>span{font-size:9.5px;color:#8b98ab;line-height:1.45}
+.bwlink{width:100%;height:32px;margin-top:9px;border-radius:10px;border:1px solid rgba(255,255,255,.09);background:transparent;color:#9fb0c4;font-family:inherit;font-size:10.5px;font-weight:800;letter-spacing:-.2px}
 .liftrow .bwpct{color:#8dd;border:1px solid rgba(141,223,224,.3);background:rgba(141,223,224,.1);border-radius:99px;padding:1px 6px;font-size:9.5px;font-weight:800;white-space:nowrap}
 
 /* ═══════════ 🥗 오늘 먹을 탄·단·지 (v79 — 목표만) ═══════════ */
@@ -2404,6 +2425,10 @@ function fresh(){
     driveBackup: { url: '', token: '', auto: true, lastAt: 0, lastStatus: '', lastName: '', setupOpen: true },
     settings: { backupDays: 7 },
     c2: { goal: 42195, gh: '3', gm: '15', gs: '00', lapDist: 400, lapTxt: '' },
+    /* 🏃 v85 — 야소 800 시험값(800m 랩 초). 0 이면 저장된 목표(🏆 대회 → 📋 목표 기록)를 그대로 따른다.
+       시험해 보는 값은 여기에만 남겨 목표 기록(race.goalSec·c2)을 건드리지 않는다. */
+    yasso: { sec: 0 },
+    splitMode: 'even',            /* 📋 v85 — 대회 5km 구간 스플릿 전략: 'even' 이븐 · 'neg' 네거티브 */
     vdot: { mode: 'race', raceDist: 42195, raceH: '3', raceM: '15', raceS: '35', custom: {} },
     zoneTab: 'pace',
     hr: { age: '51', adj: 0, maxHr: '', maxMode: '', restHr: '',
@@ -2933,6 +2958,12 @@ function normalize(raw){
       st.c2.gh = String(Math.floor(num(st.c2.gm) / 60)); st.c2.gm = String(num(st.c2.gm) % 60);
     }
   }
+  /* 🏃 v85 — 야소 800 시험값·대회 스플릿 전략. 옛 저장값에는 없으니 기본(0 · 이븐)으로 채운다. */
+  if (raw.yasso && typeof raw.yasso === 'object'){
+    var ysv = Math.round(num(raw.yasso.sec));
+    if (ysv >= 120 && ysv <= 480) st.yasso.sec = ysv;      /* 2:00 ~ 8:00 밖의 값은 버린다 */
+  }
+  st.splitMode = (raw.splitMode === 'neg') ? 'neg' : 'even';
   if (raw.vdot && typeof raw.vdot === 'object'){
     var vd = raw.vdot;
     /* 이지런 페이스·VO2 Max 직접 입력 모드는 없앴다 — 기준은 항상 대회 기록 하나 */
@@ -5370,7 +5401,7 @@ function handleAct(el){
     return;
   }
   /* ── 🏆 목표 대회 D-Day ── */
-  if (act === 'race-plan'){ racePlanOpen = !racePlanOpen; render(); return; }
+  if (act === 'race-plan'){ racePlanOpen = !racePlanOpenNow(); render(); return; }
   /* ── v43 — D-3 대회 체크리스트 ── */
   if (act === 'race-chk'){ raceChkOpen = !raceChkOpenNow(); render(); return; }
   if (act === 'race-chk-item'){
@@ -5710,14 +5741,25 @@ function handleAct(el){
     if (ic && ic.scrollIntoView){ try { ic.scrollIntoView({ block: 'start' }); } catch(e){} }
     return;
   }
-  if (act === 'run-file'){
-    var rf = $('#runFile');
-    if (rf && rf.click) rf.click();
-    return;
+  /* 📋 v85 — 대회 구간 스플릿 전략 (이븐 ↔ 네거티브) */
+  if (act === 'split-mode'){
+    state.splitMode = (el.getAttribute('data-mode') === 'neg') ? 'neg' : 'even';
+    save(); render(); return;
   }
-  if (act === 'imp-add'){ addImported(false); return; }
-  if (act === 'imp-force'){ addImported(true); return; }
-  if (act === 'imp-cancel'){ pendingImport = null; render(); return; }
+  /* 🏃 v85 — 야소 800: 목표는 그대로 두고 시험값만 바꿔 본다(state.yasso.sec) */
+  if (act === 'yasso-preset'){
+    yassoSetTrial(num(el.getAttribute('data-sec')));
+    save(); render(); return;
+  }
+  if (act === 'yasso-step'){
+    yassoSetTrial(yassoSec() + num(el.getAttribute('data-d')));
+    save(); render(); return;
+  }
+  /* 🩹 v85 — 부상 · 통증 관리 카드 접기/펼치기 */
+  if (act === 'inj-toggle'){
+    injOpen = !injOpenNow();
+    save(); render(); return;
+  }
   if (act === 'backup-now'){ doExport(); return; }
   if (act === 'banner-off'){ bannerOff = true; render(); return; }
   if (act === 'save-warn-off'){
@@ -7296,8 +7338,8 @@ function backupPasteShown(){ return backupPasteOpen || (!!backupText && !backupP
 var logMore = null;   /* null = 그날 일지 내용이 있으면 펼침, true/false = 사용자가 직접 선택 */
 var planEditOpen = false, planEditDow = -1;   /* 주간 계획 설정 펼침 · 편집 중인 요일(-1=오늘) */
 var runFormOpen = false;   /* 러닝 일지 직접 입력 폼은 평소엔 접어 두고 필요할 때 펼친다 */
-var racePlanOpen = false;                     /* 🏆 목표 대회 레이스 전략 펼침 */
-var raceChkOpen = null;                       /* v43 — 대회 체크리스트 펼침(null = D-3~D-Day 자동) */
+/* v85 — 레이스 전략(젤 플래너) 펼침 상태는 04 모듈의 racePlanOpen(null = D-7~D-DAY 자동 펼침)이 맡는다 */
+var raceChkOpen = null;                       /* v43 — 대회 체크리스트 펼침(null = D-7~D-DAY 자동) */
 
 /* ── 날짜 ── */
 function todayStr(d){
@@ -9545,14 +9587,15 @@ function garminCardHtml(){
 /* ── 🎯 페이스 · 심박 — VDOT/존 → 목표 기록 구간 → 400m 트랙 계산기 ── */
 function viewCalc(pre){
   var c = state.calc, p = calcPace(), tab = zoneTabVal();
-  var sum = tab === 'hr' ? 'MAF 180<br>훈련량 · 에어로빅 추이' : (tab === 'hrz' ? '최대심박 % · 카르보넨<br>존별 훈련량' : (c.lane || 1) + '레인 ' + laneLen() + 'm<br>VDOT · 심박존 · 400m');
+  var sum = tab === 'hr' ? 'MAF 180<br>훈련량 · 에어로빅 추이' : (tab === 'hrz' ? '최대심박 % · 카르보넨<br>존별 훈련량' : (c.lane || 1) + '레인 ' + laneLen() + 'm<br>VDOT · 야소800 · 5km 스플릿');
   var h = (pre || '');
   h += '<div class="rhead"><h2>🎯 페이스 · 심박</h2><div class="sum">' + sum + '</div></div>';
   h += flashHtml();
   h += vdotCardHtml();
   /* 거리·구간·트랙 계산기는 페이스(VDOT) 탭에서만 — MAF·일반 심박 탭은 심박 내용만 보여 준다 */
   if (tab === 'pace'){
-    h += goalCardHtml();
+    h += yassoCardHtml();        /* 🏃 v85 — 야소 800 (목표를 건드리지 않고 시험) */
+    h += goalCardHtml();         /* 📋 v85 — 대회 5km 구간 스플릿 (이븐 · 네거티브) */
     h += trackCardHtml();
     h += '<div class="card">' +
       '<div class="listhead">거리별 스플릿 <em id="splitPace">' + fmtPace(p) + '/km</em></div>' +
@@ -9562,20 +9605,69 @@ function viewCalc(pre){
   }
   $('#main').innerHTML = h;
 }
-/* 📋 목표 기록(대회) → 5km 구간 페이스 */
+/* 📋 v85 — 대회 5km 구간 스플릿 — 목표 거리·기록(📋 state.c2) + 전략(이븐 · 네거티브 1.5%) */
+function splitModeChips(){
+  var cur = splitModeVal();
+  return '<button class="' + (cur === 'even' ? 'on' : '') + '" data-act="split-mode" data-mode="even" aria-pressed="' + (cur === 'even') + '">이븐 스플릿</button>' +
+    '<button class="' + (cur === 'neg' ? 'on' : '') + '" data-act="split-mode" data-mode="neg" aria-pressed="' + (cur === 'neg') + '">네거티브 (' + SPLIT_NEG_PCT + '%)</button>';
+}
 function goalCardHtml(){
   var c = state.c2;
-  return '<div class="card">' +
-    '<div class="listhead">📋 목표 기록별 구간 페이스 <em>목표 거리 · 기록</em></div>' +
+  return '<div class="card" id="splitCard">' +
+    '<div class="listhead">📋 대회 구간 스플릿 <em>목표 거리 · 기록 · 전략</em></div>' +
     '<div class="presets">' + raceChips(num(c.goal) || 42195) + '</div>' +
     '<label class="field solo"><span>목표 기록 · 시·분·초</span><b class="hms">' +
       '<span><input class="ninput" data-c2="gh" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="목표 기록 시" placeholder="3" value="' + esc(c.gh) + '"><em>시</em></span>' +
       '<span><input class="ninput" data-c2="gm" inputmode="numeric" maxlength="3" autocomplete="off" aria-label="목표 기록 분" placeholder="15" value="' + esc(c.gm) + '"><em>분</em></span>' +
       '<span><input class="ninput" data-c2="gs" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="목표 기록 초" placeholder="00" value="' + esc(c.gs) + '"><em>초</em></span>' +
     '</b></label>' +
+    '<div class="vdseg two" id="splitMode">' + splitModeChips() + '</div>' +
     '<div id="goalBody">' + goalSplitRowsHtml() + '</div>' +
-    '<div class="note" style="padding:9px 2px 0">균등 페이스 기준이라 실제로는 초반이 조금 빠르고 후반이 처지는 게 보통이에요. 5km마다 누적 시간을 확인하세요.</div>' +
+    '<div class="note" style="padding:9px 2px 0">이븐은 전 구간 같은 페이스, 네거티브는 전반을 ' + SPLIT_NEG_PCT + '% 여유 있게 잡고 후반을 그만큼 빠르게 잡아요 — 완주 합계는 목표 기록과 똑같아요. 5km마다 <b>누적</b> 시간을 확인하세요.</div>' +
     '</div>';
+}
+/* 🏃 v85 — 야소 800 — 저장된 목표에서 자동으로 뽑고, 다른 시간을 시험해도 목표는 그대로 */
+function yassoChipsHtml(){
+  var cur = yassoSec(), saved = yassoSavedLapSec(), out = [], h = '';
+  function chip(sec, label){
+    if (out.indexOf(sec) > -1) return '';
+    out.push(sec);
+    return '<button class="' + (cur === sec ? 'on' : '') + '" data-act="yasso-preset" data-sec="' + sec + '">' + esc(label) + '</button>';
+  }
+  h += chip(saved, '🎯 목표 ' + fmtClock(saved));
+  h += chip(180, '서브3 3:00');
+  h += chip(185, '3:05');
+  h += chip(195, '3:15');
+  return h;
+}
+function yassoSrcHtml(){
+  var trial = yassoTrialSec(), saved = yassoSavedLapSec();
+  if (trial && trial !== saved)
+    return '시험 중 <b>' + fmtClock(trial) + '</b><em>목표 ' + fmtClock(saved) + '는 그대로</em>';
+  if (raceGoalSec() > 0) return '🎯 대회 목표 <b>' + fmtClock(raceGoalSec()) + '</b><em>대회 기록을 따라가요</em>';
+  var g = c2goal();
+  if (g.sec > 0) return '📋 목표 기록 <b>' + fmtClock(g.sec) + '</b><em>대회를 넣으면 따라가요</em>';
+  return '기본 <b>3:05:00</b><em>목표를 넣으면 따라가요</em>';
+}
+function yassoCardHtml(){
+  var lap = yassoSec(), trial = yassoTrialOn();
+  return '<div class="card yasso" id="yassoCard">' +
+    '<div class="listhead">🏃 야소 800 <em>Yasso 800 · 800m × ' + YASSO_SETS + '세트</em></div>' +
+    '<div class="ys-top">' +
+      '<button class="ys-stepbtn" data-act="yasso-step" data-d="-5" aria-label="5초 빠르게">−5초</button>' +
+      '<b class="ys-lap" id="ysLap">' + fmtClock(lap) + '<em>/800m</em></b>' +
+      '<button class="ys-stepbtn" data-act="yasso-step" data-d="5" aria-label="5초 느리게">+5초</button>' +
+      '<span class="ys-src' + (trial ? ' trial' : '') + '" id="ysSrc">' + yassoSrcHtml() + '</span>' +
+    '</div>' +
+    '<div class="presets" id="ysChips">' + yassoChipsHtml() + '</div>' +
+    '<div class="ys-grid">' +
+      '<div><span>km 페이스</span><b>' + fmtPace(yassoKmPace()) + '<i>/km</i></b></div>' +
+      '<div><span>400m 랩</span><b>' + yassoSecTenth(lap / 2) + '</b></div>' +
+      '<div><span>휴식 조깅</span><b>' + yassoSecTenth(lap) + '</b></div>' +
+    '</div>' +
+    '<div class="ys-foot">' + YASSO_SETS + '세트 · 휴식 포함 <b>' + fmtClock(yassoTotalSec()) + '</b> · 빠른 구간 <b>' + fmtKm(yassoFastKm()) + 'km</b></div>' +
+    '<div class="note" style="padding:7px 2px 0">800m를 목표 랩 안에 ' + YASSO_SETS + '세트, 사이는 랩타임과 같은 시간 조깅(불완전 휴식)으로 쉬어요. 대회 6~3주 전에 한 번 해 보고, 다 채우면 목표 가능성을 가늠하는 경험칙이에요(과학적 보장은 아니에요).</div>' +
+  '</div>';
 }
 /* ⏱️ 400m 트랙 — 목표 페이스 · 레인 */
 function trackCardHtml(){
@@ -9863,22 +9955,6 @@ function dayDetailHtml(d){
     '</div>' +
     (offd ? '<div class="vdhint" style="padding:6px 1px 0;color:#c2b184">🏖️ 휴무일 — 웨이트·보강을 조금 더 해도 좋은 날이에요.</div>' : '');
   return h + '</div>';
-}
-/* 📥 파일 가져오기 — 자동 동기화를 쓰니 러닝 일지가 아니라 통계 쪽 데이터 관리에 두고, 접힌 채로 보여 준다 */
-function importCardHtml(){
-  return '<div class="card" id="importCard">' +
-    '<details class="imphow" id="importHow" style="margin-top:0;border-top:0;padding-top:0">' +
-      '<summary><span>📥 파일로 가져오기 <em style="color:#7c8a9d;font-style:normal;font-size:11px;margin-left:4px">GPX · TCX · CSV</em></span></summary>' +
-      '<div style="padding-top:10px">' +
-        '<button class="filebtn" data-act="run-file">＋ 파일 선택 (가민 · 삼성헬스 · 스트라바 내보내기)</button>' +
-        '<input type="file" id="runFile" accept=".gpx,.tcx,.csv,application/gpx+xml,application/xml,text/xml,text/csv,text/plain" style="display:none">' +
-        '<div class="note" style="padding:8px 2px 0">가민 자동 동기화가 안 된 예전 기록이나 다른 앱에서 내보낸 파일을 옮길 때 써요. 거리·시간·심박·날짜를 읽어 미리보기로 보여 줍니다.</div>' +
-        '<div class="howto" style="margin-top:8px">' +
-          '<div><b>가민 커넥트</b> — 웹(connect.garmin.com)에서 활동 → <b>⚙️</b> → <b>TCX/GPX로 내보내기</b>.</div>' +
-          '<div><b>삼성 헬스</b> — 운동 기록 → <b>⋮</b> → <b>GPX로 내보내기</b>.</div>' +
-        '</div>' +
-        previewImportHtml() +
-      '</div></details></div>';
 }
 function backupHtml(){
   var b = state.backup || {};
@@ -10204,7 +10280,8 @@ function viewStats(pre){
   /* ⚖️ 체중 대비 중량은 🏋️ 헬스 탭에만 둔다 (v43 — 통계와 겹치지 않게) */
   h += prCardHtml(0);
   h += garminCardHtml();
-  h += importCardHtml();
+  /* v85 — 수동 파일 가져오기 카드는 걷어냈다. 러닝은 가민 커넥트 동기화로만 들어오고,
+     기기를 바꿀 때는 아래 💾 백업/복원(JSON·드라이브)을 쓴다. */
   h += backupHtml();
   $('#main').innerHTML = h;
 }
@@ -10477,7 +10554,7 @@ function doShareBackup(){
 }
 
 /* ═══════════════════════════════════════════════════════════════════
-   v2 · 통합 대시보드 · 기록 가져오기(GPX/TCX/CSV) · 훈련 일지(RPE)
+   v2 · 통합 대시보드 · 가민 동기화 · 훈련 일지(RPE)
    · 근력 성장(PR) · 회복 기록 · 목표 구간 페이스 · 백업 안전장치
    ═══════════════════════════════════════════════════════════════════ */
 
@@ -10778,13 +10855,14 @@ function raceShoeLineHtml(){
     '<span>👟 대회화</span><b>' + esc(sh.name) + '</b>' +
     '<span class="km">누적 ' + fmtKm(shoeKm(sh)) + ' km</span></div>';
 }
-/* D-3 ~ D-DAY 는 저절로 펼쳐지고, 그 전에도 버튼으로 언제든 열어 볼 수 있다 */
-function raceChkAuto(){ var dd = raceDday(); return dd.days >= 0 && dd.days <= 3; }
+/* D-7 ~ D-DAY 는 저절로 펼쳐지고, 그 전에도 버튼으로 언제든 열어 볼 수 있다.
+   v85 — 자동 펼침을 D-3 → **D-7** 로 넓혔다(사용자: "접어두는거좋아" — 평소에는 접고 대회 주에
+   들어서면 한 번에 보이게). 체크리스트가 보이는 구간(raceChkShow, D-7~D-DAY)과 정확히 같다. */
+function raceChkAuto(){ var dd = raceDday(); return dd.days >= 0 && dd.days <= 7; }
 function raceChkOpenNow(){ return (raceChkOpen === null) ? raceChkAuto() : !!raceChkOpen; }
 /* 🗓 v67 — 체크리스트는 대회 7일 전(D-7)부터 대회 당일까지만 보인다(사용자 요청
    "대회체크리스트는 대회7일전부터 보이게할수있어?"). 그 전에는 홈 목표 대회 카드가 깔끔하고,
-   지난 대회(dd.days < 0)에는 목록 자체가 사라진다. D-7~D-4 는 접힌 버튼으로 눌러 볼 수 있고,
-   D-3~D-DAY 는 raceChkAuto() 가 저절로 펼친다. */
+   지난 대회(dd.days < 0)에는 목록 자체가 사라진다. D-7~D-DAY 는 v85부터 저절로 펼쳐진다. */
 function raceChkShow(dd){ return !!dd && dd.days >= 0 && dd.days <= 7; }
 function raceChkHtml(dd){
   if (!raceSet()) return '';
@@ -10804,8 +10882,8 @@ function raceChkHtml(dd){
       (on ? '✓ ' : '') + esc(it.t) + '</button>';
   }
   h += '</div><div class="rhint">' +
-    (dd.days >= 0 && dd.days <= 3 ? '출발 전에 하나씩 확인 — 체크는 이 대회 날짜에 남아요.'
-                                  : 'D-3부터는 홈에서 이 목록이 저절로 펼쳐져요.') + '</div></div>';
+    (dd.days >= 0 && dd.days <= 7 ? '대회 주간이라 저절로 펼쳐 뒀어요 — 출발 전에 하나씩 확인하세요. 체크는 이 대회 날짜에 남아요.'
+                                  : 'D-7부터는 홈에서 이 목록이 저절로 펼쳐져요.') + '</div></div>';
   return h;
 }
 function raceCardHtml(){
@@ -10847,12 +10925,15 @@ function raceCardHtml(){
       '<span>' + dd.sub + '</span></div>' +
     raceShoeLineHtml() + raceChkHtml(dd) +
     (goal > 0 ? '<div class="frow" style="margin-top:8px"><button class="btn-ghost2" data-act="race-plan">' +
-      (racePlanOpen ? '레이스 전략 접기' : '📋 레이스 전략') + '</button></div>' : '') +
-    (racePlanOpen && goal > 0 ? racePlanHtml() : '') +
+      (racePlanOpenNow() ? '젤 플래너 접기' : '⚡ 젤 플래너') + '</button></div>' : '') +
+    (racePlanOpenNow() && goal > 0 ? racePlanHtml() : '') +
     '</div>';
 }
-/* ── 대회 5km 랩타임 · 에너지젤 플래너 ── */
-var RACE_MARKS = [[5,'5K'],[10,'10K'],[15,'15K'],[20,'20K'],[21.0975,'하프 21.1K'],[25,'25K'],[30,'30K'],[35,'35K'],[40,'40K'],[42.195,'42.195K']];
+/* ── ⚡ 에너지젤 플래너 (v85 — D-7 대회 주간에만 저절로 펼치고 평소에는 버튼)
+   5km 구간 누적 표는 🏃 러닝 › 🎯 페이스의 「대회 구간 스플릿」으로 옮겨 중복을 없앴다(이븐·네거티브). */
+var racePlanOpen = null;                     /* null = 자동(D-7~D-DAY 펼침) */
+function racePlanAuto(){ var dd = raceDday(); return dd.days >= 0 && dd.days <= 7; }
+function racePlanOpenNow(){ return (racePlanOpen === null) ? racePlanAuto() : !!racePlanOpen; }
 function racePaceSec(){ var g = raceGoalSec(); return g > 0 ? g / 42.195 : 0; }
 function racePlanHtml(){
   var goal = raceGoalSec();
@@ -10860,17 +10941,14 @@ function racePlanHtml(){
   var pace = racePaceSec(), i;
   var h = '<div class="raceplan" id="racePlan">';
   h += '<div class="vdhint" style="padding:0 1px 6px">목표 ' + fmtClock(goal) + ' · 평균 ' + fmtPace(pace) + '/km (풀코스 42.195km 기준)</div>';
-  h += '<table class="ct"><thead><tr><th>구간</th><th>페이스</th><th>누적</th></tr></thead><tbody>';
-  for (i = 0; i < RACE_MARKS.length; i++)
-    h += '<tr><td>' + RACE_MARKS[i][1] + '</td><td>' + fmtPace(pace) + '</td><td>' + fmtClock(pace * RACE_MARKS[i][0]) + '</td></tr>';
-  h += '</tbody></table>';
   var fuels = [[0,'출발 15분 전'],[10,'10 km'],[20,'20 km'],[30,'30 km'],[36,'36 km']];
-  h += '<div class="listhead" style="margin-top:10px">⚡ 에너지젤 보급</div><div class="fuel">';
+  h += '<div class="listhead" style="margin-top:2px">⚡ 에너지젤 보급</div><div class="fuel">';
   for (i = 0; i < fuels.length; i++){
     var km = fuels[i][0], at = fuels[i][1];
     h += '<div><span>' + at + '</span><b>' + (i === 0 ? '출발 15분 전' : fmtClock(pace * km)) + '</b><em>젤 ' + (i + 1) + '</em></div>';
   }
   h += '</div><div class="vdhint" style="padding:6px 1px 0">약 40~45분 간격 · 총 4~5개 준비 · 젤은 물과 함께</div>';
+  h += '<div class="vdhint" style="padding:4px 1px 0">5km 구간 누적 시간·구간 페이스는 🏃 러닝 › 🎯 페이스의 <b>📋 대회 구간 스플릿</b>에서 (이븐·네거티브)</div>';
   return h + '</div>';
 }
 function openRaceEdit(){
@@ -12503,7 +12581,7 @@ function bwRef(){
   if (!p.date) return null;
   var w = num(state.inbody[p.date].w);
   if (!(w > 0)) return null;
-  return { date: p.date, w: w, proLo: Math.round(w * 1.6), proHi: Math.round(w * 2.0) };
+  return { date: p.date, w: w };
 }
 /* 주요 복합 종목의 최고 중량과 체중 비율 */
 function bwLiftRows(){
@@ -12526,7 +12604,7 @@ function bwCardHtml(){
   var r = bwRef();
   var h = '<div class="card" id="bwCard"><div class="listhead">⚖️ 체중 대비 중량 <em>주요 복합 종목</em></div>';
   if (!r){
-    return h + '<div class="note" style="padding:2px 2px 0">🧘 회복 탭의 <b>⚖️ 인바디</b>에 체중을 적으면 벤치프레스·스쿼트·데드리프트가 체중의 몇 %인지, 하루 단백질 목표가 몇 g인지 여기서 보여 드려요.</div>' +
+    return h + '<div class="note" style="padding:2px 2px 0">🧘 회복 탭의 <b>⚖️ 인바디</b>에 체중을 적으면 벤치프레스·스쿼트·데드리프트가 체중의 몇 %인지 여기서 보여 드려요.</div>' +
       '<button class="btn-ghost2" style="width:100%;margin-top:8px" data-act="go-rec">⚖️ 인바디 적으러 가기</button></div>';
   }
   h += '<div class="inbnow"><b>' + fmtW(r.w) + '<i>kg</i></b><em>최근 인바디 ' + mdKr(r.date) + '<br>무게 ÷ 체중 = 비율</em></div>';
@@ -12539,34 +12617,16 @@ function bwCardHtml(){
       (rows[i].w > 0 ? fmtW(rows[i].w) + 'kg · ' + mdKr(rows[i].date) : '기록 없음') + '</i></div>';
   }
   h += '</div>';
-  h += '<div class="bwpro"><b>' + r.proLo + '~' + r.proHi + 'g</b><span>하루 권장 단백질 (체중 × 1.6~2.0)<br>끼니 30~40g씩 3~4번 나눠서</span></div>';
-  h += '<div class="note" style="padding:8px 2px 0">' +
+  /* v85 — 체중×1.6~2.0 g 단백질 상자를 걷어냈다. 단백질·탄수·지방 목표는 🥗 오늘 먹을 탄·단·지
+     카드 하나로 통합(같은 숫자를 두 카드가 다르게 적어 헷갈리던 중복). 여기는 체중 대비 중량만. */
+  h += '<button class="bwlink" data-act="go-nut">🥗 하루 탄·단·지 목표는 회복 탭에서</button>';
+  h += '<div class="note" style="padding:8px 2px 0">' + +
     (any ? '비율은 종목별 최고 기록(PR) 무게 기준이에요. ' : '무게를 적고 세트를 체크하면 종목별 비율이 채워져요. ') +
     '체중은 🧘 회복 → ⚖️ 인바디에서 고칠 수 있어요.</div></div>';
   return h;
 }
-/* ── ⚖️ 러닝 — 체중에 따른 마라톤 에너지·영양 참고 ── */
-function inbRunCardHtml(){
-  var p = inbAt(todayStr());
-  var h = '<div class="card" id="inbRunCard"><div class="listhead">⚖️ 체중 · 마라톤 에너지 참고</div>';
-  var w = p.date ? num(state.inbody[p.date].w) : 0;
-  if (!(w > 0)){
-    return h + '<div class="note" style="padding:2px 2px 0">🧘 회복 탭의 <b>⚖️ 인바디</b>에 체중을 적으면 마라톤 예상 에너지와 단백질·탄수 보충 참고를 여기서 보여 드려요.</div>' +
-      '<button class="btn-ghost2" style="width:100%;margin-top:8px" data-act="go-rec">⚖️ 인바디 적으러 가기</button></div>';
-  }
-  var kcal = Math.round(w * 42.195 / 10) * 10;
-  var rp = inbRapid(todayStr());
-  h += '<div class="note" style="padding:1px 2px 5px">최근 체중 <b>' + fmtW(w) + 'kg</b> (' + mdKr(p.date) + ' 인바디) 기준이에요.</div>';
-  h += '<div class="lrow"><span class="lx">풀코스 42.195km 예상 에너지<i>대략 체중 × 거리 (1kcal/kg/km)</i></span><span class="lr">약 ' + fmtNum(kcal) + 'kcal</span></div>';
-  /* v72 — 하루 단백질·장거리 탄수 고정 두 줄은 🧘 회복의 🥗 오늘 탄·단·지로 옮겼다(중복 제거).
-     여기는 마라톤 에너지·체중 영향만 남기고, 상세 영양은 회복 탭 카드로 연결한다. */
-  h += '<div class="lrow"><span class="lx">오늘 탄·단·지 목표<i>체중·오늘 훈련 강도에 맞춰 계산</i></span>' +
-    '<span class="lr"><button class="btn-ghost2" style="height:24px;padding:0 8px" data-act="go-nut">회복 탭 →</button></span></div>';
-  h += '<div class="lrow"><span class="lx">체중 1kg 변화의 페이스 영향<i>개인차가 커요 · 급격한 감량은 회복이 먼저</i></span><span class="lr">풀코스 1~2분</span></div>';
-  if (rp) h += '<div class="tipbox warn" style="margin-top:8px">⚠️ <b>체중 급감</b> — 최근 ' + rp.days + '일 사이 -' + fmtW(rp.pct) + '%. 에너지·수분 보충이 필요해요. 이번 주는 감량보다 회복에 두세요.</div>';
-  h += '<div class="note" style="padding:8px 2px 0">※ 참고용 추정치예요. 대회 전 감량은 2주 전에 멈추고, 탄수 로딩은 대회 2~3일 전부터 하는 편이 안전해요.</div>';
-  return h + '</div>';
-}
+/* v85 — 옛 「체중 · 달리기 영양」 참고 카드를 코드에서 지웠다(어느 화면에서도 그리지 않던 죽은 카드).
+   영양(탄·단·지·단백질)은 🥗 오늘 먹을 탄·단·지 한 카드로 통합했고, 체중 영향은 위 ⚖️ 인바디에 남아 있다. */
 function viewRecovery(){
   var d = isYMD(state.recDate) ? state.recDate : todayStr();
   var r = state.recovery[d] || blankRec();
@@ -12595,7 +12655,7 @@ function viewRecovery(){
     '</div>';
   h += inbCardHtml();
   h += '<div id="inbNutritionWrap">' + inbNutritionCardHtml() + '</div>';
-  h += '<div class="card" id="injCard">' + injuriesCardHtml() + '</div>';
+  h += '<div class="card" id="injCard">' + injCardHtml() + '</div>';
   h += '<div class="card" id="recTrendCard">' + recTrendHtml(d) + '</div>';
   $('#main').innerHTML = h;
 }
@@ -12729,9 +12789,31 @@ function injRowHtml(i){
   h += '<button data-act="inj-del" data-id="' + esc(i.id) + '" style="margin-left:auto">삭제</button>';
   return h + '</div></div>';
 }
-function injuriesCardHtml(){
+/* v85 — 부상 · 통증 관리 카드는 진행 중인 기록이 없으면 기본 접힘(한 줄 버튼)으로 둔다.
+   진행 중인 부위가 생기면 저절로 펼쳐지고, 접힌 상태에서도 버튼으로 언제든 연다.
+   (사용자: "접어두는거좋아" — 회복 탭을 가볍게) */
+var injOpen = null;                       /* null = 자동(진행 중 기록이 있으면 펼침) */
+function injAutoOpen(){ return injActive().length > 0; }
+function injOpenNow(){ return (injOpen === null) ? injAutoOpen() : !!injOpen; }
+function injFoldText(){
   var act = injActive(), list = injSorted();
-  var h = '<div class="listhead">🩹 부상 · 통증 관리 <em>' +
+  return act.length ? '진행 중 ' + act.length + '곳' : (list.length ? '완치 ' + list.length + '곳' : '기록 없음');
+}
+function injFoldBtnHtml(){
+  var open = injOpenNow();
+  return '<button class="inj-fold' + (open ? ' on' : '') + '" id="injFold" data-act="inj-toggle" aria-expanded="' + open + '">' +
+    '<span>🩹 부상 · 통증 관리</span><em>' + esc(injFoldText()) + '</em>' +
+    '<i>' + (open ? '▴ 접기' : '▾ 펼치기') + '</i></button>';
+}
+function injCardHtml(){
+  if (!injOpenNow())
+    return injFoldBtnHtml() +
+      '<div class="inj-oneline">진행 중인 통증이 있으면 여기서 경과를 남겨 훈련을 조절해요.</div>';
+  return injFoldBtnHtml() + '<div class="inj-body" id="injBody">' + injuriesCardHtml(true) + '</div>';
+}
+function injuriesCardHtml(noHead){
+  var act = injActive(), list = injSorted();
+  var h = noHead ? '' : '<div class="listhead">🩹 부상 · 통증 관리 <em>' +
     (act.length ? '진행 중 ' + act.length + '곳' : (list.length ? '완치 ' + list.length + '곳' : '기록 없음')) + '</em></div>';
   h += injDraftHtml();
   if (list.length){
@@ -13258,383 +13340,6 @@ function planTargetHtml(){
     '<span>오늘 목표 페이스 <b>' + fmtPace(t.paceSec) + '/km</b>' + (z ? ' · ' + esc(z.name) : '') + '</span>' +
     '<button class="chip" data-act="plan-target-clear">해제</button></div>';
 }
-/* ── 러닝 파일 가져오기: GPX / TCX / CSV ── */
-var pendingImport = null;
-function xmlDoc(txt){
-  if (!window.DOMParser) return null;
-  try {
-    var d = new window.DOMParser().parseFromString(String(txt), 'application/xml');
-    if (!d) return null;
-    var pe = d.getElementsByTagName('parsererror');
-    if (pe && pe.length) return null;
-    return d;
-  } catch(e){ return null; }
-}
-function xTags(root, name){
-  var out = [];
-  if (!root) return out;
-  var all = root.getElementsByTagName('*');
-  for (var i = 0; i < all.length; i++){
-    var el = all[i];
-    var ln = String(el.localName || el.nodeName || '');
-    if (ln.indexOf(':') > -1) ln = ln.replace(/^.*:/, '');
-    if (ln === name) out.push(el);
-  }
-  return out;
-}
-function parseTimeMs(s){
-  var t = Date.parse(String(s || '').trim());
-  return isFinite(t) ? t : 0;
-}
-function haversine(a1, o1, a2, o2){
-  var R = 6371000, rad = Math.PI / 180;
-  var dA = (a2 - a1) * rad, dO = (o2 - o1) * rad;
-  var x = Math.sin(dA / 2) * Math.sin(dA / 2) +
-    Math.cos(a1 * rad) * Math.cos(a2 * rad) * Math.sin(dO / 2) * Math.sin(dO / 2);
-  return 2 * R * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x));
-}
-function detectSource(name, txt){
-  var n = String(name || '').toLowerCase();
-  if (/samsung|galaxy|shealth|삼성/.test(n)) return 'galaxy';
-  if (/strava/.test(n)) return 'strava';
-  if (/garmin/.test(n)) return 'garmin';
-  var s = String(txt || '').slice(0, 4000).toLowerCase();
-  if (/strava/.test(s)) return 'strava';
-  if (/samsung|galaxy|shealth/.test(s)) return 'galaxy';
-  if (/creator="[^"]*garmin|garmin connect/.test(s)) return 'garmin';
-  return 'manual';
-}
-function detectRunType(name){
-  var s = String(name || '').toLowerCase();
-  if (/interval|인터벌|질주/.test(s)) return '인터벌';
-  if (/tempo|threshold|템포|역치/.test(s)) return '템포';
-  if (/maf|마프/.test(s)) return 'MAF';
-  if (/long|롱런|장거리/.test(s)) return '롱런';
-  if (/treadmill|트레드밀|러닝머신/.test(s)) return '트레드밀';
-  if (/trail|트레일/.test(s)) return '트레일';
-  if (/track|트랙/.test(s)) return '트랙';
-  if (/race|competition|대회/.test(s)) return '대회';
-  if (/recovery|회복/.test(s)) return '회복주';
-  return '이지런';
-}
-function mkImported(o){
-  var km = num(o.distanceKm), dur = num(o.durSec), av = num(o.avgHr), mx = num(o.maxHr);
-  return {
-    date: isYMD(o.date) ? o.date : '',
-    type: typeName(o.type) ? o.type : '이지런',
-    distanceKm: Math.round(km * 100) / 100,
-    durSec: Math.round(dur),
-    paceSec: (km > 0 && dur > 0) ? Math.round(dur / km) : Math.round(num(o.paceSec)),
-    avgHr: Math.round(av), maxHr: Math.max(Math.round(mx), Math.round(av)),
-    source: o.source || 'manual',
-    note: o.note || '',
-    splits: o.splits || [],
-    best: o.best || null
-  };
-}
-function parseGpx(txt){
-  var doc = xmlDoc(txt);
-  if (!doc) return null;
-  var pts = xTags(doc, 'trkpt');
-  if (!pts.length) pts = xTags(doc, 'wpt');
-  if (pts.length < 2) return null;
-  var km = 0, t0 = 0, t1 = 0, hrs = [], la = 0, lo = 0, first = true;
-  var raw = [];
-  for (var i = 0; i < pts.length; i++){
-    var p = pts[i], plat = num(p.getAttribute('lat')), plon = num(p.getAttribute('lon'));
-    if (!first && (plat || plon)) km += haversine(la, lo, plat, plon) / 1000;
-    if (plat || plon){ la = plat; lo = plon; first = false; }
-    var te = xTags(p, 'time')[0], ms = te ? parseTimeMs(te.textContent) : 0;
-    if (ms > 0){ if (!t0) t0 = ms; t1 = ms; }
-    var he = xTags(p, 'hr')[0], hv = he ? num(he.textContent) : 0;
-    if (hv > 0) hrs.push(hv);
-    raw.push({ d: km * 1000, ms: ms, hr: hv });
-  }
-  if (!t0){
-    var mt = xTags(doc, 'metadata')[0];
-    var mte = mt ? xTags(mt, 'time')[0] : null;
-    if (mte) t0 = t1 = parseTimeMs(mte.textContent);
-  }
-  if (!t0) return null;
-  var avg = 0, mxHr = 0;
-  if (hrs.length){
-    var sum = 0;
-    for (var h = 0; h < hrs.length; h++){ sum += hrs[h]; if (hrs[h] > mxHr) mxHr = hrs[h]; }
-    avg = Math.round(sum / hrs.length);
-  }
-  var series = [], splits = [], best = null;
-  for (var q = 0; q < raw.length; q++){
-    if (!(raw[q].ms > 0)) continue;
-    series.push({ d: raw[q].d, t: (raw[q].ms - t0) / 1000, hr: raw[q].hr });
-  }
-  if (series.length >= 2 && series[series.length - 1].t > series[0].t){
-    splits = splitsFromSeries(series, 1000);
-    best = bestFromSeries(series);
-  }
-  return mkImported({
-    date: todayStr(new Date(t0)),
-    distanceKm: km,
-    durSec: Math.max(0, (t1 - t0) / 1000),
-    avgHr: avg, maxHr: mxHr,
-    type: '이지런',
-    splits: splits, best: best
-  });
-}
-function parseTcx(txt){
-  var doc = xmlDoc(txt);
-  if (!doc) return null;
-  var tps = xTags(doc, 'Trackpoint');
-  var dist = 0, t0 = 0, t1 = 0, hrs = [], raw = [];
-  for (var i = 0; i < tps.length; i++){
-    var tp = tps[i];
-    var dEl = xTags(tp, 'DistanceMeters')[0], dv = 0;
-    if (dEl){ dv = num(dEl.textContent); if (dv > dist) dist = dv; }
-    var tEl = xTags(tp, 'Time')[0], ms = tEl ? parseTimeMs(tEl.textContent) : 0;
-    if (ms > 0){ if (!t0) t0 = ms; t1 = ms; }
-    var hr = xTags(tp, 'HeartRateBpm')[0], hv = 0;
-    if (hr){
-      var vEl = xTags(hr, 'Value')[0];
-      hv = vEl ? num(vEl.textContent) : 0;
-      if (hv > 0) hrs.push(hv);
-    }
-    raw.push({ d: dv, ms: ms, hr: hv });
-  }
-  var dur = 0;
-  if (t0 && t1 && t1 > t0) dur = (t1 - t0) / 1000;
-  if (!dur){
-    var laps = xTags(doc, 'Lap'), tt = 0;
-    for (var l = 0; l < laps.length; l++){
-      var sEl = xTags(laps[l], 'TotalTimeSeconds')[0];
-      if (sEl) tt += num(sEl.textContent);
-    }
-    dur = tt;
-  }
-  if (!t0){
-    var st = xTags(doc, 'StartTime')[0];
-    if (st) t0 = parseTimeMs(st.textContent);
-  }
-  if (!t0 && !dur) return null;
-  if (dist < 1 && !dur) return null;
-  var avg = 0, mxHr = 0;
-  if (hrs.length){
-    var sum = 0;
-    for (var h = 0; h < hrs.length; h++){ sum += hrs[h]; if (hrs[h] > mxHr) mxHr = hrs[h]; }
-    avg = Math.round(sum / hrs.length);
-  }
-  var series = [], splits = [], best = null, started = false;
-  for (var q = 0; q < raw.length; q++){
-    if (!(raw[q].ms > 0)) continue;
-    if (!(raw[q].d > 0) && started) continue;   /* 시작 후 거리 0인 점은 버림 */
-    series.push({ d: raw[q].d, t: (raw[q].ms - t0) / 1000, hr: raw[q].hr });
-    started = true;
-  }
-  if (series.length >= 2 && series[series.length - 1].t > series[0].t){
-    splits = splitsFromSeries(series, 1000);
-    best = bestFromSeries(series);
-  }
-  return mkImported({
-    date: todayStr(new Date(t0 || Date.now())),
-    distanceKm: dist / 1000,
-    durSec: dur,
-    avgHr: avg, maxHr: mxHr,
-    type: '이지런',
-    splits: splits, best: best
-  });
-}
-function splitCsvLine(line, delim){
-  var out = [], cur = '', q = false;
-  for (var i = 0; i < line.length; i++){
-    var ch = line.charAt(i);
-    if (ch === '"'){
-      if (q && line.charAt(i + 1) === '"'){ cur += '"'; i++; }
-      else q = !q;
-    } else if (ch === delim && !q){ out.push(cur); cur = ''; }
-    else cur += ch;
-  }
-  out.push(cur);
-  return out;
-}
-function normHead(h){ return String(h || '').toLowerCase().replace(/[^a-z0-9가-힣]/g, ''); }
-function colIdx(head, names){
-  for (var i = 0; i < head.length; i++)
-    for (var j = 0; j < names.length; j++)
-      if (head[i] === names[j]) return i;
-  return -1;
-}
-function colHas(head, words){
-  for (var i = 0; i < head.length; i++)
-    for (var j = 0; j < words.length; j++)
-      if (head[i].indexOf(words[j]) > -1) return i;
-  return -1;
-}
-function parseDateLoose(s){
-  var t = String(s || '').trim();
-  var m = t.match(/(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/);
-  if (m) return m[1] + '-' + pad(+m[2]) + '-' + pad(+m[3]);
-  m = t.match(/(\d{4})(\d{2})(\d{2})/);
-  if (m) return m[1] + '-' + m[2] + '-' + m[3];
-  m = t.match(/(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})/);
-  if (m) return m[3] + '-' + pad(+m[1]) + '-' + pad(+m[2]);
-  return '';
-}
-function parseDurLoose(s, hdr){
-  var t = String(s == null ? '' : s).trim().replace(/,/g, '');
-  if (!t) return 0;
-  if (t.indexOf(':') > -1) return parseClock(t);
-  var v = num(t.replace(/[^\d.]/g, ''));
-  if (!(v > 0)) return 0;
-  var h = String(hdr || '');
-  if (/sec|초/.test(h)) return Math.round(v);
-  if (/min|분/.test(h)) return Math.round(v * 60);
-  if (/hour|hr|시간/.test(h)) return Math.round(v * 3600);
-  return (v > 600) ? Math.round(v) : Math.round(v * 60);
-}
-function parseDistLoose(s, hdr){
-  var t = String(s == null ? '' : s).trim().replace(/,/g, '');
-  if (!t) return 0;
-  var u = (t.match(/[a-zA-Z]+/) || [''])[0].toLowerCase();
-  var v = num(t.replace(/[^\d.]/g, ''));
-  if (!(v > 0)) return 0;
-  var h = String(hdr || '');
-  if (u === 'mi' || /mile|마일/.test(u + h)) return v * 1.60934;
-  if (u === 'm' || /(^|[^k])meter|미터/.test(h)) return v / 1000;
-  if (/mile/.test(h)) return v * 1.60934;
-  if (/km|킬로/.test(h)) return v;
-  if (v > 100) return v / 1000;
-  return v;
-}
-function parseCsv(txt){
-  var raw = String(txt || '').replace(/^\uFEFF/, '').replace(/\r/g, '');
-  var lines = raw.split('\n');
-  var rows = [];
-  for (var i = 0; i < lines.length; i++) if (lines[i].trim()) rows.push(lines[i]);
-  if (rows.length < 2) return [];
-  var first = rows[0];
-  var delim = (first.indexOf('\t') > -1) ? '\t' :
-    ((first.split(';').length > first.split(',').length) ? ';' : ',');
-  var headRaw = splitCsvLine(rows[0], delim);
-  var head = [];
-  for (var h = 0; h < headRaw.length; h++) head.push(normHead(headRaw[h]));
-  var iDate = colIdx(head, ['date','activitydate','starttime','starttimelocal','starttimeutc','날짜','시작시간','day','운동일'])
-    ; if (iDate < 0) iDate = colHas(head, ['date','날짜']);
-  var iDist = colIdx(head, ['distance','distancekm','거리','activitydistance','dist','totaldistance','거리km'])
-    ; if (iDist < 0) iDist = colHas(head, ['distance','거리']);
-  var iDur = colIdx(head, ['movingtime','elapsedtime','duration','시간','activitytime','totalduration','movingtime','운동시간'])
-    ; if (iDur < 0) iDur = colHas(head, ['time','duration','시간']);
-  var iAvg = colIdx(head, ['averageheartrate','avgheartrate','averagehr','avghr','평균심박','heartrate','평균심박수'])
-    ; if (iAvg < 0) iAvg = colHas(head, ['averageheart','avghr','평균심박']);
-  var iMax = colIdx(head, ['maxheartrate','maxhr','최대심박','최대심박수'])
-    ; if (iMax < 0) iMax = colHas(head, ['maxheart','최대심박']);
-  var iName = colIdx(head, ['activityname','activitytype','name','type','종류','훈련','title'])
-    ; if (iName < 0) iName = colHas(head, ['activityname','activitytype']);
-  if (iDate < 0 || iDist < 0) return [];
-  var out = [];
-  for (var r = 1; r < rows.length && out.length < 400; r++){
-    var cells = splitCsvLine(rows[r], delim);
-    var date = parseDateLoose(cells[iDate]);
-    if (!date) continue;
-    var km = parseDistLoose(cells[iDist], head[iDist]);
-    if (!(km > 0) || km > 300) continue;
-    var dur = (iDur >= 0) ? parseDurLoose(cells[iDur], head[iDur]) : 0;
-    var av = (iAvg >= 0) ? num(String(cells[iAvg] || '').replace(/[^\d.]/g, '')) : 0;
-    var mx = (iMax >= 0) ? num(String(cells[iMax] || '').replace(/[^\d.]/g, '')) : 0;
-    var name = (iName >= 0) ? String(cells[iName] || '') : '';
-    out.push(mkImported({ date: date, distanceKm: km, durSec: dur, avgHr: av, maxHr: mx,
-      type: detectRunType(name), note: name.slice(0, 60) }));
-  }
-  return out;
-}
-function isDupRun(rec, list){
-  if (!rec || !isYMD(rec.date)) return null;
-  list = list || state.runs;
-  for (var i = 0; i < list.length; i++){
-    var r = list[i];
-    if (r.date !== rec.date) continue;
-    var kd = Math.abs(num(r.distanceKm) - num(rec.distanceKm));
-    var dd = Math.abs(num(r.durSec) - num(rec.durSec));
-    if (kd <= Math.max(0.25, num(rec.distanceKm) * 0.04) &&
-        (num(rec.durSec) <= 0 || num(r.durSec) <= 0 || dd <= Math.max(180, num(rec.durSec) * 0.06)))
-      return r;
-  }
-  return null;
-}
-function handleRunFile(file){
-  if (!file) return;
-  var name = String(file.name || '');
-  var ext = (name.split('.').pop() || '').toLowerCase();
-  if (!window.FileReader){
-    flashMsg = '이 브라우저에서는 파일을 읽을 수 없어요.'; flashBad = true; render(); return;
-  }
-  var fr = new window.FileReader();
-  fr.onload = function(){
-    var txt = String(fr.result || '');
-    var items = [];
-    try {
-      if (ext === 'gpx'){ var g = parseGpx(txt); if (g) items.push(g); }
-      else if (ext === 'tcx'){ var c = parseTcx(txt); if (c) items.push(c); }
-      else items = parseCsv(txt) || [];
-    } catch(e){ items = []; }
-    if (!items.length){
-      pendingImport = null;
-      flashMsg = (ext === 'csv')
-        ? 'CSV에서 기록을 찾지 못했어요. 날짜·거리(km)·시간 열이 있는 파일인지 확인해 주세요.'
-        : 'GPX/TCX에서 기록을 찾지 못했어요. 파일 형식을 확인해 주세요.';
-      flashBad = true; render(); return;
-    }
-    var src = detectSource(name, txt);
-    for (var i = 0; i < items.length; i++) if (!items[i].source || items[i].source === 'manual') items[i].source = src;
-    pendingImport = { file: name, items: items.slice(0, 60) };
-    flashMsg = ''; flashBad = false;
-    save(); render();
-  };
-  fr.onerror = function(){ flashMsg = '파일을 읽지 못했어요.'; flashBad = true; render(); };
-  fr.readAsText(file);
-}
-function previewImportHtml(){
-  var p = pendingImport;
-  if (!p || !p.items || !p.items.length) return '';
-  var rows = '', addable = 0, dups = 0, accepted = [];
-  for (var i = 0; i < p.items.length; i++){
-    var it = p.items[i], dup = isDupRun(it) || isDupRun(it, accepted);
-    if (dup) dups++; else { addable++; accepted.push(it); }
-    rows += '<div class="imp-row"><b>' + mdKr(it.date) + '</b><span>' + dowKr(it.date) + '</span>' +
-      '<span>' + fmtKm(it.distanceKm) + 'km</span>' +
-      (num(it.durSec) > 0 ? '<span>' + fmtClock(it.durSec) + '</span>' : '') +
-      (runPaceSec(it) > 0 ? '<span>' + fmtPace(runPaceSec(it)) + '/km</span>' : '') +
-      (num(it.avgHr) > 0 ? '<span>♥' + Math.round(num(it.avgHr)) + '</span>' : '') +
-      srcBadge(it.source) +
-      (dup ? '<span class="idup">이미 있음</span>' : '<span class="iok">추가 가능</span>') + '</div>';
-  }
-  var h = '<div class="imp"><div class="imp-h">📥 ' + esc(p.file) + ' <em>' + p.items.length + '건' +
-    (dups ? ' · 중복 ' + dups + '건' : '') + '</em></div>';
-  h += '<div class="lap-hint">거리·시간·심박·날짜를 읽었어요. 같은 날 비슷한 기록은 중복으로 표시해 이중 집계를 막습니다.</div>';
-  h += rows;
-  h += '<div class="imp-act">' +
-    '<button class="pri" data-act="imp-add">' + (addable ? '중복 빼고 ' + addable + '건 추가' : '추가할 기록 없음') + '</button>' +
-    (dups ? '<button data-act="imp-force">그래도 ' + dups + '건 추가</button>' : '') +
-    '<button data-act="imp-cancel">취소</button></div></div>';
-  return h;
-}
-function addImported(force){
-  var p = pendingImport;
-  if (!p) return;
-  var added = 0, skipped = 0;
-  for (var i = 0; i < p.items.length; i++){
-    var it = p.items[i];
-    if (!force && isDupRun(it)){ skipped++; continue; }
-    var r = cleanRun({ date: it.date, type: it.type, distanceKm: it.distanceKm, durSec: it.durSec,
-      paceSec: it.paceSec, avgHr: it.avgHr, maxHr: it.maxHr, note: it.note, source: it.source,
-      splits: it.splits, best: it.best, ts: Date.now() - i });
-    if (!r){ skipped++; continue; }
-    state.runs.push(r); added++;
-  }
-  pendingImport = null;
-  flashMsg = added ? ('러닝 ' + added + '건을 일지에 추가했어요' + (skipped ? ' · 중복 ' + skipped + '건 건너뜀' : ''))
-                   : '새로 추가할 기록이 없어요 (모두 이미 있는 기록이에요)';
-  flashBad = !added;
-  save(); render();
-}
-
 /* ═══════════════════════════════════════════════════════════
    v3 · VDOT 훈련 페이스 존 · 가민 스타일 스플릿 · 월별 요약
    ═══════════════════════════════════════════════════════════ */
@@ -14655,80 +14360,8 @@ function normBest(src){
   }
   return any ? out : null;
 }
-/* series: [{ d(미터), t(초), hr }] — d·t 오름차순 */
-function splitsFromSeries(series, unitM){
-  var out = [], unit = unitM || 1000;
-  if (!series || series.length < 2) return out;
-  var n = series.length, startD = series[0].d;
-  var prevT = series[0].t, prevD = startD, nextB = startD + unit;
-  var hrSum = 0, hrN = 0;
-  if (series[0].hr > 0){ hrSum += series[0].hr; hrN++; }
-  for (var i = 1; i < n; i++){
-    var a = series[i - 1], b = series[i];
-    if (!(b.d > a.d)){ if (b.hr > 0){ hrSum += b.hr; hrN++; } continue; }
-    var guard = 0;
-    while (b.d >= nextB - 1e-6 && guard++ < 200){
-      var frac = (nextB - a.d) / (b.d - a.d);
-      if (frac < 0) frac = 0;
-      if (frac > 1) frac = 1;
-      var tAt = a.t + (b.t - a.t) * frac;
-      var hrAt = (a.hr > 0 && b.hr > 0) ? a.hr + (b.hr - a.hr) * frac : (a.hr || b.hr || 0);
-      var dur = tAt - prevT, dist = (nextB - prevD) / 1000;
-      if (dur > 0 && dist > 0){
-        out.push({
-          distKm: Math.round(dist * 1000) / 1000,
-          durSec: Math.round(dur),
-          paceSec: Math.round(dur / dist),
-          avgHr: hrN ? Math.round(hrSum / hrN) : 0,
-          cumSec: Math.round(tAt - series[0].t)
-        });
-      }
-      prevT = tAt; prevD = nextB;
-      hrSum = hrAt > 0 ? hrAt : 0; hrN = hrAt > 0 ? 1 : 0;
-      a = { d: nextB, t: tAt, hr: hrAt };
-      nextB += unit;
-    }
-    if (b.hr > 0){ hrSum += b.hr; hrN++; }
-  }
-  var last = series[n - 1];
-  if (last.d - prevD > Math.max(30, unit * 0.05)){
-    var d2 = last.d - prevD, dur2 = last.t - prevT;
-    if (dur2 > 0){
-      out.push({
-        distKm: Math.round(d2 / 10) / 100,
-        durSec: Math.round(dur2),
-        paceSec: Math.round(dur2 / (d2 / 1000)),
-        avgHr: hrN ? Math.round(hrSum / hrN) : 0,
-        cumSec: Math.round(last.t - series[0].t)
-      });
-    }
-  }
-  return out;
-}
-function bestFromSeries(series){
-  if (!series || series.length < 2) return null;
-  var defs = [400, 800, 1000, 5000, 10000], res = {}, any = false;
-  var n = series.length, start = series[0].d, total = series[n - 1].d - start;
-  for (var k = 0; k < defs.length; k++){
-    var L = defs[k], best = 0, i = 0;
-    if (total < L * 0.98) continue;
-    for (var j = 1; j < n; j++){
-      var dEnd = series[j].d - start, tEnd = series[j].t, target = dEnd - L;
-      if (target < -0.5) continue;
-      while (i < j - 1 && (series[i + 1].d - start) <= target) i++;
-      var a = series[i], b = series[i + 1];
-      if (!b) break;
-      var dA = a.d - start, dB = b.d - start, tStart;
-      if (Math.abs(dA - target) < 0.5) tStart = a.t;
-      else if (dB > dA) tStart = a.t + (b.t - a.t) * ((target - dA) / (dB - dA));
-      else tStart = a.t;
-      var dur = tEnd - tStart;
-      if (dur > 0 && (!best || dur < best)) best = dur;
-    }
-    if (best > 0){ res[L] = Math.round(best); any = true; }
-  }
-  return any ? res : null;
-}
+/* ── v85: 수동 파일 가져오기를 걷어내며, 트랙포인트 시계열에서 1km 스플릿·구간 최고를 만들던
+   두 계산도 함께 지웠다. 지금은 가민 커넥트 동기화가 준 랩(splits)과 아래 bestFromSplits 만 쓴다. ── */
 function parseSplitsText(txt, totalKm){
   var parts = String(txt || '').split(/[,\s;]+/), out = [], cum = 0;
   for (var i = 0; i < parts.length && out.length < 60; i++){
@@ -14972,7 +14605,7 @@ function bestSegHtml(r){
   var defs = [{ m: 400, l: '400m' }, { m: 800, l: '800m' }, { m: 1000, l: '1K' }, { m: 5000, l: '5K' }, { m: 10000, l: '10K' }];
   var b = r.best || null, any = false, i;
   for (i = 0; i < defs.length; i++) if (b && num(b[defs[i].m]) > 0) any = true;
-  if (!any) return '<div class="note" style="padding:2px 2px 2px">구간 최고 기록은 트랙포인트가 있는 GPX·TCX 기록에서 계산돼요.</div>';
+  if (!any) return '<div class="note" style="padding:2px 2px 2px">구간 최고 기록은 가민에서 받아온 랩(스플릿)이 있는 기록에서 계산돼요.</div>';
   var h = '';
   for (i = 0; i < defs.length; i++){
     var m = defs[i].m, sec = b ? num(b[m]) : 0;
@@ -14988,7 +14621,7 @@ function splitInputHtml(r){
     for (var i = 0; i < r.splits.length; i++) txt += (i ? ' ' : '') + fmtClock(r.splits[i].durSec);
   return '<div class="card"><div class="listhead">✍️ 1km 스플릿 직접 입력 <em>선택</em></div>' +
     '<div class="frow"><input class="dinput" id="splitTxt" data-split="' + esc(r.id) + '" autocomplete="off" placeholder="5:12 5:05 5:20" value="' + esc(txt) + '"></div>' +
-    '<div class="note" style="padding:8px 2px 0">1km마다 걸린 시간을 띄어쓰기로 적으면 위 표가 그 값으로 다시 계산돼요(심박은 비어 있어요). GPX·TCX를 가져오면 자동으로 채워집니다.</div></div>';
+    '<div class="note" style="padding:8px 2px 0">1km마다 걸린 시간을 띄어쓰기로 적으면 위 표가 그 값으로 다시 계산돼요(심박은 비어 있어요). 가민에서 받아온 기록은 1km 스플릿이 자동으로 채워집니다.</div></div>';
 }
 function setRunSplits(id, txt){
   var r = runById(id);
@@ -15146,7 +14779,7 @@ function viewDetail(pre){
       bestSegHtml(r) + '</div>';
   } else {
     h += '<div class="card"><div class="listhead">📈 스플릿 <em>아직 없음</em></div>' +
-      '<div class="note" style="padding:2px 2px 6px">GPX·TCX 파일로 가져온 기록은 1km 스플릿이 자동으로 저장돼요. 아래에 1km 구간 시간을 직접 적어도 가민처럼 볼 수 있어요.</div>' +
+      '<div class="note" style="padding:2px 2px 6px">가민에서 받아온 기록은 1km 스플릿이 자동으로 저장돼요. 아래에 1km 구간 시간을 직접 적어도 가민처럼 볼 수 있어요.</div>' +
       bestSegHtml(r) + '</div>';
   }
   h += splitInputHtml(r);
@@ -15231,21 +14864,65 @@ function raceLabel(m){
   return (num(m) >= 1000) ? fmtKm(num(m) / 1000) + 'km' : Math.round(num(m)) + 'm';
 }
 
-function splitRow2(label, sec, paceSec, tag){
-  return '<div class="split"><span class="sd">' + esc(label) + (tag ? ' <i>' + esc(tag) + '</i>' : '') + '</span>' +
-    '<span class="st">' + fmtClock(sec) + '</span>' +
-    '<span class="ss">' + (paceSec > 0 ? fmtPace(paceSec) : '') + '</span></div>';
-}
 function c2goal(){ var c = state.c2; return { d: num(c.goal) || 42195, sec: num(c.gh) * 3600 + num(c.gm) * 60 + num(c.gs) }; }
+function splitPointLabel(dM){
+  if (dM === 42195) return '완주 42.195km';
+  if (dM === 21097.5) return '하프 21.1km';
+  return fmtKm(dM / 1000) + 'km';
+}
+/* 📋 v85 — 대회 5km 구간 스플릿 (이븐 · 네거티브)
+   · 이븐  — 전 구간 같은 페이스(T ÷ 거리)
+   · 네거티브 — 전반을 (1-k/2) 로 조금 느리게, 후반을 k(1.5%) 만큼 빠르게.
+     T = (D/2)·p1 + (D/2)·p2 이고 p2 = p1(1-k) 이므로 p1 = T ÷ (D·(1-k/2)) 로 정확히 풀린다.
+     → 전반이 1.5% 여유, 후반이 1.5% 빠름, **완주 합계는 목표 시간과 정확히 같다**.
+   누적 시간은 구간 경계에서 이어 붙여 마지막 행이 목표 기록과 1초도 어긋나지 않는다. */
+var SPLIT_NEG_PCT = 1.5;                 /* 후반을 빠르게 하는 비율(%) */
+var SPLIT_MODE_NAME = { even: '이븐 스플릿', neg: '네거티브 스플릿' };
+/* 5km마다 + 하프 + 36km(작년 DNF 지점) + 40km. 목표보다 짧은 지점만 쓴다. */
+var SPLIT_CHECK_M = [5000, 10000, 15000, 20000, 21097.5, 25000, 30000, 35000, 36000, 40000];
+function splitModeVal(){ return state.splitMode === 'neg' ? 'neg' : 'even'; }
+function splitModeName(m){ return SPLIT_MODE_NAME[m === 'neg' ? 'neg' : 'even']; }
+function splitGoals(g, mode){
+  g = g || c2goal();
+  var km = num(g.d) / 1000, T = num(g.sec), k = SPLIT_NEG_PCT / 100;
+  if (!(km > 0) || !(T > 0)) return { p1: 0, p2: 0, half: 0 };
+  var p1 = (mode === 'neg') ? T / (km * (1 - k / 2)) : T / km;
+  return { p1: p1, p2: (mode === 'neg') ? p1 * (1 - k) : p1, half: num(g.d) / 2 };
+}
+function splitCumSec(g, mode, dM){
+  var p = splitGoals(g, mode), d = num(dM);
+  if (!(p.p1 > 0) || !(d > 0)) return 0;
+  if (d <= p.half) return p.p1 * d / 1000;
+  return p.p1 * p.half / 1000 + p.p2 * (d - p.half) / 1000;
+}
 function goalSplitRowsHtml(){
-  var g = c2goal();
-  if (!(g.sec > 0)) return '<div class="note" style="padding:6px 2px 2px">목표 기록(시·분·초)을 적으면 구간 페이스가 나와요.</div>';
-  var pace = g.sec / (g.d / 1000);
-  var h = '<div class="pacebig" style="padding:5px 1px 9px"><b>' + fmtPace(pace) + '<em>/km</em></b>' +
-    '<span>목표 <b style="color:#c2cbd8">' + fmtClock(g.sec) + '</b><br>' + raceLabel(g.d) + ' 균등 페이스</span></div>';
-  for (var m = 5000; m < g.d - 1; m += 5000)
-    h += splitRow2(fmtKm(m / 1000) + 'km', pace * m / 1000, 0, '누적');
-  h += splitRow2(raceLabel(g.d), g.sec, pace, '완주');
+  var g = c2goal(), mode = splitModeVal();
+  if (!(g.sec > 0)) return '<div class="note" style="padding:6px 2px 2px">목표 기록(시·분·초)을 적으면 구간 스플릿이 나와요.</div>';
+  var km = g.d / 1000, avg = g.sec / km, p = splitGoals(g, mode);
+  var dnf = (g.d > 36000);                     /* 풀코스일 때만 36km DNF 체크포인트 */
+  var pts = [], i;
+  for (i = 0; i < SPLIT_CHECK_M.length; i++){
+    var m = SPLIT_CHECK_M[i];
+    if (m >= g.d - 1) continue;
+    if (m === 36000 && !dnf) continue;
+    pts.push(m);
+  }
+  pts.push(g.d);
+  var h = '<div class="pacebig" style="padding:5px 1px 9px"><b>' + fmtPace(avg) + '<em>/km</em></b>' +
+    '<span>목표 <b style="color:#c2cbd8">' + fmtClock(g.sec) + '</b><br>' +
+    (mode === 'neg' ? '전반 ' + fmtPace(p.p1) + ' · 후반 ' + fmtPace(p.p2) : raceLabel(g.d) + ' 이븐 페이스') + '</span></div>' +
+    '<div class="split splithead"><span class="sd">지점</span><span class="st">누적</span><span class="ss">구간 페이스</span></div>';
+  var prevD = 0, prevT = 0;
+  for (i = 0; i < pts.length; i++){
+    var dM = pts[i], cum = splitCumSec(g, mode, dM);
+    var seg = (dM > prevD) ? (cum - prevT) / ((dM - prevD) / 1000) : 0;
+    var tag = (dM === g.d) ? '완주' : (dM === 36000 ? '작년 DNF' : '');
+    var cls = (dM === 36000) ? ' hi' : '';
+    h += '<div class="split' + cls + '"><span class="sd">' + esc(splitPointLabel(dM)) + (tag ? ' <i>' + esc(tag) + '</i>' : '') + '</span>' +
+      '<span class="st">' + fmtClock(Math.round(cum)) + '</span>' +
+      '<span class="ss">' + fmtPace(seg) + '</span></div>';
+    prevD = dM; prevT = cum;
+  }
   return h;
 }
 function raceChips(cur){
@@ -15263,6 +14940,68 @@ function parseLapSec(t){
   if (s.indexOf(':') > -1) return parseClock(s);
   var v = num(s);
   return (v > 0 && v <= 900) ? Math.round(v) : 0;
+}
+
+/* ═════ 🏃 v85 — 야소 800 (Yasso 800) ═════
+   풀마라톤 목표 「H시간 M분」 → 800m 1랩 목표 「M분 M초」 = H×60+M 초.
+     예) 3:05:00 → 185초(3분 05초) · 2:59:00 → 179초(2분 59초) · 3:15:00 → 195초(3분 15초)
+   400m 랩 = 800m 랩 ÷ 2, km 페이스 = 800m 랩 ÷ 0.8km. 휴식은 **불완전 휴식** —
+   800m 랩타임과 같은 시간 동안 조깅(보통 400m)으로 쉬고 다시 10세트.
+   ※ 저장된 목표(🏆 목표 대회 · 📋 목표 기록)는 절대 건들지 않는다 —
+      다른 시간을 시험해 보는 값은 state.yasso.sec 에만 따로 남긴다(0 = 목표 그대로). */
+var YASSO_SETS = 10, YASSO_LAP_MIN = 120, YASSO_LAP_MAX = 480;
+var YASSO_DEFAULT_SEC = 11100;            /* 목표를 아직 안 넣었을 때의 기본 3:05:00 */
+function yassoStateOf(){
+  if (!state.yasso || typeof state.yasso !== 'object') state.yasso = { sec: 0 };
+  return state.yasso;
+}
+/* 저장된 목표 기록 — 🏆 목표 대회 → 📋 목표 기록 → 기본 3:05:00 */
+function yassoSavedSec(){
+  var r = raceGoalSec();
+  if (r > 0) return r;
+  var g = c2goal();
+  if (g.sec > 0) return g.sec;
+  return YASSO_DEFAULT_SEC;
+}
+function yassoSavedSrcName(){
+  if (raceGoalSec() > 0) return '🏆 대회 목표';
+  var g = c2goal();
+  return (g.sec > 0) ? '📋 목표 기록' : '기본값';
+}
+/* 목표 「H시간 M분」 → 800m 랩(초) */
+function yassoLapFromGoal(sec){
+  var t = Math.max(0, Math.round(num(sec)));
+  if (!(t > 0)) return 0;
+  return Math.floor(t / 3600) * 60 + Math.floor((t % 3600) / 60);
+}
+function yassoSavedLapSec(){ return yassoLapFromGoal(yassoSavedSec()); }
+function yassoTrialSec(){
+  var t = Math.round(num(yassoStateOf().sec));
+  return (t >= YASSO_LAP_MIN && t <= YASSO_LAP_MAX) ? t : 0;
+}
+/* 지금 화면에 쓰는 800m 랩 — 시험값이 있으면 그것, 없으면 목표에서 뽑는다 */
+function yassoSec(){ return yassoTrialSec() || yassoSavedLapSec(); }
+function yassoTrialOn(){ return yassoTrialSec() > 0 && yassoTrialSec() !== yassoSavedLapSec(); }
+/* 92.5 → '1:32.5' · 90 → '1:30' (400m 랩처럼 0.5초가 나오는 값용) */
+function yassoSecTenth(sec){
+  var s = Math.round(num(sec) * 10) / 10;
+  if (!(s > 0)) return '—';
+  var m = Math.floor(s / 60), r = s - m * 60;
+  var rs = (Math.abs(r - Math.round(r)) < 0.05) ? pad(Math.round(r)) :
+    (r < 10 ? '0' + r.toFixed(1) : r.toFixed(1));
+  return m > 0 ? m + ':' + rs : r.toFixed(1) + '초';
+}
+function yassoKmPace(){ return yassoSec() / 0.8; }           /* 800m 랩 → 1km 페이스(초) */
+function yassoTotalSec(){ return yassoSec() * 2 * YASSO_SETS; }   /* 빠른 구간 + 같은 시간 휴식 */
+function yassoFastKm(){ return YASSO_SETS * 0.8; }
+function yassoLapText(){ return fmtClock(yassoSec()); }
+/* 목표 기록을 건드리지 않고 시험값만 바꾼다. 목표와 같아지면 시험값을 비켜 목표를 따라가게 한다. */
+function yassoSetTrial(lapSec){
+  var t = Math.round(num(lapSec));
+  if (t < YASSO_LAP_MIN) t = YASSO_LAP_MIN;
+  if (t > YASSO_LAP_MAX) t = YASSO_LAP_MAX;
+  yassoStateOf().sec = (t === yassoSavedLapSec()) ? 0 : t;
+  return yassoSec();
 }
 /* ── 백업 안전장치 ── */
 var bannerOff = false;
@@ -15297,6 +15036,22 @@ function backupBannerHtml(){
   return '<div class="banner"><div class="bt"><b>💾 ' + esc(d.title) + '</b>' + esc(d.msg) + '</div>' +
     '<button data-act="backup-now">백업</button>' +
     '<button class="x" data-act="banner-off" aria-label="닫기">✕</button></div>';
+}
+/* 같은 날 비슷한 거리·시간의 러닝은 중복으로 본다 — 백업 병합에서 이중 집계를 막는 규칙.
+   (v85 — 수동 파일 가져오기를 걷어내면서 05 모듈에서 여기로 옮겼다. 쓰는 곳은 mergeImport 뿐.) */
+function isDupRun(rec, list){
+  if (!rec || !isYMD(rec.date)) return null;
+  list = list || state.runs;
+  for (var i = 0; i < list.length; i++){
+    var r = list[i];
+    if (r.date !== rec.date) continue;
+    var kd = Math.abs(num(r.distanceKm) - num(rec.distanceKm));
+    var dd = Math.abs(num(r.durSec) - num(rec.durSec));
+    if (kd <= Math.max(0.25, num(rec.distanceKm) * 0.04) &&
+        (num(rec.durSec) <= 0 || num(r.durSec) <= 0 || dd <= Math.max(180, num(rec.durSec) * 0.06)))
+      return r;
+  }
+  return null;
 }
 function mergeImport(raw){
   var add = 0, dup = 0, histAdd = 0, liftAdd = 0, recAdd = 0, logAdd = 0, injAdd = 0, inbAdd = 0, mealAdd = 0, i, k, q;
@@ -17440,6 +17195,9 @@ document.addEventListener('input', function(ev){
         if (el.value !== c2d) el.value = c2d;
         state.c2[c2v] = c2d;
         var gb = $('#goalBody'); if (gb) gb.innerHTML = goalSplitRowsHtml();
+        /* 🏃 v85 — 목표 대회가 없을 때는 야소 800 도 📋 목표 기록을 따라간다(카드만 다시 그린다) */
+        var yc = $('#yassoCard');
+        if (yc && !(raceGoalSec() > 0)) yc.outerHTML = yassoCardHtml();
       } else {
         state.c2[c2v] = String(el.value == null ? '' : el.value).slice(0, 80);
       }
@@ -17567,11 +17325,7 @@ document.addEventListener('change', function(ev){
     try { el.value = ''; } catch(e){}
     return;
   }
-  if (el && el.id === 'runFile' && el.files && el.files[0]){
-    handleRunFile(el.files[0]);
-    try { el.value = ''; } catch(e){}
-    return;
-  }
+  /* v85 — 수동 파일 가져오기를 걷어냈다. 러닝은 가민 커넥트 동기화로 들어온다. */
   if (el && el.getAttribute){
     if (el.getAttribute('data-garmin') !== null){ save(); render(); return; }
     if (el.getAttribute('data-goal') !== null){ save(); render(); return; }

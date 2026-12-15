@@ -904,6 +904,12 @@ body.v-home main,body.v-recovery main{padding-bottom:calc(28px + env(safe-area-i
 /* v85 — 점선 추가 버튼(.filebtn)은 러닝화 추가에 그대로 쓴다. .imp*(파일 가져오기 미리보기) 규칙은 지웠다. */
 
 /* ═════ v85 — 🏃 야소 800 계산기 (페이스 탭) ═════ */
+/* 📋 대회 구간 스플릿 — 🏆 목표 대회를 그대로 쓰는 줄 (누르면 다른 목표로 시험) */
+.splitrace{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:2px 0 8px;padding:7px 9px;border-radius:10px;
+  border:1px solid rgba(233,188,87,.24);background:rgba(233,188,87,.07);font-size:10.5px;font-weight:700;color:#c9c2a6;
+  font-variant-numeric:tabular-nums;word-break:keep-all;overflow-wrap:anywhere;min-width:0}
+.splitrace b{color:#f0dfae;font-weight:800;letter-spacing:-.2px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.splitrace .chip{flex:0 0 auto;margin-left:auto;height:24px;padding:0 8px;font-size:9.5px;font-weight:800}
 .yasso .ys-top{display:flex;align-items:center;gap:6px;margin:1px 0 8px;min-width:0}
 .yasso .ys-stepbtn{flex:0 0 auto;width:46px;height:36px;border-radius:10px;border:1px solid var(--line);background:#0c1016;color:#9fb0c4;font-size:10.5px;font-weight:800;font-family:inherit;padding:0;letter-spacing:-.4px;line-height:1;white-space:nowrap}
 .yasso .ys-stepbtn:active{background:rgba(48,189,118,.12);border-color:rgba(48,189,118,.4);color:var(--accent)}
@@ -5746,6 +5752,11 @@ function handleAct(el){
     state.splitMode = (el.getAttribute('data-mode') === 'neg') ? 'neg' : 'even';
     save(); render(); return;
   }
+  /* 📋 v85 — 🏆 대회 목표 ↔ 다른 목표로 계산 (저장값은 안 바꾼다) */
+  if (act === 'split-alt'){
+    splitAltSet(el.getAttribute('data-on') === '1');
+    render(); return;
+  }
   /* 🏃 v85 — 야소 800: 목표는 그대로 두고 시험값만 바꿔 본다(state.yasso.sec) */
   if (act === 'yasso-preset'){
     yassoSetTrial(num(el.getAttribute('data-sec')));
@@ -9612,15 +9623,25 @@ function splitModeChips(){
     '<button class="' + (cur === 'neg' ? 'on' : '') + '" data-act="split-mode" data-mode="neg" aria-pressed="' + (cur === 'neg') + '">네거티브 (' + SPLIT_NEG_PCT + '%)</button>';
 }
 function goalCardHtml(){
-  var c = state.c2;
-  return '<div class="card" id="splitCard">' +
-    '<div class="listhead">📋 대회 구간 스플릿 <em>목표 거리 · 기록 · 전략</em></div>' +
-    '<div class="presets">' + raceChips(num(c.goal) || 42195) + '</div>' +
-    '<label class="field solo"><span>목표 기록 · 시·분·초</span><b class="hms">' +
-      '<span><input class="ninput" data-c2="gh" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="목표 기록 시" placeholder="3" value="' + esc(c.gh) + '"><em>시</em></span>' +
-      '<span><input class="ninput" data-c2="gm" inputmode="numeric" maxlength="3" autocomplete="off" aria-label="목표 기록 분" placeholder="15" value="' + esc(c.gm) + '"><em>분</em></span>' +
-      '<span><input class="ninput" data-c2="gs" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="목표 기록 초" placeholder="00" value="' + esc(c.gs) + '"><em>초</em></span>' +
-    '</b></label>' +
+  var c = state.c2, g = splitGoalOf(), alt = splitAltOn();
+  var head = '<div class="listhead">📋 대회 구간 스플릿 <em>목표 대회 · 기록 · 전략</em></div>';
+  var goalBox;
+  if (g.src === 'race'){
+    /* 🏆 목표 대회가 있으면 그 기록으로 계산 — 대회 날 뛸 계획이니까. 다른 목표는 한 번 눌러 시험한다. */
+    goalBox = '<div class="splitrace">🏆 <b>' + esc(state.race.name || '목표 대회') + '</b> ' +
+      fmtClock(g.sec) + ' · 풀 42.195km' +
+      '<button class="chip" data-act="split-alt" data-on="1">다른 목표로 계산</button></div>';
+  } else {
+    goalBox = '<div class="presets">' + raceChips(num(c.goal) || 42195) + '</div>' +
+      '<label class="field solo"><span>목표 기록 · 시·분·초</span><b class="hms">' +
+        '<span><input class="ninput" data-c2="gh" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="목표 기록 시" placeholder="3" value="' + esc(c.gh) + '"><em>시</em></span>' +
+        '<span><input class="ninput" data-c2="gm" inputmode="numeric" maxlength="3" autocomplete="off" aria-label="목표 기록 분" placeholder="15" value="' + esc(c.gm) + '"><em>분</em></span>' +
+        '<span><input class="ninput" data-c2="gs" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="목표 기록 초" placeholder="00" value="' + esc(c.gs) + '"><em>초</em></span>' +
+      '</b></label>' +
+      (raceGoalSec() > 0 ? '<div class="presets" style="margin-top:7px"><button data-act="split-alt" data-on="0">🏆 대회 목표로 돌아가기</button></div>' : '') +
+      (g.src === 'default' ? '<div class="vdhint" style="padding:7px 2px 0">아직 목표가 없어 <b>기본 3:05:00</b> 으로 계산해요 — 🏆 대회나 위 기록을 넣으면 그 기록을 따라가요.</div>' : '');
+  }
+  return '<div class="card" id="splitCard">' + head + goalBox +
     '<div class="vdseg two" id="splitMode">' + splitModeChips() + '</div>' +
     '<div id="goalBody">' + goalSplitRowsHtml() + '</div>' +
     '<div class="note" style="padding:9px 2px 0">이븐은 전 구간 같은 페이스, 네거티브는 전반을 ' + SPLIT_NEG_PCT + '% 여유 있게 잡고 후반을 그만큼 빠르게 잡아요 — 완주 합계는 목표 기록과 똑같아요. 5km마다 <b>누적</b> 시간을 확인하세요.</div>' +
@@ -14882,8 +14903,21 @@ var SPLIT_MODE_NAME = { even: '이븐 스플릿', neg: '네거티브 스플릿' 
 var SPLIT_CHECK_M = [5000, 10000, 15000, 20000, 21097.5, 25000, 30000, 35000, 36000, 40000];
 function splitModeVal(){ return state.splitMode === 'neg' ? 'neg' : 'even'; }
 function splitModeName(m){ return SPLIT_MODE_NAME[m === 'neg' ? 'neg' : 'even']; }
+/* 🎯 이 표가 따르는 목표 — **🏆 목표 대회가 있으면 그것**(대회 날 뛸 계획이다).
+   '다른 목표로 계산'을 켰거나 대회가 없으면 📋 목표 기록(state.c2), 둘 다 없으면 기본 3:05:00.
+   ※ 저장된 목표는 이 화면이 바꾸지 않는다 — 대회 카드·📋 칸에서만 고친다. */
+var splitAlt = false;                       /* '다른 목표로 계산' — 세션 안에서만 */
+function splitAltOn(){ return !!splitAlt && raceGoalSec() > 0; }
+function splitAltSet(on){ splitAlt = !!on; return splitAltOn(); }
+function splitGoalOf(){
+  var r = raceGoalSec();
+  if (r > 0 && !splitAltOn()) return { d: 42195, sec: r, src: 'race' };
+  var g = c2goal();
+  if (g.sec > 0) return { d: g.d, sec: g.sec, src: splitAltOn() ? 'alt' : 'c2' };
+  return { d: 42195, sec: YASSO_DEFAULT_SEC, src: 'default' };
+}
 function splitGoals(g, mode){
-  g = g || c2goal();
+  g = g || splitGoalOf();
   var km = num(g.d) / 1000, T = num(g.sec), k = SPLIT_NEG_PCT / 100;
   if (!(km > 0) || !(T > 0)) return { p1: 0, p2: 0, half: 0 };
   var p1 = (mode === 'neg') ? T / (km * (1 - k / 2)) : T / km;
@@ -14896,7 +14930,7 @@ function splitCumSec(g, mode, dM){
   return p.p1 * p.half / 1000 + p.p2 * (d - p.half) / 1000;
 }
 function goalSplitRowsHtml(){
-  var g = c2goal(), mode = splitModeVal();
+  var g = splitGoalOf(), mode = splitModeVal();
   if (!(g.sec > 0)) return '<div class="note" style="padding:6px 2px 2px">목표 기록(시·분·초)을 적으면 구간 스플릿이 나와요.</div>';
   var km = g.d / 1000, avg = g.sec / km, p = splitGoals(g, mode);
   var dnf = (g.d > 36000);                     /* 풀코스일 때만 36km DNF 체크포인트 */

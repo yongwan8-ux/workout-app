@@ -6298,17 +6298,36 @@ function qualityMenu(ds, type, targetKm){
   lap = qualityLapText(m.id, vd, mp);
   return { id:m.id, taper:false, icon:m.icon, name:m.name, weekTxt:weekTxt, detail:detail, pace:pace, lap:lap };
 }
-/* 🏃 트레드밀에서는 400m 트랙이 없다 — 품질세션도 km/h 속도로 바꿘 보여 준다 */
-function treadmillSessionSpeedText(rc){
+/* 🏃 속도 구간(느린 초~빠른 초/km) → "7.0~8.0" km/h */
+function tmBandKmh(b){
+  if (!b || !(b.fast > 0) || !(b.slow > 0)) return '';
+  return paceToKmh(b.slow).toFixed(1) + '~' + paceToKmh(b.fast).toFixed(1);
+}
+/* 🏃 트레드밀에서는 400m 트랙이 없다 — 품질세션도 km/h 속도로 바꿔 보여 준다.
+   v87 — 메뉴(m)가 정해지면 그 세션의 존으로 속도를 낸다. 400m·1km 인터벌 → I, 템포 → T,
+   빌드업 → MAF→M→T, 테이퍼 MP → 목표 대회 기준 M. (옛 '품질훈련'의 4주 순환 메뉴도 같은 기준.) */
+function treadmillSessionSpeedText(rc, m){
   var vd = qualityVdotNum() || vdotNum();
   if (!(vd > 0)) return '';
-  var ty = (rc && rc.type) || '';
-  var zid = (ty === '인터벌' || ty === '트랙') ? 'interval' : (ty === '템포' ? 'threshold' : 'easy');
-  var b = vdotBand(vd, zoneById(zid));
+  var ty = (rc && rc.type) || '', id = (m && m.id) || '';
+  if (id === 'build'){
+    var bE = vdotBand(vd, zoneById('easy')), bM = vdotBand(vd, zoneById('marathon')), bT = vdotBand(vd, zoneById('threshold'));
+    var eS = tmBandKmh(bE), mS = tmBandKmh(bM), tS = tmBandKmh(bT);
+    if (eS && mS && tS)
+      return '트레드밀 속도 MAF ' + eS + ' → M ' + mS + ' → T ' + tS + ' km/h · 경사 1.0%';
+  }
+  if (id === 'taper-stride') return '';      /* 100m 스트라이드는 트랙 랩 그대로 — 속도로 바꾸지 않는다 */
+  var zid;
+  if (id === '400' || id === '1k') zid = 'interval';
+  else if (id === 'tempo') zid = 'threshold';
+  else if (id === 'taper-mp') zid = 'marathon';
+  else zid = (ty === '인터벌' || ty === '트랙') ? 'interval' : (ty === '템포' ? 'threshold' : 'easy');
+  var b = vdotBand((id === 'taper-mp' ? (goalVdot() || vd) : vd), zoneById(zid));
   return treadmillSpeedText(b.fast, b.slow);
 }
-/* 🗓️ 품질세션 카드 — 고른 종류(인터벌·템포)의 400m 랩·페이스는 그대로 두고,
-   트레드밀 속도로 바꾸지 않는다(2026-12-06 사용자: "인터벌하면 인터벌만"). */
+/* 🗓️ 품질세션 카드 — 고른 종류(인터벌·템포)와 메뉴 이름은 그대로 두고,
+   v87 — 비·눈·미세먼지 실내 전환(indoor)일 때만 400m 랩을 트레드밀 속도(km/h · 경사 1.0%)로 바꾼다.
+   '야외로 보기'를 누르면 indoor 가 false 가 되어 400m 랩 그대로 돌아온다. */
 function qualityMenuHtml(rc, indoor){
   /* 오늘 추천 거리(rc.km)를 넘겨 메뉴 전체 거리가 그날 계획과 맞도록 (v41) */
   var m = qualityMenu(rc && rc.date ? rc.date : todayStr(), rc && rc.type, rc && rc.km);
@@ -6316,7 +6335,7 @@ function qualityMenuHtml(rc, indoor){
   var lap = m.lap;
   /* 실내(트레드밀) 전환 · 트레드밀 선택이면 옆에 야외 400m 카드를 같이 두지 않는다 */
   if (indoor && lap){
-    var sp = treadmillSessionSpeedText(rc);
+    var sp = treadmillSessionSpeedText(rc, m);
     if (sp) lap = sp;
   }
   return '<div class="qmenu' + (m.taper ? ' taper' : '') + '" id="qMenu">' +
@@ -8062,7 +8081,9 @@ function viewLog(pre){
   /* 🗓️ 오늘 품질훈련이면 4주 순환 세부 메뉴를 여기서도 보여 준다 */
   var rcQ = planReco(todayStr());
   if (!rcQ.rest && (isQualityType(rcQ.type) || rcQ.type === '트랙')){
-    var qHour = qualityMenuHtml(rcQ, false);
+    /* v87 — 러닝 탭의 오늘 품질훈련 카드도 홈과 같은 실내 전환(비·눈·미세먼지, '야외로 보기' 전)을 따른다 */
+    var wetQ = planIndoorWet(rcQ), indoorQ = !!wetQ && !wxIndoorOut() && rcQ.type !== '트레드밀';
+    var qHour = qualityMenuHtml(rcQ, indoorQ);
     if (qHour) h += '<div class="card" id="qMenuCard"><div class="listhead">🗓️ 오늘의 품질훈련 <em>' +
       esc(rcQ.type) + ' · 주차 순환</em></div>' + qHour + '</div>';
   }
@@ -15404,11 +15425,13 @@ function planIndoorSoonHtml(wet){
 /* ☔🌫️ 비·눈·미세먼지 안내 — 오늘 카드를 트레드밀로 바꾸지 않는다.
    2026-12-06 사용자: "트레드밀을 선택할 때만 나오게" · "인터벌하면 인터벌만 나와야지" —
    파란 칸은 날씨만 알리고, 트레드밀 카드는 오늘 종류로 '트레드밀'을 직접 고를 때만 나온다.
-   예전에는 비가 오면 무조건 트레드밀 카드를 끼워 넣어 종류 카드와 두 개가 겹쳤다. */
+   예전에는 비가 오면 무조건 트레드밀 카드를 끼워 넣어 종류 카드와 두 개가 겹쳤다.
+   v87 — 2026-12-16 사용자: "비가 오는데 야외만 표시되네, 날씨는 비라고 표시하곤" —
+   이제는 오늘 종류·메뉴는 그대로 두고 400m 랩·야외 페이스만 트레드밀 속도(km/h · 경사 1.0%)로 바꾼다. */
 function planIndoorHtml(rc, wet){
   return '<div class="wxind" id="wxIndoor"><span class="wxi">' + planIndoorIcon(wet) + '</span>' +
     '<div class="wxt2">' + esc(planIndoorWhy(wet)) + ' · 실내 전환' +
-      '<em>실내 러닝은 트레드밀을 골라요</em></div>' +
+      '<em>실내 속도(km/h)로 바꿨어요 · 야외로 보려면 옆 버튼</em></div>' +
     '<button data-act="plan-set" data-dow="' + planDowOf(todayStr()) + '" data-type="트레드밀">🏃 트레드밀</button>' +
     '<button data-act="wx-indoor">야외로 보기</button></div>';
 }
@@ -15518,9 +15541,12 @@ function dayLapHtml(rc, indoor){
   if (!(vd > 0)) return '';
   var zid = ty === '회복주' ? 'recovery' : (ty === '롱런' ? 'long' : 'easy');
   var b = vdotBand(vd, zoneById(zid));
-  /* 🏃 트레드밀(종류로 고른 날 · 비·눈 실내 전환)은 400m 트랙이 없다 — km/h 속도 + 경사로 */
+  /* 🏃 트레드밀(종류로 고른 날 · 비·눈·미세먼지 실내 전환)은 400m 트랙이 없다 — km/h 속도 + 경사로 */
   if (ty === '트레드밀' || indoor){
-    var tSpd = treadmillSpeedText(b.fast, b.slow);
+    /* v87 — MAF·MAF 롱런은 심박 상한을 함께 남긴다(심박 우선 강도) */
+    var hrCap = (mafTop() > 0 && (ty === 'MAF' || (ty === '롱런' && longStyleFor(rc.date) === 'MAF')))
+      ? ' · ' + mafTop() + 'bpm 이하 심박 우선' : '';
+    var tSpd = treadmillSpeedText(b.fast, b.slow, hrCap);
     if (!tSpd) return '';
     return '<div class="laphint" id="dayLap">🏃 ' + esc(tSpd) + '</div>';
   }
@@ -15721,9 +15747,9 @@ function planCardHtml(opts){
     if (!raceDayNow && !qTaper && !qm) h += goalPaceHintHtml(rc);
     if (!compact) h += longOffHintHtml(ds);     /* 🏖️ 대회 12~3주 전 일요일 롱런 — 휴무일 켜기 */
     h += longSwitchHintHtml(rc, ds);            /* 🏁 v55 — 격주 변속 롱런 주간 안내 */
-    h += qualityMenuHtml(rc, false);        /* 🗓️ 품질훈련이면 4주 순환 세부 메뉴 — 실내라도 400m 랩 그대로 */
+    h += qualityMenuHtml(rc, indoor);        /* 🗓️ v87 — 품질훈련이면 4주 순환 세부 메뉴 · 실내 전환이면 400m 랩 대신 트레드밀 속도(km/h) */
     /* 🏃 트레드밀 카드는 오늘 종류가 트레드밀일 때 딱 하나 — 그때만 랩/페이스 줄을 따로 두지 않는다 */
-    if (!raceDayNow && !tmDay) h += dayLapHtml(rc, false);             /* 🏁 페이스 한 줄 — MAF·이지런·회복주·롱런 */
+    if (!raceDayNow && !tmDay) h += dayLapHtml(rc, indoor);             /* 🏁 페이스 한 줄 — 실내 전환이면 트레드밀 속도(km/h) */
     if (!raceDayNow) h += fatigueLineHtml(rc);     /* 🔋 피로·추이 상태 + 🐢 감속 처방 — 한 박스 */
     /* 인터벌 — qMenu(질주·회복 페이스)가 있는 날은 옛 파란 박스를 또 그리지 않는다(중복·모순) */
     if (rc.type === '인터벌' && !qTaper && !qm)

@@ -631,6 +631,7 @@ body.v-run main,body.v-stats main{padding-bottom:calc(28px + env(safe-area-inset
 .pacebig b{font-size:33px;font-weight:800;letter-spacing:-1.8px;line-height:1;font-variant-numeric:tabular-nums;color:var(--accent)}
 .pacebig b em{font-style:normal;font-size:11.5px;font-weight:700;color:#8b98ab;margin-left:4px;letter-spacing:0}
 .pacebig span{font-size:10.5px;color:#8b98ab;text-align:right;line-height:1.55;font-variant-numeric:tabular-nums}
+.pacebig span em.ksub{font-style:normal;font-size:9px;font-weight:700;color:#7c8a9d;letter-spacing:-.2px;margin-left:3px;font-variant-numeric:tabular-nums}
 .presets{display:flex;gap:4px;overflow-x:auto;padding-bottom:2px;-webkit-overflow-scrolling:touch}
 .presets button{flex:0 0 auto;font-size:10.5px;font-weight:800;padding:7px 10px;border-radius:99px;border:1px solid var(--line);background:#0c1016;color:#8b98ab;font-variant-numeric:tabular-nums;white-space:nowrap}
 .presets button.on{border-color:rgba(233,188,87,.5);background:rgba(233,188,87,.12);color:var(--amber)}
@@ -915,6 +916,7 @@ body.v-home main,body.v-recovery main{padding-bottom:calc(28px + env(safe-area-i
 .yasso .ys-stepbtn:active{background:rgba(48,189,118,.12);border-color:rgba(48,189,118,.4);color:var(--accent)}
 .yasso .ys-lap{flex:0 0 auto;font-size:29px;font-weight:800;letter-spacing:-1.5px;line-height:1;font-variant-numeric:tabular-nums;color:var(--accent);padding:0 1px}
 .yasso .ys-lap em{font-style:normal;font-size:9.5px;font-weight:700;color:#8b98ab;margin-left:3px;letter-spacing:0}
+.yasso .ys-lap i.ys-lapsec{display:block;margin-top:2px;font-style:normal;font-size:10.5px;font-weight:800;color:#8b98ab;letter-spacing:-.2px;line-height:1.2;font-variant-numeric:tabular-nums}
 .yasso .ys-src{flex:1 1 auto;min-width:0;text-align:right;font-size:9.5px;font-weight:700;color:#8b98ab;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}
 .yasso .ys-src b{color:#c2cbd8;font-variant-numeric:tabular-nums}
 .yasso .ys-src em{display:block;font-style:normal;font-size:9px;color:#66748a;font-weight:600;letter-spacing:-.2px}
@@ -925,6 +927,7 @@ body.v-home main,body.v-recovery main{padding-bottom:calc(28px + env(safe-area-i
 .yasso .ys-grid span{display:block;font-size:9px;font-weight:700;color:#7c8a9d;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .yasso .ys-grid b{display:block;font-size:13.5px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.3px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .yasso .ys-grid b i{font-style:normal;font-size:8.5px;font-weight:600;color:#8b98ab;margin-left:1px}
+.yasso .ys-grid .ys-sub{display:block;margin-top:2px;font-style:normal;font-size:8.5px;font-weight:700;color:#7c8a9d;letter-spacing:-.2px;line-height:1.3;font-variant-numeric:tabular-nums;word-break:keep-all;overflow-wrap:anywhere}
 .yasso .ys-foot{margin-top:7px;font-size:10px;font-weight:600;color:#8b98ab;font-variant-numeric:tabular-nums;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}
 .yasso .ys-foot b{color:#c2cbd8;font-weight:800}
 
@@ -9694,27 +9697,37 @@ function yassoCardHtml(){
     '<div class="listhead">🏃 야소 800 <em>Yasso 800 · 800m × ' + YASSO_SETS + '세트</em></div>' +
     '<div class="ys-top">' +
       '<button class="ys-stepbtn" data-act="yasso-step" data-d="-5" aria-label="5초 빠르게">−5초</button>' +
-      '<b class="ys-lap" id="ysLap">' + fmtClock(lap) + '<em>/800m</em></b>' +
+      '<b class="ys-lap" id="ysLap">' + fmtClock(lap) + '<em>/800m</em>' +
+        '<i class="ys-lapsec" id="ysLapSec">(' + yassoSecBare(lap) + '초)</i></b>' +
       '<button class="ys-stepbtn" data-act="yasso-step" data-d="5" aria-label="5초 느리게">+5초</button>' +
       '<span class="ys-src' + (trial ? ' trial' : '') + '" id="ysSrc">' + yassoSrcHtml() + '</span>' +
     '</div>' +
     '<div class="presets" id="ysChips">' + yassoChipsHtml() + '</div>' +
     '<div class="ys-grid">' +
       '<div><span>km 페이스</span><b>' + fmtPace(yassoKmPace()) + '<i>/km</i></b></div>' +
-      '<div><span>400m 랩</span><b>' + yassoSecTenth(lap / 2) + '</b></div>' +
-      '<div><span>휴식 조깅</span><b>' + yassoSecTenth(lap) + '</b></div>' +
+      '<div><span>400m 랩</span><b>' + yassoSecTenth(lap / 2) + '</b>' +
+        '<em class="ys-sub">(' + yassoSecBare(lap / 2) + '초 · 100m당 ' + yassoSecBare(lap / 8) + '초)</em></div>' +
+      '<div><span>휴식 조깅</span><b>' + yassoSecTenth(lap) + '</b>' +
+        '<em class="ys-sub">(' + yassoSecBare(lap) + '초)</em></div>' +
     '</div>' +
     '<div class="ys-foot">' + YASSO_SETS + '세트 · 휴식 포함 <b>' + fmtClock(yassoTotalSec()) + '</b> · 빠른 구간 <b>' + fmtKm(yassoFastKm()) + 'km</b></div>' +
     '<div class="note" style="padding:7px 2px 0">800m를 목표 랩 안에 ' + YASSO_SETS + '세트, 사이는 랩타임과 같은 시간 조깅(불완전 휴식)으로 쉬어요. 대회 6~3주 전에 한 번 해 보고, 다 채우면 목표 가능성을 가늠하는 경험칙이에요(과학적 보장은 아니에요).</div>' +
   '</div>';
 }
 /* ⏱️ 400m 트랙 — 목표 페이스 · 레인 */
+/* v88 — 1km·400m 랩도 초로 같이 — 400m는 100m당 초까지(트랙에서 시계만 보고 뛰기) */
+function calcSubHtml(p){
+  var s1 = Math.round(num(p)), s4 = Math.round(num(p) * 0.4);
+  return '1km ' + fmtClock(p) + '<em class="ksub">(' + (s1 > 0 ? s1 : '—') + '초)</em>' +
+    '<br>400m <b style="color:#c2cbd8;font-size:11px">' + fmtClock(num(p) * 0.4) + '</b>' +
+    '<em class="ksub">(' + (s4 > 0 ? s4 : '—') + '초' + (s4 > 0 ? ' · 100m당 ' + yassoSecBare(s4 / 4) + '초' : '') + ')</em>';
+}
 function trackCardHtml(){
   var c = state.calc, p = calcPace(), pa = paceParts(p);
   return '<div class="card">' +
     '<div class="listhead">⏱️ 400m 트랙 페이스 <em>인터벌 목표</em></div>' +
     '<div class="pacebig"><b id="calcBig">' + fmtPace(p) + '<em>/km</em></b>' +
-      '<span id="calcBigSub">1km ' + fmtClock(p) + '<br>400m <b style="color:#c2cbd8;font-size:11px">' + fmtClock(p * 0.4) + '</b></span></div>' +
+      '<span id="calcBigSub">' + calcSubHtml(p) + '</span></div>' +
     '<div class="frow"><span class="flbl">목표 페이스</span>' +
       '<label class="field" style="flex:1"><span>분 / km</span><b>' +
         '<input class="ninput" id="calcMin" data-calc="min" inputmode="numeric" autocomplete="off" value="' + pa.m + '"><em>분</em></b></label>' +
@@ -9731,7 +9744,7 @@ function trackCardHtml(){
 function refreshCalc(skip){
   var p = calcPace(), big = $('#calcBig'), sub = $('#calcBigSub');
   if (big) big.innerHTML = fmtPace(p) + '<em>/km</em>';
-  if (sub) sub.innerHTML = '1km ' + fmtClock(p) + '<br>400m <b style="color:#c2cbd8;font-size:11px">' + fmtClock(p * 0.4) + '</b>';
+  if (sub) sub.innerHTML = calcSubHtml(p);
   var pa = paceParts(p);
   if (skip !== 'pace'){
     var a = $('#calcMin'), b = $('#calcSec');
@@ -15035,6 +15048,12 @@ function yassoSecTenth(sec){
   var rs = (Math.abs(r - Math.round(r)) < 0.05) ? pad(Math.round(r)) :
     (r < 10 ? '0' + r.toFixed(1) : r.toFixed(1));
   return m > 0 ? m + ':' + rs : r.toFixed(1) + '초';
+}
+/* v88 — 괄호 안 초 표기: 정수면 소수점 없이(185초), 소수면 소수 첫째 자리까지(92.5초) */
+function yassoSecBare(sec){
+  var s = Math.round(num(sec) * 10) / 10;
+  if (!(s > 0)) return '—';
+  return (Math.abs(s - Math.round(s)) < 0.05) ? String(Math.round(s)) : s.toFixed(1);
 }
 function yassoKmPace(){ return yassoSec() / 0.8; }           /* 800m 랩 → 1km 페이스(초) */
 function yassoTotalSec(){ return yassoSec() * 2 * YASSO_SETS; }   /* 빠른 구간 + 같은 시간 휴식 */

@@ -15431,7 +15431,7 @@ function planIndoorSoonHtml(wet){
 function planIndoorHtml(rc, wet){
   return '<div class="wxind" id="wxIndoor"><span class="wxi">' + planIndoorIcon(wet) + '</span>' +
     '<div class="wxt2">' + esc(planIndoorWhy(wet)) + ' · 실내 전환' +
-      '<em>실내 속도(km/h)로 바꿨어요 · 야외로 보려면 옆 버튼</em></div>' +
+      '<em>실내 속도(km/h)로 바꿨어요</em></div>' +
     '<button data-act="plan-set" data-dow="' + planDowOf(todayStr()) + '" data-type="트레드밀">🏃 트레드밀</button>' +
     '<button data-act="wx-indoor">야외로 보기</button></div>';
 }

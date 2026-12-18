@@ -5327,11 +5327,6 @@ function handleAct(el){
   /* ── 🗓️ 오늘 추천 러닝 ── */
   if (act === 'plan-day-sel'){          /* v71 — [오늘][내일] 미리보기 전환(저장하지 않는다) */
     planDayOff = (Math.round(num(el.getAttribute('data-d'))) === 1) ? 1 : 0;
-    if (!planDayOff) planTmrFold = false;      /* 오늘로 돌아오면 내일 접힘도 기본값으로 */
-    refreshPlanCard(); return;
-  }
-  if (act === 'plan-tmr'){              /* v80 — 러닝 탭 내일 미리보기 세부 접기/펼치기 */
-    planTmrFold = !planTmrFold;
     refreshPlanCard(); return;
   }
   if (act === 'plan-chips'){            /* v42 — 7일 칸·종류 칩을 접기/펴기 */
@@ -8156,11 +8151,10 @@ function viewLog(pre){
   var h = (pre || '');
   h += '<div class="rhead"><h2>🏃 러닝 일지</h2><div class="sum">이번 주 ' + fmtKm(s.km) + ' km · ' + s.count + '회<br>' +
        (s.hr > 0 ? '평균 심박 ' + s.hr + ' bpm' : '심박 기록 없음') + '</div></div>';
-  /* 📋 v42 — 실제 러닝 기록을 맨 위에. 입력칸(상세 일지·직접 기록)은 아래에서 접혀 있다. */
+  /* 📋 v42 — 실제 러닝 기록을 맨 위에. 입력칸(상세 일지·직접 기록)은 아래에서 접혀 있다.
+     v90 — 홈과 겹치던 러닝 추천(짧은 추천 카드 · 품질훈련 카드)은 러닝 일지에서 뺐다.
+     오늘 추천은 🏠 홈의 🗓️ 오늘 추천 러닝 훈련 카드에서만 본다. */
   h += '<div class="card">' + recentHtml() + '</div>';
-  /* 🗓️ v71 — 러닝 탭에서도 같은 추천을 본다(머리에 [오늘][내일]). v42 의 '기록 먼저'는 그대로 두고
-     바로 아래에 짧은 카드(compact) — 칩·주간 진행·기록 버튼은 빼서 아래 🎯 이번 주 목표와 겹치지 않게. */
-  h += planCardHtml({ compact: true });
   /* 🗓️ v55 — 4주 점검(달성률·MAF 페이스·피로) + 주간 상한 -5/+5 — 기록이 쌓였을 때만 */
   h += fourWeekCardHtml();
   /* 📅 v70 — 월별 요약(최근 3개월)을 바로 아래에 둔다. 4주 창 하나로는 11월과 12월이 섞여 보여서,
@@ -8170,15 +8164,6 @@ function viewLog(pre){
   h += weeklyGoalCardHtml();
   /* 📅 v65 — 주간 볼륨 계획(3주 증량 + 1주 회복, 앞으로 5주 · 펼치면 대회까지) */
   h += volumePlanCardHtml();
-  /* 🗓️ 오늘 품질훈련이면 4주 순환 세부 메뉴를 여기서도 보여 준다 */
-  var rcQ = planReco(todayStr());
-  if (!rcQ.rest && (isQualityType(rcQ.type) || rcQ.type === '트랙')){
-    /* v87 — 러닝 탭의 오늘 품질훈련 카드도 홈과 같은 실내 전환(비·눈·미세먼지, '야외로 보기' 전)을 따른다 */
-    var wetQ = planIndoorWet(rcQ), indoorQ = !!wetQ && !wxIndoorOut() && rcQ.type !== '트레드밀';
-    var qHour = qualityMenuHtml(rcQ, indoorQ);
-    if (qHour) h += '<div class="card" id="qMenuCard"><div class="listhead">🗓️ 오늘의 품질훈련 <em>' +
-      esc(rcQ.type) + ' · 주차 순환</em></div>' + qHour + '</div>';
-  }
   /* 📝 날씨·기온·힘듦·몸 상태·메모를 한 카드에서 — 기본은 접힘(#dlCard 의 '적기') */
   h += '<div class="card dlcard" id="dlCard">' + dlCardHtml(state.logDate) + '</div>';
   h += '<div class="card" id="runFormCard">' + formHtml() + '</div>';
@@ -15518,14 +15503,13 @@ function planWeekNoteHtml(ds){
   return s;
 }
 /* 주간 목표·계획이 바뀌면 홈 카드만 다시 그린다 (목표 입력칸 포커스 유지)
-   v71 — 러닝 탭의 짧은 카드(data-compact="1")도 같은 함수로 다시 그린다. */
+   v90 — 러닝 탭의 짧은 카드가 없어져 다시 그리는 카드는 홈 #planCard 하나뿐이다. */
 function refreshPlanCard(){
   if (typeof document === 'undefined' || !document.getElementById) return;
   var el = document.getElementById('planCard');
   if (!el) return;
-  var compact = el.getAttribute('data-compact') === '1';
   var box = document.createElement('div');
-  box.innerHTML = planCardHtml({ compact: compact });
+  box.innerHTML = planCardHtml();
   if (box.firstElementChild) el.innerHTML = box.firstElementChild.innerHTML;
 }
 function planChipsHtml(dow){
@@ -15813,15 +15797,11 @@ function longSwitchHintHtml(rc, ds){
    내일 기록이 오늘로 잘못 저장되지 않게 한다. 선택(planDayOff)은 저장하지 않는다 — 앱을 열면 오늘.
    2026-12-08 사용자: "러닝탭이나 홈에서 러닝 추천시 내일껏도 미리볼수없어? 내일버튼누르면 미리나오게하면되지않아?" */
 var planDayOff = 0;                        /* 0 = 오늘 · 1 = 내일 미리보기 */
-/* v80 — 러닝 탭(compact)의 내일 미리보기는 거리·종류만 보이고 세부(왜·품질 메뉴·페이스·피로)는
-   '내일 자세히'를 눌러 펼친다(러닝 탭이 길어져서). 접힘은 display:none — 저장하지 않는다. */
-var planTmrFold = false;
-function planCardHtml(opts){
-  opts = opts || {};
-  var compact = !!opts.compact;            /* 러닝 탭 — 칩·주간 진행·기록 버튼을 뺀 짧은 카드 */
-  var off = ((opts.day != null ? opts.day : planDayOff) === 1) ? 1 : 0;
+/* v90 — 러닝 탭의 짧은 추천 카드(compact)와 그 내일 미리보기 접힘(v80)은 없앴다.
+   홈과 겹치던 오늘 러닝 추천은 🏠 홈의 이 카드 하나에서만 본다. */
+function planCardHtml(){
+  var off = planDayOff === 1 ? 1 : 0;
   var t = todayStr(), ds = off ? addDays(t, 1) : t, tmr = off === 1;
-  var foldTmr = compact && tmr;            /* 내일 미리보기의 세부를 접는 자리인가 */
   var rc = planReco(ds), dow = planDowOf(ds);
   var raceDay = !!(rc.taper && rc.taper.raceDay);   /* 🏁 대회 당일이면 주간 목표 줄·종류 칩을 감춘다 */
   var todayRuns = runsOn(ds), ranToday = !tmr && todayRuns.length > 0;
@@ -15834,7 +15814,7 @@ function planCardHtml(opts){
   var indoor = !!wet && !wetOut && !tmDay && !tmr;
   var headTy = ranToday ? (todayRuns[0].type || rc.type) : rc.type;
   var headTxt = tmr ? '내일 추천 러닝 훈련' : (ranToday ? '오늘 러닝 완료 ✓' : '오늘 추천 러닝 훈련');
-  var h = '<div class="card" id="planCard" data-compact="' + (compact ? '1' : '0') + '">' +
+  var h = '<div class="card" id="planCard">' +
     '<div class="lhead-row"><div class="listhead">🗓️ ' + headTxt + ' <em>' + esc(headTy) + ' · ' + dowKr(ds) + '요일</em>' +
       (tmr ? '<span class="pvpv">미리보기</span>' : '') + '</div>' +
     '<div class="pseg" role="group" aria-label="추천 날짜">' +
@@ -15880,8 +15860,6 @@ function planCardHtml(opts){
       }
     }
     var raceDayNow = !!(rc.taper && rc.taper.raceDay);
-    /* v80 — 접는 자리(러닝 탭 내일 미리보기)면 세부 블록을 몸통으로 묶는다 */
-    if (foldTmr) h += '<div class="foldbody"' + (planTmrFold ? '' : ' style="display:none"') + '>';
     /* 💡 왜 오늘 이 훈련인지 — 어제 고강도 다음 날 가드 · 회복 양호 */
     var why = raceDayNow ? '' : dayWord(planWhyText(rc), ds);
     if (why) h += '<div class="whyline' + (rc.guard ? ' guard' : '') + '" id="planWhy">' + esc(why) + '</div>';
@@ -15891,7 +15869,7 @@ function planCardHtml(opts){
     var qTaper = !!(rc.taper && !rc.taper.raceDay && (isQualityType(rc.type) || rc.type === '트랙'));
     var qm = qualityMenu(rc);
     if (!raceDayNow && !qTaper && !qm) h += goalPaceHintHtml(rc);
-    if (!compact) h += longOffHintHtml(ds);     /* 🏖️ 대회 12~3주 전 일요일 롱런 — 휴무일 켜기 */
+    h += longOffHintHtml(ds);                   /* 🏖️ 대회 12~3주 전 일요일 롱런 — 휴무일 켜기 */
     h += longSwitchHintHtml(rc, ds);            /* 🏁 v55 — 격주 변속 롱런 주간 안내 */
     h += qualityMenuHtml(rc, indoor);        /* 🗓️ v87 — 품질훈련이면 4주 순환 세부 메뉴 · 실내 전환이면 400m 랩 대신 트레드밀 속도(km/h) */
     /* 🏃 트레드밀 카드는 오늘 종류가 트레드밀일 때 딱 하나 — 그때만 랩/페이스 줄을 따로 두지 않는다 */
@@ -15902,12 +15880,6 @@ function planCardHtml(opts){
       h += '<div class="ivhint" id="ivHint">🏃 ' + esc(intervalPairText()) + '</div>';
     /* 롱런 방식별 지시(MAF 심박 / 변속·빌드업 마무리 페이스)는 🏁 페이스 줄과 가이드가 이미 보여 준다
        — 같은 심박·페이스를 한 번 더 찍던 파란 줄(#longHint)은 2026-12-06 v40에서 없앴다. */
-    if (foldTmr){
-      h += '</div>';
-      h += '<button class="btn-ghost2" style="width:100%;margin-top:7px" data-act="plan-tmr" aria-expanded="' +
-        (planTmrFold ? 'true' : 'false') + '">' +
-        (planTmrFold ? '내일 미리보기 접기 ▴' : '내일 자세히 보기 ▾') + '</button>';
-    }
   }
   /* 😴 오늘 휴식 — 일지(state.logs[today])에 바로 저장되는 1탭.
      내일 미리보기에서는 기록 버튼 자체를 두지 않는다(내일 기록이 오늘로 저장되지 않게). */
@@ -15928,7 +15900,7 @@ function planCardHtml(opts){
   /* 📏 이번 주 진행 — 이 카드 안에서 막대 하나로만 보여 준다 (v42)
      예전에는 같은 값을 문장·게이지 막대·KPI 타일 세 곳에서 보여 줬다. 대회 당일(D-Day)은
      목표·남은 거리 대신 레이스에만 집중하도록 이 줄과 종류 칩을 모두 감춘다. */
-  if (!raceDay && !compact){
+  if (!raceDay){
     /* 내일이 다음 주(일요일의 내일 = 월요일)면 그 주의 진행을 보여 준다 */
     var wkLbl = (weekStartOf(ds) === weekStartOf(t)) ? '이번 주' : '다음 주';
     var wPct = rc.goal > 0 ? Math.max(0, Math.min(100, Math.round(rc.weekKm / rc.goal * 100))) : 0;
@@ -15943,7 +15915,7 @@ function planCardHtml(opts){
     h += '<div class="vdhint" style="padding:0 1px 7px">✎ 계획 ' + fmtKm(planToday) + 'km · 남은 목표 기준 ' + fmtKm(rc.km) + 'km</div>';
   /* 🗓️ 7일 칸 · 종류 칩 · 롱런 칩(모두 18개)은 기본으로 접어 두고 '훈련 바꾸기'로 편다.
      칩은 '오늘 훈련'을 바꾸는 편집기라 내일 미리보기에서는 감춘다(누르면 오늘 계획이 바뀌다). */
-  if (!raceDay && !compact && !tmr) h += planChipsFoldHtml(ds, editDow, dow);
+  if (!raceDay && !tmr) h += planChipsFoldHtml(ds, editDow, dow);
   if (!tmr)
     h += '<div class="frow" style="margin-top:9px">' +
       (rc.rest ? '' : '<button class="btn-ghost2" style="flex:1" data-act="plan-log">📝 이 추천으로 일지 적기</button>') +

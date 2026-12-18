@@ -1605,10 +1605,28 @@ body.v-detail main{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
 .hzbar .z1{background:#3f6ea6}.hzbar .z2{background:#25a86b}.hzbar .z3{background:#c9a03c}.hzbar .z4{background:#d07336}.hzbar .z5{background:#c0455a}
 .hzbar .zm{background:#1c2532}
 .hzmiss{margin-top:4px;font-size:8.5px;font-weight:700;color:#8b98ab;letter-spacing:-.2px;font-variant-numeric:tabular-nums}
-.hzleg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;margin-top:5px}
-.hzleg span{min-width:0;font-size:8.5px;font-weight:700;color:#7c8a9d;line-height:1.35;letter-spacing:-.3px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hzleg b{display:block;color:#b6c2d1;font-size:9.5px;font-weight:800}
-.hzleg i{font-style:normal;color:#66748a;font-size:8px}
+/* ═════ v89 — 심박존 범례 착시 수정 + 오늘 통합 부하(러닝+하체) ═════
+   막대 아래 5등분 격자로 붙어 있던 범례를 떼고 자리와 간격을 분리했다.
+   Z마다 존 색 점(swatch)이 붙은 칩이라 Z1이 91%인 막대 끝이 Z5 글자 위에 닿아 보이지 않는다. */
+.hzleg{display:flex;flex-wrap:wrap;align-items:center;gap:4px 4px;margin-top:8px;padding-top:7px;border-top:1px dashed rgba(255,255,255,.08)}
+.hzleg span{display:inline-flex;align-items:center;gap:2px;min-width:0;padding:1px 5px;border-radius:7px;background:#10151d;border:1px solid rgba(255,255,255,.07);font-size:8px;font-weight:700;color:#8b98ab;line-height:1.45;letter-spacing:-.3px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hzleg .zd{display:inline-block;flex:0 0 auto;width:6px;height:6px;border-radius:2px;margin-right:2px;font-style:normal}
+.hzleg .zd.z1{background:#3f6ea6}.hzleg .zd.z2{background:#25a86b}.hzleg .zd.z3{background:#c9a03c}.hzleg .zd.z4{background:#d07336}.hzleg .zd.z5{background:#c0455a}
+.hzleg b{display:inline;color:#b6c2d1;font-size:9px;font-weight:800}
+.hzleg i{font-style:normal;color:#8b98ab;font-size:7.5px}
+.mixload .mlrow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1.1fr);align-items:stretch;gap:4px;margin-top:2px}
+.mixload .mlbox{min-width:0;background:#121821;border:1px solid var(--line);border-radius:10px;padding:5px 5px 4px;text-align:center}
+.mixload .mlbox span{display:block;font-size:8px;font-weight:700;color:#7c8a9d;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mixload .mlbox b{display:block;font-size:14px;font-weight:800;color:#dfe7f0;letter-spacing:-.4px;line-height:1.25;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mixload .mlbox b em{font-style:normal;font-size:8px;font-weight:700;color:#8b98ab;margin-left:2px;letter-spacing:0}
+.mixload .mlbox.tot{border-color:rgba(120,170,255,.28);background:rgba(90,150,255,.1)}
+.mixload .mlbox.tot b{color:#c3d6f2}
+.mixload .mlop{display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#66748a}
+.mixload .mlline{display:flex;flex-wrap:wrap;gap:2px 8px;margin-top:6px;font-size:9px;font-weight:700;color:#7c8a9d;font-variant-numeric:tabular-nums}
+.mixload .mlline b{color:#b6c2d1;font-weight:800}
+.mixload .mlready{margin-top:6px;padding:5px 8px;border-radius:8px;border:1px solid rgba(48,189,118,.25);background:rgba(48,189,118,.08);font-size:9.5px;font-weight:800;color:#9ed8bb;letter-spacing:-.2px;line-height:1.45;word-break:keep-all}
+.mixload .mlready.warn{border-color:rgba(233,188,87,.32);background:rgba(233,188,87,.09);color:#e9c979}
+.mixload .mlready.bad{border-color:rgba(255,110,110,.36);background:rgba(255,110,110,.1);color:#ffb1b1}
 .efgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:7px}
 .efbox{min-width:0;background:#121821;border:1px solid var(--line);border-radius:10px;padding:6px 8px 5px}
 .efbox span{display:block;font-size:8.5px;font-weight:700;color:#7c8a9d;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -6481,21 +6499,92 @@ function fatLegInfo(d){
   return { leg: leg, heavy: heavy, day3: day3, legEx: legEx, legSets: legSets,
            legSetsLogged: legSetsLogged, done: done, names: names };
 }
-/* 종목 하나에서 실제로 완료한 세트 수.
-   세트별 완료 표시({done:true} 또는 true/false)가 있으면 그 수만 세고,
-   없으면 예전 기록처럼 무게·횟수가 적힌 세트 수로 본다. */
-function legDoneSets(e){
-  var sets = (e && e.sets) || [], n = 0, flagged = false, i, s;
+/* 종목 하나에서 실제로 완료한 세트 목록.
+   세트별 완료 표시({done:true} 또는 true/false)가 있으면 그 세트만 담고,
+   없으면 예전 기록처럼 무게·횟수가 적힌 세트를 그대로 완료로 본다. */
+function legDoneSetList(e){
+  var sets = (e && e.sets) || [], out = [], flagged = false, i, s;
   for (i = 0; i < sets.length; i++){
     s = sets[i];
     if (s === true || s === false || (s && typeof s === 'object' && s.done !== undefined)){ flagged = true; break; }
   }
-  if (!flagged) return sets.length;
+  if (!flagged) return sets.slice();
   for (i = 0; i < sets.length; i++){
     s = sets[i];
-    if (s === true || (s && typeof s === 'object' && s.done === true)) n++;
+    if (s === true || (s && typeof s === 'object' && s.done === true)) out.push(s);
   }
-  return n;
+  return out;
+}
+/* 종목 하나에서 실제로 완료한 세트 수 */
+function legDoneSets(e){ return legDoneSetList(e).length; }
+/* ═════════ 🦵 하체 웨이트 부하 · 러닝+하체 통합 부하 (v89) ═════════
+   러닝만 세던 sRPE 부하(runLoad = 분 × RPE)에 하체 웨이트 완료 세트를 같은 점수대로 더한다.
+   세트 하나 = 기본 20점 + 세트 무게×횟수 ÷ 50 (최대 +30점) → 20~50점.
+   기존에 적힌 완료 세트만으로 자동 계산하고 새 입력칸은 두지 않는다. */
+var LEG_LOAD_SET_BASE = 20, LEG_LOAD_VOL_DIV = 50, LEG_LOAD_EXTRA_MAX = 30;
+function legSetLoad(s){
+  if (!s || typeof s !== 'object') return LEG_LOAD_SET_BASE;
+  var vol = num(s.w) * num(s.r);
+  if (!(vol > 0)) return LEG_LOAD_SET_BASE;
+  return LEG_LOAD_SET_BASE + Math.min(LEG_LOAD_EXTRA_MAX, Math.round(vol / LEG_LOAD_VOL_DIV));
+}
+/* 그날 완료한 하체 종목 세트의 부하 합 — fatLegInfo 와 같은 LEG_EX_RE·done 기준으로 센다.
+   중간에 그만둔 날은 완료 세트 수(w.done)를 넘지 않게 하고, 종목 기록이 없는 옛 Day 3 는 완료 세트×기본점. */
+function legLoadOf(d){
+  var info = fatLegInfo(d);
+  if (!info.leg || !(info.done > 0)) return 0;
+  var h = state.history ? state.history[d] : null, ws = (h && h.workouts) ? h.workouts : [];
+  var sum = 0, i, j, s;
+  for (i = 0; i < ws.length; i++){
+    var w = ws[i];
+    if (!w || num(w.done) <= 0) continue;
+    var ex = w.ex || [], left = num(w.done);
+    for (j = 0; j < ex.length && left > 0; j++){
+      var e = ex[j];
+      if (!e || e.skip || !LEG_EX_RE.test(String(e.n || ''))) continue;
+      var list = legDoneSetList(e);
+      for (s = 0; s < list.length && left > 0; s++){
+        sum += legSetLoad(list[s]);
+        left--;
+      }
+    }
+  }
+  if (!(sum > 0) && info.day3) sum = info.done * LEG_LOAD_SET_BASE;
+  return Math.round(sum);
+}
+function legLoadBetween(a, b){
+  var s = 0, d = a, guard = 0;
+  while (d <= b && guard++ < 400){ s += legLoadOf(d); d = addDays(d, 1); }
+  return Math.round(s);
+}
+/* 내일 인터벌·장거리주 가능 여부 — 기존 calcTodayFatigue(today).level 과 fatLegInfo(today),
+   그리고 planReco 가 쓰는 '오늘 고강도(dayHardKind)' 기준을 그대로 따른다.
+   · hold    — 오늘 무거운 하체(9세트↑) · 피로도 회복 우선/휴식 권장 · 오늘 고강도 다음 날
+   · caution — 피로도 조절 단계 · 가벼운 하체 웨이트(9세트 미만)
+   · good    — 그 밖(양호) */
+function mixReadyLabel(st){
+  return st === 'hold' ? '내일 인터벌·장거리주 조절 권고'
+       : st === 'caution' ? '내일 인터벌·장거리주 가능 · 컨디션 확인'
+       : '내일 인터벌·장거리주 가능';
+}
+function mixedLoadOf(ds){
+  ds = isYMD(ds) ? ds : todayStr();
+  var run = loadBetween(ds, ds), leg = legLoadOf(ds);
+  var a = addDays(ds, -6);
+  var run7 = loadBetween(a, ds), leg7 = legLoadBetween(a, ds);
+  var legI = fatLegInfo(ds), f = calcTodayFatigue(ds), hard = dayHardKind(ds);
+  var hold = legI.heavy || f.level >= 2 || !!hard;
+  var st = hold ? 'hold' : ((f.level === 1 || legI.leg) ? 'caution' : 'good');
+  var why = [];
+  if (f.level >= 2) why.push('피로도 ' + f.label);
+  else if (f.level === 1) why.push('피로도 조절 단계');
+  if (hard) why.push('오늘 ' + hard + ' 다음 날');
+  var setsAll = legI.legSets > 0 ? legI.legSets : (legI.day3 ? legI.done : 0);
+  return { date: ds, run: run, leg: leg, total: run + leg,
+           run7: run7, leg7: leg7, total7: run7 + leg7,
+           legToday: legI.leg, legHeavy: legI.heavy, legSets: legI.legSets, legSetsAll: setsAll,
+           legNames: legI.names, fatigueLevel: f.level, fatigueLabel: f.label, hardToday: hard,
+           ready: st, readyLabel: mixReadyLabel(st), reasons: why };
 }
 /* 그날 하체(Day 3 등) 웨이트를 충분히 했나 */
 function fatLegDay(d){ return fatLegInfo(d).leg; }
@@ -10170,6 +10259,40 @@ function statsZoneHtml(from, to){
   return h + '</div>';
 }
 /* ── 🔋 훈련 부하 — 거리(km)와 별로로 시간×RPE(sRPE)를 같이 본다 ── */
+/* v89 — 오늘 통합 부하(러닝 + 하체 웨이트) 카드 조각 — 홈(#mixLoadCard)과 통계(#loadCard)가 같은 모양을 쓴다 */
+function mixEqHtml(m){
+  return '<div class="mlrow">' +
+    '<div class="mlbox"><span>오늘 러닝</span><b>' + fmtNum(m.run) + '</b></div>' +
+    '<div class="mlop">+</div>' +
+    '<div class="mlbox"><span>하체 웨이트</span><b>' + fmtNum(m.leg) +
+      (m.legSetsAll > 0 ? '<em>' + m.legSetsAll + '세트</em>' : '') + '</b></div>' +
+    '<div class="mlop">=</div>' +
+    '<div class="mlbox tot"><span>통합 부하</span><b>' + fmtNum(m.total) + '</b></div>' +
+  '</div>';
+}
+function mixReadyHtml(m){
+  var cls = m.ready === 'hold' ? ' bad' : (m.ready === 'caution' ? ' warn' : '');
+  var icon = m.ready === 'hold' ? '🟠' : (m.ready === 'caution' ? '🟡' : '🟢');
+  var legTxt;
+  if (m.legHeavy) legTxt = '무거움(' + m.legSetsAll + '세트)';
+  else if (m.legToday) legTxt = '가벼운 자극(' + m.legSetsAll + '세트)';
+  else legTxt = '오늘 하체 없음';
+  var why = m.reasons.length ? ' · ' + m.reasons.join(' · ') : '';
+  return '<div class="mlready' + cls + '">🦵 하체 회복 ' + esc(legTxt) + ' · ' + icon + ' ' +
+    esc(m.readyLabel) + esc(why) + '</div>';
+}
+function mixWeekLineHtml(m){
+  return '<div class="mlline"><span>최근 7일 누적 <b>' + fmtNum(m.total7) + '</b></span>' +
+    '<span>러닝 <b>' + fmtNum(m.run7) + '</b></span><span>하체 <b>' + fmtNum(m.leg7) + '</b></span></div>';
+}
+function mixedLoadCardHtml(ds){
+  ds = isYMD(ds) ? ds : todayStr();
+  var m = mixedLoadOf(ds);
+  if (!(m.total7 > 0)) return '';                 /* 기록이 하나도 없으면 빈 카드를 늘리지 않는다 */
+  return '<div class="card mixload" id="mixLoadCard">' +
+    '<div class="listhead">⚖️ 오늘 통합 부하 <em>러닝 + 하체 웨이트</em></div>' +
+    mixEqHtml(m) + mixWeekLineHtml(m) + mixReadyHtml(m) + '</div>';
+}
 function loadCardHtml(){
   var t = todayStr();
   var l7 = loadBetween(addDays(t, -6), t), l28 = loadBetween(addDays(t, -27), t);
@@ -10178,18 +10301,21 @@ function loadCardHtml(){
   var km7 = fatKmOf(addDays(t, -6), t), km28 = fatKmOf(addDays(t, -27), t);
   var kmRatio = (km28 > 0) ? km7 / (km28 / 4) : 0;
   var trimp = trimpBetween(addDays(t, -6), t);
-  var h = '<div class="card" id="loadCard"><div class="listhead">🔋 훈련 부하 <em>최근 7일 · 시간×RPE</em></div>';
-  if (!(l7 > 0) && !(l28 > 0))
-    return h + '<div class="note" style="padding:2px 2px 0">러닝을 기록하면 시간×RPE(세션 부하)와 거리 증가를 같이 보여 줘요.</div></div>';
+  var mx = mixedLoadOf(t);
+  var h = '<div class="card mixload" id="loadCard"><div class="listhead">🔋 훈련 부하 <em>최근 7일 · 시간×RPE + 하체</em></div>';
+  if (!(l7 > 0) && !(l28 > 0) && !(mx.leg7 > 0))
+    return h + '<div class="note" style="padding:2px 2px 0">러닝이나 하체 웨이트를 기록하면 시간×RPE(세션 부하)와 거리 증가를 같이 보여 줘요.</div></div>';
   var cls = ratio >= 1.5 ? 'dn' : (ratio > 0 && ratio <= 1.1 ? 'up' : '');
   h += '<div class="kpis">' +
     kpiHtml('7일 세션 부하', String(l7), 'sRPE', '4주 주평균 ' + wk) +
     kpiHtml('부하 비율', ratio > 0 ? (Math.round(ratio * 100) / 100).toFixed(2) : '—', ratio > 0 ? '배' : '',
       kmRatio > 0 ? ('거리 비율 ' + (Math.round(kmRatio * 100) / 100).toFixed(2) + '배') : '거리 기록 부족') +
     '</div>';
+  h += mixEqHtml(mx) + mixWeekLineHtml(mx);
   h += '<div class="vdhint" style="padding:2px 1px 0">' +
     (ratio > 0 ? '세션 부하 <b class="' + cls + '">' + (Math.round(ratio * 100) / 100).toFixed(2) + '배</b>' : '부하 비율은 4주 기록이 더 쌓이면 나와요') +
     ' · 1.5배가 넘으면 급증으로 봐요' + (trimp > 0 ? ' · TRIMP ' + trimp : '') + '</div>';
+  h += mixReadyHtml(mx);
   return h + '</div>';
 }
 
@@ -14719,7 +14845,8 @@ function zoneBarsHtml(z, totalSec){
   for (i = 0; i < 5; i++){
     var sec = num(z[i]), m = Math.round(sec / 60), pc = Math.round(sec / den * 100);
     var mt = sec > 0 ? (m > 0 ? m + '분' : '<1분') : '—';
-    h += '<span><b>Z' + (i + 1) + '</b>' + mt + '<i>' + (sec > 0 ? pc + '%' : '') + '</i></span>';
+    /* v89 — Z마다 존 색 점(swatch)을 붙여 막대 색과 범례를 바로 잇는다(막대 끝과 글자 위치 착시 방지) */
+    h += '<span><em class="zd z' + (i + 1) + '"></em><b>Z' + (i + 1) + '</b>' + mt + '<i>' + (sec > 0 ? pc + '%' : '') + '</i></span>';
   }
   h += '</div>';
   if (miss > 0)
@@ -16605,6 +16732,7 @@ function viewHome(){
   h += taperBandHtml();           /* 🎯 대회 D-21~D-0 볼륨 자동 조절 안내 */
   h += planCardHtml();
   h += nutChipHtml();             /* 🥗 v72 — 오늘 탄·단·지 한 줄 요약(누르면 회복 탭 카드로) */
+  h += mixedLoadCardHtml();       /* ⚖️ v89 — 오늘 러닝+하체 통합 부하 · 하체 회복·내일 인터벌/장거리주 가능 여부 */
   h += weightRecoHtml();
   h += growthCardHtml();
   /* 🧘 '오늘의 훈련 참고' 카드는 홈·회복 모두에서 뺐다 — 🗓️ 오늘 추천 카드가 같은

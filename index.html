@@ -658,6 +658,14 @@ body.v-run main,body.v-stats main{padding-bottom:calc(28px + env(safe-area-inset
 .backup-toggle i{font-style:normal;font-size:10px;color:#66748a;transition:transform .15s}
 .backup-toggle.open i{transform:rotate(180deg);color:var(--accent)}
 .backup-paste{margin-top:2px}
+/* v92 — 📁 수동 파일 백업·복원 접기 (<details> 기본 닫힘) — 드라이브 자동 백업 아래 보조 영역 */
+.manual-backup{margin-top:8px;border:1px solid var(--line);border-radius:11px;background:#0c1016;overflow:hidden}
+.manual-backup summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:38px;padding:0 12px;border-radius:11px;background:#0c1016;color:#7e8b9d;font-size:11.5px;font-weight:800;letter-spacing:-.2px;cursor:pointer;list-style:none}
+.manual-backup summary::-webkit-details-marker{display:none}
+.manual-backup[open] summary{color:var(--accent);border-bottom:1px solid rgba(48,189,118,.18);border-radius:11px 11px 0 0;background:rgba(48,189,118,.07)}
+.manual-backup summary i{font-style:normal;font-size:10px;color:#66748a;transition:transform .15s}
+.manual-backup[open] summary i{transform:rotate(180deg);color:var(--accent)}
+.manual-body{padding:9px 10px 10px}
 
 /* ☁️ v76 — 구글 드라이브 자동 백업 블록 (백업 카드 안) */
 .drvbox{margin-top:9px;padding:10px 11px;border-radius:13px;border:1px solid rgba(108,166,255,.22);background:linear-gradient(180deg,rgba(88,146,255,.07),rgba(12,16,22,.5));min-width:0}
@@ -5298,8 +5306,17 @@ function handleAct(el){
   if (act === 'backup-copy'){ doCopyBackup(); return; }
   if (act === 'backup-share'){ doShareBackup(); return; }
   if (act === 'backup-paste-toggle'){
+    manualBackupOpen = true;      /* v92 — 안쪽 붙여넣기 토글을 누르면 바깥 📁 수동 백업 영역도 펼침 유지 */
     if (backupPasteShown()){ backupPasteOpen = false; backupPasteClosed = true; }
     else { backupPasteOpen = true; backupPasteClosed = false; }
+    render();
+    return;
+  }
+  if (act === 'manual-backup-toggle'){
+    /* v92 — 📁 수동 파일 백업 · 복원 <details> 접기/펼치기(기본 닫힘) */
+    var curManual = manualBackupOpen || backupPasteShown();
+    if (curManual){ manualBackupOpen = false; backupPasteOpen = false; backupPasteClosed = true; }
+    else { manualBackupOpen = true; backupPasteClosed = false; }
     render();
     return;
   }
@@ -7466,6 +7483,7 @@ var SPLITS = [
   { m:42195,   label:'풀',   sub:'42.2km' }
 ];
 var flashMsg = '', flashBad = false, backupText = '', backupPasteOpen = false, backupPasteClosed = false;
+var manualBackupOpen = false;   /* v92 — 📁 수동 파일 백업·복원 <details> 펼침(기본 닫힘) */
 function backupPasteShown(){ return backupPasteOpen || (!!backupText && !backupPasteClosed); }
 var logMore = null;   /* null = 그날 일지 내용이 있으면 펼침, true/false = 사용자가 직접 선택 */
 var planEditOpen = false, planEditDow = -1;   /* 주간 계획 설정 펼침 · 편집 중인 요일(-1=오늘) */
@@ -10104,6 +10122,10 @@ function backupHtml(){
   var b = state.backup || {};
   var last = b.at ? (mdKr(dateOfMs(b.at)) + ' ' + clockAt(b.at)) : '아직 없음';
   var pasteOpen = backupPasteShown();
+  /* v92 — 수동 파일 백업·복원(클립보드·공유·파일 저장/열기·붙여넣기)은 <details> 로 기본 접어 둔다.
+     ☁️ 구글 드라이브 자동 백업이 메인. 클립보드 복사·백업 파일 저장·복원 오류로 backupText 가
+     채워지면(pasteOpen) 접힌 상태여도 자동으로 펼쳐 사용자가 바로 보게 한다. */
+  var manualOpen = manualBackupOpen || pasteOpen;
   return '<div class="card" id="backupCard">' +
     '<div class="listhead">💾 백업 / 복원 <em>브라우저 기록이 지워져도 살릴 수 있어요</em></div>' +
     (flashMsg ? flashHtml() : '') +
@@ -10113,27 +10135,33 @@ function backupHtml(){
       (saveFail ? ' · <b style="color:#ff9d9d">⚠ 저장 실패 중</b>' : '') + '</div>' +
     '<div id="sizeWarnBox" data-on="' + (saveSizeWarnOn() ? '1' : '0') + '">' + sizeWarnHtml() + '</div>' +
     '<div id="cloudNoteBox" data-on="' + ((cloudTooLarge || cloudOverLimit || cloudWarnOn) ? '1' : '0') + '">' + cloudNoteHtml() + '</div>' +
-    '<div class="frow">' +
-      '<button class="btn-ghost2" data-act="backup-copy">📋 클립보드에 복사</button>' +
-      '<button class="btn-ghost2" data-act="backup-share">📤 공유하기</button>' +
-    '</div>' +
-    '<div class="frow" style="margin-top:6px">' +
-      '<button class="btn-ghost2" data-act="export">💾 백업 파일 저장</button>' +
-      '<button class="btn-ghost2" data-act="import">📂 백업 파일 열기</button>' +
-    '</div>' +
-    '<input type="file" id="importFile" accept=".json,application/json" style="display:none">' +
     driveBackupHtml() +
-    '<button class="backup-toggle' + (pasteOpen ? ' open' : '') + '" data-act="backup-paste-toggle" aria-expanded="' + (pasteOpen ? 'true' : 'false') + '">' +
-      '<span>📥 텍스트 붙여넣기 복원</span><i>▼</i></button>' +
-    '<div class="backup-paste" id="backupPaste"' + (pasteOpen ? '' : ' style="display:none"') + '>' +
-      '<textarea id="backupText" class="backup-ta" placeholder="백업 JSON을 여기에 붙여넣고 복원하기를 누르면 합쳐져요" spellcheck="false">' + esc(backupText) + '</textarea>' +
-      '<div class="frow" style="margin-top:7px">' +
-        '<button class="btn-ghost2" data-act="import-merge">복원하기 (병합)</button>' +
-        '<button class="btn-ghost2" data-act="import-overwrite">덮어쓰기</button>' +
+    '<details class="manual-backup" id="manualBackup"' + (manualOpen ? ' open' : '') + '>' +
+      '<summary class="manual-sum" data-act="manual-backup-toggle" aria-expanded="' + (manualOpen ? 'true' : 'false') + '">' +
+        '<span>📁 수동 파일 백업 · 복원</span><i>▼</i></summary>' +
+      '<div class="manual-body">' +
+        '<div class="frow">' +
+          '<button class="btn-ghost2" data-act="backup-copy">📋 클립보드에 복사</button>' +
+          '<button class="btn-ghost2" data-act="backup-share">📤 공유하기</button>' +
+        '</div>' +
+        '<div class="frow" style="margin-top:6px">' +
+          '<button class="btn-ghost2" data-act="export">💾 백업 파일 저장</button>' +
+          '<button class="btn-ghost2" data-act="import">📂 백업 파일 열기</button>' +
+        '</div>' +
+        '<input type="file" id="importFile" accept=".json,application/json" style="display:none">' +
+        '<button class="backup-toggle' + (pasteOpen ? ' open' : '') + '" data-act="backup-paste-toggle" aria-expanded="' + (pasteOpen ? 'true' : 'false') + '">' +
+          '<span>📥 텍스트 붙여넣기 복원</span><i>▼</i></button>' +
+        '<div class="backup-paste" id="backupPaste"' + (pasteOpen ? '' : ' style="display:none"') + '>' +
+          '<textarea id="backupText" class="backup-ta" placeholder="백업 JSON을 여기에 붙여넣고 복원하기를 누르면 합쳐져요" spellcheck="false">' + esc(backupText) + '</textarea>' +
+          '<div class="frow" style="margin-top:7px">' +
+            '<button class="btn-ghost2" data-act="import-merge">복원하기 (병합)</button>' +
+            '<button class="btn-ghost2" data-act="import-overwrite">덮어쓰기</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="note" style="padding:9px 2px 0"><b>📋 클립보드에 복사</b>는 백업 JSON을 화면에 띄우고 클립보드에도 담아요. 자동 복사가 막히는 화면에서는 글자를 길게 눌러 복사하면 돼요 — 다운로드 폴더에 파일이 쌓이지 않아요. <b>📤 공유하기</b>는 카톡·드라이브·메일로 바로 보낼 수 있어요.</div>' +
+        '<div class="note" style="padding:9px 2px 0"><b>기기를 바꿀 때</b> 새 기기에서 이 앱을 열고 백업 파일을 <b>복원하기 (병합)</b>하면 됩니다. 같은 기록(같은 날짜·비슷한 거리·시간)은 자동으로 건너뛰고, 지금 기기 기록은 그대로 둬요. 전부 바꾸려면 덮어쓰기를 쓰세요.</div>' +
       '</div>' +
-    '</div>' +
-    '<div class="note" style="padding:9px 2px 0"><b>📋 클립보드에 복사</b>는 백업 JSON을 화면에 띄우고 클립보드에도 담아요. 자동 복사가 막히는 화면에서는 글자를 길게 눌러 복사하면 돼요 — 다운로드 폴더에 파일이 쌓이지 않아요. <b>📤 공유하기</b>는 카톡·드라이브·메일로 바로 보낼 수 있어요.</div>' +
-    '<div class="note" style="padding:9px 2px 0"><b>기기를 바꿀 때</b> 새 기기에서 이 앱을 열고 백업 파일을 <b>복원하기 (병합)</b>하면 됩니다. 같은 기록(같은 날짜·비슷한 거리·시간)은 자동으로 건너뛰고, 지금 기기 기록은 그대로 둬요. 전부 바꾸려면 덮어쓰기를 쓰세요.</div>' +
+    '</details>' +
     '</div>';
 }
 /* ═════════ 📈 러닝 메인 요약 — 8주 마일리지 · 강도 비율 · 롱런 ═════════ */
@@ -10631,6 +10659,9 @@ function validateBackupPayload(o){
 function importText(txt, mode){
   var o, src = String(txt || '').trim();
   backupText = src;          /* 실패해도 붙여넣은 내용을 잃지 않게 칸에 남긴다 */
+  /* v92 — 복원 오류로 칸이 채워질 때는 접힌 📁 수동 백업 영역과 붙여넣기 칸을 열어 바로 보여 준다.
+     성공하면 아래에서 backupText·backupPasteOpen 을 비운다. */
+  backupPasteOpen = true; backupPasteClosed = false;
   try { o = JSON.parse(src); }
   catch(e){ flashMsg = 'JSON으로 읽지 못했어요. 백업 파일 내용을 그대로 붙여넣어 주세요.'; flashBad = true; render(); return false; }
   var chk = validateBackupPayload(o);
@@ -17276,7 +17307,11 @@ document.addEventListener('click', function(ev){
   if (barBtn){ handleBar(barBtn); return; }
 
   var actEl = t.closest('[data-act]');
-  if (actEl){ handleAct(actEl); return; }
+  if (actEl){
+    /* v92 — <summary data-act="manual-backup-toggle"> 는 브라우저 기본 토글 대신 상태 변수로 다시 그린다 */
+    if (actEl.getAttribute('data-act') === 'manual-backup-toggle') ev.preventDefault();
+    handleAct(actEl); return;
+  }
 });
 
 document.addEventListener('input', function(ev){

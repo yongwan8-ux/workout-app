@@ -4029,8 +4029,9 @@ function restBarOn(){
 }
 function restBarSync(){
   if (typeof document === 'undefined' || !document.body) return;
-  if (restBarOn()) document.body.classList.add('rest-on');
-  else document.body.classList.remove('rest-on');
+  var on = restBarOn();
+  if (document.body.classList.contains('rest-on') !== on)
+    document.body.classList.toggle('rest-on', on);
 }
 function startRest(sec, exi, si){
   unlockAudio();
@@ -4092,68 +4093,85 @@ function nextRestSec(){
 }
 
 /* ───────── 렌더: 헤더 ───────── */
+/* v91 — tick(250ms) DOM 갱신 최적화: 표시 값이 실제로 바뀔 때만 쓴다.
+   타이머 숫자는 초 단위라 대부분의 tick 에서 값이 같고, 같은 값을 다시 쓰는
+   textContent/className/style 대입은 불필요한 DOM 변경·스타일 재계산을 만든다.
+   현재 화면 값과 견주어 다를 때만 쓰므로 화면 결과는 예전과 100% 같다. */
+function setTextIf(el, txt){ if (el && el.textContent !== txt) el.textContent = txt; }
+function setClassIf(el, cls){ if (el && el.className !== cls) el.className = cls; }
+function setWidthIf(el, w){ if (el && el.style.width !== w) el.style.width = w; }
+var _tabHost = null, _tabEls = null, _mtabHost = null, _mtabEls = null;
+function headerTabs(){
+  var host = document.getElementById('tabs');
+  if (!_tabEls || host !== _tabHost){ _tabHost = host; _tabEls = document.querySelectorAll('#tabs .tab'); }
+  return _tabEls;
+}
+function headerMTabs(){
+  var host = document.getElementById('mTabs');
+  if (!_mtabEls || host !== _mtabHost){ _mtabHost = host; _mtabEls = document.querySelectorAll('#mTabs .m-tab'); }
+  return _mtabEls;
+}
 function renderHeader(){
   var e = elapsed(), t = state.timer;
   var eTxt = fmtMs(e);
-  $('#elapsed').textContent = eTxt;
-  var mEl = document.getElementById('mElapsed');
-  if (mEl) mEl.textContent = eTxt;
+  setTextIf($('#elapsed'), eTxt);
+  setTextIf(document.getElementById('mElapsed'), eTxt);
 
   var tgt = targetMs();
   var rem = $('#remain'), end = $('#endat'), diff = tgt - e;
-  $('#targetLbl').textContent = '/ ' + fmtMs(tgt);
+  setTextIf($('#targetLbl'), '/ ' + fmtMs(tgt));
   if (!t.started){
-    rem.textContent = '목표 ' + fmtMs(tgt); rem.className = '';
-    end.textContent = '시작 전';
+    setTextIf(rem, '목표 ' + fmtMs(tgt)); setClassIf(rem, '');
+    setTextIf(end, '시작 전');
   } else if (diff >= 0){
-    rem.textContent = '남은 ' + fmtMs(diff); rem.className = '';
-    end.textContent = t.running ? (clockAt(Date.now() + diff) + ' 종료 예상') : '일시정지';
+    setTextIf(rem, '남은 ' + fmtMs(diff)); setClassIf(rem, '');
+    setTextIf(end, t.running ? (clockAt(Date.now() + diff) + ' 종료 예상') : '일시정지');
   } else {
-    rem.textContent = '초과 +' + fmtMs(-diff); rem.className = 'over';
-    end.textContent = '목표 초과!';
+    setTextIf(rem, '초과 +' + fmtMs(-diff)); setClassIf(rem, 'over');
+    setTextIf(end, '목표 초과!');
   }
 
   var ds = curDay(), total = totalSetsOf(ds), done = countDone(ds), skipN = countSkipSets(ds);
   /* 건너뛴 세트는 오늘 정리된 것으로 쳐서 진행도가 끝까지 찬다 */
   var pct = total ? Math.round((done + skipN) / total * 100) : 0;
-  $('#fill').style.width = pct + '%';
-  var mFill = document.getElementById('mFill');
-  if (mFill) mFill.style.width = pct + '%';
-  $('#progText').textContent = skipN
+  setWidthIf($('#fill'), pct + '%');
+  setWidthIf(document.getElementById('mFill'), pct + '%');
+  setTextIf($('#progText'), skipN
     ? (done + '완료 · ' + skipN + '건너뜀 / ' + total + '세트 · ' + pct + '%')
-    : (done + ' / ' + total + ' 세트 · ' + pct + '%');
+    : (done + ' / ' + total + ' 세트 · ' + pct + '%'));
 
   var btn = $('#btnTimer'), mBtn = document.getElementById('mTimer');
-  if (!t.started){ btn.textContent = '▶ 운동 시작'; btn.className = 'pill'; }
-  else if (t.running){ btn.textContent = '⏸ 일시정지'; btn.className = 'pill run'; }
-  else { btn.textContent = '▶ 계속'; btn.className = 'pill'; }
+  if (!t.started){ setTextIf(btn, '▶ 운동 시작'); setClassIf(btn, 'pill'); }
+  else if (t.running){ setTextIf(btn, '⏸ 일시정지'); setClassIf(btn, 'pill run'); }
+  else { setTextIf(btn, '▶ 계속'); setClassIf(btn, 'pill'); }
   if (mBtn){
-    mBtn.textContent = t.running ? '⏸' : '▶';
-    mBtn.className = 'm-timer' + (t.started && t.running ? ' run' : '');
-    mBtn.setAttribute('aria-label', t.running ? '운동 타이머 일시정지' : (t.started ? '운동 타이머 계속' : '운동 타이머 시작'));
+    setTextIf(mBtn, t.running ? '⏸' : '▶');
+    setClassIf(mBtn, 'm-timer' + (t.started && t.running ? ' run' : ''));
+    var mLbl = t.running ? '운동 타이머 일시정지' : (t.started ? '운동 타이머 계속' : '운동 타이머 시작');
+    if (mBtn.getAttribute('aria-label') !== mLbl) mBtn.setAttribute('aria-label', mLbl);
   }
 
   var act = activeTabOf(state.view);
-  var tabs = document.querySelectorAll('#tabs .tab');
+  var tabs = headerTabs();
   for (var i=0;i<tabs.length;i++){
     var tb = tabs[i];
-    tb.className = 'tab' + (tb.getAttribute('data-view') === act ? ' on' : '');
+    setClassIf(tb, 'tab' + (tb.getAttribute('data-view') === act ? ' on' : ''));
   }
-  var mtabs = document.querySelectorAll('#mTabs .m-tab');
+  var mtabs = headerMTabs();
   /* v72 — 미니바의 시계·타이머·진행 막대는 헬스 탭이거나 타이머가 실제로 돈 뒤(elapsed>0)에만.
      홈·러닝·회복·통계에서 00:00 상태면 숨겨 5개 탭만 가운데에 남는다. */
   var mini = document.getElementById('miniHdr');
   if (mini){
     var mOn = (activeTabOf(state.view) === 'gym') || !!t.running || e > 0;
-    mini.classList.toggle('timer-on', mOn);
+    if (mini.classList.contains('timer-on') !== mOn) mini.classList.toggle('timer-on', mOn);
   }
   for (var j=0;j<mtabs.length;j++){
     var mb = mtabs[j];
-    mb.className = 'm-tab' + (mb.getAttribute('data-view') === act ? ' on' : '');
+    setClassIf(mb, 'm-tab' + (mb.getAttribute('data-view') === act ? ' on' : ''));
   }
   var lb = $('#btnList');
-  if (lb) lb.className = state.view === 'list' ? 'ghost txt on' : 'ghost txt';
-  $('#btnSound').textContent = soundOn ? '🔊' : '🔇';
+  if (lb) setClassIf(lb, state.view === 'list' ? 'ghost txt on' : 'ghost txt');
+  setTextIf($('#btnSound'), soundOn ? '🔊' : '🔇');
 }
 /* 현재 화면이 속한 상단 탭 */
 function activeTabOf(v){
@@ -4676,7 +4694,7 @@ function closeArt(){
 }
 
 function chip(sec, label, i, cur){
-  return '<button class="chip' + (cur === sec ? ' on' : '') + '" data-act="rest" data-ex="' + i + '" data-sec="' + sec + '">' + label + '</button>';
+  return '<button class="chip' + (cur === sec ? ' on' : '') + '" data-act="rest" data-ex="' + i + '" data-sec="' + sec + '">' + esc(label) + '</button>';
 }
 function chipLabel(sec){
   if (sec === 90) return '90초';
@@ -4776,27 +4794,27 @@ function renderRest(){
   restBarSync();               /* v42 — 보일 때만 body.rest-on (CSS 가 휴식 바·여백을 켠다) */
 
   if (r.endAt && r.done){
-    bar.className = 'restbar done';
-    time.textContent = '0:00';
-    lb.textContent = '휴식 끝! 다음 세트';
-    sb.textContent = '알림음·진동 울림 · 15초 뒤 자동으로 닫혀요';
+    setClassIf(bar, 'restbar done');
+    setTextIf(time, '0:00');
+    setTextIf(lb, '휴식 끝! 다음 세트');
+    setTextIf(sb, '알림음·진동 울림 · 15초 뒤 자동으로 닫혀요');
   } else if (r.endAt && remainMs > 0){
-    bar.className = 'restbar active' + (remainMs <= 10000 ? ' ending' : '');
-    time.textContent = fmtRest(remainMs);
+    setClassIf(bar, 'restbar active' + (remainMs <= 10000 ? ' ending' : ''));
+    setTextIf(time, fmtRest(remainMs));
     var dname = dayById(r.day || state.day);
     var ex = dname.ex[r.ex];
-    lb.textContent = '휴식 중 · ' + (ex ? ex.n + ' ' + (r.set + 1) + '세트 완료' : '휴식 타이머');
+    setTextIf(lb, '휴식 중 · ' + (ex ? ex.n + ' ' + (r.set + 1) + '세트 완료' : '휴식 타이머'));
     var dset = state.days[r.day || state.day];
     var nset = setCountOf(dset, r.ex) || (ex && ex.sets) || 3;     /* 4세트면 마지막이 4세트 */
-    sb.textContent = ex
+    setTextIf(sb, ex
       ? ('총 ' + restLabel(r.total) + ' · ' +
          (r.set + 1 < nset ? '다음 ' + (r.set + 2) + '세트 준비' : '다음 종목 준비'))
-      : ('총 ' + restLabel(r.total) + ' · 끝나면 알림음·진동');
+      : ('총 ' + restLabel(r.total) + ' · 끝나면 알림음·진동'));
   } else {
-    bar.className = 'restbar';
-    time.textContent = fmtRest(r.idle * 1000);
-    lb.textContent = '휴식 타이머 대기';
-    sb.textContent = '세트를 체크하면 자동으로 시작돼요 (기본 ' + restLabel(r.idle) + ')';
+    setClassIf(bar, 'restbar');
+    setTextIf(time, fmtRest(r.idle * 1000));
+    setTextIf(lb, '휴식 타이머 대기');
+    setTextIf(sb, '세트를 체크하면 자동으로 시작돼요 (기본 ' + restLabel(r.idle) + ')');
   }
   /* 짧은 휴식(20~45초)에서는 ±10초, 기본은 ±30초 / 프리셋은 탭마다 다름 */
   var bp = dayById(state.day).barPresets || [120, 180];
@@ -4815,9 +4833,9 @@ function renderRest(){
   if (sk){
     var running = !!(r.endAt && !r.done);
     var lbl = running ? '건너뛰기' : (r.done ? '닫기' : '▶ 휴식 시작');
-    if (sk.textContent !== lbl) sk.textContent = lbl;
-    sk.className = 'pri' + (running ? '' : ' start');
-    sk.disabled = false;
+    setTextIf(sk, lbl);
+    setClassIf(sk, 'pri' + (running ? '' : ' start'));
+    if (sk.disabled) sk.disabled = false;
   }
 }
 
@@ -7823,7 +7841,7 @@ function splitRowsHtml(){
   for (var i=0;i<SPLITS.length;i++){
     var s = SPLITS[i], sec = p * s.m / 1000, lap = lapTxt(s.m);
     h += '<div class="split' + (s.m === 400 ? ' hi' : '') + '">' +
-           '<span class="sd">' + s.label + (s.sub ? ' <i>' + s.sub + '</i>' : '') +
+           '<span class="sd">' + esc(s.label) + (s.sub ? ' <i>' + esc(s.sub) + '</i>' : '') +
              (lap ? ' <i>' + lap + '</i>' : '') + '</span>' +
            '<span class="st">' + fmtClock(sec) + '</span>' +
            '<span class="ss">' + Math.round(sec) + '초</span>' +
@@ -8069,7 +8087,7 @@ function formHtml(){
          '<span><input class="ninput" id="runM" data-rf="durM" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" aria-label="운동 시간 분" placeholder="48" value="' + esc(r.durM) + '"><em>분</em></span>' +
          '<span><input class="ninput" id="runS" data-rf="durS" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" aria-label="운동 시간 초" placeholder="30" value="' + esc(r.durS) + '"><em>초</em></span>' +
        '</b></label>';
-  h += '<label class="field solo"><span>페이스<i class="fhint' + (hint.off ? ' off' : '') + '" id="runPaceAuto">' + hint.txt + '</i></span><b class="hms p2">' +
+  h += '<label class="field solo"><span>페이스<i class="fhint' + (hint.off ? ' off' : '') + '" id="runPaceAuto">' + esc(hint.txt) + '</i></span><b class="hms p2">' +
          '<span><input class="ninput" id="runPaceM" data-rf="paceM" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" aria-label="페이스 분" placeholder="0" value="' + esc(r.paceM) + '"><em>분</em></span>' +
          '<span><input class="ninput" id="runPaceS" data-rf="paceS" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" aria-label="페이스 초" placeholder="0" value="' + esc(r.paceS) + '"><em>초</em></span>' +
        '</b></label>';
@@ -8094,7 +8112,7 @@ function formHtml(){
 }
 function runRowHtml(r){
   var p = runPace(r);
-  var hr = (num(r.avgHr) > 0) ? (' · ♥' + r.avgHr + (num(r.maxHr) > 0 ? '/' + r.maxHr : '')) : '';
+  var hr = (num(r.avgHr) > 0) ? (' · ♥' + Math.round(num(r.avgHr)) + (num(r.maxHr) > 0 ? '/' + Math.round(num(r.maxHr)) : '')) : '';
   var spn = (r.splits && r.splits.length) ? (' · 스플릿 ' + r.splits.length) : '';
   var sh = r.shoeId ? shoeById(r.shoeId) : null;
   var shn = sh ? (' · 👟 ' + esc(sh.name)) : '';
@@ -9888,7 +9906,7 @@ function weekRowsHtml(from){
     var x = days[i], w = max > 0 ? Math.round(x.km / max * 100) : 0, subs = [];
     for (var k=0;k<x.rs.length;k++){
       var r = x.rs[k];
-      subs.push(esc(r.type) + ' ' + fmtPace(runPace(r)) + (num(r.avgHr) > 0 ? ' ♥' + r.avgHr : ''));
+      subs.push(esc(r.type) + ' ' + fmtPace(runPace(r)) + (num(r.avgHr) > 0 ? ' ♥' + Math.round(num(r.avgHr)) : ''));
     }
     var xr = (x.rs.length === 0 && isRestDay(x.d));
     var xf = (x.d > today);                     /* v71 — 아직 오지 않은 날은 '예정' */
@@ -10560,14 +10578,64 @@ function doExport(){
   flashBad = !done;
   render();
 }
+/* v91 — 백업 적용 전 형태 검증. 깨진 파일·다른 앱 파일·비객체 루트·핵심 섹션 타입 오류·
+   빈 백업·러닝 날짜가 전부 깨진 백업이 기존 기록(state)을 덮어쓰지 않게 normalize/merge 에
+   들어가기 전에 여기서 거른다. 통과하면 { ok:true, raw } 를 돌려준다.
+   구형 백업(app·v·state 없이 기록만 있는 형태)과 옛 버전(v 1~3)은 그대로 허용한다. */
+function validateBackupPayload(o){
+  function isObj(v){ return !!v && typeof v === 'object' && !Array.isArray(v); }
+  if (!isObj(o)) return { ok: false, error: '백업 내용을 찾지 못했어요. 운동 앱 백업 JSON인지 확인해 주세요.' };
+  if (o.app != null && o.app !== 'workout-3split')
+    return { ok: false, error: '다른 앱의 백업 파일이에요. 운동 앱 백업 JSON을 넣어 주세요.' };
+  if (o.v != null){
+    var vn = num(o.v);
+    if (!(vn >= 1)) return { ok: false, error: '백업 버전을 읽지 못했어요. 운동 앱 백업 JSON인지 확인해 주세요.' };
+    if (vn > 3) return { ok: false, error: '이 백업은 더 새로운 버전에서 만든 파일이에요. 앱을 먼저 업데이트해 주세요.' };
+  }
+  var raw = (o.state != null) ? o.state : o;
+  if (!isObj(raw)) return { ok: false, error: '백업 내용을 찾지 못했어요. 운동 앱 백업 JSON인지 확인해 주세요.' };
+  var arrKeys = ['runs', 'shoes', 'injuries', 'offDays', 'weekPlan'],
+      objKeys = ['days', 'history', 'logs', 'recovery', 'inbody', 'lifts', 'goals', 'race',
+                 'settings', 'mealLog', 'steps', 'sober', 'hr', 'vdot', 'c2', 'driveBackup'];
+  var i;
+  for (i = 0; i < arrKeys.length; i++)
+    if (raw[arrKeys[i]] != null && !Array.isArray(raw[arrKeys[i]]))
+      return { ok: false, error: '백업 형식이 올바르지 않아요 (' + arrKeys[i] + '). 기존 기록은 그대로 뒀어요.' };
+  for (i = 0; i < objKeys.length; i++)
+    if (raw[objKeys[i]] != null && !isObj(raw[objKeys[i]]))
+      return { ok: false, error: '백업 형식이 올바르지 않아요 (' + objKeys[i] + '). 기존 기록은 그대로 뒀어요.' };
+  /* 기록이 실제로 들어 있는지 — 빈 껍데기 백업으로 덮어쓰는 사고 방지 */
+  var n = 0;
+  if (Array.isArray(raw.runs)) n += raw.runs.length;
+  if (Array.isArray(raw.shoes)) n += raw.shoes.length;
+  if (Array.isArray(raw.injuries)) n += raw.injuries.length;
+  if (Array.isArray(raw.offDays)) n += Math.min(1, raw.offDays.length);
+  var countKeys = ['history', 'logs', 'recovery', 'inbody', 'lifts', 'days', 'mealLog', 'steps'];
+  for (i = 0; i < countKeys.length; i++)
+    if (isObj(raw[countKeys[i]])) n += Object.keys(raw[countKeys[i]]).length;
+  if (isObj(raw.race) && (String(raw.race.name || '').trim() || isYMD(raw.race.date))) n++;
+  if (isObj(raw.sober) && (isYMD(raw.sober.start) || (isObj(raw.sober.log) && Object.keys(raw.sober.log).length))) n++;
+  if (isObj(raw.goals) && (num(raw.goals.km) > 0 || num(raw.goals.strength) > 0 ||
+      (isObj(raw.goals.weekGoals) && Object.keys(raw.goals.weekGoals).length))) n++;
+  if (!n) return { ok: false, error: '운동 기록이 들어 있지 않아요. 기존 기록은 그대로 뒀어요.' };
+  /* 러닝 기록이 전부 깨진 형태면(날짜 없음) 거른다 */
+  if (Array.isArray(raw.runs) && raw.runs.length){
+    var validRuns = 0;
+    for (i = 0; i < raw.runs.length && i < 4000; i++)
+      if (raw.runs[i] && typeof raw.runs[i] === 'object' && isYMD(raw.runs[i].date)) validRuns++;
+    if (!validRuns)
+      return { ok: false, error: '러닝 기록 날짜를 읽지 못했어요. 백업 파일이 손상됐는지 확인해 주세요.' };
+  }
+  return { ok: true, raw: raw };
+}
 function importText(txt, mode){
   var o, src = String(txt || '').trim();
   backupText = src;          /* 실패해도 붙여넣은 내용을 잃지 않게 칸에 남긴다 */
   try { o = JSON.parse(src); }
   catch(e){ flashMsg = 'JSON으로 읽지 못했어요. 백업 파일 내용을 그대로 붙여넣어 주세요.'; flashBad = true; render(); return false; }
-  var raw = (o && o.state) ? o.state : o;
-  if (!raw || typeof raw !== 'object'){ flashMsg = '백업 내용을 찾지 못했어요.'; flashBad = true; render(); return false; }
-  if (!raw.days && !raw.runs && !raw.history && !raw.shoes && !raw.race && !raw.inbody){ flashMsg = '운동 기록이 들어 있지 않아요.'; flashBad = true; render(); return false; }
+  var chk = validateBackupPayload(o);
+  if (!chk.ok){ flashMsg = chk.error; flashBad = true; render(); return false; }
+  var raw = chk.raw;
   mode = (mode === 'overwrite') ? 'overwrite' : 'merge';
   if (mode === 'merge'){ backupText = ''; backupPasteOpen = false; return mergeImport(raw); }
   var view = state.view, rtv = runTabVal(), mode2 = state.stat && state.stat.mode;
@@ -10595,12 +10663,25 @@ function importText(txt, mode){
   return true;
 }
 function importFromFile(file){
-  if (!file || !window.FileReader) return;
+  if (!file) return;
+  if (!window.FileReader){
+    flashMsg = '이 브라우저에서는 파일 가져오기를 지원하지 않아요. 아래 칸에 백업 내용을 붙여넣어 주세요.';
+    flashBad = true; render(); return;
+  }
+  if (num(file.size) > 20 * 1024 * 1024){
+    flashMsg = '백업 파일이 너무 커요 (20MB 초과). 운동 앱 백업 JSON인지 확인해 주세요.';
+    flashBad = true; render(); return;
+  }
+  function readFail(){
+    flashMsg = '백업 파일을 읽지 못했어요. 파일이 손상됐는지 확인해 주세요.';
+    flashBad = true; render();
+  }
   try {
     var fr = new FileReader();
     fr.onload = function(){ importText(fr.result); };
+    fr.onerror = readFail;
     fr.readAsText(file);
-  } catch(e){}
+  } catch(e){ readFail(); }
 }
 
 /* ── 백업 사본을 클립보드·공유 시트로 (다운로드 폴더에 파일이 쌓이지 않게) ── */
@@ -13257,7 +13338,7 @@ function dlCardHtml(d){
   var l = normLog(state.logs[d] || blankLog()), isToday = (d === todayStr()), yday = addDays(todayStr(), -1), i, n, on;
   var h = '<div class="dlhead"><span class="listhead">📝 상세 러닝 일지</span>' +
     '<em>' + (isToday ? '오늘' : mdKr(d) + ' ' + dowKr(d)) + ' · 바로 저장</em></div>' +
-    '<div class="dlstat" id="dlStat">' + dlSumText(d) + '</div>';
+    '<div class="dlstat" id="dlStat">' + esc(dlSumText(d)) + '</div>';
   if (!dlFormOpen){
     return h + '<div class="dlfold"><b>' + (logHas(l) ? '오늘은 이미 적어 둠' : '날씨 · 힘듦 · 몸 상태 · 메모') + '</b>' +
       '<button data-act="dl-open" aria-expanded="false">📝 적기 ▾</button></div>';
@@ -13389,7 +13470,7 @@ function dlFillWeather(tries){
 }
 function refreshDlStat(){
   var e = document.getElementById('dlStat');
-  if (e) e.innerHTML = dlSumText(dlDate());
+  if (e) e.innerHTML = esc(dlSumText(dlDate()));
 }
 /* ── 😴 휴식일 기록 — 🏠 홈 · 📊 통계 · 🏃 러닝이 같은 state.logs[d] 하나를 쓴다 ── */
 function isRestLog(d){ var l = state.logs[d]; return !!(l && l.type === '휴식'); }
@@ -15229,6 +15310,11 @@ function isDupRun(rec, list){
   return null;
 }
 function mergeImport(raw){
+  /* v91 — 병합 전에도 형태를 검증한다. 비객체 루트·섹션 타입 오류·손상된 러닝 기록·빈 백업은
+     기존 기록(state)을 건드리지 않고 거부하며 이유를 알린다. */
+  var chk = validateBackupPayload(raw);
+  if (!chk.ok){ flashMsg = chk.error; flashBad = true; save(); render(); return false; }
+  raw = chk.raw;
   var add = 0, dup = 0, histAdd = 0, liftAdd = 0, recAdd = 0, logAdd = 0, injAdd = 0, inbAdd = 0, mealAdd = 0, i, k, q;
   if (raw.runs && raw.runs.length){
     for (i = 0; i < raw.runs.length && i < 4000; i++){

@@ -6148,12 +6148,17 @@ function planRunType(t){
   return planTypeName(t);
 }
 /* ═════════ 🎯 대회 역산 테이퍼 · 공통 거리 기준 ═════════
-   목표 대회(raceDate)가 있으면 D-21부터 러닝 볼륨을 단계적으로 줄인다.
-     D-21~15 80% · D-14~8 60% · D-7~1 40%(셰이크아웃) · D-0 대회 당일
-   D-10부터는 하체 고중량 웨이트(Day 3)를 권하지 않고 상체로 돌린다.
+   목표 대회(raceDate)가 있으면 대회 전 3주(월~일 주 단위)에 러닝 볼륨을 단계적으로 줄인다.
+     대회 2주 전 주 80% · 1주 전 주 60% · 대회 주 35%(셰이크아웃, 대회 당일 제외) · 대회 당일 100%(대회)
+   v93 — 기준을 D-day 에서 '주(월~일)'로 옮겼다. 대회일이 든 주의 월요일에서 거꾸로 세므로 날짜를 박아 두지 않는다.
+     예: 대회 2027-03-21(일) → 3/1 주 80% · 3/8 주 60% · 3/15 주 35%(대회 당일 제외) · 3/21 대회.
+     3주 전 주의 일요일(2027-02-28, D-21)까지는 아직 테이퍼 전이다(100%).
+     피크 66km 기준 약 53/40/23km (클로드 검토).
+   D-10부터는 하체 고중량 웨이트(Day 3)를 권하지 않고 상체로 돌린다(D-day 기준 그대로).
    같은 기간에는 주간 목표를 올리는 rampCheck 도 멈춘다(대회 전에 볼륨을 늘리지 않는다). */
-var TAPER_DAYS = 21;          /* 테이퍼 시작 — 대회 3주 전 */
-var TAPER_LEG_STOP = 10;      /* 하체 고중량 중단 — 대회 10일 전부터 */
+var TAPER_WEEKS = 3;                       /* 테이퍼 — 대회 주(월~일)를 포함한 3주 */
+var TAPER_WEEK_PCT = [0.35, 0.6, 0.8];     /* 0=대회 주 35% · 1=1주 전 60% · 2=2주 전 80% */
+var TAPER_LEG_STOP = 10;                   /* 하체 고중량 중단 — 대회 10일 전부터 */
 /* 장거리(고강도) 기준 — 가민 자동 분류·피로 엔진·어제 고강도 판정이 모두 이 한 값을 쓴다.
    예전에는 분류 15km / 피로 15km / 어제 고강도 18km 로 달라 15km 이지런이 고강도로 잡히기도 했다. */
 var LONG_HARD_KM = 18;
@@ -6161,22 +6166,38 @@ function daysToRaceOn(ds){
   if (!raceSet()) return null;
   return ymdDiff(isYMD(ds) ? ds : todayStr(), state.race.date);
 }
-function taperPctOf(days){
-  if (days == null || days < 0 || days > TAPER_DAYS) return 0;
-  if (days === 0) return 1;                 /* 대회 당일 — 줄이지 않는다 */
-  if (days >= 15) return 0.8;
-  if (days >= 8) return 0.6;
-  return 0.4;                               /* D-7~1 셰이크아웃 */
+/* 대회 주(월~일) 기준 몇 주 전인가 — 0=대회 주 · 1=1주 전 · 2=2주 전 · 테이퍼 밖이면 null */
+function taperWeekIdxOn(ds){
+  if (!raceSet()) return null;
+  var rw = weekStartOf(state.race.date);
+  var n = Math.round(ymdDiff(weekStartOf(isYMD(ds) ? ds : todayStr()), rw) / 7);
+  return (n >= 0 && n < TAPER_WEEKS) ? n : null;
+}
+/* 그 주의 테이퍼 배율 — 대회 주 35%(셰이크아웃) · 1주 전 60% · 2주 전 80% · 테이퍼 밖 0.
+   대회 주의 35% 는 대회 당일을 뺀 훈련일 기준이다 — 대회날 거리는 이 상한에 넣지 않는다. */
+function taperWeekPctOn(ds){
+  var k = taperWeekIdxOn(ds);
+  return k == null ? 0 : TAPER_WEEK_PCT[k];
+}
+/* 그날의 테이퍼 배율 — 대회 당일은 1(줄이지 않음) · 테이퍼 밖 0 */
+function taperPctOn(ds){
+  var days = daysToRaceOn(ds);
+  if (days == null || days < 0) return 0;
+  var k = taperWeekIdxOn(ds);
+  if (k == null) return 0;
+  return days === 0 ? 1 : TAPER_WEEK_PCT[k];
 }
 function taperInfo(ds){
   var days = daysToRaceOn(ds);
-  if (days == null || days < 0 || days > TAPER_DAYS) return null;
-  var raceDay = days === 0, pct = taperPctOf(days);
+  if (days == null || days < 0) return null;
+  var k = taperWeekIdxOn(ds);
+  if (k == null) return null;
+  var raceDay = days === 0, pct = raceDay ? 1 : TAPER_WEEK_PCT[k];
   return {
-    days: days, raceDay: raceDay, pct: pct,
+    days: days, raceDay: raceDay, pct: pct, week: k,
     label: raceDay ? 'D-DAY' : 'D-' + days,
     pctTxt: Math.round(pct * 100) + '%',
-    phase: raceDay ? '대회 당일' : (days >= 15 ? '볼륨 80%' : (days >= 8 ? '볼륨 60%' : '셰이크아웃 40%')),
+    phase: raceDay ? '대회 당일' : (k === 2 ? '볼륨 80%' : (k === 1 ? '볼륨 60%' : '셰이크아웃 35%')),
     legStop: days >= 1 && days <= TAPER_LEG_STOP,
     name: String((state.race && state.race.name) || '목표 대회')
   };
@@ -6194,12 +6215,12 @@ function taperBandHtml(){
   var title, sub;
   if (tp.raceDay){
     title = '🎯 오늘 대회 · 테이퍼 완료';
-    sub = esc(tp.name) + ' D-DAY · 그동안 80→60→40%로 줄여 왔어요. 오늘은 대회에 집중!';
+    sub = esc(tp.name) + ' D-DAY · 그동안 80→60→35%로 줄여 왔어요. 오늘은 대회에 집중!';
   } else {
     title = '🎯 대회 테이퍼 ' + tp.label + ' · 볼륨 ' + tp.pctTxt;
     sub = esc(tp.name) + ' · ' +
-      (tp.days >= 15 ? '볼륨을 천천히 줄여요' :
-       (tp.days >= 8 ? '훈련량을 줄이고 휴식을 늘려요' : '짧게 가볍게, 다리는 아껴 둬요')) +
+      (tp.week === 2 ? '볼륨을 천천히 줄여요' :
+       (tp.week === 1 ? '훈련량을 줄이고 휴식을 늘려요' : '짧게 가볍게, 다리는 아껴 둬요')) +
       (tp.legStop ? ' · 하체는 가볍게' : '');
   }
   return '<div class="taperband' + (tp.raceDay ? ' race' : '') + '" id="taperBand">' +
@@ -6209,7 +6230,7 @@ function taperBandHtml(){
    1주 400m 인터벌 · 2주 템포런 · 3주 1km 인터벌 · 4주(또는 회복 주간) 빌드업.
    페이스는 목표 기록(VDOT)에서 계산해 보여 준다.
    · 주 2회 품질훈련이면 주중은 질주(400m/1km 교대), 금요일은 템포·MP 로 나누어 겹치지 않게 한다.
-   · 대회 D-21 안(테이퍼)이면 강도를 빼고 가벼운 대회 감각 메뉴로 바뀐다. */
+   · 테이퍼 3주(주 단위) 안이면 강도를 빼고 가벼운 대회 감각 메뉴로 바뀐다. */
 var Q_ROT = [
   { id:'400',  icon:'⚡', name:'400m × 8~10 인터벌',  zone:'interval',  rec:'200m 조깅',        weekTxt:'4주 순환 1주차' },
   { id:'tempo',icon:'🔥', name:'템포런 6~8km',        zone:'threshold', rec:'',                  weekTxt:'4주 순환 2주차' },
@@ -6793,7 +6814,7 @@ function planReco(ds){
     km = Math.round(km * f.pct * 2) / 2;
     if (plannedKm > 0 && km <= 0) km = 0.5;
   }
-  /* 🎯 대회 테이퍼 — D-21부터 80·60·40%로 거리를 줄인다 (대회 당일은 그대로) */
+  /* 🎯 대회 테이퍼 — 대회 전 3주(주 단위) 80·60·35%로 거리를 줄인다 (대회 당일은 그대로) */
   var tp = taperInfo(ds);
   if (tp && w > 0 && !tp.raceDay && km > 0){
     km = Math.round(km * tp.pct * 2) / 2;
@@ -7031,7 +7052,7 @@ function volumeGuardHtml(){
    · 같은 주에는 lastRampWeek 때문에 두 번 바꾸지 않는다(앱을 다시 열어도 그대로).
    · 기준은 '지난주 목표'가 아니라 '지난주에 실제로 뛴 거리(prevActual)' — 달성률 90% 이상일 때만 +6%(v73).
    · 달성률이 90% 미만이면 목표를 유지하고, 빌드 3주 뒤 4주째는 70%(30% 감량) 회복 주간을 끼운다.
-   · 통증 부상 중이거나 대회 D-21 테이퍼 기간이면 목표를 올리지 않는다.
+   · 통증 부상 중이거나 대회 테이퍼 3주(주 단위)이면 목표를 올리지 않는다.
    · 상한(rampCap)을 넘지 않는다. */
 var RAMP_CAP_DEF = 67;            /* v81 — 기본 상한 67km (3:05 목표 권장 피크 · 예전 70) */
 function rampCapOf(v){
@@ -7254,7 +7275,7 @@ var DOW_KR = ['월','화','수','목','금','토','일'];
    · 회복 주는 '대회에서 거꾸로' 정한다 — 테이퍼 시작 전 마지막 주를 빌드 3번째(피크)로 두고
      4주마다 그 앞에 회복 주를 놓는다. 그래야 피크가 테이퍼 바로 앞에 와서 72~75km 에 닿는다.
    · 이미 지난 주 기록(state.goals.weekGoals)은 건드리지 않는다. 앞으로 올 주만 이 규칙으로 채운다.
-   · 테이퍼 기간(D-21~D-1)에는 주간 목표를 올리지 않는다(기존 taperInfo 규칙 그대로). */
+   · 테이퍼 3주(대회 주 포함, 월~일)에는 주간 목표를 올리지 않는다(기존 taperInfo 규칙 그대로). */
 var RAMP_RATE = 0.09;             /* v81 — 증량 주 +9% (10% 범위 안 · 40→67km 피크) */
 var RAMP_RATE_MAX = 0.10;         /* v81 — 증량 상한 10% — 0.5km 반올림해도 10% 를 넘지 않는다 */
 var RAMP_BACK_PCT = 1.0;          /* v73 — 복귀 주 = 회복 전 피크의 100% (0~2% 범위) */         /* 증량 상한 — 0.5km 반올림해도 10% 를 넘기지 않는다 */
@@ -7266,8 +7287,8 @@ function raceDateStr(){
   return (r && isYMD(r.date)) ? String(r.date).slice(0, 10) : '';
 }
 function planRaceWeek(){ var rd = raceDateStr(); return rd ? weekStartOf(rd) : ''; }
-/* 테이퍼가 시작되는 주(월요일) — D-21 이 든 주 */
-function planTaperWeek(){ var rd = raceDateStr(); return rd ? weekStartOf(addDays(rd, -TAPER_DAYS)) : ''; }
+/* 테이퍼가 시작되는 주(월요일) — 대회 주의 2주 전 주(80%). 대회일이 든 주의 월요일에서 거꾸로 센다(v93) */
+function planTaperWeek(){ var rw = planRaceWeek(); return rw ? addDays(rw, -7 * (TAPER_WEEKS - 1)) : ''; }
 /* 피크 주 — 테이퍼 시작 전 마지막 주 */
 function planPeakWeek(){ var pf = planTaperWeek(); return pf ? addDays(pf, -7) : ''; }
 /* 그 주의 단계 — build · recovery · taper · race (대회가 없으면 '') */
@@ -7342,15 +7363,10 @@ function qualityReliefHtml(ds){
   var t = qualityReliefText(ds);
   return t ? '<div class="whyline relief" id="planRelief">🧪 ' + esc(t) + '</div>' : '';
 }
-/* 테이퍼 주의 평균 감량 배율 — 날짜별 80/60/40% 를 주 단위로 평균한 값 */
+/* 테이퍼 주의 감량 배율 — 주(월~일) 단위 80/60/35% (v93).
+   대회 주의 35% 는 대회 당일을 뺀 훈련일 기준이다 — 대회날 거리는 이 상한에 넣지 않는다. */
 function taperWeekPct(ws){
-  var sum = 0, n = 0, i, d, dd, p;
-  for (i = 0; i < 7; i++){
-    d = addDays(ws, i); dd = daysToRaceOn(d);
-    if (dd == null || dd < 0) continue;
-    p = taperPctOf(dd); sum += (p > 0 ? p : 1); n++;
-  }
-  return n > 0 ? sum / n : 0;
+  return taperWeekPctOn(ws);
 }
 /* 그 주의 롱런 km — 7일 배분(planWeekAlloc)과 같은 함수로 계산한다(하드코딩 없음) */
 function planLongKmOf(goalKm, ws){
@@ -7368,8 +7384,10 @@ function planRowOf(ws, km){
   var ph = planCycleOf(ws) || 'build';
   var tp = (ph === 'taper' || ph === 'race') ? taperWeekPct(ws) : 0;
   var lk = planLongKmOf(km, ws);
-  /* 테이퍼 주는 날짜별로 40~80%로 줄므로 롱런도 같은 비율로 줄여 보여 준다 */
+  /* v93 — 테이퍼 주는 주(월~일) 단위 80/60/35%로 줄여 보여 준다(대회 주 35%는 대회 당일 제외) */
   if (tp > 0 && tp < 1 && lk > 0) lk = Math.round(lk * tp * 2) / 2;
+  /* 대회 주에는 훈련 롱런이 없다 — 대회 당일(일요일 롱런 자리)은 대회다 */
+  if (ph === 'race') lk = 0;
   return { ws: ws, km: km, phase: ph, name: planPhaseName(ph), ret: isReturnWeek(ws),
            longKm: lk, taperPct: tp,
            effKm: tp > 0 && tp < 1 ? Math.round(km * tp * 2) / 2 : km,
@@ -7450,8 +7468,8 @@ function volumePlanCardHtml(){
   }
   h += '</div>';
   h += '<button class="vpmore" data-act="vol-plan">' + (open ? '접기 ‹' : '대회까지 전체 ' + rows.length + '주 보기 ›') + '</button>';
-  var hint = '테이퍼 ' + (planTaperWeek() ? mdKr(planTaperWeek()) + ' 주부터' : '대회 3주 전부터') +
-    '(D-21) 날짜별 40~80%로 줄여요 · 회복 주 ' + recov + '번 · 달성률 90% 이상일 때 이 계획대로 올라가요';
+  var hint = '테이퍼 ' + (planTaperWeek() ? mdKr(planTaperWeek()) + ' 주부터' : '대회 3주 전 주부터') +
+    ' · 주(월~일) 단위 80→60→35%로 줄여요(대회 주 35%는 대회 당일 제외) · 회복 주 ' + recov + '번 · 달성률 90% 이상일 때 이 계획대로 올라가요';
   /* 피크 주 일요일이 휴무일이 아니면 롱런이 출근일 상한 22km에 걸린다 — 한 줄로 알려 준다 */
   if (peak && peak.longKm < 35 && !isOffDay(addDays(peak.ws, 6)))
     hint += ' · 피크 주 일요일을 휴무일로 켜면 롱런이 36km까지 올라가요';
@@ -16818,7 +16836,7 @@ function viewHome(){
   /* 🚫🍺 금주 바는 🧘 회복 탭으로 옮겼다 (v42) — 홈은 오늘 할 일만 남긴다 */
   h += offBandHtml();
   h += raceCardHtml();
-  h += taperBandHtml();           /* 🎯 대회 D-21~D-0 볼륨 자동 조절 안내 */
+  h += taperBandHtml();           /* 🎯 대회 테이퍼(주 단위) 볼륨 자동 조절 안내 */
   h += planCardHtml();
   h += nutChipHtml();             /* 🥗 v72 — 오늘 탄·단·지 한 줄 요약(누르면 회복 탭 카드로) */
   h += mixedLoadCardHtml();       /* ⚖️ v89 — 오늘 러닝+하체 통합 부하 · 하체 회복·내일 인터벌/장거리주 가능 여부 */
@@ -16842,18 +16860,17 @@ var FW_DAYS = 28, FW_CAP_MIN = 40, FW_CAP_MAX = 80;
    v58 — 예전에는 지금 목표를 모든 주에 곱해 자동 증량 뒤 과거를 낮게 봤다(100% 이행 → 86%).
    일별 배분(planWeekAlloc)은 주간 합계를 바꾸지 않으므로 목표만 세면 된다.
    그래서 28일 창은 어느 요일에 열어도 ('그 주 목표'가 같다면) 꼭 4×주간 목표이고, 요일에 따라 부풀지 않는다.
-   회복(디로드) 주간은 25% 감량, 테이퍼 주는 그 주 훈련일 평균 볼륨 비율을 곱한다. */
+   회복(디로드) 주간은 25% 감량, 테이퍼 주는 그 주(월~일)의 배율(80/60/35%)을 곱한다.
+   v93 — 테이퍼는 주 단위다. 대회 주의 35% 는 대회 당일을 뺀 훈련일 기준이라 대회날 거리는 계획에 넣지 않는다. */
 function fwWeekPlanKm(ws, a, b){
-  var n = 0, tp = 0, i, d, ti, wkGoal = weekGoalOf(ws);   /* 📅 v58 — 그 주에 실제로 쓰던 목표(기록 없으면 현재 목표) */
+  var n = 0, i, d, wkGoal = weekGoalOf(ws);   /* 📅 v58 — 그 주에 실제로 쓰던 목표(기록 없으면 현재 목표) */
+  var wp = taperWeekPct(ws);                  /* v93 — 테이퍼 주(월~일) 배율 · 테이퍼 밖 0 */
   for (i = 0; i < 7; i++){
     d = addDays(ws, i);
-    if (d < a || d > b) continue;
-    n++;
-    ti = taperInfo(d);
-    tp += (ti && !ti.raceDay) ? ti.pct : 1;
+    if (d >= a && d <= b) n++;
   }
   if (!(n > 0)) return 0;
-  var wk = wkGoal * (n / 7) * (tp / n);
+  var wk = wkGoal * (n / 7) * (wp > 0 ? wp : 1);
   if (deloadWeekOf() && deloadWeekOf() === ws) wk *= DELOAD_PCT;
   return wk;
 }

@@ -1716,6 +1716,53 @@ body.v-gym.rest-on main{padding-bottom:calc(176px + env(safe-area-inset-bottom))
 .minihdr.timer-on .m-timer{display:block}
 .minihdr.timer-on .m-bar{display:block}
 
+/* ═══ v94 — 🏁 다중 대회 관리 카드 (러닝 탭 대회 캘린더) ═══ */
+.card.races{padding:11px 11px 10px}
+.races .raclabel em.rcnt{font-style:normal;font-weight:700;color:#8b7a54;margin-left:3px;font-size:9.5px}
+.races .race-h .chip{font-size:10px;padding:4px 9px;font-weight:800}
+.race-item{padding:10px 0 9px;border-top:1px dashed rgba(233,188,87,.2);margin-top:2px}
+.ri-top{display:flex;align-items:center;gap:5px;min-width:0}
+.ri-mainb{flex:0 0 auto;font-size:8.5px;font-weight:800;padding:2px 6px;border-radius:99px;background:rgba(233,188,87,.18);border:1px solid rgba(233,188,87,.45);color:#ffe6a8;letter-spacing:-.1px;white-space:nowrap}
+.ri-name{flex:1 1 auto;min-width:0;font-size:13.5px;font-weight:800;letter-spacing:-.4px;color:#f0e7d6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ri-dd{flex:0 0 auto;font-size:11px;font-weight:800;color:#c9d6ff;font-variant-numeric:tabular-nums;letter-spacing:-.2px}
+.ri-dd.today{color:#8fe8bf}
+.ri-dd.over{color:#7c8a9d}
+.ri-sub{margin-top:2px;font-size:10px;color:#b7a888;font-variant-numeric:tabular-nums;letter-spacing:-.2px;line-height:1.45}
+.ri-memo{margin-top:1px;font-size:9.5px;color:#9a8f78;letter-spacing:-.2px;line-height:1.4}
+.ri-stat{display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin-top:6px}
+.ri-badge{flex:0 0 auto;font-size:9.5px;font-weight:800;padding:3px 8px;border-radius:99px;letter-spacing:-.2px;white-space:nowrap}
+.ri-badge.ok{background:rgba(48,189,118,.16);border:1px solid rgba(48,189,118,.42);color:#8fe8bf}
+.ri-badge.ch{background:rgba(120,150,255,.15);border:1px solid rgba(120,150,255,.4);color:#b7c8ff}
+.ri-badge.far{background:rgba(255,120,80,.15);border:1px solid rgba(255,120,80,.42);color:#ffad8f}
+.ri-badge.none,.ri-badge.nobase{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:#9aa7b8}
+.ri-wk{flex:1 1 auto;min-width:0;font-size:9.5px;line-height:1.4;color:#9aa7b8;letter-spacing:-.2px;font-variant-numeric:tabular-nums}
+.ri-wk.far{color:#ffad8f}
+.ri-bar{position:relative;height:8px;margin-top:8px;border-radius:99px;background:#0a0e14;border:1px solid rgba(255,255,255,.06)}
+.ri-bar .ri-fill{position:absolute;top:0;bottom:0;border-radius:99px;background:linear-gradient(90deg,rgba(48,189,118,.55),#30bd76)}
+.ri-bar .ri-fill.far{background:linear-gradient(90deg,rgba(255,120,80,.5),#ff7b52)}
+.ri-bar u{position:absolute;top:-2px;width:3px;height:10px;margin-left:-1.5px;border-radius:2px;text-decoration:none}
+.ri-bar u.ri-cur{background:#e6edf6}
+.ri-bar u.ri-tgt{background:#8fe8bf}
+.ri-bar u.ri-tgt.far{background:#ff9d72}
+.ri-vd{display:flex;justify-content:space-between;gap:6px;margin-top:4px;font-size:9.5px;color:#8b98ab;font-variant-numeric:tabular-nums;letter-spacing:-.2px}
+.ri-vd .ok{color:#8fe8bf;font-weight:800}
+.ri-vd .far{color:#ffad8f;font-weight:800}
+.ri-warn{margin-top:6px;padding:5px 8px;border-radius:8px;font-size:10px;font-weight:700;line-height:1.45;letter-spacing:-.2px;color:#ffcf9d;background:rgba(255,120,60,.12);border:1px solid rgba(255,120,60,.34)}
+.ri-acts{display:flex;align-items:center;gap:5px;margin-top:7px;flex-wrap:wrap}
+.ri-acts .mini{height:26px;padding:0 9px;border-radius:8px;border:1px solid rgba(255,255,255,.12);background:#121821;color:#a9b6c7;font-size:9.5px;font-weight:800;letter-spacing:-.2px;white-space:nowrap}
+.ri-acts .mini.dager{margin-left:auto;color:#7c8a9d}
+.ri-acts .mini.armed{color:#ffad8f;border-color:rgba(255,120,60,.5)}
+.ri-act-main{margin-left:auto;font-size:8.5px;color:#8b7a54;font-weight:700;letter-spacing:-.2px}
+.rpast{margin-top:4px}
+.rpast summary{font-size:10px;font-weight:800;color:#8b7a54;padding:6px 0;cursor:pointer}
+.rnote{margin-top:8px;padding-top:7px;border-top:1px solid rgba(255,255,255,.06);font-size:9px;line-height:1.5;color:#7c8a9d;letter-spacing:-.2px}
+.racemgr{margin-top:8px;padding:9px;border-radius:11px;border:1px solid rgba(233,188,87,.26);background:rgba(233,188,87,.05)}
+.racemgr .rtitle{font-size:11px;font-weight:800;color:#e9c979;margin-bottom:6px}
+.racemgr .race-sug{max-height:66px;overflow-y:auto;margin-top:6px}
+.racemgr .rdists{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.racemgr .rdists .chip{font-size:10px;font-weight:800;padding:4px 10px}
+.racemgr .rdists .chip.on{border-color:rgba(233,188,87,.55);background:rgba(233,188,87,.16);color:#ffe6a8}
+.racemgr .err{margin-top:6px;font-size:10px;color:#ff9d8a}
 </style>
 </head>
 <body>
@@ -2443,6 +2490,7 @@ function fresh(){
     longStyle: 'MAF',                       /* 롱런 방식: MAF · 변속 · 빌드업 */
     longStylePick: null,                    /* 그날 직접 고른 롱런 방식 { date, style } (v55) */
     race: { name: '', date: '', goalSec: 0, raceShoeId: '', checklist: { date: '', done: {} } },
+    races: [],                    /* 🏁 v94 — 다중 대회 목록 [{ id, name, date, distM, goalSec, main, memo }] · 비어 있으면 state.race 에서 채운다 */
     shoes: [], shoeDraft: null,
     logs: {}, recovery: {}, lifts: {}, injuries: [], injDraft: blankInjDraft(),
     inbody: {}, inbDate: todayStr(),
@@ -2891,6 +2939,10 @@ function normalize(raw){
   /* 목표 대회 · 러닝화 (v3) */
   var nr0 = cleanRace(raw.race);
   if (nr0) st.race = nr0;
+  /* 🏁 v94 — 다중 대회 목록. 있으면 그대로 정리하고, 없는 옛 저장·백업(v92·v93)은 state.race 에서
+     대표 1개(+동아면 예정 대회 2개)를 파생한다. state.race·goals·테이퍼 계산은 건드리지 않는다. */
+  if (Array.isArray(raw.races)) st.races = ensureRacesMainFromState(cleanRaceList(raw.races), st.race);
+  else st.races = seedRacesFromRace(st.race);
   /* v81 — 목표 2:59→3:05 1회 전환 플래그. 이 값을 읽어 두지 않으면 다음에 열 때마다
      (또는 백업에서 복원할 때마다) 10740 이 다시 11100 으로 바뀐다. */
   st.v81Goal305 = (raw.v81Goal305 === true || raw.v81Goal305 === 1 ||
@@ -5493,10 +5545,51 @@ function handleAct(el){
   if (act === 'race-clear'){
     if (!armedTap(el)){ armTap(el); return; }
     disarmTap(true);
+    dropMainRaceFromList();       /* v94 — 대회 캘린더에서도 대표 항목을 뺀다 */
     state.race = { name: '', date: '', goalSec: 0, raceShoeId: '', checklist: { date: '', done: {} } };
     raceDraft = null;
     raceChkOpen = null;
     save(); render(); return;
+  }
+  /* ── 🏁 v94 다중 대회 관리 (러닝 탭 대회 캘린더) ── */
+  if (act === 'racemgr-new'){ raceMgrOpenNew(); return; }
+  if (act === 'racemgr-edit'){ raceMgrOpenEdit(el.getAttribute('data-id')); return; }
+  if (act === 'racemgr-cancel'){ raceMgrDraft = null; raceMgrMsg = ''; render(); return; }
+  if (act === 'racemgr-save'){ raceMgrSave(); return; }
+  if (act === 'racemgr-dist'){
+    if (raceMgrDraft){ raceMgrDraft.distM = raceDistNorm(el.getAttribute('data-m')); render(); }
+    return;
+  }
+  if (act === 'racemgr-chip'){
+    var rmp = RACE_PRESETS[num(el.getAttribute('data-i'))];
+    if (rmp && raceMgrDraft){
+      raceMgrDraft.name = rmp.name;
+      raceMgrDraft.date = rmp.date;
+      raceMgrDraft.distM = raceDistGuess(rmp.name);
+      render();
+    }
+    return;
+  }
+  if (act === 'racemgr-main'){
+    var rmr = raceMgrFind(el.getAttribute('data-id'));
+    if (rmr && setMainRaceById(rmr.id)){
+      flashMsg = '🏆 대표 대회 → ' + rmr.name;
+      flashBad = false;
+      save(); render();
+    }
+    return;
+  }
+  if (act === 'racemgr-del'){
+    if (!armedTap(el)){ armTap(el); return; }
+    disarmTap(true);
+    var rmDel = removeRaceById(el.getAttribute('data-id'));
+    if (rmDel){
+      flashMsg = rmDel.wasMain ? ('🏁 대표 대회를 지웠어요 · 다른 대회를 대표로 골라 주세요')
+                               : ('🏁 대회를 지웠어요 · ' + rmDel.race.name);
+      flashBad = false;
+      save(); render();
+    }
+    return;
   }
   /* ── 👟 러닝화 마일리지 ── */
   if (act === 'go-shoes'){
@@ -8205,6 +8298,8 @@ function viewLog(pre){
   var h = (pre || '');
   h += '<div class="rhead"><h2>🏃 러닝 일지</h2><div class="sum">이번 주 ' + fmtKm(s.km) + ' km · ' + s.count + '회<br>' +
        (s.hr > 0 ? '평균 심박 ' + s.hr + ' bpm' : '심박 기록 없음') + '</div></div>';
+  /* 🏁 v94 — 다중 대회 관리 카드: D-day · 목표/현재 VDOT · 회복 주 겹침 경고 */
+  h += racesCardHtml();
   /* 📋 v42 — 실제 러닝 기록을 맨 위에. 입력칸(상세 일지·직접 기록)은 아래에서 접혀 있다.
      v90 — 홈과 겹치던 러닝 추천(짧은 추천 카드 · 품질훈련 카드)은 러닝 일지에서 뺐다.
      오늘 추천은 🏠 홈의 🗓️ 오늘 추천 러닝 훈련 카드에서만 본다. */
@@ -10640,7 +10735,7 @@ function validateBackupPayload(o){
   }
   var raw = (o.state != null) ? o.state : o;
   if (!isObj(raw)) return { ok: false, error: '백업 내용을 찾지 못했어요. 운동 앱 백업 JSON인지 확인해 주세요.' };
-  var arrKeys = ['runs', 'shoes', 'injuries', 'offDays', 'weekPlan'],
+  var arrKeys = ['runs', 'shoes', 'injuries', 'offDays', 'weekPlan', 'races'],
       objKeys = ['days', 'history', 'logs', 'recovery', 'inbody', 'lifts', 'goals', 'race',
                  'settings', 'mealLog', 'steps', 'sober', 'hr', 'vdot', 'c2', 'driveBackup'];
   var i;
@@ -11027,7 +11122,7 @@ function raceDateDot(s){ return s.slice(0, 4) + '.' + s.slice(5, 7) + '.' + s.sl
 var RACE_PRESETS = [
   { name:'2027 대구마라톤',             short:'대구',       date:'2027-02-28', st:'c', kw:['대구','대구마라톤','daegu'] },
   { name:'2027 경기수원국제하프마라톤',  short:'수원하프',   date:'2027-02-28', st:'c', kw:['수원','수원하프','경기수원'] },
-  { name:'2027 고양특례시 하프마라톤',   short:'고양하프',   date:'2027-03-07', st:'e', kw:['고양','고양하프','고양특례시'] },
+  { name:'2027 고양특례시 하프마라톤',   short:'고양하프',   date:'2027-03-28', st:'e', kw:['고양','고양하프','고양특례시'] },
   { name:'2027 서울마라톤 (동아마라톤)', short:'서울·동아',  date:'2027-03-21', st:'c', kw:['서울','동아','동아마라톤','서울마라톤'] },
   { name:'2027 인천국제하프마라톤',      short:'인천하프',   date:'2027-03-21', st:'e', kw:['인천','인천하프'] },
   { name:'2027 서울하프마라톤',          short:'서울하프',   date:'2027-04-25', st:'e', kw:['서울','서울하프','조선하프'] },
@@ -11038,7 +11133,7 @@ var RACE_PRESETS = [
   { name:'2027 가민런 코리아',           short:'가민런',     date:'2027-11-21', st:'e', kw:['가민','가민런'] },
   { name:'2027 손기정평화마라톤',        short:'손기정평화', date:'2027-11-21', st:'e', kw:['손기정','평화마라톤'] }
 ];
-var RACE_QUICK = [0, 1, 2, 3, 5, 8];   /* 이름을 비워 두면 보이는 빠른 선택 (2.28 대구·수원, 3.7 고양, 3.21 서울·동아, 4.25 서울하프, 10.31 춘천) */
+var RACE_QUICK = [0, 1, 2, 3, 5, 8];   /* 이름을 비워 두면 보이는 빠른 선택 (2.28 대구·수원, 3.28 고양, 3.21 서울·동아, 4.25 서울하프, 10.31 춘천) */
 
 function raceNorm(s){
   return String(s == null ? '' : s).toLowerCase().replace(/[\s\u00a0]/g, '')
@@ -11281,6 +11376,7 @@ function saveRace(){
                { name: '목표 대회', date: d.date, goalSec: 0, raceShoeId: '', checklist: { date: '', done: {} } };
   syncC2FromRace();               /* 목표 기록을 바꾸면 🎯 홈 목표 줄·품질 VDOT·목표 페이스가 함께 바뀐다 */
   syncPlanAhead();                /* 📅 v65 — 대회 날짜가 바뀌면 회복 주·피크 주 위치도 다시 정해진다 */
+  syncMainRaceFromState();        /* v94 — 대회 캘린더의 대표 항목도 같이 맞춘다 */
   raceDraft = null;
   raceChkOpen = null;             /* v43 — 날짜가 바뀌면 체크리스트 펼침 상태도 처음처럼 */
   save(); render();
@@ -11298,7 +11394,358 @@ function applyRacePreset(){
   syncPlanAhead();                /* 📅 v65 — 대회 날짜가 바뀌면 볼륨 계획(회복 주·피크)도 다시 */
   raceDraft = null;
   raceChkOpen = null;             /* v43 */
+  syncMainRaceFromState();
   save(); render();
+}
+
+/* ═══════════ 🏁 v94 — 다중 대회 관리 카드 (러닝 탭 · Multi-Race Card) ═══════════
+   state.races = [{ id, name, date, distM, goalSec, main, memo }]
+   · state.race(기존 목표 대회)는 테이퍼·목표 기록·체크리스트의 기준이라 그대로 둔다.
+     races 의 main 항목 하나가 state.race 를 비추고, 사용자가 '대표로'를 눌렀을 때만 state.race 를 바꾼다.
+   · races 가 없는 옛 저장·백업(v92·v93 등)은 state.race 에서 대표 1개를 만들고, 그 대회가 동아(2027-03-21)면
+     예정 대회 2개(고양 하프 3/28 · 서울하프 4/25 · 목표 미설정)를 함께 채운다 — state.race·goals·테이퍼는 건드리지 않는다.
+   · 목표 기록이 있는 대회만 목표 VDOT(vdotFromRace)을 계산해 지금 VDOT(vdotNum)과 견준다.
+   · 앞 대회 뒤 회복 주(풀 3주 · 하프 2주 · 10km·5km 1주) 안에 다음 대회가 있으면 겹침 경고를 띄운다. */
+var RACE_REC_WEEKS = { '42195': 3, '21097.5': 2, '10000': 1, '5000': 1 };
+var RACE_WEEKS_PER_VDOT = 5;        /* 경험칙 — VDOT 1점 올리는 데 약 5주(카드에 그대로 적는다) */
+var RACE_OK_DV = 0.5;               /* 목표 VDOT 이 지금보다 이만큼 높아도 '지금 기량으로 가능' */
+var RACE_CH_DV = 1.5;               /* 이 안이면 '도전 가능', 넘으면 '차이가 큼' */
+var V94_RACE_SEEDS = [
+  { id: 'rc-v94-goyang', name: '2027 고양특례시 하프마라톤', date: '2027-03-28', distM: 21097.5, memo: '접수 2027-01-14 14:00 예정' },
+  { id: 'rc-v94-seoulhalf', name: '2027 서울하프마라톤', date: '2027-04-25', distM: 21097.5, memo: '공지 대기' }
+];
+var raceMgrDraft = null;            /* 다중 대회 편집 중 임시값 { id, name, date, distM, goalH, goalM, goalS, memo } */
+var raceMgrMsg = '';                /* 폼 안 오류 문구 */
+
+function raceDistNorm(v){
+  var m = num(v);
+  if (m === 42195 || m === 21097.5 || m === 10000 || m === 5000) return m;
+  return 42195;
+}
+/* 대회 이름으로 거리를 짐작 — 프리셋 칩을 골랐을 때만 쓴다(사용자가 고른 거리는 덮지 않는다) */
+function raceDistGuess(name){
+  var s = String(name || '');
+  if (/하프|half/i.test(s)) return 21097.5;
+  if (/10k|10km/i.test(s)) return 10000;
+  if (/5k|5km/i.test(s)) return 5000;
+  return 42195;
+}
+function raceNewId(){
+  return 'rc' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36);
+}
+function cleanRaceRec(o){
+  if (!o || typeof o !== 'object') return null;
+  var date = isYMD(o.date) ? String(o.date).slice(0, 10) : '';
+  var name = String(o.name == null ? '' : o.name).trim().slice(0, 40);
+  if (!date && !name) return null;
+  return { id: String(o.id || raceNewId()).slice(0, 40), name: name || '대회', date: date,
+           distM: raceDistNorm(o.distM), goalSec: Math.max(0, Math.min(86400, Math.round(num(o.goalSec)))),
+           main: !!o.main, memo: String(o.memo == null ? '' : o.memo).trim().slice(0, 40) };
+}
+function cleanRaceList(list){
+  var out = [], i, r, seen = {}, mainTaken = false;
+  if (!Array.isArray(list)) return out;
+  for (i = 0; i < list.length && out.length < 20; i++){
+    r = cleanRaceRec(list[i]);
+    if (!r) continue;
+    if (seen[r.id]) r.id = raceNewId() + '-' + i;
+    seen[r.id] = 1;
+    if (r.main){ if (mainTaken) r.main = false; else mainTaken = true; }
+    out.push(r);
+  }
+  return out;
+}
+/* races 가 없는 옛 저장·백업 → state.race 에서 대표를 만들고, 동아면 예정 대회 2개를 함께 채운다 */
+function seedRacesFromRace(race){
+  var out = [];
+  if (!race || !isYMD(race.date)) return out;
+  var d = String(race.date).slice(0, 10);
+  out.push({ id: 'rc-main', name: String(race.name || '목표 대회'), date: d, distM: 42195,
+             goalSec: Math.max(0, Math.round(num(race.goalSec))), main: true, memo: '' });
+  if (d === RACE_PRESET.date){
+    for (var i = 0; i < V94_RACE_SEEDS.length; i++){
+      var s = V94_RACE_SEEDS[i];
+      out.push({ id: s.id, name: s.name, date: s.date, distM: s.distM, goalSec: 0, main: false, memo: s.memo });
+    }
+  }
+  return cleanRaceList(out);
+}
+/* 대표 표시가 비어 있으면 state.race 와 같은 날짜의 항목을 대표로 표시한다(state.race 는 바꾸지 않는다) */
+function ensureRacesMainFromState(list, race){
+  if (!Array.isArray(list) || !list.length) return list;
+  var i, anyMain = false;
+  for (i = 0; i < list.length; i++) if (list[i].main){ anyMain = true; break; }
+  if (!anyMain && race && isYMD(race.date)){
+    var d = String(race.date).slice(0, 10);
+    for (i = 0; i < list.length; i++) if (list[i].date === d){ list[i].main = true; break; }
+  }
+  return list;
+}
+/* state.race 가 바뀌면(홈 목표 대회 카드 저장·삭제) races 의 대표 항목도 같이 맞춘다 */
+function syncMainRaceFromState(){
+  if (!Array.isArray(state.races)) state.races = [];
+  if (!raceSet()) return;
+  var i, m = null;
+  for (i = 0; i < state.races.length; i++) if (state.races[i].main){ m = state.races[i]; break; }
+  if (!m){
+    for (i = 0; i < state.races.length; i++) if (state.races[i].date === state.race.date){ m = state.races[i]; break; }
+    if (m){ for (i = 0; i < state.races.length; i++) state.races[i].main = false; m.main = true; }
+  }
+  if (m){
+    m.name = String(state.race.name || '목표 대회');
+    m.date = String(state.race.date).slice(0, 10);
+    m.goalSec = Math.max(0, Math.round(num(state.race.goalSec)));
+  } else {
+    for (i = 0; i < state.races.length; i++) state.races[i].main = false;
+    state.races.push({ id: raceNewId(), name: String(state.race.name || '목표 대회'), date: String(state.race.date).slice(0, 10),
+      distM: raceDistGuess(state.race.name), goalSec: Math.max(0, Math.round(num(state.race.goalSec))), main: true, memo: '' });
+  }
+}
+/* 홈 목표 대회 카드의 '대회 삭제' — 대표 항목도 목록에서 뺀다 */
+function dropMainRaceFromList(){
+  if (!Array.isArray(state.races)) return;
+  var rd = (state.race && isYMD(state.race.date)) ? String(state.race.date).slice(0, 10) : '';
+  state.races = state.races.filter(function(r){ return !(r.main || (rd && r.date === rd)); });
+}
+function raceMgrFind(id){
+  if (!Array.isArray(state.races)) return null;
+  for (var i = 0; i < state.races.length; i++) if (String(state.races[i].id) === String(id)) return state.races[i];
+  return null;
+}
+/* 날짜 순 정렬(같은 날은 이름 순) */
+function racesSorted(list){
+  var arr = (Array.isArray(list) ? list : (state.races || [])).slice();
+  arr.sort(function(a, b){ return a.date < b.date ? -1 : (a.date > b.date ? 1 : (a.name < b.name ? -1 : (a.name > b.name ? 1 : 0))); });
+  return arr;
+}
+function raceRecoveryWeeks(distM){ return RACE_REC_WEEKS[String(num(distM))] || 1; }
+/* r 보다 앞선 대회 중 r 이 그 대회의 회복 주 안에 들어오면 { prev, days, recWeeks } — 가장 가까운 앞 대회 */
+function raceOverlapOf(r, list){
+  list = list || racesSorted();
+  var best = null, i;
+  if (!r || !isYMD(r.date)) return null;
+  for (i = 0; i < list.length; i++){
+    var a = list[i];
+    if (!a || String(a.id) === String(r.id) || !isYMD(a.date)) continue;
+    if (a.date >= r.date) continue;
+    var days = ymdDiff(a.date, r.date);
+    if (!(days > 0)) continue;
+    var rw = raceRecoveryWeeks(a.distM);
+    if (days <= rw * 7 && (!best || a.date > best.prev.date)) best = { prev: a, days: days, recWeeks: rw };
+  }
+  return best;
+}
+function raceTargetVdot(r){
+  if (!r || !(num(r.goalSec) > 0) || !(num(r.distM) > 0)) return 0;
+  var v = vdotFromRace(num(r.distM), num(r.goalSec));
+  return (v >= 20 && v <= 85) ? v : 0;
+}
+/* 현재 VDOT — 앱의 기준 기록(state.vdot)으로 역산한 값(vdotNum). 없으면 0 */
+function raceCurVdot(){ return vdotNum(); }
+function raceStatusOf(r){
+  var cur = raceCurVdot();
+  var tgt = raceTargetVdot(r);
+  var dv = (cur > 0 && tgt > 0) ? Math.round((tgt - cur) * 10) / 10 : 0;
+  var key, label;
+  if (!(num(r && r.goalSec) > 0) || !(tgt > 0)){ key = 'none'; label = '목표 미설정'; }
+  else if (!(cur > 0)){ key = 'nobase'; label = '기준 기록 없음'; }
+  else if (dv <= RACE_OK_DV){ key = 'ok'; label = '지금 기량으로 가능'; }
+  else if (dv <= RACE_CH_DV){ key = 'ch'; label = '도전 가능'; }
+  else { key = 'far'; label = '차이가 큼'; }
+  return { cur: cur, tgt: tgt, dv: dv, key: key, label: label };
+}
+function raceNeedWeeks(r, st){
+  st = st || raceStatusOf(r);
+  if (st.key === 'none' || st.key === 'nobase' || !(st.dv > 0)) return 0;
+  return Math.ceil(st.dv * RACE_WEEKS_PER_VDOT);
+}
+function raceVdotBarHtml(st){
+  if (!(st.cur > 0) || !(st.tgt > 0)) return '';
+  var lo = Math.max(20, Math.min(st.cur, st.tgt) - 4), hi = Math.min(85, Math.max(st.cur, st.tgt) + 4);
+  if (hi - lo < 8){ var mid = (hi + lo) / 2; lo = Math.max(20, mid - 4); hi = Math.min(85, mid + 4); }
+  var pc = Math.round((st.cur - lo) / (hi - lo) * 1000) / 10;
+  var pt = Math.round((st.tgt - lo) / (hi - lo) * 1000) / 10;
+  pc = Math.max(0, Math.min(100, pc)); pt = Math.max(0, Math.min(100, pt));
+  var left = Math.min(pc, pt), w = Math.max(1, Math.abs(pc - pt));
+  var far = st.key === 'far';
+  return '<div class="ri-bar"><i class="ri-fill' + (far ? ' far' : '') + '" style="left:' + left + '%;width:' + w + '%"></i>' +
+    '<u class="ri-cur" style="left:' + pc + '%"></u>' +
+    '<u class="ri-tgt' + (far ? ' far' : '') + '" style="left:' + pt + '%"></u></div>' +
+    '<div class="ri-vd"><span>현재 ' + st.cur.toFixed(1) + '</span>' +
+      '<span class="' + (far ? 'far' : 'ok') + '">목표 ' + st.tgt.toFixed(1) + ' (' + (st.dv >= 0 ? '+' : '') + st.dv.toFixed(1) + ')</span></div>';
+}
+function raceItemHtml(r, list, cur){
+  var dl = ymdDiff(todayStr(), r.date);
+  var ddTxt = dl > 0 ? ('D-' + dl) : (dl === 0 ? 'D-DAY' : '종료');
+  var ddCls = dl < 0 ? ' over' : (dl === 0 ? ' today' : '');
+  var st = raceStatusOf(r);
+  var ov = dl >= 0 ? raceOverlapOf(r, list) : null;
+  var wl = dl > 0 ? Math.ceil(dl / 7) : 0;
+  var need = raceNeedWeeks(r, st);
+  var short_ = dl > 0 ? ('남은 약 ' + wl + '주') : (dl === 0 ? '오늘' : '지난 대회');
+  var note = '', noteCls = '';
+  if (st.key === 'none') note = short_ + ' · 목표 기록을 넣으면 가능성을 봐요';
+  else if (st.key === 'nobase') note = short_ + ' · 기준 기록(VDOT)을 넣으면 비교해요';
+  else if (dl < 0) note = '지난 대회 · 목표 ' + fmtClock(r.goalSec);
+  else if (dl === 0) note = '오늘 · 목표 ' + fmtClock(r.goalSec);
+  else if (st.dv <= 0) note = '지금 기량이 목표 이상 · 남은 약 ' + wl + '주';
+  else if (need <= wl) note = '필요 약 ' + need + '주 · 남은 약 ' + wl + '주 (여유 ' + (wl - need) + '주)';
+  else { note = '필요 약 ' + need + '주 · 남은 약 ' + wl + '주 (모자람 ' + (need - wl) + '주)'; noteCls = ' far'; }
+  var h = '<div class="race-item' + (r.main ? ' is-main' : '') + '" data-rid="' + esc(r.id) + '">';
+  h += '<div class="ri-top">' + (r.main ? '<span class="ri-mainb">대표</span>' : '') +
+    '<b class="ri-name">' + esc(r.name) + '</b><span class="ri-dd' + ddCls + '">' + ddTxt + '</span></div>';
+  h += '<div class="ri-sub">' + esc(raceLabel(r.distM)) + ' · ' + raceDateDot(r.date) + ' (' + dowKr(r.date) + ')' +
+    (r.goalSec > 0 ? ' · 목표 ' + fmtClock(r.goalSec) : ' · 목표 미설정') + '</div>';
+  if (r.memo) h += '<div class="ri-memo">📌 ' + esc(r.memo) + '</div>';
+  h += '<div class="ri-stat"><span class="ri-badge ' + st.key + '">' + esc(st.label) + '</span>' +
+    '<span class="ri-wk' + noteCls + '">' + esc(note) + '</span></div>';
+  h += raceVdotBarHtml(st);
+  if (ov) h += '<div class="ri-warn">⚠️ 주의: 앞 대회(' + esc(ov.prev.name) + ') 뒤 회복주와 겹침 · D+' + ov.days + ' (회복 ' + ov.recWeeks + '주)</div>';
+  h += '<div class="ri-acts">' +
+    (r.main ? '' : '<button class="mini" data-act="racemgr-main" data-id="' + esc(r.id) + '">대표로</button>') +
+    '<button class="mini" data-act="racemgr-edit" data-id="' + esc(r.id) + '">수정</button>' +
+    '<button class="mini dager" data-act="racemgr-del" data-id="' + esc(r.id) + '">삭제</button>' +
+    (r.main ? '<span class="ri-act-main">테이퍼·목표 기록 기준</span>' : '') + '</div>';
+  return h + '</div>';
+}
+function raceMgrDraftSec(d){
+  d = d || raceMgrDraft || {};
+  return Math.max(0, Math.min(86400, Math.round(num(d.goalH) * 3600 + num(d.goalM) * 60 + num(d.goalS))));
+}
+function raceMgrOpenNew(){
+  raceMgrMsg = '';
+  raceMgrDraft = { id: '', name: '', date: todayStr(), distM: 42195, goalH: '', goalM: '', goalS: '', memo: '' };
+  render();
+}
+function raceMgrOpenEdit(id){
+  var r = raceMgrFind(id);
+  if (!r) return false;
+  var g = Math.max(0, Math.round(num(r.goalSec)));
+  raceMgrMsg = '';
+  raceMgrDraft = { id: r.id, name: r.name, date: r.date, distM: r.distM,
+    goalH: g >= 3600 ? String(Math.floor(g / 3600)) : '',
+    goalM: g > 0 ? String(Math.floor((g % 3600) / 60)) : '',
+    goalS: g > 0 ? pad(g % 60) : '', memo: r.memo || '' };
+  render();
+  return true;
+}
+function raceMgrSave(){
+  var d = raceMgrDraft;
+  if (!d) return false;
+  function fail(msg){ raceMgrMsg = msg; render(); return false; }
+  if (!isYMD(d.date)) return fail('대회 날짜를 골라 주세요.');
+  var name = String(d.name || '').trim();
+  if (!name) return fail('대회명을 넣어 주세요.');
+  if (!Array.isArray(state.races)) state.races = [];
+  var rec = cleanRaceRec({ id: d.id || raceNewId(), name: name, date: d.date, distM: d.distM,
+                           goalSec: raceMgrDraftSec(d), memo: d.memo, main: false });
+  if (!rec) return fail('대회 내용을 읽지 못했어요.');
+  var idx = -1, i;
+  for (i = 0; i < state.races.length; i++) if (String(state.races[i].id) === String(rec.id)){ idx = i; break; }
+  if (idx >= 0){
+    rec.main = !!state.races[idx].main;
+    state.races[idx] = rec;
+    if (rec.main){
+      var prev = state.race || {};
+      var sameDay = isYMD(prev.date) && String(prev.date).slice(0, 10) === rec.date;
+      state.race = cleanRace({ name: rec.name, date: rec.date, goalSec: rec.goalSec,
+        raceShoeId: sameDay ? (prev.raceShoeId || '') : '', checklist: sameDay ? prev.checklist : null }) ||
+        { name: rec.name, date: rec.date, goalSec: 0, raceShoeId: '', checklist: { date: '', done: {} } };
+      syncC2FromRace();
+      syncPlanAhead();
+      raceChkOpen = null;
+    }
+    flashMsg = '🏁 대회를 고쳤어요 · ' + rec.name;
+  } else {
+    state.races.push(rec);
+    flashMsg = '🏁 대회를 추가했어요 · ' + rec.name;
+  }
+  flashBad = false;
+  raceMgrDraft = null; raceMgrMsg = '';
+  save(); render();
+  return true;
+}
+function setMainRaceById(id){
+  var r = raceMgrFind(id);
+  if (!r || !isYMD(r.date)) return false;
+  for (var i = 0; i < state.races.length; i++) state.races[i].main = (String(state.races[i].id) === String(r.id));
+  var prev = state.race || {};
+  var sameDay = isYMD(prev.date) && String(prev.date).slice(0, 10) === r.date;
+  state.race = cleanRace({ name: r.name, date: r.date, goalSec: r.goalSec,
+    raceShoeId: sameDay ? (prev.raceShoeId || '') : '', checklist: sameDay ? prev.checklist : null }) ||
+    { name: r.name, date: r.date, goalSec: 0, raceShoeId: '', checklist: { date: '', done: {} } };
+  syncC2FromRace();
+  syncPlanAhead();
+  raceChkOpen = null;
+  raceDraft = null;
+  return true;
+}
+function removeRaceById(id){
+  if (!Array.isArray(state.races)) return null;
+  var idx = -1, i;
+  for (i = 0; i < state.races.length; i++) if (String(state.races[i].id) === String(id)){ idx = i; break; }
+  if (idx < 0) return null;
+  var r = state.races[idx], wasMain = !!r.main;
+  state.races.splice(idx, 1);
+  if (wasMain){
+    state.race = { name: '', date: '', goalSec: 0, raceShoeId: '', checklist: { date: '', done: {} } };
+    raceChkOpen = null;
+    raceDraft = null;
+  }
+  return { race: r, wasMain: wasMain };
+}
+function raceMgrFormHtml(){
+  var d = raceMgrDraft, i, x;
+  var h = '<div class="racemgr" id="raceMgrForm"><div class="rtitle">' + (d.id ? '✎ 대회 수정' : '➕ 대회 추가') + '</div>';
+  h += '<div class="frow"><span class="flbl">대회명</span>' +
+    '<input class="dinput" data-racem="name" maxlength="40" autocomplete="off" placeholder="예) 2027 고양 하프" value="' + esc(d.name) + '"></div>';
+  h += '<div class="race-sug">';
+  for (i = 0; i < RACE_PRESETS.length; i++){
+    x = RACE_PRESETS[i];
+    h += '<button class="chip" data-act="racemgr-chip" data-i="' + i + '">' + esc(x.short) +
+         ' <b>' + x.date.slice(5, 7).replace(/^0/, '') + '.' + x.date.slice(8, 10).replace(/^0/, '') + '</b></button>';
+  }
+  h += '</div>';
+  h += '<div class="frow" style="margin-top:7px"><span class="flbl">날짜</span>' +
+    '<input type="date" class="dinput" data-racem="date" value="' + esc(d.date) + '" min="2020-01-01" max="2100-12-31"></div>';
+  h += '<div class="rdists">';
+  for (i = RACE_DISTS.length - 1; i >= 0; i--){
+    x = RACE_DISTS[i];
+    var on = num(d.distM) === x.m;
+    h += '<button class="chip' + (on ? ' on' : '') + '" data-act="racemgr-dist" data-m="' + x.m + '" aria-pressed="' + on + '">' + esc(x.label) + '</button>';
+  }
+  h += '</div>';
+  h += '<div class="race-goal"><label class="field"><span>목표 기록 (선택 · 시·분·초)</span><b class="hms">' +
+    '<span><input class="ninput" data-racem="goalH" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="3" value="' + esc(d.goalH) + '"><em>시</em></span>' +
+    '<span><input class="ninput" data-racem="goalM" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="05" value="' + esc(d.goalM) + '"><em>분</em></span>' +
+    '<span><input class="ninput" data-racem="goalS" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="00" value="' + esc(d.goalS) + '"><em>초</em></span>' +
+    '</b></label></div>';
+  h += '<div class="frow" style="margin-top:7px"><span class="flbl">메모</span>' +
+    '<input class="dinput" data-racem="memo" maxlength="40" autocomplete="off" placeholder="예) 접수 1/14 14:00 예정" value="' + esc(d.memo) + '"></div>';
+  h += '<div class="err on" id="racemgrErr"' + (raceMgrMsg ? '' : ' style="display:none"') + '>' + esc(raceMgrMsg) + '</div>';
+  h += '<div class="race-btns"><button class="pill" data-act="racemgr-save">저장</button>' +
+    '<button class="btnn" data-act="racemgr-cancel">취소</button></div></div>';
+  return h;
+}
+function racesCardHtml(){
+  var list = racesSorted(), up = [], past = [], i, t = todayStr();
+  for (i = 0; i < list.length; i++){ if (list[i].date >= t) up.push(list[i]); else past.push(list[i]); }
+  var cur = raceCurVdot();
+  var h = '<div class="card races" id="racesCard"><div class="race-h"><span class="raclabel">🏆 대회 캘린더' +
+    (list.length ? ' <em class="rcnt">' + list.length + '개</em>' : '') + '</span>' +
+    (raceMgrDraft ? '' : '<button class="chip" data-act="racemgr-new">+ 대회 추가</button>') + '</div>';
+  if (raceMgrDraft) h += raceMgrFormHtml();
+  if (!list.length && !raceMgrDraft)
+    h += '<div class="race-empty"><span>🏆 등록한 대회 없음</span><button class="chip" data-act="racemgr-new">대회 추가</button></div>';
+  for (i = 0; i < up.length; i++) h += raceItemHtml(up[i], list, cur);
+  if (past.length){
+    h += '<details class="rpast"><summary>지난 대회 ' + past.length + '개 보기</summary>';
+    for (i = 0; i < past.length; i++) h += raceItemHtml(past[i], list, cur);
+    h += '</details>';
+  }
+  if (list.length) h += '<div class="rnote">현재 VDOT ' + (cur > 0 ? cur.toFixed(1) : '—') +
+    ' 기준 · 필요 주수는 VDOT 1점당 약 ' + RACE_WEEKS_PER_VDOT + '주 경험칙 · 회복 주는 풀 3주 · 하프 2주 · 10km 1주</div>';
+  return h + '</div>';
 }
 
 function cleanShoe(o){
@@ -15541,6 +15988,19 @@ function mergeImport(raw){
     var mrace = cleanRace(raw.race);
     if (mrace && isYMD(mrace.date)){ state.race = mrace; raceAdd = 1; }
   }
+  /* 🏁 v94 — 대회 목록은 id(또는 날짜+이름)가 다른 항목만 더한다 */
+  var raceListAdd = 0;
+  if (Array.isArray(raw.races)){
+    if (!Array.isArray(state.races)) state.races = [];
+    var mrl = cleanRaceList(raw.races);
+    for (i = 0; i < mrl.length; i++){
+      var hasRc = false;
+      for (q = 0; q < state.races.length; q++)
+        if (String(state.races[q].id) === String(mrl[i].id) ||
+            (state.races[q].date === mrl[i].date && state.races[q].name === mrl[i].name)) hasRc = true;
+      if (!hasRc){ mrl[i].main = false; state.races.push(mrl[i]); raceListAdd++; }
+    }
+  }
   if (raw.shoes && raw.shoes.length){
     for (i = 0; i < raw.shoes.length && i < 40; i++){
       var msh = cleanShoe(raw.shoes[i]);
@@ -15562,7 +16022,7 @@ function mergeImport(raw){
     (inbAdd ? ' · 인바디 +' + inbAdd : '') +
     (mealAdd ? ' · 식단 +' + mealAdd + '일' : '') +
     (injAdd ? ' · 부상 +' + injAdd : '') + (shoeAdd ? ' · 신발 +' + shoeAdd : '') +
-    (raceAdd ? ' · 목표 대회' : '');
+    (raceAdd ? ' · 목표 대회' : '') + (raceListAdd ? ' · 대회 목록 +' + raceListAdd : '');
   flashBad = false;
   backupText = '';
   save(); render();
@@ -17583,6 +18043,19 @@ document.addEventListener('input', function(ev){
       }
       return;
     }
+    var rcm = el.getAttribute('data-racem');
+    if (rcm){
+      if (raceMgrDraft){
+        if (rcm === 'goalH' || rcm === 'goalM' || rcm === 'goalS'){
+          var rcmv = String(el.value || '').replace(/[^0-9]/g, '').slice(0, rcm === 'goalH' ? 2 : 3);
+          if (el.value !== rcmv) el.value = rcmv;
+          raceMgrDraft[rcm] = rcmv;
+        } else {
+          raceMgrDraft[rcm] = String(el.value || '');
+        }
+      }
+      return;
+    }
     var shv = el.getAttribute('data-shoe');
     if (shv){
       if (!state.shoeDraft) state.shoeDraft = { id:'', name:'', baseKm:'', targetKm:'700' };
@@ -17591,6 +18064,7 @@ document.addEventListener('input', function(ev){
     }
   }
   if (el && el.getAttribute){
+    if (el.getAttribute('data-racem') !== null){ saveSoon(); return; }
     var rf = el.getAttribute('data-rf');
     if (rf){
       if (rf === 'durH' || rf === 'durM' || rf === 'durS'){ hmsInput(el, rf); saveSoon(); return; }

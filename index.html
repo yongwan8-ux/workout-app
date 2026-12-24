@@ -1825,6 +1825,24 @@ body.v-gym.rest-on main{padding-bottom:calc(176px + env(safe-area-inset-bottom))
 .pcal-det-warn{margin-top:5px;font-size:10px;font-weight:700;line-height:1.45;color:#f2c46b}
 .pcal-det-warn.bad{color:#ff9d8d}
 .pcal-det-rec{margin-top:5px;font-size:10px;font-weight:800;line-height:1.45;color:#9fd8ff}
+/* ═══ v97 — 대회 참가/참고용 토글 · 참고 대회 표시 · 완충 주 · 헬스 연동 ═══ */
+.ri-att{flex:0 0 auto;font-size:8.5px;font-weight:800;padding:2px 6px;border-radius:99px;letter-spacing:-.1px;white-space:nowrap}
+.ri-att.on{background:rgba(48,189,118,.16);border:1px solid rgba(48,189,118,.42);color:#8fe8bf}
+.ri-att.ref{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);color:#9aa7b8}
+.ri-acts .mini.att.on{color:#8fe8bf;border-color:rgba(48,189,118,.42);background:rgba(48,189,118,.12)}
+.ri-acts .mini.att.ref{color:#c8d2df;border-color:rgba(255,255,255,.22);background:#182231}
+.ri-refnote{margin-top:4px;font-size:9px;font-weight:700;line-height:1.45;color:#9aa7b8;letter-spacing:-.2px}
+.ri-refnote b{color:#c8d2df}
+.race-item.is-ref .ri-name{color:#c4ccd6}
+.pcd .pcd-ref{font-size:7.5px;font-weight:800;color:#a9b6c7;line-height:1.05;white-space:nowrap;letter-spacing:-.3px;margin-top:-1px}
+.pcd.refrace{border-color:rgba(255,255,255,.12)}
+.pcd .pcd-gym{font-style:normal;font-size:7.5px;line-height:1;margin-left:1px}
+.pcal-refb{font-size:9px;font-weight:800;color:#a9b6c7;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);border-radius:6px;padding:1px 5px;white-space:nowrap}
+.pcal-det-ref{margin-top:5px;padding:5px 8px;border-radius:8px;font-size:10px;font-weight:700;line-height:1.45;color:#c8d2df;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12)}
+.pcal-det-ref em{display:block;font-style:normal;font-size:9px;font-weight:700;color:#8b98ab;margin-top:1px}
+.pcal-det-gym{margin-top:4px;font-size:10.5px;font-weight:700;color:#c9d6ff;font-variant-numeric:tabular-nums}
+.pcal-det-gym span{font-size:9px;color:#7c8a9d;font-weight:700;margin-right:3px}
+.whyline.rec{border-color:rgba(120,200,255,.32);background:rgba(80,160,255,.1);color:#b9dcff}
 /* 🩺 현재 수준 진단 */
 .fitdiag .fd-row{padding:8px 0 7px;border-top:1px dashed var(--line)}
 .fitdiag .fd-row:first-of-type{border-top:0;padding-top:2px}
@@ -2573,7 +2591,7 @@ function fresh(){
     runTab: 'log',
     calc: { paceSec: 240, lane: 1 },
     stat: { mode: 'week', w: '', m: '', sel: '', years: {} },
-    goals: { km: 40, strength: 3, autoRamp: false, rampCap: 67, lastRampWeek: '', rampNote: '',
+    goals: { km: 40, strength: 3, autoRamp: false, rampCap: 67, rampCapV97: false, lastRampWeek: '', rampNote: '',
              rampBuild: 0, deloadWeek: '', rampPeak: 0,
              weekGoals: {} },        /* 📅 v58 — 주 시작일(월요일) → 그 주에 쓰던 목표 km */
     planVolOpen: false,                     /* 📅 v65 — 주간 볼륨 계획 카드를 펼쳤는지 */
@@ -2985,6 +3003,17 @@ function normalize(raw){
     if (raw.goals.rampCap != null && (Math.round(num(raw.goals.rampCap)) === 65 ||
         Math.round(num(raw.goals.rampCap)) === 70 || Math.round(num(raw.goals.rampCap)) === 75))
       st.goals.rampCap = RAMP_CAP_DEF;
+    /* v97 — 폰에 남아 있던 옛 상한 80 은 67 로 '한 번만' 자동 변경한다(rampCapV97 플래그).
+       · 플래그가 없고 저장값이 80 이면 → 67 로 바꾸고 플래그를 세운다(첫 실행에서 저장된다).
+       · 80 이 아니면(72 등 직접 넣은 값) 값은 그대로 두고 플래그만 세운다.
+       · 플래그가 이미 서 있으면 아무것도 하지 않는다 — 나중에 사용자가 직접 80(또는 다른 값)으로
+         바꾼 경우 그 값이 그대로 유지된다. */
+    var rcv97 = (raw.goals.rampCapV97 === true || raw.goals.rampCapV97 === 1 ||
+                 raw.goals.rampCapV97 === '1' || raw.goals.rampCapV97 === 'true');
+    if (!rcv97){
+      if (Math.round(num(st.goals.rampCap)) === 80) st.goals.rampCap = RAMP_CAP_DEF;
+      st.goals.rampCapV97 = true;
+    } else st.goals.rampCapV97 = true;
     if (isYMD(raw.goals.lastRampWeek)) st.goals.lastRampWeek = String(raw.goals.lastRampWeek).slice(0,10);
     if (typeof raw.goals.rampNote === 'string') st.goals.rampNote = String(raw.goals.rampNote).slice(0, 140);
     st.goals.rampBuild = Math.max(0, Math.min(99, Math.round(num(raw.goals.rampBuild))));
@@ -4620,7 +4649,8 @@ function legBonusWarnOf(d){
   try { r = planReco(addDays(today, 1)); } catch(e){ r = null; }   /* 2) 내일 롱런·장거리 */
   if (r && (r.type === '롱런' || (num(r.plannedKm) >= LONG_HARD_KM && !r.rest))) return LEG_WARN.long;
   try { if (isReturnWeek(today)) return LEG_WARN.ret; } catch(e){}  /* 3) 복귀 주 */
-  try { if (num(weekGoalOf(today)) >= LEG_WARN_VOL_KM) return LEG_WARN.volt; } catch(e){}  /* 4) 60km+ */
+  var wkEff = 0; try { wkEff = planCalWeekAlloc(today).eff; } catch(e){ wkEff = 0; }  /* v97 — 회복 주·테이퍼 주는 줄어든 목표로 */
+  if (num(wkEff) >= LEG_WARN_VOL_KM) return LEG_WARN.volt;                         /* 4) 60km+ */
   return '';
 }
 function gymBonusHtml(d, ds){
@@ -5677,6 +5707,29 @@ function handleAct(el){
       raceMgrDraft.name = rmp.name;
       raceMgrDraft.date = rmp.date;
       raceMgrDraft.distM = raceDistGuess(rmp.name);
+      render();
+    }
+    return;
+  }
+  if (act === 'racemgr-attend'){
+    /* v97 — 대회 카드의 1탭 참가 / 참고용 토글 */
+    var rma = setRaceAttendById(el.getAttribute('data-id'));
+    if (rma && rma.changed){
+      flashMsg = (rma.attend === '참고용'
+        ? ('🏁 ' + rma.r.name + ' → 참고용 (달력 표시만 · 훈련·회복 계산 제외)')
+        : ('🏁 ' + rma.r.name + ' → 참가 (대회로 계산 · 대회날 제외 · 뒤 회복 주)')) ;
+      flashBad = false;
+      save(); render();
+    } else if (rma && rma.main){
+      flashMsg = '🏁 대표 대회는 참가로 계산해요';
+      flashBad = true; render();
+    }
+    return;
+  }
+  if (act === 'racemgr-att'){
+    /* 대회 추가·수정 폼의 참가 여부 칩 */
+    if (raceMgrDraft){
+      raceMgrDraft.attend = el.getAttribute('data-v') === '참고용' ? '참고용' : '참가';
       render();
     }
     return;
@@ -6982,15 +7035,84 @@ function fatigueAdjustType(type, f){
   if (f.level >= 3 && (type === 'MAF' || type === '이지런' || type === '트레드밀')) return '회복주';
   return type;
 }
-/* 오늘 추천: 주간 목표까지 남은 거리를 남은 훈련일 가중치로 나눈 값 — 피로·추이로 종류·거리 조절 */
+/* 오늘 추천: 주간 목표까지 남은 거리를 남은 훈련일 가중치로 나눈 값 — 피로·추이로 종류·거리 조절.
+   v97 — 참가 대회 당일은 대회 D-DAY 로, 대회 뒤 회복 주(참가 대회만)는 달력·7일 칩과 같은 주간 배분(planCalWeekAlloc)을
+   그대로 쓴다. 참고용 대회와 일반·테이퍼 주는 기존 계산 그대로다. */
+/* v97 — 화면 표시용 그날의 '실제 계획 종류' — 참가 대회일 '대회', 회복 주(참가 대회 뒤)는 회복 배분 종류, 그 밖엔 planTypeOn */
+function planTypeEffOn(d){
+  d = isYMD(d) ? d : todayStr();
+  if (typeof planRaceJoinOn === 'function' && planRaceJoinOn(d)) return '대회';
+  var rec = (typeof postRaceRecoveryOf === 'function') ? postRaceRecoveryOf(d) : null;
+  if (rec){
+    var al = planCalWeekAlloc(weekStartOf(d)), i;
+    if (al && al.recovery) for (i = 0; i < al.days.length; i++) if (al.days[i].date === d) return planTypeName(al.days[i].type);
+  }
+  return planTypeOn(d);
+}
 function planReco(ds){
   ds = isYMD(ds) ? ds : todayStr();
-  var ws = weekStats(ds), goal = Math.max(0, num(state.goals.km) || 40);
+  var wsStats = weekStats(ds), wStart = weekStartOf(ds);
+  var f = calcTodayFatigue(ds), tp = taperInfo(ds);
+  var jr = planRaceJoinOn(ds), manual = planPickOf(ds);
+  /* ① 참가 대회 당일 — 훈련 배분에서 빠지는 날, 대회로만 본다.
+        대표(main) 대회 당일은 기존 계산(테이퍼 pct 1 · 그날 롱런 거리 그대로)을 살리고 raceDay 정보만 붙인다. */
+  if (jr && !jr.main){
+    var rg = planRowOf(wStart, weekGoalOf(wStart)).effKm;
+    return { date: ds, type: '대회', planType: '이지런', manual: false, fatigue: f,
+             yHard: '', guard: '', legGuard: false, taper: tp, raceDay: raceDayInfoOf(jr), recovery: null,
+             legDay: false, legHeavy: false, legNames: '', km: 0, plannedKm: 0, adjusted: false,
+             remain: Math.max(0, rg - wsStats.km), goal: rg, weekKm: wsStats.km, weekA: wsStats.a, weekB: wsStats.b, rest: false };
+  }
+  /* ② 달력과 같은 주간 배분(planCalWeekAlloc)을 그대로 쓰는 주 — 대회 뒤 회복 주 · 테이퍼 주 · 참가 대회일이 낀 주.
+     (회복 주: 풀 25/50/70% → 완충 85% · 하프 40/70% · 10km/5km 70% · 참가 대회일은 배분에서 빠진 날) */
+  var rec = postRaceRecoveryOf(ds);
+  var rw0 = planRaceWeek(), pf0 = planTaperWeek();
+  var inTaper0 = !!(rw0 && pf0 && wStart >= pf0 && wStart <= rw0);
+  var hasRaceDay = false, hasRefDay = false;
+  if (!rec && !inTaper0){
+    var rm0 = planCalRaceMap(wStart), rk0, all0 = planRaceByDate(), dd0;
+    for (rk0 in rm0) if (rm0.hasOwnProperty(rk0)){ hasRaceDay = true; break; }
+    for (dd0 = wStart, rk0 = 0; rk0 < 7; rk0++, dd0 = addDays(dd0, 1)) if (all0[dd0]){ hasRefDay = true; break; }
+  }
+  var allocAl = (rec || (!inTaper0 && (hasRaceDay || hasRefDay))) ? planCalWeekAlloc(wStart) : null;
+  var allocOn = !!(allocAl && (allocAl.recovery || (!inTaper0 && !!(hasRaceDay || hasRefDay))));
+  if (allocOn && !manual){
+    var dayAl = null, i;
+    for (i = 0; i < allocAl.days.length; i++) if (allocAl.days[i].date === ds){ dayAl = allocAl.days[i]; break; }
+    if (dayAl){
+      var rType = planTypeName(dayAl.type), rPlan = num(dayAl.km), rRest = (rType === '휴식' || !(rPlan > 0));
+      var aType = rType, aGoal = allocAl.eff;
+      var yHardA = dayHardKind(addDays(ds, -1)), legIA = fatLegInfo(addDays(ds, -1)), guardA = '', legGuardA = false;
+      if (!rRest && planWeight(rType) > 0){
+        aType = fatigueAdjustType(rType, f);
+        var hardA = isQualityType(rType) || rType === '롱런' || isQualityType(aType) || aType === '롱런';
+        if (yHardA && hardA){ guardA = rType; aType = '회복주'; }
+        if (legIA.leg && hardA){
+          if (!guardA) guardA = rType;
+          aType = legIA.heavy ? '회복주' : '이지런';
+          if (!yHardA) yHardA = '하체 웨이트';
+          legGuardA = true;
+        }
+      }
+      var rKm = rRest ? 0 : rPlan;
+      if (!rRest && f.pct < 1){
+        rKm = Math.round(rKm * f.pct * 2) / 2;
+        if (rPlan > 0 && rKm <= 0) rKm = 0.5;
+      }
+      return { date: ds, type: rRest ? '휴식' : aType, planType: rType, manual: false, fatigue: f,
+               yHard: yHardA, guard: guardA, legGuard: legGuardA, taper: tp,
+               raceDay: null, recovery: allocAl.recovery ? allocAl.rec : null,
+               legDay: legIA.leg, legHeavy: legIA.heavy, legNames: legIA.names,
+               km: rKm, plannedKm: rRest ? 0 : rPlan, adjusted: !rRest && rKm !== rPlan,
+               remain: Math.max(0, aGoal - wsStats.km), goal: aGoal, weekKm: wsStats.km, weekA: wsStats.a, weekB: wsStats.b, rest: rRest };
+    }
+  }
+  var ws = wsStats, goal = (allocOn && allocAl && allocAl.recovery) ? allocAl.eff : Math.max(0, num(state.goals.km) || 40);
   var remain = Math.max(0, goal - ws.km), planType = planTypeOn(ds);
-  var f = calcTodayFatigue(ds), manual = planPickOf(ds), type = planType;
+  var type = planType;
   if (planWeight(planType) > 0 && !manual) type = fatigueAdjustType(planType, f);
   var wsum = 0, d = ds;
-  while (d <= ws.b){ wsum += planWeightOn(d, planTypeOn(d)); d = addDays(d, 1); }
+  while (d <= ws.b){ wsum += planWeightOn(d, (allocOn && allocAl && allocAl.recovery) ? allocAl.days[dowIdx(d)].type : planTypeOn(d)); d = addDays(d, 1); }
   /* 🛡️ 어제 품질훈련·롱런 다음 날 — 질주계·롱런을 연달아 두지 않는다(직접 고른 날은 그대로) */
   var yHard = dayHardKind(addDays(ds, -1)), legI = fatLegInfo(addDays(ds, -1)), guard = '', legGuard = false;
   var hardPick = isQualityType(planType) || planType === '롱런' || isQualityType(type) || type === '롱런';
@@ -7019,18 +7141,19 @@ function planReco(ds){
     if (plannedKm > 0 && km <= 0) km = 0.5;
   }
   /* 🎯 대회 테이퍼 — 대회 전 3주(주 단위) 80·60·35%로 거리를 줄인다 (대회 당일은 그대로) */
-  var tp = taperInfo(ds);
   if (tp && w > 0 && !tp.raceDay && km > 0){
     km = Math.round(km * tp.pct * 2) / 2;
     if (plannedKm > 0 && km <= 0) km = 0.5;
   }
   return { date: ds, type: type, planType: planType, manual: !!manual, fatigue: f,
-           yHard: yHard, guard: guard, legGuard: legGuard, taper: tp,
+           yHard: yHard, guard: guard, legGuard: legGuard, taper: tp, raceDay: jr ? raceDayInfoOf(jr) : null,
+           recovery: (allocOn && allocAl && allocAl.recovery) ? allocAl.rec : null,
            legDay: legI.leg, legHeavy: legI.heavy, legNames: legI.names,
            km: w > 0 ? km : 0, plannedKm: w > 0 ? plannedKm : 0,
            adjusted: w > 0 && km !== plannedKm,
            remain: remain, goal: goal, weekKm: ws.km, weekA: ws.a, weekB: ws.b, rest: w === 0 };
 }
+
 /* 받침 유무에 따라 '로 / 으로' — '회복주로', '이지런으로' */
 function josaRo(s){
   s = String(s || '');
@@ -7235,6 +7358,9 @@ function volumeGuard(){
   var ref = deloadPrev ? Math.max(prev, avg, max4) : Math.max(prev, avg);
   var pct = (ref > 0 && w.km > 0) ? (w.km - ref) / ref * 100 : 0;
   var goal = Math.max(0, num(state.goals.km) || 40);
+  /* v97 — 회복 주·테이퍼 주는 이번 주 실제 목표(eff)로 견준다 */
+  var wkEff = 0; try { wkEff = planCalWeekAlloc(w.a).eff; } catch(e){ wkEff = 0; }
+  if (wkEff > 0 && wkEff < goal) goal = wkEff;
   var goalPct = avg > 0 ? (goal - avg) / avg * 100 : 0;
   return { km: w.km, prev: prev, avg: avg, max4: max4, ref: ref, refBasis: deloadPrev ? 'deload' : 'normal',
            pct: pct, weeks: n, goal: goal, goalPct: goalPct };
@@ -7322,6 +7448,12 @@ function rampStatusText(){
   if (!g.autoRamp) return '';
   var tp = taperInfo(todayStr());
   if (tp) return '🎯 대회 테이퍼 ' + tp.label + ' · 주간 목표 유지 (' + fmtW(cur) + 'km)';
+  /* v97 — 대회 뒤 회복 주·완충 주: 이번 주 실제 목표는 회복 배율만큼 줄어 있다 */
+  var rrec = (typeof postRaceRecoveryOf === 'function') ? postRaceRecoveryOf(now) : null;
+  if (rrec && rrec.pct < 1){
+    var rEff = cur; try { rEff = planCalWeekAlloc(now).eff; } catch(e){ rEff = cur; }
+    return '🔄 ' + rrec.label + ' — 이번 주 목표 ' + fmtW(rEff) + 'km (기본 ' + fmtW(cur) + 'km)';
+  }
   if (rampNoteWeek() === now && g.rampNote) return String(g.rampNote);
   if (deloadActive()) return '🔄 3:1 회복 주간 · -' + Math.round((1 - DELOAD_PCT) * 100) + '% 감량 (이번 주 ' + fmtW(cur) + 'km)';
   var nph = planCycleOf(addDays(now, 7));
@@ -7593,9 +7725,20 @@ function planRowOf(ws, km){
   if (tp > 0 && tp < 1 && lk > 0) lk = Math.round(lk * tp * 2) / 2;
   /* 대회 주에는 훈련 롱런이 없다 — 대회 당일(일요일 롱런 자리)은 대회다 */
   if (ph === 'race') lk = 0;
+  var effKm = tp > 0 && tp < 1 ? Math.round(km * tp * 2) / 2 : km;
+  /* v97 — 대회 뒤 회복 주(참가 대회만)도 주간 목표·합계에 똑같이 적용한다.
+     풀 25→50→70% → 완충 85% · 하프 40→70% · 10km/5km 70% · 테이퍼와 겹치면 더 낮은(엄격한) 쪽. */
+  var rr = (typeof postRaceRecoveryOf === 'function') ? postRaceRecoveryOf(ws) : null;
+  var recKm = rr ? Math.round(km * rr.pct * 2) / 2 : 0;
+  if (rr && recKm > 0 && recKm < effKm) effKm = recKm;
+  if (rr){
+    if (rr.buffer){ if (lk > 0) lk = Math.round(lk * rr.pct * 2) / 2; }
+    else if (!(tp > 0 && tp < 1)) lk = 0;            /* 엄격 회복 주엔 롱런 없음(이지런으로 내림) */
+  }
   return { ws: ws, km: km, phase: ph, name: planPhaseName(ph), ret: isReturnWeek(ws),
            longKm: lk, taperPct: tp,
-           effKm: tp > 0 && tp < 1 ? Math.round(km * tp * 2) / 2 : km,
+           recovery: !!rr, buffer: !!(rr && rr.buffer), rec: rr || null,
+           effKm: effKm,
            dday: daysToRaceOn(ws) };
 }
 /* 이번 주부터 대회 주까지 — 이번 주 목표(weekGoals)에서 출발해 rampCheck 와 같은 규칙으로 앞으로를 계산 */
@@ -11526,11 +11669,13 @@ var RACE_REC_WEEKS = { '42195': 3, '21097.5': 2, '10000': 1, '5000': 1 };
 var RACE_WEEKS_PER_VDOT = 5;        /* 경험칙 — VDOT 1점 올리는 데 약 5주(카드에 그대로 적는다) */
 var RACE_OK_DV = 0.5;               /* 목표 VDOT 이 지금보다 이만큼 높아도 '지금 기량으로 가능' */
 var RACE_CH_DV = 1.5;               /* 이 안이면 '도전 가능', 넘으면 '차이가 큼' */
+/* v97 — 고양 하프(3/28)는 래플 결과 대기(보류)라 기본 '참고용' — 달력에만 표시하고 동아 풀 회복 주를 덮지 않는다.
+   사용자가 카드의 1탭 토글로 '참가'를 누르면 그때부터 대회로 계산한다. */
 var V94_RACE_SEEDS = [
-  { id: 'rc-v94-goyang', name: '2027 고양특례시 하프마라톤', date: '2027-03-28', distM: 21097.5, memo: '접수 2027-01-14 14:00 예정' },
-  { id: 'rc-v94-seoulhalf', name: '2027 서울하프마라톤', date: '2027-04-25', distM: 21097.5, memo: '공지 대기' }
+  { id: 'rc-v94-goyang', name: '2027 고양특례시 하프마라톤', date: '2027-03-28', distM: 21097.5, attend: '참고용', memo: '접수 2027-01-14 14:00 예정' },
+  { id: 'rc-v94-seoulhalf', name: '2027 서울하프마라톤', date: '2027-04-25', distM: 21097.5, attend: '참가', memo: '공지 대기' }
 ];
-var raceMgrDraft = null;            /* 다중 대회 편집 중 임시값 { id, name, date, distM, goalH, goalM, goalS, memo } */
+var raceMgrDraft = null;            /* 다중 대회 편집 중 임시값 { id, name, date, distM, goalH, goalM, goalS, memo, attend } */
 var raceMgrMsg = '';                /* 폼 안 오류 문구 */
 
 function raceDistNorm(v){
@@ -11549,14 +11694,30 @@ function raceDistGuess(name){
 function raceNewId(){
   return 'rc' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36);
 }
+/* v97 — 대회 참가 여부: '참가'(기본) · '참고용'. 참고용은 달력에만 표시하고 훈련·회복 계산에서 뺀다. */
+function raceAttendOf(r){
+  if (!r) return '참가';
+  if (r.attend === '참고용' || r.attend === 'ref' || r.attend === false) return '참고용';
+  return '참가';
+}
+/* 옛 저장(v94~v96)·백업에 attend 가 없으면: 고양 하프(3/28 · 래플 보류)는 참고용, 나머지는 참가.
+   대표(main)는 언제나 참가다. */
+function raceAttendDefaultOf(o, date, name){
+  if (o && (o.attend === '참가' || o.attend === 'join' || o.attend === true)) return '참가';
+  if (o && (o.attend === '참고용' || o.attend === 'ref' || o.attend === false)) return '참고용';
+  if (String(o && o.id) === 'rc-v94-goyang') return '참고용';
+  if (date === '2027-03-28' && /고양/.test(String(name || ''))) return '참고용';
+  return '참가';
+}
 function cleanRaceRec(o){
   if (!o || typeof o !== 'object') return null;
   var date = isYMD(o.date) ? String(o.date).slice(0, 10) : '';
   var name = String(o.name == null ? '' : o.name).trim().slice(0, 40);
   if (!date && !name) return null;
+  var attend = o.main ? '참가' : raceAttendDefaultOf(o, date, name);
   return { id: String(o.id || raceNewId()).slice(0, 40), name: name || '대회', date: date,
            distM: raceDistNorm(o.distM), goalSec: Math.max(0, Math.min(86400, Math.round(num(o.goalSec)))),
-           main: !!o.main, memo: String(o.memo == null ? '' : o.memo).trim().slice(0, 40) };
+           main: !!o.main, attend: attend, memo: String(o.memo == null ? '' : o.memo).trim().slice(0, 40) };
 }
 function cleanRaceList(list){
   var out = [], i, r, seen = {}, mainTaken = false;
@@ -11577,11 +11738,11 @@ function seedRacesFromRace(race){
   if (!race || !isYMD(race.date)) return out;
   var d = String(race.date).slice(0, 10);
   out.push({ id: 'rc-main', name: String(race.name || '목표 대회'), date: d, distM: 42195,
-             goalSec: Math.max(0, Math.round(num(race.goalSec))), main: true, memo: '' });
+             goalSec: Math.max(0, Math.round(num(race.goalSec))), main: true, attend: '참가', memo: '' });
   if (d === RACE_PRESET.date){
     for (var i = 0; i < V94_RACE_SEEDS.length; i++){
       var s = V94_RACE_SEEDS[i];
-      out.push({ id: s.id, name: s.name, date: s.date, distM: s.distM, goalSec: 0, main: false, memo: s.memo });
+      out.push({ id: s.id, name: s.name, date: s.date, distM: s.distM, goalSec: 0, main: false, attend: s.attend || '참가', memo: s.memo });
     }
   }
   return cleanRaceList(out);
@@ -11614,7 +11775,7 @@ function syncMainRaceFromState(){
   } else {
     for (i = 0; i < state.races.length; i++) state.races[i].main = false;
     state.races.push({ id: raceNewId(), name: String(state.race.name || '목표 대회'), date: String(state.race.date).slice(0, 10),
-      distM: raceDistGuess(state.race.name), goalSec: Math.max(0, Math.round(num(state.race.goalSec))), main: true, memo: '' });
+      distM: raceDistGuess(state.race.name), goalSec: Math.max(0, Math.round(num(state.race.goalSec))), main: true, attend: '참가', memo: '' });
   }
 }
 /* 홈 목표 대회 카드의 '대회 삭제' — 대표 항목도 목록에서 뺀다 */
@@ -11640,9 +11801,11 @@ function raceOverlapOf(r, list){
   list = list || racesSorted();
   var best = null, i;
   if (!r || !isYMD(r.date)) return null;
+  if (raceAttendOf(r) === '참고용') return null;   /* v97 — 참고용은 회복 주를 만들지도, 받지도 않는다 */
   for (i = 0; i < list.length; i++){
     var a = list[i];
     if (!a || String(a.id) === String(r.id) || !isYMD(a.date)) continue;
+    if (raceAttendOf(a) === '참고용') continue;     /* v97 — 앞 대회가 참고용이면 없는 것처럼 */
     if (a.date >= r.date) continue;
     var days = ymdDiff(a.date, r.date);
     if (!(days > 0)) continue;
@@ -11702,8 +11865,9 @@ function raceItemHtml(r, list, cur){
   var dl = ymdDiff(todayStr(), r.date);
   var ddTxt = dl > 0 ? ('D-' + dl) : (dl === 0 ? 'D-DAY' : '종료');
   var ddCls = dl < 0 ? ' over' : (dl === 0 ? ' today' : '');
+  var at = raceAttendOf(r), isJoin = at === '참가';
   var st = raceStatusOf(r);
-  var ov = dl >= 0 ? raceOverlapOf(r, list) : null;
+  var ov = (isJoin && dl >= 0) ? raceOverlapOf(r, list) : null;
   var wl = dl > 0 ? Math.ceil(dl / 7) : 0;
   var need = raceNeedWeeks(r, st);
   var short_ = dl > 0 ? ('남은 약 ' + wl + '주') : (dl === 0 ? '오늘' : '지난 대회');
@@ -11715,12 +11879,14 @@ function raceItemHtml(r, list, cur){
   else if (st.dv <= 0) note = '지금 기량이 목표 이상 · 남은 약 ' + wl + '주';
   else if (need <= wl) note = '필요 약 ' + need + '주 · 남은 약 ' + wl + '주 (여유 ' + (wl - need) + '주)';
   else { note = '필요 약 ' + need + '주 · 남은 약 ' + wl + '주 (모자람 ' + (need - wl) + '주)'; noteCls = ' far'; }
-  var h = '<div class="race-item' + (r.main ? ' is-main' : '') + '" data-rid="' + esc(r.id) + '">';
+  var h = '<div class="race-item' + (r.main ? ' is-main' : '') + (isJoin ? '' : ' is-ref') + '" data-rid="' + esc(r.id) + '">';
   h += '<div class="ri-top">' + (r.main ? '<span class="ri-mainb">대표</span>' : '') +
+    '<span class="ri-att ' + (isJoin ? 'on' : 'ref') + '">' + esc(at) + '</span>' +
     '<b class="ri-name">' + esc(r.name) + '</b><span class="ri-dd' + ddCls + '">' + ddTxt + '</span></div>';
   h += '<div class="ri-sub">' + esc(raceLabel(r.distM)) + ' · ' + raceDateDot(r.date) + ' (' + dowKr(r.date) + ')' +
     (r.goalSec > 0 ? ' · 목표 ' + fmtClock(r.goalSec) : ' · 목표 미설정') + '</div>';
   if (r.memo) h += '<div class="ri-memo">📌 ' + esc(r.memo) + '</div>';
+  if (!isJoin) h += '<div class="ri-refnote">참고용 — 달력에 <b>참고 · 대회</b>로만 표시하고 훈련·회복 계산에서는 빼요</div>';
   h += '<div class="ri-stat"><span class="ri-badge ' + st.key + '">' + esc(st.label) + '</span>' +
     '<span class="ri-wk' + noteCls + '">' + esc(note) + '</span></div>';
   h += raceVdotBarHtml(st);
@@ -11730,10 +11896,11 @@ function raceItemHtml(r, list, cur){
       (olv.key === 'bad' ? ' — 강도 상한 ' + (mafTop() > 0 ? 'MAF ' + mafTop() + 'bpm 이하 조깅' : 'MAF 조깅') + '(걷기 섞기 허용) · 기록 욕심 금지' : '') + '</div>';
   }
   h += '<div class="ri-acts">' +
-    (r.main ? '' : '<button class="mini" data-act="racemgr-main" data-id="' + esc(r.id) + '">대표로</button>') +
+    (r.main ? '<span class="ri-act-main">참가 전용 · 테이퍼·목표 기록 기준</span>'
+            : '<button class="mini att' + (isJoin ? ' on' : ' ref') + '" data-act="racemgr-attend" data-id="' + esc(r.id) + '" data-att="' + esc(at) + '" aria-pressed="' + (isJoin ? 'true' : 'false') + '" title="1탭으로 참가 ↔ 참고용">' + (isJoin ? '참가 ✓ · 누르면 참고용' : '참고용 · 누르면 참가') + '</button>' +
+              '<button class="mini" data-act="racemgr-main" data-id="' + esc(r.id) + '">대표로</button>') +
     '<button class="mini" data-act="racemgr-edit" data-id="' + esc(r.id) + '">수정</button>' +
-    '<button class="mini dager" data-act="racemgr-del" data-id="' + esc(r.id) + '">삭제</button>' +
-    (r.main ? '<span class="ri-act-main">테이퍼·목표 기록 기준</span>' : '') + '</div>';
+    '<button class="mini dager" data-act="racemgr-del" data-id="' + esc(r.id) + '">삭제</button></div>';
   return h + '</div>';
 }
 function raceMgrDraftSec(d){
@@ -11742,7 +11909,7 @@ function raceMgrDraftSec(d){
 }
 function raceMgrOpenNew(){
   raceMgrMsg = '';
-  raceMgrDraft = { id: '', name: '', date: todayStr(), distM: 42195, goalH: '', goalM: '', goalS: '', memo: '' };
+  raceMgrDraft = { id: '', name: '', date: todayStr(), distM: 42195, goalH: '', goalM: '', goalS: '', memo: '', attend: '참가' };
   render();
 }
 function raceMgrOpenEdit(id){
@@ -11753,7 +11920,7 @@ function raceMgrOpenEdit(id){
   raceMgrDraft = { id: r.id, name: r.name, date: r.date, distM: r.distM,
     goalH: g >= 3600 ? String(Math.floor(g / 3600)) : '',
     goalM: g > 0 ? String(Math.floor((g % 3600) / 60)) : '',
-    goalS: g > 0 ? pad(g % 60) : '', memo: r.memo || '' };
+    goalS: g > 0 ? pad(g % 60) : '', memo: r.memo || '', attend: raceAttendOf(r) };
   render();
   return true;
 }
@@ -11766,12 +11933,13 @@ function raceMgrSave(){
   if (!name) return fail('대회명을 넣어 주세요.');
   if (!Array.isArray(state.races)) state.races = [];
   var rec = cleanRaceRec({ id: d.id || raceNewId(), name: name, date: d.date, distM: d.distM,
-                           goalSec: raceMgrDraftSec(d), memo: d.memo, main: false });
+                           goalSec: raceMgrDraftSec(d), memo: d.memo, main: false, attend: d.attend });
   if (!rec) return fail('대회 내용을 읽지 못했어요.');
   var idx = -1, i;
   for (i = 0; i < state.races.length; i++) if (String(state.races[i].id) === String(rec.id)){ idx = i; break; }
   if (idx >= 0){
     rec.main = !!state.races[idx].main;
+    if (rec.main) rec.attend = '참가';
     state.races[idx] = rec;
     if (rec.main){
       var prev = state.race || {};
@@ -11793,10 +11961,21 @@ function raceMgrSave(){
   save(); render();
   return true;
 }
+/* v97 — 대회 참가 여부 1탭 토글 · 직접 지정. 대표(main)는 언제나 참가다. */
+function setRaceAttendById(id, val){
+  var r = raceMgrFind(id);
+  if (!r) return null;
+  if (r.main) return { r: r, changed: false, main: true, attend: '참가' };
+  var next = (val === '참고용' || val === '참가') ? val : (raceAttendOf(r) === '참가' ? '참고용' : '참가');
+  r.attend = next;
+  return { r: r, changed: true, main: false, attend: next };
+}
 function setMainRaceById(id){
   var r = raceMgrFind(id);
   if (!r || !isYMD(r.date)) return false;
   for (var i = 0; i < state.races.length; i++) state.races[i].main = (String(state.races[i].id) === String(r.id));
+  r.attend = '참가';
+  r.main = true;
   var prev = state.race || {};
   var sameDay = isYMD(prev.date) && String(prev.date).slice(0, 10) === r.date;
   state.race = cleanRace({ name: r.name, date: r.date, goalSec: r.goalSec,
@@ -11848,6 +12027,9 @@ function raceMgrFormHtml(){
     '<span><input class="ninput" data-racem="goalM" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="05" value="' + esc(d.goalM) + '"><em>분</em></span>' +
     '<span><input class="ninput" data-racem="goalS" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="00" value="' + esc(d.goalS) + '"><em>초</em></span>' +
     '</b></label></div>';
+  h += '<div class="frow" style="margin-top:7px"><span class="flbl">참가 여부</span><div class="qmode">' +
+    '<button class="' + (raceAttendOf(d) === '참가' ? 'on' : '') + '" data-act="racemgr-att" data-v="참가" aria-pressed="' + (raceAttendOf(d) === '참가') + '"><b>참가</b><em>대회로 계산</em></button>' +
+    '<button class="' + (raceAttendOf(d) === '참고용' ? 'on' : '') + '" data-act="racemgr-att" data-v="참고용" aria-pressed="' + (raceAttendOf(d) === '참고용') + '"><b>참고용</b><em>달력 표시만</em></button></div></div>';
   h += '<div class="frow" style="margin-top:7px"><span class="flbl">메모</span>' +
     '<input class="dinput" data-racem="memo" maxlength="40" autocomplete="off" placeholder="예) 접수 1/14 14:00 예정" value="' + esc(d.memo) + '"></div>';
   h += '<div class="err on" id="racemgrErr"' + (raceMgrMsg ? '' : ' style="display:none"') + '>' + esc(raceMgrMsg) + '</div>';
@@ -11872,7 +12054,7 @@ function racesCardHtml(){
     h += '</details>';
   }
   if (list.length) h += '<div class="rnote">현재 VDOT ' + (cur > 0 ? cur.toFixed(1) : '—') +
-    ' 기준 · 필요 주수는 VDOT 1점당 약 ' + RACE_WEEKS_PER_VDOT + '주 경험칙 · 회복 주는 풀 3주 · 하프 2주 · 10km 1주</div>';
+    ' 기준 · 필요 주수는 VDOT 1점당 약 ' + RACE_WEEKS_PER_VDOT + '주 경험칙 · 회복 주는 풀 3주(+완충 1주) · 하프 2주 · 10km 1주<br>대회마다 <b>참가 / 참고용</b> — 참고용은 달력에 <b>참고 · 대회</b>로만 보이고 훈련·회복 계산에서 빠져요</div>';
   return h + '</div>';
 }
 
@@ -12439,7 +12621,7 @@ function planCalYmValid(ym){ return /^\d{4}-\d{2}$/.test(String(ym || '')) && +S
       여러 대회의 회복 주가 겹치면 가장 낮은 배율(가장 엄격)을 쓴다 — 예: 풀 2주차(50%) vs 하프 1주차(40%) → 40%.
       대회일은 훈련일 배분에서 빼고 그날 대회 거리로만 보여 준다(테이퍼·회복 배율에 넣지 않는다). */
 var POST_RACE_REC_PCT = {
-  '42195': [0.25, 0.5, 0.7],
+  '42195': [0.25, 0.5, 0.7, 0.85],   /* v97 — 4주차 85% 완결(완충) 주: 46→66km (+43%) 점프를 없앤다 */
   '21097.5': [0.4, 0.7],
   '10000': [0.7],
   '5000': [0.7]
@@ -12458,7 +12640,8 @@ function raceRecKind(distM){
   if (d === 21097.5) return '하프';
   return raceLabel(d);
 }
-/* 달력·회복 계산에 쓰는 대회 목록 — state.races 전부 + state.race(대표, 없으면 더한다). 날짜 순 */
+/* 달력·회복 계산에 쓰는 대회 목록 — state.races 전부 + state.race(대표, 없으면 더한다). 날짜 순.
+   v97 — 각 항목에 attend('참가' | '참고용')가 붙는다. 참고용은 달력 표시에만 쓰고 훈련 계산은 planRaceJoinList 로 거른다. */
 function planRaceList(){
   var out = [], seen = {}, i, r, arr = Array.isArray(state.races) ? state.races : [];
   for (i = 0; i < arr.length; i++){
@@ -12468,26 +12651,34 @@ function planRaceList(){
     var key0 = rd0 + '|' + nm0;
     if (seen[key0]) continue;
     seen[key0] = 1;
+    var att0 = r.main ? '참가' : (r.attend != null ? raceAttendOf(r) : raceAttendDefaultOf(r, rd0, nm0));
     out.push({ id: String(r.id || key0), name: nm0, date: rd0,
-               distM: num(r.distM) > 0 ? num(r.distM) : raceDistGuess(nm0), main: !!r.main });
+               distM: num(r.distM) > 0 ? num(r.distM) : raceDistGuess(nm0), main: !!r.main, attend: att0 });
   }
   if (raceSet()){
     var rd = String(state.race.date).slice(0, 10), hit = -1;
     for (i = 0; i < out.length; i++) if (out[i].date === rd){ hit = i; break; }
     if (hit >= 0){
       out[hit].main = true;
+      out[hit].attend = '참가';
       if (!(num(out[hit].distM) > 0)) out[hit].distM = raceDistGuess(state.race.name);
       if (out[hit].name === '대회' || out[hit].name === '목표 대회') out[hit].name = String(state.race.name || '목표 대회');
     } else {
       out.push({ id: '__main', name: String(state.race.name || '목표 대회'), date: rd,
-                 distM: raceDistGuess(state.race.name), main: true });
+                 distM: raceDistGuess(state.race.name), main: true, attend: '참가' });
     }
   }
   out.sort(function(a, b){ return a.date < b.date ? -1 : (a.date > b.date ? 1 :
     (a.main && !b.main ? -1 : (b.main && !a.main ? 1 : (a.name < b.name ? -1 : (a.name > b.name ? 1 : 0))))); });
   return out;
 }
-/* 날짜 → 그날 대회(같은 날 여러 개면 대표 우선) */
+/* v97 — 훈련·회복 계산에 쓰는 대회 = 참가만 */
+function planRaceJoinList(){
+  var all = planRaceList(), out = [], i;
+  for (i = 0; i < all.length; i++) if (all[i].attend === '참가') out.push(all[i]);
+  return out;
+}
+/* 날짜 → 그날 대회(같은 날 여러 개면 대표 우선). 전부(달력 표시) */
 function planRaceByDate(){
   var list = planRaceList(), map = {}, i, r;
   for (i = 0; i < list.length; i++){
@@ -12496,9 +12687,41 @@ function planRaceByDate(){
   }
   return map;
 }
-/* 그 주(월~일)에 든 대회만 추린 map — 그 주 훈련일 배분에서 대회일을 뺀다 */
+/* v97 — 날짜 → 그날 '참가' 대회. 훈련일 배분·회복·테이퍼 판정이 쓴다 */
+function planRaceJoinByDate(){
+  var list = planRaceJoinList(), map = {}, i, r;
+  for (i = 0; i < list.length; i++){
+    r = list[i];
+    if (!map[r.date] || (r.main && !map[r.date].main)) map[r.date] = r;
+  }
+  return map;
+}
+/* v97 — 날짜 → 그날 '참고용' 대회 (참가가 없는 날에만 달력 표시) */
+function planRaceRefByDate(){
+  var list = planRaceList(), join = planRaceJoinByDate(), map = {}, i, r;
+  for (i = 0; i < list.length; i++){
+    r = list[i];
+    if (r.attend !== '참고용' || join[r.date]) continue;
+    if (!map[r.date]) map[r.date] = r;
+  }
+  return map;
+}
+function planRaceJoinOn(d){
+  var m = planRaceJoinByDate();
+  return m[d] || null;
+}
+/* v97 — 참가 대회 당일의 홈 카드 정보(대회 이름 · 거리 · 비추천 겹침 경고) */
+function raceDayInfoOf(r){
+  if (!r) return null;
+  var ov = raceOverlapOf(r, planRaceJoinList()), lv = ov ? raceOverlapLevel(ov) : null;
+  var dM = num(r.distM) > 0 ? num(r.distM) : raceDistGuess(r.name);
+  return { id: r.id, name: r.name, distM: dM, distKm: Math.round(dM / 100) / 10, main: !!r.main,
+           goalSec: (num(r.goalSec) > 0 ? num(r.goalSec) : (r.main ? raceGoalSec() : 0)),
+           ov: ov ? { key: lv.key, label: lv.label, days: ov.days, recWeeks: ov.recWeeks, prevName: ov.prev.name } : null };
+}
+/* 그 주(월~일)에 든 '참가' 대회만 추린 map — 그 주 훈련일 배분에서 대회일을 뺀다(참고용은 그날도 훈련일) */
 function planCalRaceMap(ws){
-  var all = planRaceByDate(), map = {}, i, d;
+  var all = planRaceJoinByDate(), map = {}, i, d;
   for (i = 0; i < 7; i++){ d = addDays(ws, i); if (all[d]) map[d] = all[d]; }
   return map;
 }
@@ -12506,7 +12729,7 @@ function planCalRaceMap(ws){
    반환 { raceId, raceName, date, distM, week, weeks, pct, pctTxt, kind, label:'풀 회복 1주차 · 25%' } */
 function postRaceRecoveryOf(ds){
   var ws = weekStartOf(isYMD(ds) ? ds : todayStr());
-  var list = planRaceList(), best = null, i;
+  var list = planRaceJoinList(), best = null, i;   /* v97 — 참가 대회만 회복 주를 만든다 */
   for (i = 0; i < list.length; i++){
     var r = list[i], pcts = raceRecPctList(r.distM);
     if (!pcts) continue;
@@ -12516,9 +12739,11 @@ function postRaceRecoveryOf(ds){
     /* 배율이 낮을수록 엄격 · 같으면 거리가 긴 대회(풀 > 하프 > 10km) · 같으면 앞 주차 */
     if (best && !(pct < best.pct - 1e-9 ||
         (Math.abs(pct - best.pct) < 1e-9 && (dM > best.distM || (dM === best.distM && k < best.week))))) continue;
+    var buf = (dM === 42195 && k === pcts.length && pct >= 0.85);   /* 풀 4주차 85% 완충(복귀) 주 */
+    var lbl = raceRecKind(dM) + (buf ? ' 완충 ' : ' 회복 ') + k + '주차 · ' + Math.round(pct * 100) + '%';
     best = { raceId: r.id, raceName: r.name, date: r.date, distM: dM, week: k, weeks: pcts.length,
              pct: pct, pctTxt: Math.round(pct * 100) + '%', kind: raceRecKind(dM),
-             label: raceRecKind(dM) + ' 회복 ' + k + '주차 · ' + Math.round(pct * 100) + '%' };
+             buffer: buf, label: lbl };
   }
   return best;
 }
@@ -12529,6 +12754,19 @@ function planCalRecoveryTypeOf(rmap){
     var t = planTypeName(planTypeOn(d));
     if (t === '휴식') return '휴식';
     if (t === '롱런' || isQualityType(t)) return '이지런';
+    return t;
+  };
+}
+/* v97 — 완충(4주차 85%) 주의 훈련 종류: 정상 주간 계획을 쓰되 품질훈련은 템포 1회만 남기고 이지런으로 완화한다
+   (v82 복귀 주 완화와 같은 규칙). 롱런은 그대로 조금 가볍게(85%) 둔다. 대회일은 뺀다. */
+function planCalBufferTypeOf(rmap){
+  var wp = (state.weekPlan || PLAN_DEFAULT), keep = -1, i;
+  for (i = 0; i < 7; i++) if (isQualityType(planTypeName(wp[i])) && planTypeName(wp[i]) === '템포'){ keep = i; break; }
+  if (keep < 0) for (i = 0; i < 7; i++) if (isQualityType(planTypeName(wp[i]))){ keep = i; break; }
+  return function(d){
+    if (rmap[d]) return '휴식';
+    var t = planTypeName(planTypeOn(d));
+    if (isQualityType(t) && planDowOf(d) !== keep) return '이지런';
     return t;
   };
 }
@@ -12567,6 +12805,7 @@ function planCalTagOf(ds, type){
    대회일은 어느 대회든(대표·추가 대회 모두) 훈련일 배분에서 빼고 그날 대회 거리로만 보여 준다.
    회복 주는 이지·휴식만(역치·스피드·VO2·롱런 없음) · 풀 3주 25→50→70% · 하프 2주 40→70% · 10km/5km 1주 70%. */
 function planCalWeekAlloc(ws){
+  ws = weekStartOf(isYMD(ws) ? ws : todayStr());
   var base = weekGoalOf(ws);
   var rw = planRaceWeek(), pf = planTaperWeek();
   var inTaper = !!(rw && pf && ws >= pf && ws <= rw);
@@ -12575,27 +12814,34 @@ function planCalWeekAlloc(ws){
   var rmap = planCalRaceMap(ws), rec = postRaceRecoveryOf(ws);
   var recEff = rec ? Math.round(base * rec.pct * 2) / 2 : 0;
   var recOn = !!(rec && recEff > 0 && (!inTaper || recEff < eff - 1e-9));
+  var rkeys = [], rk;
+  for (rk in rmap) if (rmap.hasOwnProperty(rk)) rkeys.push(rk);
   var save = state.goals.km, alloc, i;
   if (recOn){
+    /* v97 — 회복 주(풀 25/50/70% · 4주차 85% 완충 · 하프 40/70% · 10km/5km 70%).
+       엄격한 회복 주는 이지·휴식만, 완충 주(85%)는 가벼운 주간 구조(품질 1회)로 한다. 참가 대회일은 뺀다. */
     state.goals.km = recEff;
-    try { alloc = planWeekAlloc(ws, planCalRecoveryTypeOf(rmap)); } finally { state.goals.km = save; }
+    try { alloc = planWeekAlloc(ws, rec.buffer ? planCalBufferTypeOf(rmap) : planCalRecoveryTypeOf(rmap)); }
+    finally { state.goals.km = save; }
     var rdays = [];
     for (i = 0; i < alloc.days.length; i++){
       var rx = alloc.days[i];
-      rdays.push({ date: rx.date, dow: rx.dow, type: planTypeName(rx.type), km: num(rx.km), w: num(rx.w) });
+      rdays.push({ date: rx.date, dow: rx.dow, type: planTypeName(rx.type), km: num(rx.km), w: num(rx.w), race: rmap[rx.date] || null });
     }
     return { ws: ws, base: base, eff: recEff, row: row, days: rdays,
-             tapered: Math.abs(recEff - base) > 1e-9, recovery: true, rec: rec };
+             tapered: Math.abs(recEff - base) > 1e-9, recovery: true, buffer: !!rec.buffer, rec: rec, raceDays: rkeys };
   }
+  /* 비회복 주 — 참가 대회가 있는 날은 훈련일 배분에서 뺀다(가중치 0). 참고용 대회일은 그날도 훈련일이다. */
+  var typeNoRace = rkeys.length ? function(d){ return rmap[d] ? '휴식' : planTypeOn(d); } : null;
   state.goals.km = base;
-  try { alloc = planWeekAlloc(ws); } finally { state.goals.km = save; }
+  try { alloc = planWeekAlloc(ws, typeNoRace); } finally { state.goals.km = save; }
   var days = [], i2;
   for (i2 = 0; i2 < alloc.days.length; i2++){
     var x = alloc.days[i2];
-    days.push({ date: x.date, dow: x.dow, type: planTypeName(x.type), km: num(x.km), w: num(x.w) });
+    days.push({ date: x.date, dow: x.dow, type: planTypeName(x.type), km: num(x.km), w: num(x.w), race: rmap[x.date] || null });
   }
   var out = { ws: ws, base: base, eff: eff, row: row, days: days,
-              tapered: Math.abs(eff - base) > 1e-9, recovery: false, rec: null };
+              tapered: Math.abs(eff - base) > 1e-9, recovery: false, buffer: false, rec: null, raceDays: rkeys };
   if (!out.tapered) return out;
   var lng = -1;
   if (row.phase !== 'race' && num(row.longKm) > 0)
@@ -12638,10 +12884,11 @@ function planCalMonthData(ym){
   var gs = weekStartOf(first), ge = addDays(weekStartOf(last), 6);
   var raceD = (state.race && isYMD(state.race.date)) ? String(state.race.date).slice(0, 10) : '';
   var raceName = raceD ? String(state.race.name || '대회') : '';
-  /* v96 — 달력에 state.races 의 모든 대회를 표시. 겹침 경고(비추천/주의)는 대회 캘린더 카드와 같은 함수로 판정 */
-  var rlist = planRaceList(), rmap = planRaceByDate(), ovMap = {}, ri;
-  for (ri = 0; ri < rlist.length; ri++){
-    var rr0 = rlist[ri], ov0 = raceOverlapOf(rr0, rlist);
+  /* v96 — 달력에 state.races 의 모든 대회를 표시. 겹침 경고(비추천/주의)는 대회 캘린더 카드와 같은 함수로 판정.
+     v97 — 참가 대회는 '대회'로 계산(대회날 제외 · 회복 주), 참고용 대회는 달력에 '참고 · 대회'로만 표시하고 훈련은 그대로 진행한다. */
+  var rlist = planRaceList(), jlist = planRaceJoinList(), rmap = planRaceJoinByDate(), refMap = planRaceRefByDate(), ovMap = {}, ri;
+  for (ri = 0; ri < jlist.length; ri++){
+    var rr0 = jlist[ri], ov0 = raceOverlapOf(rr0, jlist);
     if (ov0){ var lv0 = raceOverlapLevel(ov0);
       ovMap[rr0.date] = { key: lv0.key, label: lv0.label, cls: lv0.cls, prevName: ov0.prev.name, days: ov0.days, recWeeks: ov0.recWeeks }; }
   }
@@ -12657,20 +12904,23 @@ function planCalMonthData(ym){
     var inM = (d.slice(0, 7) === ym);
     var rr = rmap[d] || null;
     var isRace = !!rr;
+    var ref = (!isRace && refMap[d]) ? refMap[d] : null;
     var rnm = isRace ? rr.name : '';
     var rkm = isRace ? Math.round(num(rr.distM) / 1000 * 10) / 10 : 0;
     var rec = (!isRace && wkRec[ws]) ? wkRec[ws] : null;
     var type = isRace ? '대회' : planTypeName(a.type);
     var km = isRace ? rkm : num(a.km);
-    var rs = runsOn(d), dk = 0;
+    var rs = runsOn(d), dk = 0, gws = workoutsOn(d);
     for (var j = 0; j < rs.length; j++) dk += num(rs[j].distanceKm);
     var tag = isRace ? '대회' : planCalTagOf(d, type);
     days.push({ date: d, inM: inM, isRace: isRace, raceName: rnm,
       raceOv: (isRace && ovMap[d]) ? ovMap[d] : null,
+      refRace: ref ? { name: ref.name, distM: num(ref.distM), distKm: Math.round(num(ref.distM) / 100) / 10, label: '참고 · 대회' } : null,
       rec: rec ? { label: rec.label, kind: rec.kind, raceName: rec.raceName, pct: rec.pct, pctTxt: rec.pctTxt,
-                   week: rec.week, weeks: rec.weeks } : null,
+                   week: rec.week, weeks: rec.weeks, buffer: !!rec.buffer } : null,
       type: type, tag: tag,
       km: km, runs: rs, doneKm: Math.round(dk * 10) / 10, done: rs.length > 0,
+      gyms: gws, gymN: gws.length,
       isToday: d === t, day: +d.slice(8, 10), sel: false });
     if (inM) byDate[d] = days[days.length - 1];
   }
@@ -12692,19 +12942,20 @@ function planCalMonthData(ym){
            raceD: raceD, raceName: raceName, races: rlist };
 }
 function planCalCellInner(x){
-  var h = '<span class="pcd-d">' + x.day + (x.done ? '<i class="pcd-ok">✓</i>' : '') + '</span>';
+  var h = '<span class="pcd-d">' + x.day + (x.done ? '<i class="pcd-ok">✓</i>' : '') + (x.gymN ? '<i class="pcd-gym">🏋️</i>' : '') + '</span>';
   if (x.tag === '휴식' && !(x.km > 0)) h += '<span class="pcd-k free">휴식</span>';
   else {
     h += '<span class="pcd-k">' + fmtKm(x.km) + '<i>km</i></span>' +
          '<span class="pcd-t ' + planCalTagCls(x.tag) + '">' + esc(x.tag) + '</span>';
     if (x.raceOv) h += '<span class="pcd-ov' + (x.raceOv.cls || '') + '">' + (x.raceOv.key === 'bad' ? '🚫 비추천' : '⚠️ 주의') + '</span>';
   }
+  if (x.refRace && !x.isRace) h += '<span class="pcd-ref">참고 · 대회</span>';
   return h;
 }
 function planCalCellHtml(x){
   if (!x.inM) return '<div class="pcd out">' + planCalCellInner(x) + '</div>';
   var cls = 'pcd' + (x.isToday ? ' today' : '') + (x.sel ? ' sel' : '') + (x.isRace ? ' race' : '') +
-    (x.raceOv ? ' ovwarn' : '') + ((x.tag === '휴식' && !(x.km > 0)) ? ' rest' : '');
+    (x.raceOv ? ' ovwarn' : '') + ((x.refRace && !x.isRace) ? ' refrace' : '') + ((x.tag === '휴식' && !(x.km > 0)) ? ' rest' : '');
   return '<div class="' + cls + '" data-act="plancal-sel" data-date="' + x.date + '" role="button" tabindex="0" aria-pressed="' + (x.sel ? 'true' : 'false') + '">' +
     planCalCellInner(x) + '</div>';
 }
@@ -12714,18 +12965,22 @@ function planCalDetailHtml(x){
   h += '<div class="pcal-det-h">' + (+x.date.slice(5, 7)) + '월 ' + x.day + '일 (' + dowKr(x.date) + ')' + (x.isToday ? ' · 오늘' : '') + '</div>';
   var title = x.isRace ? ('🏁 대회 · ' + esc(x.raceName || '대회')) : esc(x.type);
   h += '<div class="pcal-det-t"><b>' + title + '</b><span class="pcd-t ' + planCalTagCls(x.tag) + '">' + esc(x.tag) + '</span>' +
+    (x.refRace && !x.isRace ? '<span class="pcal-refb">참고 · 대회</span>' : '') +
     (x.raceOv ? '<span class="pcal-ov' + (x.raceOv.cls || '') + '">' + (x.raceOv.key === 'bad' ? '🚫 ' : '⚠️ ') + esc(x.raceOv.label) + '</span>' : '') + '</div>';
   if (x.isRace) h += '<div class="pcal-det-p">계획 <b>' + fmtKm(x.km) + 'km</b><em>대회 거리 · D-DAY</em></div>';
   else if (x.tag === '휴식' && !(x.km > 0)) h += '<div class="pcal-det-p">계획 <b>휴식</b><em>걷기·스트레칭으로 회복</em></div>';
   else h += '<div class="pcal-det-p">계획 <b>' + fmtKm(x.km) + 'km</b>' + (x.isToday && !x.done ? '<em>오늘</em>' : '') + '</div>';
+  if (x.refRace && !x.isRace){
+    h += '<div class="pcal-det-ref" id="planCalRef">📌 참고 대회 · ' + esc(x.refRace.name) + ' · ' + fmtKm(x.refRace.distKm) + 'km<em>참고용 — 달력 표시만 · 훈련·회복 계산에서 제외 (그날은 계획대로 훈련)</em></div>';
+  }
   if (x.raceOv){
     h += '<div class="pcal-det-warn' + (x.raceOv.cls || '') + '">' + (x.raceOv.key === 'bad' ? '🚫 ' : '⚠️ ') + esc(x.raceOv.label) +
       ': 앞 대회(' + esc(x.raceOv.prevName) + ') 뒤 회복주와 겹침 · D+' + x.raceOv.days + ' (회복 ' + x.raceOv.recWeeks + '주)' +
       (x.raceOv.key === 'bad' ? ' — 강도 상한 ' + (mafTop() > 0 ? 'MAF ' + mafTop() + 'bpm 이하 조깅' : 'MAF 조깅') + '(걷기 섞기 허용) · 기록 욕심 금지' : '') + '</div>';
   }
   if (x.rec){
-    h += '<div class="pcal-det-rec" id="planCalRec">🔄 ' + esc(x.rec.label) + ' — ' + esc(x.rec.kind) + ' 대회(' + esc(x.rec.raceName) + ') 뒤 회복 주 · 이지·휴식만' +
-      ' (역치·스피드·VO₂·롱런 없음)</div>';
+    h += '<div class="pcal-det-rec" id="planCalRec">🔄 ' + esc(x.rec.label) + ' — ' + esc(x.rec.kind) + ' 대회(' + esc(x.rec.raceName) + ') 뒤 ' +
+      (x.rec.buffer ? '완충 주 · 가벼운 주간 구조(역치 1회 · 롱런)로 복귀 (정상 100%로 바로 안 뛰어요)' : '회복 주 · 이지·휴식만 (역치·스피드·VO₂·롱런 없음)') + '</div>';
   }
   if (x.runs.length){
     for (var i = 0; i < x.runs.length; i++){
@@ -12733,7 +12988,17 @@ function planCalDetailHtml(x){
       h += '<div class="pcal-det-run"><span>실제</span> <b>' + fmtKm(r.distanceKm) + 'km</b> · ' + esc(r.type) + ' · ' +
         fmtPace(runPace(r)) + '/km' + (num(r.avgHr) > 0 ? ' · ♥' + Math.round(num(r.avgHr)) : '') + '</div>';
     }
-  } else if (!(x.isRace || (x.tag === '휴식' && !(x.km > 0)) || x.date > todayStr())){
+  }
+  /* v97 — 같은 날 헬스(웨이트) 기록도 함께 보여 준다(러닝과 겹쳐도 서로 덮지 않는다) */
+  if (x.gymN){
+    var gparts = [];
+    for (var gi = 0; gi < x.gyms.length; gi++){
+      var gw = x.gyms[gi];
+      gparts.push(dayLabel(gw.day) + ' ' + num(gw.done) + '/' + num(gw.total) + '세트' + (gw.full ? ' ✓' : ''));
+    }
+    h += '<div class="pcal-det-gym"><span>헬스</span> 🏋️ ' + esc(gparts.join(' · ')) + '</div>';
+  }
+  if (!x.runs.length && !x.gymN && !(x.isRace || (x.tag === '휴식' && !(x.km > 0)) || x.date > todayStr())){
     h += '<div class="pcal-det-none">아직 기록 없음</div>';
   } else if (x.date > todayStr()){
     h += '<div class="pcal-det-none">예정</div>';
@@ -12764,7 +13029,7 @@ function planCalCardHtml(){
   h += '</div>';
   if (D.sel) h += planCalDetailHtml(D.byDate[D.sel]);
   else h += '<div class="pcal-det-none" style="margin-top:8px">날짜를 누르면 그날 훈련이 아래에 보여요</div>';
-  h += '<div class="fd-note" style="padding:7px 1px 0">계획 거리는 주간 목표를 7일로 나눈 값 · 테이퍼 주(80→60→35%)와 대회 주(대회 당일 제외)는 기존 주간 계산 그대로예요 · 대회 뒤 회복 주는 풀 3주 25→50→70% · 하프 2주 40→70% · 10km/5km 1주 70%(이지·휴식만 · 겹치면 낮은 배율) · ✓ 는 그날 러닝 기록 있음</div>';
+  h += '<div class="fd-note" style="padding:7px 1px 0">계획 거리는 주간 목표를 7일로 나눈 값 · 테이퍼 주(80→60→35%)와 대회 주(대회 당일 제외)는 기존 주간 계산 그대로예요 · 대회 뒤 회복 주는 풀 25→50→70% → 4주차 85% 완충 · 하프 40→70% · 10km/5km 70%(겹치면 낮은 배율) · 대회는 <b>참가</b>만 계산하고 <b>참고용</b>은 <b>참고 · 대회</b> 표시만 · ✓ 는 그날 러닝 기록 있음</div>';
   return h + '</div></div>';
 }
 /* ── 근력 세션 · 운동 시간 ── */
@@ -13621,7 +13886,7 @@ function nutPlan(){
   /* v80 — 감량기 종료 조건 두 가지(클로드 리뷰): ① 대회 D-28 이내 ② 그 주 계획 목표가 60km 이상(피크 주간) */
   var nearRace = days != null && days <= NUT_LOSE_STOP_DAYS;
   var weekKm = 0;
-  try { weekKm = weekGoalOf(todayStr()); } catch(e){ weekKm = 0; }
+  try { weekKm = planCalWeekAlloc(todayStr()).eff; } catch(e){ weekKm = 0; }   /* v97 — 회복·테이퍼 주는 줄어든 목표 */
   var peakWeek = weekKm >= NUT_PEAK_WEEK_KM;
   var lose = gw > 0 && w > gw && !nearRace && !peakWeek && !rapid;
   /* 왜 감량을 멈췄는지 — 카드에 한 줄로 적는다('race' · 'peak' · '') */
@@ -16758,20 +17023,28 @@ function paceHrCardHtml(){
 }
 /* ── 홈 대시보드 ── */
 /* ── 🗓️ 오늘 추천 러닝 훈련 ── */
-/* 이번 주 7일 칩 — 실제 뛴/휴식 기록이 있으면 그걸 반영하고, 남은 요일은 남은 주간 목표를 배분 */
+/* 이번 주 7일 칩 — 실제 뛴/휴식 기록이 있으면 그걸 반영하고, 남은 요일은 남은 주간 목표를 배분.
+   v97 — 달력과 같은 주간 규칙(planCalWeekAlloc)을 쓴다: 참가 대회일은 대회 거리 · 회복 주(25/50/70/85% 완충 · 하프 40/70%)
+   · 테이퍼 주는 그 주의 배분 거리를 그대로 보여 준다. */
 function planWeekStripHtml(ds){
-  var al = planWeekAlloc(ds), t = todayStr(), h = '';
-  var ws = weekStats(t), goal = Math.max(0, num(state.goals.km) || 40);
+  var t = todayStr(), h = '';
+  var wStart = weekStartOf(isYMD(ds) ? ds : t);
+  var al = planCalWeekAlloc(wStart);
+  var ws = weekStats(t), goal = al.eff;
   var remain = Math.max(0, goal - ws.km);
   var remW = 0, i, a;
   for (i = 0; i < 7; i++){
     a = al.days[i];
-    if (a.date > t || (a.date === t && runsOn(a.date).length === 0 && !isRestLog(a.date))) remW += a.w;
+    if (a.date > t || (a.date === t && runsOn(a.date).length === 0 && !isRestLog(a.date)))
+      remW += a.race ? 0 : planWeightOn(a.date, a.type);
   }
+  var allocView = !!(al.recovery || al.tapered);
   for (i = 0; i < 7; i++){
     a = al.days[i];
     var dayRuns = runsOn(a.date), rKm = sumKm(dayRuns), restD = isRestDay(a.date);
-    var lblType = a.type, showKm = a.km, doneMark = '';
+    var lblType = a.race ? '대회' : a.type;
+    var showKm = a.race ? Math.round(num(a.race.distM) / 1000 * 10) / 10 : a.km;
+    var doneMark = '';
     if (dayRuns.length > 0){
       lblType = dayRuns[0].type || a.type;
       showKm = rKm;
@@ -16782,15 +17055,20 @@ function planWeekStripHtml(ds){
     } else if (a.date === t){
       /* 오늘 칸은 실제 추천(가드·피로 반영)을 그대로 — 카드와 다른 종류가 보이지 않게 */
       var rct = planReco(t);
-      lblType = rct.rest ? '휴식' : rct.type;
-      showKm = rct.rest ? 0 : rct.km;
+      if (rct.raceDay){ lblType = '대회'; showKm = rct.raceDay.distKm; }
+      else { lblType = rct.rest ? '휴식' : rct.type; showKm = rct.rest ? 0 : rct.km; }
     } else if (a.date > t || (a.date === t && dayRuns.length === 0 && !restD)){
-      if (a.w > 0 && remW > 0 && remain > 0) showKm = Math.round((remain * a.w / remW) * 2) / 2;
-      else if (a.w > 0 && remain <= 0) showKm = 0;
-      /* 롱런 칩도 같은 상한 — 휴무일 36km · 근무일 22km */
-      if (lblType === '롱런' && showKm > 0) showKm = Math.min(showKm, isOffDay(a.date) ? 36 : 22);
-      /* 🎯 테이퍼 — 남은 날도 줄어든 볼륨으로 보여 준다(오늘 칸은 planReco 가 이미 적용) */
-      if (a.date > t && showKm > 0) showKm = taperKm(showKm, a.date);
+      if (a.race){ showKm = Math.round(num(a.race.distM) / 1000 * 10) / 10; }
+      else if (allocView){ showKm = a.km; }        /* 회복·완충·테이퍼 주 — 달력·추천과 같은 배분 값 */
+      else {
+        var w = planWeightOn(a.date, a.type);
+        if (w > 0 && remW > 0 && remain > 0) showKm = Math.round((remain * w / remW) * 2) / 2;
+        else if (w > 0 && remain <= 0) showKm = 0;
+        /* 롱런 칩도 같은 상한 — 휴무일 36km · 근무일 22km */
+        if (lblType === '롱런' && showKm > 0) showKm = Math.min(showKm, isOffDay(a.date) ? 36 : 22);
+        /* 🎯 테이퍼 — 남은 날도 줄어든 볼륨으로 보여 준다(오늘 칸은 planReco 가 이미 적용) */
+        if (a.date > t && showKm > 0) showKm = taperKm(showKm, a.date);
+      }
     } else {
       showKm = 0;
     }
@@ -16818,10 +17096,16 @@ function planDateOfDow(base, dow){
   return addDays(weekStartOf(isYMD(base) ? base : todayStr()), d);
 }
 function planWeekNoteHtml(ds){
-  var al = planWeekAlloc(ds);
-  if (!(al.wsum > 0)) return '📏 이번 주는 모두 휴식이라 나눌 거리가 없어요';
-  var s = '📏 주간 목표 ' + fmtKm(al.goal) + 'km를 훈련 비중대로 나눈 일별 계획';
-  if (Math.abs(al.total - al.goal) >= 0.05) s += ' · 합계 ' + fmtKm(al.total) + 'km';
+  var wStart = weekStartOf(isYMD(ds) ? ds : todayStr());
+  var wk = planCalWeekAlloc(wStart);
+  var total = 0, trN = 0, i;
+  for (i = 0; i < wk.days.length; i++){ if (!wk.days[i].race){ total += num(wk.days[i].km); if (wk.days[i].km > 0) trN++; } }
+  if (!trN && !(wk.raceDays && wk.raceDays.length)) return '📏 이번 주는 모두 휴식이라 나눌 거리가 없어요';
+  var s = '📏 주간 목표 ' + fmtKm(wk.eff) + 'km를 훈련 비중대로 나눈 일별 계획';
+  if (wk.recovery && wk.rec) s = '📏 주간 목표 ' + fmtKm(wk.eff) + 'km (' + wk.rec.label + ')를 훈련 비중대로 나눈 일별 계획';
+  else if (wk.tapered) s = '📏 주간 목표 ' + fmtKm(wk.eff) + 'km (테이퍼)를 훈련 비중대로 나눈 일별 계획';
+  if (Math.abs(total - wk.eff) >= 0.05) s += ' · 합계 ' + fmtKm(total) + 'km';
+  if (wk.raceDays && wk.raceDays.length) s += ' · 대회일 ' + wk.raceDays.length + '일 제외';
   return s;
 }
 /* 주간 목표·계획이 바뀌면 홈 카드만 다시 그린다 (목표 입력칸 포커스 유지)
@@ -17125,7 +17409,7 @@ function planCardHtml(){
   var off = planDayOff === 1 ? 1 : 0;
   var t = todayStr(), ds = off ? addDays(t, 1) : t, tmr = off === 1;
   var rc = planReco(ds), dow = planDowOf(ds);
-  var raceDay = !!(rc.taper && rc.taper.raceDay);   /* 🏁 대회 당일이면 주간 목표 줄·종류 칩을 감춘다 */
+  var raceDay = !!rc.raceDay;   /* 🏁 참가 대회 당일이면 주간 목표 줄·종류 칩을 감춘다 */
   var todayRuns = runsOn(ds), ranToday = !tmr && todayRuns.length > 0;
   var restLogged = !tmr && isRestLog(ds);
   var editDow = (planEditOpen && planEditDow >= 0) ? planEditDow : dow;
@@ -17150,6 +17434,11 @@ function planCardHtml(){
     h += '<div class="planrec"><div><span class="hl">오늘 뛴 거리</span>' +
       '<b class="hbig">' + fmtKm(tKm) + '<span class="hu">km</span></b></div>' +
       '<div class="plr">' + esc(headTy) + ' 완료<br><b>' + esc((tPace || '기록됨') + tHr) + '</b></div></div>';
+    /* v97 — 뛴 날에도 회복 주 안내는 그대로 보여 준다(기록이 안내를 덮지 않음) */
+    if (rc.recovery){
+      h += '<div class="whyline rec" id="planRecBand">🔄 ' + esc(rc.recovery.label) + ' — ' + esc(rc.recovery.kind) + ' 대회(' + esc(rc.recovery.raceName) + ') 뒤 ' +
+        (rc.recovery.buffer ? '완충 주 · 가벼운 주간 구조(역치 1회 · 롱런)로 복귀' : '회복 주 · 이지·휴식만 (역치·스피드·VO₂·롱런 없음)') + '</div>';
+    }
   } else {
     if (tmr && wet) h += planIndoorSoonHtml(wet);      /* ☔ 내일 비·눈 예보 — 누르는 버튼 없이 알림만 */
     else {
@@ -17161,12 +17450,21 @@ function planCardHtml(){
         '<b class="hbig rest">0 km · 완전 휴식</b></div>' +
         '<div class="plr">' + (rc.remain > 0 ? '남은 목표 ' + fmtKm(rc.remain) + ' km' : '주간 목표 달성') +
         '<br><b>걷기·스트레칭</b></div></div>';
-    } else if (rc.taper && rc.taper.raceDay){
-      /* 🏁 대회 당일 — 훈련 거리 대신 D-DAY */
+    } else if (raceDay){
+      /* 🏁 참가 대회 당일 — 훈련 거리 대신 D-DAY (대표 대회는 기존 문구 그대로, 추가 대회는 거리·비추천 경고) */
+      var rday = rc.raceDay;
       h += '<div class="planrec"><div><span class="hl">' + (tmr ? '내일' : '오늘') + '</span>' +
         '<b class="hbig">🏁 대회 D-DAY</b></div>' +
-        '<div class="plr">' + esc(rc.taper.name) + '<br><b>' +
-        (raceGoalSec() > 0 ? '목표 ' + fmtClock(raceGoalSec()) : '레이스 데이') + '</b></div></div>';
+        '<div class="plr">' + esc(rday.name) + '<br><b>' +
+        esc(rday.main ? (rday.goalSec > 0 ? '목표 ' + fmtClock(rday.goalSec) : '레이스 데이')
+                      : (raceLabel(rday.distM) + ' ' + fmtKm(rday.distKm) + 'km' + (rday.goalSec > 0 ? ' · 목표 ' + fmtClock(rday.goalSec) : ''))) +
+        '</b></div></div>';
+      if (rday.ov){
+        var rov = rday.ov;
+        h += '<div class="ri-warn' + (rov.key === 'bad' ? ' bad' : '') + '" id="planRaceWarn">' + (rov.key === 'bad' ? '🚫 ' : '⚠️ ') + esc(rov.label) +
+          ': 앞 대회(' + esc(rov.prevName) + ') 뒤 회복주와 겹침 · D+' + rov.days + ' (회복 ' + rov.recWeeks + '주)' +
+          (rov.key === 'bad' ? ' — 강도 상한 ' + (mafTop() > 0 ? 'MAF ' + mafTop() + 'bpm 이하 조깅' : 'MAF 조깅') + '(걷기 섞기 허용) · 기록 욕심 금지' : '') + '</div>';
+      }
     } else {
       h += '<div class="planrec"><div><span class="hl">추천 거리</span>' +
         '<b class="hbig">' + (rc.km > 0 ? '약 ' + fmtKm(rc.km) : '—') + '<span class="hu">km</span></b></div>' +
@@ -17181,18 +17479,25 @@ function planCardHtml(){
           '<div class="tme">경사 1%는 야외 평지와 비슷 · 2%는 같은 속도가 12~15초/km 빠른 체감</div></div>';
       }
     }
-    var raceDayNow = !!(rc.taper && rc.taper.raceDay);
+    var raceDayNow = !!rc.raceDay;
     /* 💡 왜 오늘 이 훈련인지 — 어제 고강도 다음 날 가드 · 회복 양호 */
     var why = raceDayNow ? '' : dayWord(planWhyText(rc), ds);
     if (why) h += '<div class="whyline' + (rc.guard ? ' guard' : '') + '" id="planWhy">' + esc(why) + '</div>';
+    /* 🔄 v97 — 대회 뒤 회복 주(참가 대회만): 주간 목표를 회복 배율로 줄이고 이지·휴식만(4주차 85% 완충은 가벼운 구조) */
+    if (!raceDayNow && rc.recovery){
+      h += '<div class="whyline rec" id="planRecBand">🔄 ' + esc(rc.recovery.label) + ' — ' + esc(rc.recovery.kind) + ' 대회(' + esc(rc.recovery.raceName) + ') 뒤 ' +
+        (rc.recovery.buffer ? '완충 주 · 가벼운 주간 구조(역치 1회 · 롱런)로 복귀' : '회복 주 · 이지·휴식만 (역치·스피드·VO₂·롱런 없음)') + '</div>';
+    }
     /* 🧪 v82 — 회복 주 직후 복귀 주는 주간 거리가 커져서 품질훈련을 1회(템포)로 자동 완화한다 */
     if (!raceDayNow) h += dayWord(qualityReliefHtml(ds), ds);
     /* 🔋 피로·훈련 추이 한 줄 — 카드와 🧘 참고가 같은 값을 쓴다 */
     var qTaper = !!(rc.taper && !rc.taper.raceDay && (isQualityType(rc.type) || rc.type === '트랙'));
     var qm = qualityMenu(rc);
     if (!raceDayNow && !qTaper && !qm) h += goalPaceHintHtml(rc);
-    h += longOffHintHtml(ds);                   /* 🏖️ 대회 12~3주 전 일요일 롱런 — 휴무일 켜기 */
-    h += longSwitchHintHtml(rc, ds);            /* 🏁 v55 — 격주 변속 롱런 주간 안내 */
+    if (!rc.recovery){                          /* v97 — 회복 주엔 롱런·변속 안내를 띄우지 않는다 */
+      h += longOffHintHtml(ds);                 /* 🏖️ 대회 12~3주 전 일요일 롱런 — 휴무일 켜기 */
+      h += longSwitchHintHtml(rc, ds);          /* 🏁 v55 — 격주 변속 롱런 주간 안내 */
+    }
     h += qualityMenuHtml(rc, indoor);        /* 🗓️ v87 — 품질훈련이면 4주 순환 세부 메뉴 · 실내 전환이면 400m 랩 대신 트레드밀 속도(km/h) */
     /* 🏃 트레드밀 카드는 오늘 종류가 트레드밀일 때 딱 하나 — 그때만 랩/페이스 줄을 따로 두지 않는다 */
     if (!raceDayNow && !tmDay) h += dayLapHtml(rc, indoor);             /* 🏁 페이스 한 줄 — 실내 전환이면 트레드밀 속도(km/h) */
@@ -17232,8 +17537,8 @@ function planCardHtml(){
       '<em>' + (rc.remain <= 0 ? '목표 달성' : '남은 ' + fmtKm(rc.remain) + 'km') + '</em></div>';
   }
   /* 🩹 부상은 위 피로 박스(#fatLine)가 부위·상태와 함께 이미 보여 준다 — 노란 박스를 하나 더 쌓지 않는다 */
-  var pAl = planWeekAlloc(ds), planToday = pAl.days[dowIdx(ds)].km;
-  if (!raceDay && !rc.rest && !rc.taper && planToday > 0 && Math.abs(rc.km - planToday) >= 0.5)
+  var pAl = planWeekAlloc(ds), planToday = rc.recovery ? rc.plannedKm : pAl.days[dowIdx(ds)].km;
+  if (!raceDay && !rc.rest && !rc.taper && !rc.recovery && planToday > 0 && Math.abs(rc.km - planToday) >= 0.5)
     h += '<div class="vdhint" style="padding:0 1px 7px">✎ 계획 ' + fmtKm(planToday) + 'km · 남은 목표 기준 ' + fmtKm(rc.km) + 'km</div>';
   /* 🗓️ 7일 칸 · 종류 칩 · 롱런 칩(모두 18개)은 기본으로 접어 두고 '훈련 바꾸기'로 편다.
      칩은 '오늘 훈련'을 바꾸는 편집기라 내일 미리보기에서는 감춘다(누르면 오늘 계획이 바뀌다). */
@@ -17317,7 +17622,7 @@ function weightReco(){
   }
   var day = td || (lastDay ? (lastDay % 3) + 1 : 1);
   var tomorrow = addDays(t, 1), tdow = parseYMD(tomorrow).getDay();   /* 0=일 3=수 */
-  var tmType = planTypeOn(tomorrow);                                  /* 내일 계획된 러닝 */
+  var tmType = (typeof planTypeEffOn === 'function') ? planTypeEffOn(tomorrow) : planTypeOn(tomorrow);   /* 내일 계획된 러닝(v97 회복 주 반영) */
   var HARD_NEXT = ['롱런','템포','인터벌','품질훈련'];
   var tip = '', swapped = false, planDay = day, taperPause = false;
   /* 🎯 대회 10일 전부터 — 하체 고중량(Day 3)은 쉬고 상체로 돌린다 */
@@ -18057,7 +18362,11 @@ function fwWeekPlanKm(ws, a, b){
     if (d >= a && d <= b) n++;
   }
   if (!(n > 0)) return 0;
-  var wk = wkGoal * (n / 7) * (wp > 0 ? wp : 1);
+  var pct = wp > 0 ? wp : 1;
+  /* v97 — 대회 뒤 회복 주(참가 대회만 · 풀 25/50/70% → 완충 85% · 하프 40/70% · 10km/5km 70%)도 주간 목표에 똑같이 */
+  var rr = (typeof postRaceRecoveryOf === 'function') ? postRaceRecoveryOf(ws) : null;
+  if (rr && rr.pct > 0 && rr.pct < pct) pct = rr.pct;
+  var wk = wkGoal * (n / 7) * pct;
   if (deloadWeekOf() && deloadWeekOf() === ws) wk *= DELOAD_PCT;
   return wk;
 }
@@ -18216,9 +18525,13 @@ function weeklyGoalCardHtml(){
   var mrs = runsBetween(mo.a, mo.b), mkm = sumKm(mrs);
   var mmin = Math.round(sumSec(mrs) / 60) + strengthMinutes(mo.a, mo.b);
   var gkm = num(state.goals.km) || 40, gst = num(state.goals.strength) || 3;
+  /* v97 — 이번 주가 대회 뒤 회복 주·테이퍼 주면 이번 주 목표는 그 주의 실제 목표(eff)로 보여 준다 */
+  var wAl = planCalWeekAlloc(t);
+  var wGoal = wAl.eff;
+  var wGoalSub = '목표 ' + fmtKm(wGoal) + 'km' + (wAl.recovery && wAl.rec ? ' · ' + wAl.rec.label : (wAl.tapered ? ' · 테이퍼' : ''));
   var avgPace = w.km > 0 ? w.dur / w.km : 0;
   return '<div class="card" id="goalCard"><div class="listhead">🎯 이번 주 목표 · 운동량 <em>' + mdKr(w.a) + ' ~ ' + mdKr(w.b) + '</em></div>' +
-    gaugeHtml('러닝', w.km, gkm, 'km', '', '목표 ' + fmtKm(gkm) + 'km') +
+    gaugeHtml('러닝', w.km, wGoal, 'km', '', wGoalSub) +
     gaugeHtml('근력', w.strength, gst, '회', 'lift', '목표 ' + gst + '회') +
     volumeGuardHtml() +
     deloadBandHtml() +

@@ -1763,6 +1763,93 @@ body.v-gym.rest-on main{padding-bottom:calc(176px + env(safe-area-inset-bottom))
 .racemgr .rdists .chip{font-size:10px;font-weight:800;padding:4px 10px}
 .racemgr .rdists .chip.on{border-color:rgba(233,188,87,.55);background:rgba(233,188,87,.16);color:#ffe6a8}
 .racemgr .err{margin-top:6px;font-size:10px;color:#ff9d8a}
+
+/* ═══════════ v95 — 월간 훈련 달력 · 현재 수준 진단 · 강도별 페이스·심박표 ═══════════ */
+.pcal{padding:11px 11px 10px}
+.pcal-nav{display:flex;align-items:center;justify-content:center;gap:10px;margin:1px 0 6px}
+.pcal-nav button{width:32px;height:32px;border-radius:10px;border:1px solid var(--line);background:#121821;color:#a7b4c5;font-size:18px;line-height:1;font-weight:700;padding:0}
+.pcal-nav b{font-size:14px;font-weight:800;letter-spacing:-.4px;color:#e6edf6;font-variant-numeric:tabular-nums}
+.pcal-nav .pcal-now{width:auto;padding:0 9px;font-size:10px;font-weight:800;color:#9db0c5}
+.pcal-sum{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:4px 0 8px}
+.pcal-sum>div{min-width:0;padding:1px 8px 1px;border-left:1px solid var(--line)}
+.pcal-sum>div:first-child{border-left:0;padding-left:0}
+.pcal-sum span{display:block;font-size:9.5px;font-weight:700;color:#8b98ab;letter-spacing:-.2px}
+.pcal-sum b{display:block;font-size:20px;font-weight:800;letter-spacing:-.8px;color:#f0f5fc;line-height:1.15;font-variant-numeric:tabular-nums}
+.pcal-sum b i{font-style:normal;font-size:9.5px;font-weight:700;color:#8b98ab;margin-left:2px;letter-spacing:-.1px}
+.pcal-prog{margin-top:2px;font-size:10px;font-weight:700;color:#9aa7b8;letter-spacing:-.2px;font-variant-numeric:tabular-nums}
+.pcal-prog>span{display:block;font-size:9.5px;color:#7c8a9d;margin-bottom:1px}
+.pcal-prog>b{color:#f0f5fc;font-weight:800}
+.pcal-bar{height:7px;border-radius:99px;background:#0a0e14;border:1px solid rgba(255,255,255,.05);overflow:hidden;margin:6px 0 9px}
+.pcal-bar>i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#8a7dff,#5ec8ff)}
+.pcal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px 2px}
+.pcal-dow{text-align:center;font-size:9.5px;font-weight:800;color:#7c8a9d;padding:2px 0 5px;letter-spacing:-.2px}
+.pcal-dow.sat{color:#6ea7d8}
+.pcal-dow.sun{color:#d98a8a}
+.pcd{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:1px;min-height:52px;padding:4px 1px;border-radius:10px;border:1px solid transparent;min-width:0;line-height:1.15;text-align:center}
+.pcd[data-act]{cursor:pointer}
+.pcd .pcd-d{font-size:11px;font-weight:800;color:#c8d2df;font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:1px}
+.pcd .pcd-ok{font-style:normal;font-size:8.5px;font-weight:800;color:#7ee2a8;line-height:1}
+.pcd .pcd-k{font-size:9.5px;font-weight:800;color:#e8eef7;white-space:nowrap;font-variant-numeric:tabular-nums;letter-spacing:-.3px}
+.pcd .pcd-k i{font-style:normal;font-size:8px;font-weight:700;color:#8b98ab;margin-left:1px}
+.pcd .pcd-k.free{color:#7c8a9d;font-weight:700;margin-top:13px}
+.pcd-t{font-size:8.5px;font-weight:800;letter-spacing:-.2px;white-space:nowrap}
+.pcd-t.easy{color:#9fb3c8}
+.pcd-t.thr{color:#f2b94b}
+.pcd-t.spd{color:#7fd3ff}
+.pcd-t.lng{color:#7ee2a8}
+.pcd-t.vo2{color:#ff8a7a}
+.pcd-t.rest{color:#66748a}
+.pcd-t.race{color:#ffd36b}
+.pcd.today .pcd-d{color:#f3f8ff}
+.pcd.today{background:rgba(94,200,255,.07);border-color:rgba(94,200,255,.28)}
+.pcd.sel{background:rgba(138,125,255,.16);border-color:rgba(138,125,255,.5)}
+.pcd.out{opacity:.28}
+.pcd.race{background:rgba(233,188,87,.08);border-color:rgba(233,188,87,.28)}
+.pcd.race.today{background:rgba(233,188,87,.13);border-color:rgba(233,188,87,.5)}
+.pcal-det{margin-top:9px;padding:9px 10px 8px;border-radius:12px;background:#121821;border:1px solid var(--line)}
+.pcal-det-h{font-size:10px;font-weight:700;color:#9aa7b8;letter-spacing:-.2px}
+.pcal-det-t{display:flex;align-items:center;gap:6px;margin-top:2px;flex-wrap:wrap}
+.pcal-det-t>b{font-size:14px;font-weight:800;color:#f0f5fc;letter-spacing:-.3px}
+.pcal-det-p{margin-top:3px;font-size:11px;font-weight:700;color:#c2cbd8}
+.pcal-det-p b{color:#f0f5fc;font-weight:800}
+.pcal-det-p em{font-style:normal;font-size:9.5px;color:#8b98ab;margin-left:4px}
+.pcal-det-run{margin-top:4px;font-size:10.5px;font-weight:700;color:#a9e8c4;font-variant-numeric:tabular-nums}
+.pcal-det-run span{font-size:9px;color:#7c8a9d;font-weight:700;margin-right:2px}
+.pcal-det-run b{font-weight:800}
+.pcal-det-none{margin-top:4px;font-size:10px;font-weight:700;color:#7c8a9d}
+/* 🩺 현재 수준 진단 */
+.fitdiag .fd-row{padding:8px 0 7px;border-top:1px dashed var(--line)}
+.fitdiag .fd-row:first-of-type{border-top:0;padding-top:2px}
+.fitdiag .fd-grid{display:grid;grid-template-columns:34px minmax(0,1fr);gap:2px 6px;align-items:baseline}
+.fd-k{font-size:9.5px;font-weight:700;color:#7c8a9d;letter-spacing:-.2px}
+.fd-v{font-size:11.5px;font-weight:700;color:#dbe3ee;letter-spacing:-.2px;line-height:1.45;word-break:keep-all}
+.fd-v.now{color:#f0f5fc;font-weight:800}
+.fd-j{font-size:11.5px;font-weight:800;letter-spacing:-.2px}
+.fd-j.good{color:#7ee2a8}
+.fd-j.lack{color:#ffb26b}
+.fd-j.na{color:#8b98ab}
+.fd-gate{margin-top:8px;padding:7px 9px;border-radius:10px;background:rgba(233,188,87,.09);border:1px solid rgba(233,188,87,.3);font-size:10px;font-weight:800;color:#ffe6a8;line-height:1.45;letter-spacing:-.2px}
+.fd-note{margin-top:7px;font-size:9px;line-height:1.5;color:#7c8a9d;letter-spacing:-.2px}
+/* 💪 강도별 페이스·심박표 */
+.phr .phr-row{padding:9px 0 8px;border-top:1px dashed var(--line)}
+.phr .phr-row:first-of-type{border-top:0;padding-top:2px}
+.phr .phr-head{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1.22fr) minmax(0,.95fr);gap:5px;align-items:start}
+.phr .phr-c{min-width:0}
+.phr .phr-c>span{display:block;font-size:8.5px;font-weight:700;color:#7c8a9d;letter-spacing:-.2px}
+.phr .phr-c>span.phr-badge{display:inline-block;padding:4px 8px;border-radius:99px;font-size:9.5px;font-weight:800;letter-spacing:-.25px;line-height:1.25;white-space:normal}
+.phr .phr-badge.mp{background:#5fe0c2;color:#06231d}
+.phr .phr-badge.tp{background:#f4c94c;color:#2a1f02}
+.phr .phr-badge.vp{background:#f4766c;color:#2c0805}
+.phr .phr-badge.sep{background:#5dbbf5;color:#03202f}
+.phr .phr-c>b{display:block;font-size:12px;font-weight:800;color:#f0f5fc;letter-spacing:-.4px;font-variant-numeric:tabular-nums;line-height:1.3}
+.phr .phr-c>em{display:block;font-style:normal;font-size:9px;color:#9aa7b8;line-height:1.35;margin-top:1px}
+.phr .phr-use{margin-top:5px;font-size:10.5px;font-weight:700;color:#dbe3ee;line-height:1.45}
+.phr .phr-use span{display:block;font-size:8.5px;font-weight:700;color:#7c8a9d}
+.phr .phr-basis{margin-top:3px;font-size:9.5px;font-weight:600;color:#9aa7b8;line-height:1.45}
+.phr .phr-basis span{display:block;font-size:8.5px;font-weight:700;color:#7c8a9d}
+.phr .phr-note{margin-top:8px;padding:7px 9px;border-radius:10px;background:#121821;border:1px solid var(--line);font-size:9.5px;font-weight:700;color:#b7c5d6;line-height:1.5;letter-spacing:-.2px}
+.ri-warn.bad{background:rgba(255,90,70,.12);border-color:rgba(255,90,70,.42);color:#ffb3a3}
+.ri-warn.bad b{color:#ffd0c5}
 </style>
 </head>
 <body>
@@ -5122,6 +5209,22 @@ function handleAct(el){
   if (act === 'fw-card'){ fwCardOpen = !fwCardOpen; render(); return; }
   if (act === 'month-sum'){ monthSumOpen = !monthSumOpen; render(); return; }
   if (act === 'vol-card'){ volPlanCardOpen = !volPlanCardOpen; render(); return; }
+  /* 📆 v95 — 월간 훈련 달력(접기 · 달 이동 · 날짜 선택) · 🩺 현재 수준 진단 · 💪 강도별 페이스·심박표 */
+  if (act === 'plancal-fold'){ planCalOpen = !planCalOpen; render(); return; }
+  if (act === 'fitdiag-fold'){ fitDiagOpen = !fitDiagOpen; render(); return; }
+  if (act === 'pacehr-fold'){ paceHrOpen = !paceHrOpen; render(); return; }
+  if (act === 'plancal-prev' || act === 'plancal-next'){
+    var pcYm = planCalYmValid(planCalMonth) ? planCalMonth : monthKeyOf(todayStr());
+    planCalMonth = shiftMonth(pcYm, act === 'plancal-prev' ? -1 : 1);
+    planCalSel = '';
+    render(); return;
+  }
+  if (act === 'plancal-now'){ planCalMonth = ''; planCalSel = ''; render(); return; }
+  if (act === 'plancal-sel'){
+    var pcD = el.getAttribute('data-date') || '';
+    if (isYMD(pcD)){ planCalSel = pcD; render(); }
+    return;
+  }
   if (act === 'hrmax-apply'){
     var bpmNew = Math.round(num(el.getAttribute('data-bpm')));
     if (bpmNew >= 80 && bpmNew <= 230){
@@ -8300,6 +8403,10 @@ function viewLog(pre){
        (s.hr > 0 ? '평균 심박 ' + s.hr + ' bpm' : '심박 기록 없음') + '</div></div>';
   /* 🏁 v94 — 다중 대회 관리 카드: D-day · 목표/현재 VDOT · 회복 주 겹침 경고 */
   h += racesCardHtml();
+  /* 📆 v95 — 월간 훈련 달력(기본 펼침 · 접기 버튼) · 🩺 현재 수준 진단(접힘) · 💪 강도별 페이스·심박표(접힘) */
+  h += planCalCardHtml();
+  h += fitDiagCardHtml();
+  h += paceHrCardHtml();
   /* 📋 v42 — 실제 러닝 기록을 맨 위에. 입력칸(상세 일지·직접 기록)은 아래에서 접혀 있다.
      v90 — 홈과 겹치던 러닝 추천(짧은 추천 카드 · 품질훈련 카드)은 러닝 일지에서 뺐다.
      오늘 추천은 🏠 홈의 🗓️ 오늘 추천 러닝 훈련 카드에서만 본다. */
@@ -11535,6 +11642,14 @@ function raceOverlapOf(r, list){
   }
   return best;
 }
+/* v95 — 회복 주 겹침 경고 수준(찰떡이 검토): 풀·하프 직후 1주 안이거나 앞 대회 뒤 3일 이내면 '비추천',
+   그 밖의 회복 주 안 겹침은 '주의'. 기준(풀 3주 · 하프 2주 · 10km·5km 1주)은 그대로다. */
+function raceOverlapLevel(ov){
+  if (!ov) return null;
+  var pd = num(ov.prev && ov.prev.distM), d = num(ov.days);
+  var bad = (d > 0 && d <= 3) || (d <= 7 && pd >= 21097.5);
+  return { key: bad ? 'bad' : 'warn', label: bad ? '비추천' : '주의', cls: bad ? ' bad' : '' };
+}
 function raceTargetVdot(r){
   if (!r || !(num(r.goalSec) > 0) || !(num(r.distM) > 0)) return 0;
   var v = vdotFromRace(num(r.distM), num(r.goalSec));
@@ -11600,7 +11715,11 @@ function raceItemHtml(r, list, cur){
   h += '<div class="ri-stat"><span class="ri-badge ' + st.key + '">' + esc(st.label) + '</span>' +
     '<span class="ri-wk' + noteCls + '">' + esc(note) + '</span></div>';
   h += raceVdotBarHtml(st);
-  if (ov) h += '<div class="ri-warn">⚠️ 주의: 앞 대회(' + esc(ov.prev.name) + ') 뒤 회복주와 겹침 · D+' + ov.days + ' (회복 ' + ov.recWeeks + '주)</div>';
+  if (ov){
+    var olv = raceOverlapLevel(ov);
+    h += '<div class="ri-warn' + olv.cls + '">' + (olv.key === 'bad' ? '🚫 ' : '⚠️ ') + olv.label + ': 앞 대회(' + esc(ov.prev.name) + ') 뒤 회복주와 겹침 · D+' + ov.days + ' (회복 ' + ov.recWeeks + '주)' +
+      (olv.key === 'bad' ? ' — 강도 상한 ' + (mafTop() > 0 ? 'MAF ' + mafTop() + 'bpm 이하 조깅' : 'MAF 조깅') + '(걷기 섞기 허용) · 기록 욕심 금지' : '') + '</div>';
+  }
   h += '<div class="ri-acts">' +
     (r.main ? '' : '<button class="mini" data-act="racemgr-main" data-id="' + esc(r.id) + '">대표로</button>') +
     '<button class="mini" data-act="racemgr-edit" data-id="' + esc(r.id) + '">수정</button>' +
@@ -12283,6 +12402,218 @@ function driveRestoreCancel(){
   driveRestorePending = null;
   flashMsg = '복원을 취소했어요'; flashBad = false;
   render();
+}
+
+/* ═══════════════════════════════════════════════════════════
+   v95 — 📆 월간 훈련 달력 (러닝 탭 · 🏆 대회 캘린더 아래)
+   머리 요약(계획 거리 · 포인트 훈련 · 최장 롱런) + 진행 바(완료 km / 계획 km · 훈련 N회 남음) +
+   월~일 달력(날짜별 계획 km · 태그 이지·역치·스피드·롱런·VO2·휴식·대회 · 완료 ✓ · 오늘 강조) +
+   날짜를 누르면 아래에 그날 상세(계획 · 실제 기록).
+   거리와 종류는 기존 계산을 그대로 쓴다(새 공식 없음):
+     주간 목표 weekGoalOf → 계획 행 planRowOf(effKm = 테이퍼 주 단위 배율) → 7일 배분 planWeekAlloc.
+   대회 주(phase race)는 대회 당일을 빼고 훈련일만 effKm 로 줄인다(v93, 대회 당일은 '대회'). */
+var planCalOpen = true;          /* 기본 펼침 — 머리의 접기 버튼으로 접는다 */
+var planCalMonth = '';           /* 보고 있는 달 'YYYY-MM' (빈 값 = 이번 달) */
+var planCalSel = '';             /* 달력에서 고른 날 (빈 값 = 이번 달이면 오늘) */
+function planCalYmValid(ym){ return /^\d{4}-\d{2}$/.test(String(ym || '')) && +String(ym).slice(5, 7) >= 1 && +String(ym).slice(5, 7) <= 12; }
+function planCalTagCls(tag){
+  if (tag === '역치') return 'thr';
+  if (tag === '스피드') return 'spd';
+  if (tag === '롱런') return 'lng';
+  if (tag === 'VO2') return 'vo2';
+  if (tag === '휴식') return 'rest';
+  if (tag === '대회') return 'race';
+  return 'easy';
+}
+/* 계획 훈련 종류 → 달력 태그. 인터벌·품질훈련은 기존 4주 순환(qualityMenu 와 같은 규칙)으로
+   400m → 스피드 · 1km → VO2 · 템포 → 역치 (테이퍼 주는 스트라이드 → 스피드 · MP 감각 → 역치). */
+function planCalTagOf(ds, type){
+  var t = planTypeName(type);
+  if (t === '휴식') return '휴식';
+  if (t === '롱런') return '롱런';
+  if (t === '템포') return '역치';
+  if (t === '인터벌' || t === '품질훈련'){
+    if (taperInfo(ds)) return t === '인터벌' ? '스피드' : '역치';
+    var idx = qualityWeekIdx(ds);
+    idx = ((idx % 4) + 4) % 4;
+    var dw = deloadWeekOf(), isDeload = !!(dw && dw === weekStartOf(ds));
+    if (t === '품질훈련'){
+      if (isDeload) idx = 3;
+      else if (planQualityCount() >= 2) idx = (dowIdx(ds) >= 4) ? 1 : (idx % 2 === 0 ? 0 : 2);
+    } else idx = (idx % 2 === 0) ? 0 : 2;
+    var id = Q_ROT[idx] ? Q_ROT[idx].id : '400';
+    return id === 'tempo' ? '역치' : (id === '400' ? '스피드' : 'VO2');
+  }
+  return '이지';
+}
+/* 한 주(월~일)의 날짜별 계획 — 주간 목표를 7일로 배분(planWeekAlloc)한 뒤,
+   테이퍼 주(대회 2주 전·1주 전·대회 주)만 planRowOf.effKm 배율로 훈련일을 줄인다.
+   대회 주는 대회 당일을 빼고 훈련일만 effKm 로 나눈다. 대회 다음 주는 평소 주(감량 없음). */
+function planCalWeekAlloc(ws){
+  var base = weekGoalOf(ws);
+  var rw = planRaceWeek(), pf = planTaperWeek();
+  var inTaper = !!(rw && pf && ws >= pf && ws <= rw);
+  var row = inTaper ? planRowOf(ws, base) : { ws: ws, km: base, phase: 'build', taperPct: 0, longKm: 0, effKm: base };
+  var eff = inTaper ? (num(row.effKm) > 0 ? num(row.effKm) : base) : base;
+  var save = state.goals.km, alloc;
+  state.goals.km = base;
+  try { alloc = planWeekAlloc(ws); } finally { state.goals.km = save; }
+  var days = [], i;
+  for (i = 0; i < alloc.days.length; i++){
+    var x = alloc.days[i];
+    days.push({ date: x.date, dow: x.dow, type: planTypeName(x.type), km: num(x.km), w: num(x.w) });
+  }
+  var out = { ws: ws, base: base, eff: eff, row: row, days: days, tapered: Math.abs(eff - base) > 1e-9 };
+  if (!out.tapered) return out;
+  var raceD = (state.race && isYMD(state.race.date)) ? String(state.race.date).slice(0, 10) : '';
+  var lng = -1;
+  if (row.phase !== 'race' && num(row.longKm) > 0)
+    for (i = 0; i < days.length; i++) if (days[i].date !== raceD && days[i].type === '롱런' && days[i].km > 0){ lng = i; break; }
+  var longKm = lng >= 0 ? Math.round(num(row.longKm) * 2) / 2 : 0;
+  var targetRest = Math.max(0, Math.round((eff - longKm) * 2) / 2);
+  var others = [], osum = 0;
+  for (i = 0; i < days.length; i++){
+    if (days[i].date === raceD || i === lng) continue;
+    if (days[i].km > 0){ others.push(days[i]); osum += days[i].km; }
+  }
+  if (lng >= 0) days[lng].km = longKm;
+  if (others.length && osum > 0){
+    var f = targetRest / osum, usum = 0;
+    for (i = 0; i < others.length; i++){
+      others[i].units = Math.max(0, Math.round(others[i].km * f * 2));
+      usum += others[i].units;
+    }
+    var diff = Math.round(targetRest * 2) - usum, guard = 0;
+    while (diff !== 0 && guard++ < 200){
+      var pick = null;
+      for (i = 0; i < others.length; i++){
+        if (diff < 0 && others[i].units <= 0) continue;
+        if (!pick || others[i].units > pick.units) pick = others[i];
+      }
+      if (!pick) break;
+      pick.units += diff > 0 ? 1 : -1;
+      diff += diff > 0 ? -1 : 1;
+    }
+    for (i = 0; i < others.length; i++) others[i].km = others[i].units / 2;
+  }
+  return out;
+}
+/* 한 달(달력에 그릴 앞뒤 주 포함)의 날짜별 계획·기록·요약 */
+function planCalMonthData(ym){
+  var t = todayStr(), curYm = monthKeyOf(t);
+  if (!planCalYmValid(ym)) ym = curYm;
+  var y = +ym.slice(0, 4), m = +ym.slice(5, 7), dim = daysInMonth(y, m);
+  var first = ym + '-01', last = ym + '-' + pad(dim);
+  var gs = weekStartOf(first), ge = addDays(weekStartOf(last), 6);
+  var raceD = (state.race && isYMD(state.race.date)) ? String(state.race.date).slice(0, 10) : '';
+  var raceKm = 0, raceName = '';
+  if (raceD){
+    raceName = String(state.race.name || '대회');
+    var rl = Array.isArray(state.races) ? state.races : [], ri;
+    for (ri = 0; ri < rl.length; ri++) if (rl[ri] && rl[ri].date === raceD && num(rl[ri].distM) > 0){ raceKm = num(rl[ri].distM) / 1000; break; }
+    if (!(raceKm > 0)) raceKm = raceDistGuess(raceName) / 1000;
+  }
+  var wk = {}, days = [], byDate = {}, d, guard = 0;
+  for (d = gs; d <= ge && guard++ < 43; d = addDays(d, 1)){
+    var ws = weekStartOf(d);
+    if (!wk[ws]){
+      var al = planCalWeekAlloc(ws), map = {};
+      for (var k = 0; k < al.days.length; k++) map[al.days[k].date] = al.days[k];
+      wk[ws] = map;
+    }
+    var a = wk[ws][d] || { date: d, type: planTypeOn(d), km: 0 };
+    var inM = (d.slice(0, 7) === ym);
+    var isRace = (d === raceD);
+    var type = isRace ? '대회' : planTypeName(a.type);
+    var km = isRace ? Math.round(raceKm * 10) / 10 : num(a.km);
+    var rs = runsOn(d), dk = 0;
+    for (var j = 0; j < rs.length; j++) dk += num(rs[j].distanceKm);
+    var tag = isRace ? '대회' : planCalTagOf(d, type);
+    days.push({ date: d, inM: inM, isRace: isRace, raceName: isRace ? raceName : '', type: type, tag: tag,
+      km: km, runs: rs, doneKm: Math.round(dk * 10) / 10, done: rs.length > 0,
+      isToday: d === t, day: +d.slice(8, 10), sel: false });
+    if (inM) byDate[d] = days[days.length - 1];
+  }
+  var sel = (planCalSel && byDate[planCalSel]) ? planCalSel : (byDate[t] ? t : '');
+  if (sel) byDate[sel].sel = true;
+  var planKm = 0, doneKm = 0, pointN = 0, longKm = 0, leftN = 0;
+  var keys = Object.keys(byDate), x;
+  for (var q = 0; q < keys.length; q++){
+    x = byDate[keys[q]];
+    planKm += x.km; doneKm += x.doneKm;
+    if (x.isRace) continue;                    /* 대회 당일은 포인트 훈련도 롱런도 아니다 */
+    if (x.km > 0 && isQualityType(x.type)) pointN++;
+    if (x.type === '롱런' && x.km > longKm) longKm = x.km;
+    if (x.km > 0 && x.date >= t && !x.done) leftN++;
+  }
+  return { ym: ym, curYm: curYm, y: y, m: m, days: days, byDate: byDate, sel: sel,
+           planKm: Math.round(planKm * 10) / 10, doneKm: Math.round(doneKm * 10) / 10,
+           pointN: pointN, longKm: Math.round(longKm * 10) / 10, leftN: leftN,
+           raceD: raceD, raceName: raceName };
+}
+function planCalCellInner(x){
+  var h = '<span class="pcd-d">' + x.day + (x.done ? '<i class="pcd-ok">✓</i>' : '') + '</span>';
+  if (x.tag === '휴식' && !(x.km > 0)) h += '<span class="pcd-k free">휴식</span>';
+  else {
+    h += '<span class="pcd-k">' + fmtKm(x.km) + '<i>km</i></span>' +
+         '<span class="pcd-t ' + planCalTagCls(x.tag) + '">' + esc(x.tag) + '</span>';
+  }
+  return h;
+}
+function planCalCellHtml(x){
+  if (!x.inM) return '<div class="pcd out">' + planCalCellInner(x) + '</div>';
+  var cls = 'pcd' + (x.isToday ? ' today' : '') + (x.sel ? ' sel' : '') + (x.isRace ? ' race' : '') + ((x.tag === '휴식' && !(x.km > 0)) ? ' rest' : '');
+  return '<div class="' + cls + '" data-act="plancal-sel" data-date="' + x.date + '" role="button" tabindex="0" aria-pressed="' + (x.sel ? 'true' : 'false') + '">' +
+    planCalCellInner(x) + '</div>';
+}
+function planCalDetailHtml(x){
+  if (!x) return '';
+  var h = '<div class="pcal-det" id="planCalDetail">';
+  h += '<div class="pcal-det-h">' + (+x.date.slice(5, 7)) + '월 ' + x.day + '일 (' + dowKr(x.date) + ')' + (x.isToday ? ' · 오늘' : '') + '</div>';
+  var title = x.isRace ? ('🏁 대회 · ' + esc(x.raceName || '대회')) : esc(x.type);
+  h += '<div class="pcal-det-t"><b>' + title + '</b><span class="pcd-t ' + planCalTagCls(x.tag) + '">' + esc(x.tag) + '</span></div>';
+  if (x.isRace) h += '<div class="pcal-det-p">계획 <b>' + fmtKm(x.km) + 'km</b><em>대회 거리 · D-DAY</em></div>';
+  else if (x.tag === '휴식' && !(x.km > 0)) h += '<div class="pcal-det-p">계획 <b>휴식</b><em>걷기·스트레칭으로 회복</em></div>';
+  else h += '<div class="pcal-det-p">계획 <b>' + fmtKm(x.km) + 'km</b>' + (x.isToday && !x.done ? '<em>오늘</em>' : '') + '</div>';
+  if (x.runs.length){
+    for (var i = 0; i < x.runs.length; i++){
+      var r = x.runs[i];
+      h += '<div class="pcal-det-run"><span>실제</span> <b>' + fmtKm(r.distanceKm) + 'km</b> · ' + esc(r.type) + ' · ' +
+        fmtPace(runPace(r)) + '/km' + (num(r.avgHr) > 0 ? ' · ♥' + Math.round(num(r.avgHr)) : '') + '</div>';
+    }
+  } else if (!(x.isRace || (x.tag === '휴식' && !(x.km > 0)) || x.date > todayStr())){
+    h += '<div class="pcal-det-none">아직 기록 없음</div>';
+  } else if (x.date > todayStr()){
+    h += '<div class="pcal-det-none">예정</div>';
+  }
+  return h + '</div>';
+}
+function planCalCardHtml(){
+  var D = planCalMonthData(planCalMonth);
+  var pct = D.planKm > 0 ? Math.min(100, Math.round(D.doneKm / D.planKm * 1000) / 10) : 0;
+  var tail = D.ym < D.curYm ? '지난 달' : (D.ym > D.curYm ? '훈련 ' + D.leftN + '회 예정' : '훈련 ' + D.leftN + '회 남음');
+  var h = '<div class="card pcal" id="planCal"><div class="lhead-row"><div class="listhead">📆 월간 훈련 달력 <em>' +
+    D.m + '월 계획 ' + fmtKm(D.planKm) + 'km · 완료 ' + fmtKm(D.doneKm) + 'km</em></div>' + foldBtnHtml('plancal-fold', !!planCalOpen) + '</div>' +
+    '<div class="foldbody"' + (planCalOpen ? '' : ' style="display:none"') + '>';
+  h += '<div class="pcal-nav"><button data-act="plancal-prev" aria-label="이전 달">‹</button>' +
+    '<b id="planCalTitle">' + D.y + '년 ' + D.m + '월</b>' +
+    '<button data-act="plancal-next" aria-label="다음 달">›</button>' +
+    (D.ym !== D.curYm ? '<button class="pcal-now" data-act="plancal-now">이번 달</button>' : '') + '</div>';
+  h += '<div class="pcal-sum">' +
+    '<div><span>계획 거리</span><b>' + fmtKm(D.planKm) + '<i>km</i></b></div>' +
+    '<div><span>포인트 훈련</span><b>' + D.pointN + '<i>회</i></b></div>' +
+    '<div><span>최장 롱런</span><b>' + fmtKm(D.longKm) + '<i>km</i></b></div>' +
+    '</div>';
+  h += '<div class="pcal-prog"><span>진행</span><b>' + fmtKm(D.doneKm) + 'km</b> / ' + fmtKm(D.planKm) + 'km · ' + esc(tail) + '</div>' +
+    '<div class="pcal-bar"><i style="width:' + pct + '%"></i></div>';
+  h += '<div class="pcal-grid">';
+  for (var i = 0; i < 7; i++) h += '<div class="pcal-dow' + (i === 5 ? ' sat' : (i === 6 ? ' sun' : '')) + '">' + DOW_KR[i] + '</div>';
+  for (i = 0; i < D.days.length; i++) h += planCalCellHtml(D.days[i]);
+  h += '</div>';
+  if (D.sel) h += planCalDetailHtml(D.byDate[D.sel]);
+  else h += '<div class="pcal-det-none" style="margin-top:8px">날짜를 누르면 그날 훈련이 아래에 보여요</div>';
+  h += '<div class="fd-note" style="padding:7px 1px 0">계획 거리는 주간 목표를 7일로 나눈 값 · 테이퍼 주(80→60→35%)와 대회 주(대회 당일 제외)는 기존 주간 계산 그대로예요 · ✓ 는 그날 러닝 기록 있음</div>';
+  return h + '</div></div>';
 }
 /* ── 근력 세션 · 운동 시간 ── */
 function histMin(h){
@@ -16029,6 +16360,250 @@ function mergeImport(raw){
   return true;
 }
 
+/* ═══════════════════════════════════════════════════════════
+   v95 — 🩺 현재 수준 진단 (러닝 탭 · 기본 접힘)
+   저장된 실제 러닝 기록(state.runs)과 기준 기록(state.vdot)만 본다 — 숫자를 지어내지 않는다.
+   기준값은 대표 대회 거리에 맞춰 바뀐다: 풀 55km / 32km · 하프 35km / 18km · 10km 25km / 12km · 5km 20km / 8km.
+   · 최근 주간은 최근 4주(28일) 주 평균 — 최근 7일만 보면 테이퍼·회복 주에 왜곡된다(찰떡이 검토).
+   · 기준의 90% 이상이면 충분(여유 구간).
+   · 30km+ 롱런 횟수(최근 90일)와 동아 3:05 Go/No-Go 게이트(1월 말 10km 40:30~41:00 · 2월 말 하프 1:27~1:29).
+   · 기록이 짧으면(7일 미만 · 달 2개 미만) 판단을 '데이터 부족'으로 둔다. */
+var fitDiagOpen = false;
+var paceHrOpen = false;
+var FIT_DIAG_BASE = {
+  '42195':   { key: 'full', name: '풀',   week: 55, long: 32, longLabel: '풀 최장 롱런',  long30: 3 },
+  '21097.5': { key: 'half', name: '하프', week: 35, long: 18, longLabel: '하프 최장 롱런', long30: 1 },
+  '10000':   { key: '10k',  name: '10km', week: 25, long: 12, longLabel: '10km 최장 거리', long30: 0 },
+  '5000':    { key: '5k',   name: '5km',  week: 20, long: 8,  longLabel: '5km 최장 거리',  long30: 0 }
+};
+var FIT_DIAG_BUF = 0.9;            /* 기준의 90% 이상이면 충분 */
+/* 대표 대회 거리 — state.races 의 대표(main) 항목 → 없으면 state.race 이름으로 짐작(기본 풀) */
+function fitDiagBaseOf(){
+  var list = Array.isArray(state.races) ? state.races : [], i, d = 0, b = null;
+  for (i = 0; i < list.length; i++) if (list[i] && list[i].main && num(list[i].distM) > 0){ d = num(list[i].distM); break; }
+  if (!(d > 0)) d = (state.race && state.race.name) ? raceDistGuess(state.race.name) : 42195;
+  b = FIT_DIAG_BASE[String(d)] || FIT_DIAG_BASE['42195'];
+  return { distM: d, key: b.key, name: b.name, week: b.week, long: b.long, longLabel: b.longLabel, long30: b.long30 };
+}
+/* 기준 기록 문구 — '풀 3:15:35 기준' (VDOT 출처를 화면에 같이 적는다) */
+function vdotSrcText(){
+  var v = state.vdot || {}, sec = raceSecOf(v), d = num(v.raceDist);
+  if (!(sec > 0) || !(d > 0)) return '기준 기록 없음';
+  return raceLabel(d) + ' ' + fmtClock(sec) + ' 기준';
+}
+function fitDiagOf(){
+  var t = todayStr(), base = fitDiagBaseOf(), runs = allRuns(), n = runs.length, i;
+  var earliest = n ? runs[n - 1].date : '';
+  var dataDays = earliest ? (ymdDiff(earliest, t) + 1) : 0;
+  /* 1) 기록 보유 여부 — 기준 기록(state.vdot)이 10km 이상인지 + VDOT 출처 */
+  var v = state.vdot || {}, vd = vdotNum(), vSec = raceSecOf(v), vDist = num(v.raceDist);
+  var r1;
+  if (vSec > 0 && vDist > 0){
+    var longEnough = (vDist >= 10000 && vd > 0);
+    r1 = { key: 'record', label: '기록 보유 여부',
+      now: raceLabel(vDist) + ' ' + fmtClock(vSec) + ' 기준' + (vd > 0 ? ' · VDOT ' + vd.toFixed(1) : ''),
+      base: '10km 이상 기록', judge: longEnough ? '있음' : '없음', cls: longEnough ? 'good' : 'lack' };
+  } else {
+    r1 = { key: 'record', label: '기록 보유 여부', now: '기준 기록 없음', base: '10km 이상 기록', judge: '없음', cls: 'lack' };
+  }
+  /* 2) 최근 주간 마일리지 — 최근 4주(28일) 주 평균 vs 풀·하프 준비 기준 (기준의 90% 이상이면 충분) */
+  var km28 = Math.round(sumKm(runsBetween(addDays(t, -27), t)) * 10) / 10;
+  var wkCover = dataDays > 0 ? (Math.min(28, dataDays) / 7) : 0;
+  var wkAvg = wkCover > 0 ? Math.round(km28 / wkCover * 10) / 10 : 0;
+  var r2;
+  if (!n || dataDays < 7){
+    r2 = { key: 'week', label: '최근 주간 마일리지 (4주 평균)',
+      now: n ? ('주 평균 ' + fmtKm(wkAvg) + 'km · 기록 ' + dataDays + '일치') : '기록 없음',
+      base: base.week + 'km (' + base.name + ' 준비 기준 · 90% 이상 충분)', judge: '데이터 부족', cls: 'na' };
+  } else {
+    var wOk = wkAvg >= base.week * FIT_DIAG_BUF;
+    r2 = { key: 'week', label: '최근 주간 마일리지 (4주 평균)',
+      now: '주 평균 ' + fmtKm(wkAvg) + 'km (최근 28일 ' + fmtKm(km28) + 'km)',
+      base: base.week + 'km (' + base.name + ' 준비 기준 · 90% 이상 충분)',
+      judge: wOk ? '충분' : '부족', cls: wOk ? 'good' : 'lack' };
+  }
+  /* 3) 30일 내 최장 거리 (기준의 90% 이상이면 충분) */
+  var rs30 = runsBetween(addDays(t, -29), t), max30 = 0;
+  for (i = 0; i < rs30.length; i++) if (num(rs30[i].distanceKm) > max30) max30 = num(rs30[i].distanceKm);
+  var r3;
+  if (!n){
+    r3 = { key: 'long30', label: '30일 내 최장 거리', now: '기록 없음', base: base.long + 'km (' + base.longLabel + ', 90% 이상 충분)', judge: '데이터 부족', cls: 'na' };
+  } else {
+    var lOk = max30 >= base.long * FIT_DIAG_BUF;
+    r3 = { key: 'long30', label: '30일 내 최장 거리', now: max30 > 0 ? (fmtKm(max30) + 'km') : '최근 30일 기록 없음',
+      base: base.long + 'km (' + base.longLabel + ', 90% 이상 충분)', judge: lOk ? '충분' : '부족', cls: lOk ? 'good' : 'lack' };
+  }
+  /* 4) 최근 1년 최고 월간 마일리지 — 달별 주 평균(그 달 거리 ÷ 그 달 주 수, 이번 달은 오늘까지 일수) */
+  var curYm = monthKeyOf(t), y0 = shiftMonth(curYm, -11), months = {};
+  for (i = 0; i < runs.length; i++){
+    if (runs[i].date < y0 + '-01' || runs[i].date > t) continue;
+    var mk = runs[i].date.slice(0, 7);
+    months[mk] = num(months[mk]) + num(runs[i].distanceKm);
+  }
+  var mks = Object.keys(months).sort(), peakYm = '', peakWk = 0;
+  for (i = 0; i < mks.length; i++){
+    var my = +mks[i].slice(0, 4), mm = +mks[i].slice(5, 7);
+    var daysUsed = (mks[i] === curYm) ? Math.max(1, +t.slice(8, 10)) : daysInMonth(my, mm);
+    var wAvg = months[mks[i]] / (daysUsed / 7);
+    if (wAvg > peakWk){ peakWk = wAvg; peakYm = mks[i]; }
+  }
+  var r4;
+  if (mks.length < 2){
+    r4 = { key: 'peak', label: '최근 1년 최고 월간 마일리지',
+      now: mks.length ? ('주 평균 ' + fmtKm(peakWk) + 'km (기록 ' + mks.length + '개월치)') : '기록 없음',
+      base: '지금과 비교', judge: '데이터 부족', cls: 'na' };
+  } else {
+    var curIdx = parseInt(curYm.slice(0, 4), 10) * 12 + parseInt(curYm.slice(5, 7), 10);
+    var pkIdx = parseInt(peakYm.slice(0, 4), 10) * 12 + parseInt(peakYm.slice(5, 7), 10);
+    var ago = curIdx - pkIdx;
+    var when = ago <= 0 ? '이번 달' : ('약 ' + ago + '개월 전');
+    var ahead = peakYm !== curYm && peakWk > wkAvg * 1.05;
+    r4 = { key: 'peak', label: '최근 1년 최고 월간 마일리지',
+      now: '주 평균 ' + fmtKm(peakWk) + 'km (' + when + ')',
+      base: '지금(4주 평균 ' + fmtKm(wkAvg) + 'km/주)과 비교',
+      judge: peakYm === curYm ? '이번 달이 최고' : (ahead ? '지금보다 많이 달린 시기 있음' : '지금과 비슷하거나 최고'),
+      cls: ahead ? 'lack' : 'good' };
+  }
+  /* 5) 30km+ 롱런 횟수 — 최근 90일 실제 러닝 기록에서 */
+  var rs90 = runsBetween(addDays(t, -89), t), long30N = 0;
+  for (i = 0; i < rs90.length; i++) if (num(rs90[i].distanceKm) >= 30) long30N++;
+  var r5;
+  if (!base.long30){
+    r5 = { key: 'long30n', label: '30km+ 롱런 횟수', now: long30N + '회 (최근 90일)', base: '풀 기준 3회 · 참고 지표', judge: '참고', cls: 'na' };
+  } else {
+    var cOk = long30N >= base.long30;
+    r5 = { key: 'long30n', label: '30km+ 롱런 횟수', now: long30N + '회 (최근 90일)',
+      base: base.long30 + '회 (최근 90일 · ' + base.name + ' 기준)', judge: cOk ? '충분' : '부족', cls: cOk ? 'good' : 'lack' };
+  }
+  /* 🚩 Go/No-Go 게이트 — 동아마라톤 3:05 목표가 대표일 때만 */
+  var gate = !!(base.key === 'full' && num(state.race && state.race.goalSec) === 11100);
+  return { t: t, base: base, runsN: n, dataDays: dataDays, earliest: earliest, monthsN: mks.length,
+           rows: [r1, r2, r3, r4, r5], w7: 0, km28: km28, wkAvg: wkAvg, max30: max30, long30N: long30N,
+           peakYm: peakYm, peakWk: Math.round(peakWk * 10) / 10, gate: gate };
+}
+function fitDiagCardHtml(){
+  var D = fitDiagOf();
+  var h = '<div class="card fitdiag" id="fitDiag"><div class="lhead-row"><div class="listhead">🩺 현재 수준 진단 <em>' +
+    esc(D.base.name) + ' 기준 · 기록 ' + D.runsN + '회</em></div>' + foldBtnHtml('fitdiag-fold', !!fitDiagOpen) + '</div>' +
+    '<div class="foldbody"' + (fitDiagOpen ? '' : ' style="display:none"') + '>';
+  for (var i = 0; i < D.rows.length; i++){
+    var r = D.rows[i];
+    h += '<div class="fd-row" data-key="' + r.key + '"><div class="fd-grid">' +
+      '<span class="fd-k">항목</span><span class="fd-v">' + esc(r.label) + '</span>' +
+      '<span class="fd-k">지금</span><span class="fd-v now">' + esc(r.now) + '</span>' +
+      '<span class="fd-k">기준</span><span class="fd-v">' + esc(r.base) + '</span>' +
+      '<span class="fd-k">판단</span><span class="fd-j ' + r.cls + '">' + esc(r.judge) + (r.note ? ' · ' + esc(r.note) : '') + '</span>' +
+      '</div></div>';
+  }
+  if (D.gate) h += '<div class="fd-gate" id="fitDiagGate">🚩 Go/No-Go 게이트 — 1월 말 10km 40:30~41:00 · 2월 말 하프 1:27~1:29</div>';
+  var note = '러닝 기록 ' + D.runsN + '회' + (D.earliest ? ' · ' + D.earliest + ' ~ ' + D.t + ' (' + D.dataDays + '일치)' : '') +
+    ' · 최근 주간은 최근 4주(28일) 주 평균 · 월간 주 평균은 그 달 거리 ÷ 그 달 주 수 · 기준의 90% 이상이면 충분 · 기준값은 대표 대회 거리(' + D.base.name + ')에 맞췄고, 기록이 짧으면 숫자를 지어내지 않고 데이터 부족으로 표시해요';
+  h += '<div class="fd-note">' + esc(note) + '</div>';
+  return h + '</div></div>';
+}
+
+/* ═══════════════════════════════════════════════════════════
+   v95 — 💪 강도별 페이스 · 심박표 (러닝 탭 · 기본 접힘)
+   새 공식 없이 기존 계산만 재사용한다:
+     MP = 목표 대회 기록 페이스(goalPaceSec · 목표가 없으면 목표 VDOT 마라톤 구간)
+     TP·VP·SEP = 지금 체력 VDOT(qualityVdotNum ← 기준 기록 state.vdot) 구간 → vdotBand(zone)
+     SEP 는 zoneRef('repetition') 로 200m 간·400m 초를 바꿔 적는다.
+   심박: MP = LTHR × 94~100%(앱 LTHR Z4 마라톤·템포) — LTHR 값이 가민 측정(LACTATE_THRESHOLD)이 아니면 '추정값 · 미측정'.
+         TP·VP = 최대심박(hrMaxVal ← 저장값·가민 프로필·220−나이 순) × % — 앱 기존 참고 줄(hrPaceMapHtml)과 심박 존에 맞췄다.
+   VDOT 출처(기준 기록)는 행 아래·카드 하단에 함께 적는다. */
+var PACE_HR_SPECS = [
+  { id: 'MP',  name: '마라톤 페이스',        cls: 'mp',  zone: 'marathon',   hr: [0.80, 0.89], lthr: [0.94, 1.00], hrByLthr: true,
+    use: 'MP 템포런 · MP 인터벌 · 변속 롱런 후반', hrWhy: 'LTHR 94~100% · 앱 LTHR Z4(마라톤·템포)' },
+  { id: 'TP',  name: '역치 페이스',          cls: 'tp',  zone: 'threshold',  hr: [0.88, 0.92],
+    use: '템포런 · 크루즈 인터벌 · 빌드업 후반', hrWhy: 'HRmax 88~92% · 앱 참고 줄과 같은 통설값' },
+  { id: 'VP',  name: 'VO2max 페이스',        cls: 'vp',  zone: 'interval',   hr: [0.97, 1.00],
+    use: 'VO2max 인터벌(1회 5분 이내)', hrWhy: 'HRmax 97~100% · 앱 Z5(인터벌·VO2max) 90~100% 상단' },
+  { id: 'SEP', name: '스피드/이코노미 페이스', cls: 'sep', zone: 'repetition', hr: null,
+    use: '스피드·이코노미(1회 2분 이내)', hrWhy: '심박 대신 페이스' }
+];
+function paceHrBandOf(vd, zoneId){
+  if (!(vd > 0)) return null;
+  var z = zoneById(zoneId);
+  if (!z) return null;
+  var b = vdotBand(vd, z);
+  return (b && b.fast > 0 && b.slow > 0) ? b : null;
+}
+function paceHrRowData(spec){
+  var vdQ = qualityVdotNum();
+  var vdG = goalVdot() || vdQ;
+  var max = hrMaxVal(), lthr = hrLthrVal(), lthrEst = lthr > 0 && !hrGarminIsLthr();
+  var src = vdotSrcText();
+  var row = { id: spec.id, name: spec.name, cls: spec.cls, use: spec.use, zone: spec.zone };
+  if (spec.id === 'MP'){
+    var g = goalRaceOf();
+    if (g && num(g.dist) === 42195 && g.pace > 0){
+      row.pace = fmtPace(g.pace) + '/km';
+      row.paceSub = '목표 ' + fmtClock(g.sec) + ' 기준 · VDOT ' + g.vdot.toFixed(1);
+      row.basis = '목표 기록 ' + fmtClock(g.sec) + ' ÷ 42.195km(목표 VDOT ' + g.vdot.toFixed(1) + ')';
+    } else {
+      var bm = paceHrBandOf(vdG, 'marathon');
+      row.pace = bm ? (fmtPace(bm.fast) + '~' + fmtPace(bm.slow) + '/km') : '—';
+      row.paceSub = vdG > 0 ? ('VDOT ' + vdG.toFixed(1) + ' 마라톤 구간 · ' + src) : 'VDOT 없음';
+      row.basis = bm ? ('VDOT ' + vdG.toFixed(1) + ' 마라톤 구간(80~83.5%) · ' + (goalVdot() > 0 ? '목표 VDOT' : '지금 체력')) : '기준 기록·목표 기록을 넣으면 계산해요';
+    }
+  } else if (spec.id === 'SEP'){
+    var ref = vdQ > 0 ? zoneRef('repetition', vdQ) : 0;
+    if (ref > 0){
+      row.pace = '200m ' + Math.round(ref * 0.2) + '초 · 400m ' + fmtClock(Math.round(ref * 0.4));
+      row.paceSub = '(' + fmtPace(ref) + '/km) · VDOT ' + vdQ.toFixed(1) + ' · ' + src;
+    } else { row.pace = '—'; row.paceSub = 'VDOT 없음'; }
+    row.basis = ref > 0 ? ('지금 체력 VDOT ' + vdQ.toFixed(1) + '(' + src + ') 레피티션 구간(105~110%)') : '기준 기록을 넣으면 계산해요';
+  } else {
+    var b = paceHrBandOf(vdQ, spec.zone);
+    row.pace = b ? (fmtPace(b.fast) + '~' + fmtPace(b.slow) + '/km') : '—';
+    row.paceSub = vdQ > 0 ? ('VDOT ' + vdQ.toFixed(1) + ' · ' + src) : 'VDOT 없음';
+    row.basis = b ? ('지금 체력 VDOT ' + vdQ.toFixed(1) + '(' + src + ') ' + (spec.id === 'TP' ? '역치' : '인터벌') + ' 구간(' + (spec.id === 'TP' ? '88~90%' : '97.5~100%') + ')') : '기준 기록을 넣으면 계산해요';
+  }
+  if (spec.hrByLthr && lthr > 0){
+    var l1 = Math.round(lthr * spec.lthr[0]), l2 = Math.round(lthr * spec.lthr[1]);
+    row.hr = l1 + '~' + l2 + ' bpm';
+    row.hrSub = 'LTHR ' + lthr + ' × ' + Math.round(spec.lthr[0] * 100) + '~' + Math.round(spec.lthr[1] * 100) + '%' + (lthrEst ? ' · 추정값 · 미측정' : '');
+    row.hrBasis = spec.hrWhy + (lthrEst ? ' · LTHR ' + lthr + '는 추정값' : '');
+  } else if (spec.hr && max > 0){
+    var lo = Math.round(max * spec.hr[0]), hi = Math.round(max * spec.hr[1]);
+    row.hr = lo + '~' + hi + ' bpm';
+    row.hrSub = '최대심박 ' + max + 'bpm × ' + Math.round(spec.hr[0] * 100) + '~' + Math.round(spec.hr[1] * 100) + '%';
+    row.hrBasis = spec.hrByLthr ? 'HRmax 80~89% · 앱 Z4(마라톤·템포) 80~90% 안' : spec.hrWhy;
+  } else if (spec.hr){
+    row.hr = '—'; row.hrSub = '최대심박 미설정'; row.hrBasis = spec.hrWhy;
+  } else {
+    row.hr = '심박 대신 페이스'; row.hrSub = ''; row.hrBasis = spec.hrWhy;
+  }
+  return row;
+}
+function paceHrCardHtml(){
+  var rows = [], i;
+  for (i = 0; i < PACE_HR_SPECS.length; i++) rows.push(paceHrRowData(PACE_HR_SPECS[i]));
+  var vdQ = qualityVdotNum(), vdG = goalVdot(), max = hrMaxVal(), src = hrMaxSrcEff().src;
+  var lthr = hrLthrVal(), lthrEst = lthr > 0 && !hrGarminIsLthr(), maf = mafTop();
+  var noteTxt = 'VDOT 페이스는 기록 기준. 평소 훈련은 MAF ' + (maf > 0 ? (maf + 'bpm') : '심박') + ' 위주.' +
+    (lthr > 0 ? (' LTHR ' + lthr + (lthrEst ? '는 추정값.' : ' 기준.')) : '');
+  var foot = '지금 체력 VDOT ' + (vdQ > 0 ? vdQ.toFixed(1) : '—') + ' (' + vdotSrcText() + ')' +
+    ' · 목표 VDOT ' + (vdG > 0 ? vdG.toFixed(1) : '—') + ' · TP·VP 심박은 최대심박 ' + (max > 0 ? (max + 'bpm(' + hrMaxSrcLabel(src) + ')') : '미설정') + ' × %' +
+    ' · 이지·회복·MAF는 🎯 페이스 탭의 VDOT·MAF 표에 있어요';
+  var h = '<div class="card phr" id="paceHrCard"><div class="lhead-row"><div class="listhead">💪 강도별 페이스 · 심박 <em>MP · TP · VP · SEP · 근거</em></div>' +
+    foldBtnHtml('pacehr-fold', !!paceHrOpen) + '</div>' +
+    '<div class="foldbody"' + (paceHrOpen ? '' : ' style="display:none"') + '>';
+  for (i = 0; i < rows.length; i++){
+    var r = rows[i];
+    h += '<div class="phr-row" data-id="' + r.id + '"><div class="phr-head">' +
+      '<div class="phr-c"><span class="phr-badge ' + r.cls + '">' + r.id + ' (' + esc(r.name) + ')</span></div>' +
+      '<div class="phr-c"><span>페이스(km당)</span><b>' + esc(r.pace) + '</b><em>' + esc(r.paceSub) + '</em></div>' +
+      '<div class="phr-c"><span>심박</span><b>' + esc(r.hr) + '</b>' + (r.hrSub ? '<em>' + esc(r.hrSub) + '</em>' : '') + '</div>' +
+      '</div>' +
+      '<div class="phr-use"><span>쓰는 곳</span>' + esc(r.use) + '</div>' +
+      '<div class="phr-basis"><span>근거</span>' + esc(r.basis) + ' · ' + esc(r.hrBasis) + '</div>' +
+      '</div>';
+  }
+  h += '<div class="phr-note" id="paceHrNote">' + esc(noteTxt) + '</div>';
+  h += '<div class="fd-note">' + esc(foot) + '</div>';
+  return h + '</div></div>';
+}
 /* ── 홈 대시보드 ── */
 /* ── 🗓️ 오늘 추천 러닝 훈련 ── */
 /* 이번 주 7일 칩 — 실제 뛴/휴식 기록이 있으면 그걸 반영하고, 남은 요일은 남은 주간 목표를 배분 */

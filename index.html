@@ -3052,6 +3052,345 @@ body.v-run #main .volplan .vprow{grid-template-columns:auto 48px auto minmax(0,1
 /* ⑪ 러닝 4주 점검 상한 줄 — 문장이 '…'로 잘리지 않고 두 줄로 */
 body.v-run #main .fwrow span{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.3}
 body.v-run #main .fwrow .fwnw{font-style:normal;white-space:nowrap}
+
+/* ═════════════════ v103 — 타이포그래피 계층 재정렬 · 인바디 2줄 · 토큰 줄바꿈 방지 (2026-12-25) ═════════════════
+   사용자: "인바디 측정기록 1줄이나 2줄로 전체적으로 폰트가 커" · "전체 폰트 배열 다시해줘"
+           · "줄이탈금지 글맥락맞게 연결성 디자인 안틀어지게"
+   v101 의 14px+ 강제를 한 단계 내려 5탭 공통 스케일 하나로 정리한다(기능·계산·저장·ID 그대로).
+     · 화면 제목 20/18/17 · 섹션 제목 17 · 카드 제목 .listhead 16 · 부제 12
+     · 강조 수치 22~28px tabular-nums · KPI 값 24px · 목표 g 15px
+     · 본문·데이터 13px · 보조 설명 12.5px · 캡션·칩·라벨 12px · 단위·태그 11.5px
+     · 버튼 라벨 12~13px (터치 높이 36~56px 유지 · 하단 CTA 56px·17px 유지)
+   v101·v99 규칙보다 뒤에서 html body #main / html body.v-run #main 로 덮는다. */
+
+/* ── ① 바탕·제목·강조 수치 ── */
+html body #main{font-size:13px}
+html body.v-run #main{font-size:13px}
+html body #main .rhead.hm h2{font-size:20px;letter-spacing:-.4px}
+html body #main .rhead h2{font-size:18px}
+html body #main .dayhead h2{font-size:17px}
+html body #main .st-sechead h2{font-size:17px}
+html body #main .listhead{font-size:16px;letter-spacing:-.3px;line-height:1.35;color:#DDE4DD}
+html body #main .listhead em{font-size:12px;font-weight:600;letter-spacing:0;color:#C8D6CC}
+html body #main .st-seccount{font-size:12px}
+html body #main .rhead .sum,html body #main .dayhead .sum{font-size:12px}
+html body #main .planrec .hbig{font-size:28px;letter-spacing:-1.2px}
+html body #main .planrec .hbig.rest{font-size:20px;letter-spacing:-.6px}
+html body #main .planrec .hbig .hu{font-size:12px}
+html body #main .st-gk-num{font-size:26px}
+html body #main .st-gk-unit{font-size:12px}
+html body #main .race-dbox .rday{font-size:26px}
+html body #main .race-dbox .race-goalt{font-size:12px}
+html body #main .race-top .race-main b{font-size:18px}
+html body #main .wrec .wbig{font-size:22px}
+html body #main .wrec .wbig i{font-size:12px}
+html body #main .nuthead .nh-l>b{font-size:22px}
+html body #main .nuthead .nh-l>b i{font-size:11.5px}
+html body #main .inbnow b{font-size:22px}
+html body #main .inbnow b i{font-size:11.5px}
+html body #main .kpi b{font-size:24px}
+html body #main .ngv{font-size:15px}
+html body #main .ngv i{font-size:11.5px}
+html body #main .gymSub button b,html body #main #gymSub button b{font-size:14px}
+html body #main .wk2 .wk-h b{font-size:14px}
+html body #main .nutchip .nc-h b{font-size:16px}
+html body #main .nutchip .nc-n{font-size:12.5px}
+html body #main .nutchip .nc-n b{font-size:15px}
+html body #main .offband .ob-t b{font-size:14.5px}
+html body #main .offrec .off-t b{font-size:14.5px}
+html body #main .offrec .offgo{font-size:13px}
+html body #main .offband .ob-t .obgo{font-size:12.5px}
+html body #main .offneed .offneed-sum .os-t{font-size:15px}
+html body #main .offneed .offneed-sum .os-t em{font-size:12px}
+html body #main .offneed .on-btn{font-size:12.5px}
+html body #main .st-dock .st-cta{font-size:16px}
+html body #main .wgo{font-size:16px}
+html body #main .restbtn{font-size:14px}
+
+/* ── ② 본문·데이터 13px ── */
+html body #main .wrp .wr-v,
+html body #main .lrow .lx,html body #main .lrow .lr,
+html body #main .rpace,
+html body #main .races .ri-name,html body #main .races .ri-name b,html body #main .races .ri-dd,
+html body #main .sober .sbt b,
+html body #main .nutday .nd-t b,
+html body #main .ngk,html body #main .ngcal,
+html body #main .rsum b,html body #main .inbrsum b,
+html body #main .growth .growrow .gr-v,
+html body #main .inbdate,html body #main .inbwt,
+html body #main .wkp-t,html body #main .wkp-t b,
+html body #main .mlbox b,
+html body #main .planrec .plr,html body #main .planrec .plr b,
+html body #main .drvh,html body #main .st-fold-t,
+html body #main .ysum .yhead b,
+html body #main .mthtot b,
+html body #main .mtht>b,
+html body #main .ym .yml,
+html body #main .warm-tx b,
+html body #main .card-head .name,html body #main .name.eqm,
+html body #main .bb-tx b,
+html body #main .bwgrid b,
+html body #main .gcn-pos b,
+html body #main .fwwk b,
+html body #main .ysum .yhead b,
+html body #main .garminCard .btn-ghost2,html body #main .btn-ghost2,
+html body #main .wrp .wr-line{font-size:13px}
+
+/* ── ③ 보조 설명 12.5px (긴 안내 문단·설명) ── */
+html body #main .note,html body #main .vdhint,html body #main .rnote,html body #main .rampnote,
+html body #main .fhint,html body #main .whyline,html body #main .offhint,html body #main .offhint b,
+html body #main .offneed .on-note,
+html body #main .fatline,
+html body #main .alt,html body #main .gc-hint,html body #main .tip span,
+html body #main .fp-row span,html body #main .warm-tx span,
+html body #main .dlstat,html body #main .dlmem,html body #main .dlhint,html body #main .dlsum,
+html body #main .fitdiag .fd-v,html body #main .fitdiag .fd-j,html body #main .fitdiag .fd-gate,
+html body #main .fitdiag .fd-note,html body #main .fitdiag .fd-k,
+html body #main .phr .phr-c>em,html body #main .phr .phr-use,html body #main .phr .phr-basis,
+html body #main .phr .phr-note,html body #main .phr .phr-c>span,
+html body #main .inj-oneline,html body #main .ishint,
+html body #main .howto div,html body #main .backup-toggle span,
+html body #main .drvrow .btn-ghost2,
+html body #main .nutmeta,
+html body #main .gstat,
+html body #main .ynote,
+html body #main .wk-tot,html body #main .wk2 .wk-sub,
+html body #main .fwst,html body #main .fwwc,html body #main .fwwr,html body #main .fwwt,
+html body #main .fwrow span,html body #main .vnote,
+html body #main .dlhead em,
+html body #main .t2,
+html body #main .races .ri-sub,html body #main .races .ri-memo,html body #main .races .ri-wk,
+html body #main .races .ri-vd,html body #main .races .ri-warn,html body #main .races .ri-refnote,
+html body #main .pcal-det-p,html body #main .pcal-det-p em,html body #main .pcal-det-ref,
+html body #main .pcal-det-run,html body #main .pcal-det-none,html body #main .pcal-det-warn,
+html body #main .pcal-det-h,
+html body #main .lrunrow .lr-l,html body #main .lrunrow .lrlong,
+html body #main .shoe-foot,html body #main .shoe-foot .chip,
+html body #main .volplan .vpl,html body #main .volplan .vpmore,html body #main .volplan .vpbadges span,
+html body #main .volplan .vpd,
+html body #main .race-shoe,html body #main .race-shoe .chip,
+html body #main .racechk .rhint,html body #main .racechk .rcl button,
+html body #main .races .ri-warn,html body #main .rnote,
+html body #main .wk2 .wk-sub,
+html body #main .setblk .set span.n,html body #main .setblk .set span.v{font-size:12.5px}
+
+/* ── ④ 캡션·메타·라벨·칩 12px ── */
+html body #main .kpi span,html body #main .kpi i,html body #main .kpi b em,
+html body #main .st-gk-label,html body #main .st-gk-sub,
+html body #main .wrp .wr-k,html body #main .wrp .wrp-head em,html body #main .wrp .wr-d,
+html body #main .race-sub,html body #main .race-h .chip,
+html body #main .dnote,html body #main .ddlbl,html body #main .dds,
+html body #main .pcal-sum span,html body #main .pcal-prog>span,html body #main .pcal-dow,
+html body #main .pcal .pcd-t,html body #main .pcal .pcd .pcd-d,html body #main .pcal .pcd .pcd-k,
+html body #main .pcal-nav .pcal-now,html body #main .pcal-ov,html body #main .pcal-refb,
+html body #main .races .ri-badge,html body #main .races .ri-mainb,html body #main .races .ri-att,
+html body #main .races .ri-act-main,html body #main .races .ri-acts .mini,html body #main .races .raclabel,
+html body #main .races .raclabel em.rcnt,html body #main .ract button,
+html body #main .races .race-h .chip,html body #main .races .race-h .raclabel,
+html body #main .chip,html body #main .chip.addrace,html body #main .tchip,
+html body #main .field>span,html body #main .field em,html body #main .flbl,
+html body #main .foldbtn,html body #main .fwtog,html body #main .btn-ghost2,
+html body #main .lrunrow .lrchip,html body #main .shoe-top .shoe-km,html body #main .shoe-tag,
+html body #main .volplan .vpk,html body #main .volplan .vpb,html body #main .volplan .vpdd,
+html body #main .fwwh,html body #main .fwwd i,html body #main .fwwk,html body #main .fwwp b,
+html body #main .fwbtn,html body #main .mtht>b i,html body #main .mthk,html body #main .mthn,
+html body #main .mthd,html body #main .mthtot em,
+html body #main .ym .ymd,html body #main .ym .ymc,html body #main .ym .ymk,
+html body #main .hrvbox .hrvn span,html body #main .hrvbox .note,
+html body #main .rsum span,html body #main .rsum i,html body #main .inbrsum span,html body #main .inbrsum i,
+html body #main .inbhint,html body #main .inbnow em,
+html body #main .nuthead em,html body #main .ngf,html body #main .nutmeal,
+html body #main .dls,html body #main .drvl,html body #main .drvi,html body #main .drvh em,
+html body #main .drvst,html body #main .gmm-b,html body #main .btxt,
+html body #main .phasebtn .pb-r em,html body #main .phasebtn .pb-k,html body #main .phasebtn .pb-d,
+html body #main .phasebtn .pb-r b,
+html body #main .meta,html body #main .meta em,html body #main .names .meta,html body #main .names .meta em,
+html body #main .card-head .thumb .tn,html body #main .restrow .lbl,html body #main .restrow .chip,
+html body #main .restper,html body #main .warmfold,html body #main .warmbtn,html body #main .skipbtn,
+html body #main .gdim-t,html body #main .addset,html body #main .bwlink,html body #main .liftrow .lp,
+html body #main .gymSub button em,html body #main #gymSub button em,
+html body #main .sober .sbt em,html body #main .sober .sbb,
+html body #main .tip i,html body #main .fp-dot,html body #main .gfo .gfdot b,
+html body #main .bb-tx em,html body #main .bb-r,
+html body #main .nutday .nd-t em,
+html body #main .rt td,html body #main .rt th,
+html body #main .statnav div span,html body #main .statnav div b,
+html body #main .seg button,html body #main .presets button,html body #main .imphow summary,
+html body #main .mlrow .mlbox span,html body #main .hzleg span,html body #main .hzleg span i,html body #main .hzleg span b,
+html body #main .mwchart .mwcol .mwl,html body #main .mwchart .mwcol .mwv,html body #main .mwkey span,
+html body #main .mwkey span.sp,html body #main .growth .growrow .gr-l,html body #main .growth .growrow .gr-d,
+html body #main .growth .growrow .gr-v em,html body #main .wk2 .wk-h .wkn,html body #main .wk2 .wk-h .wkd,
+html body #main .wk2 .wk-h .wkm,html body #main .isnum span.lo,html body #main .isnum span.hi,
+html body #main .ysum .yhead .yt,html body #main .ysum .yhead .yx,
+html body #main .lrow .ln,html body #main .garminCard .chip,html body #main .backup-toggle i,
+html body #main .dlfold button,html body #main .dlrow>.lbl,html body #main .dldate button,
+html body #main .dlchips button,html body #main .dltemp button,html body #main .dltemp em,
+html body #main .dlrpe button,html body #main .rpe button,html body #main .scale button,
+html body #main .hdcol,html body #main .dtiles span,html body #main .dtiles b em,
+html body #main .gauge-top span,html body #main .gauge-top b,html body #main .gauge-foot span,
+html body #main .ramptog,html body #main .ramptog b,html body #main .filebtn,html body #main .gcn-pos,
+html body #main .sober .sbb{font-size:12px}
+
+/* ── ⑤ 단위·태그 최소 11.5px ── */
+html body #main .pcal .pcd .pcd-ok,html body #main .pcal .pcd .pcd-k i,html body #main .pcal .pcd .pcd-ov,
+html body #main .pcal .pcd .pcd-ref,html body #main .pcal .pcd .pcd-gym,
+html body #main .pcal .pcd-t,html body #main .pcal .pcd-t em,
+html body #main .src,html body #main .shoe-tag,
+html body #main .inbbars .ib span,html body #main .inbhint,
+html body #main .liftrow .up25,html body #main .prbadge,html body #main .liftrow i,
+html body #main .restrow .vidbtn,html body #main .bwpct,html body #main .eqb,html body #main .eqn,
+html body #main .phasebtn .pb-r b,html body #main .pb-r em,
+html body #main .gfi,html body #main .bwtag,
+html body #main .rt th,html body #main .wk2 .wk-h .wkn,html body #main .wk2 .wk-h .wkd,
+html body #main .wk2 .wk-h .wkm,
+html body #main .ynote,html body #main .ym .ymc{font-size:11.5px}
+
+/* ── ⑥ 러닝 탭(v-run) — v99·v101 의 body.v-run 규칙을 같은 목록으로 뒤에서 덮는다 ── */
+html body.v-run #main .note,html body.v-run #main .vdhint,html body.v-run #main .rnote,
+html body.v-run #main .whyline,html body.v-run #main .rampnote,html body.v-run #main .offhint,
+html body.v-run #main .dlstat{font-size:12.5px;line-height:1.5}
+html body.v-run #main .fitdiag .fd-v,html body.v-run #main .fitdiag .fd-j,html body.v-run #main .fitdiag .fd-gate,
+html body.v-run #main .fitdiag .fd-note,html body.v-run #main .phr .phr-c>em,html body.v-run #main .phr .phr-use,
+html body.v-run #main .phr .phr-basis,html body.v-run #main .phr .phr-note,html body.v-run #main .pcal-det-h,
+html body.v-run #main .pcal-det-p,html body.v-run #main .pcal-det-p em,html body.v-run #main .pcal-det-run,
+html body.v-run #main .pcal-det-none,html body.v-run #main .pcal-det-warn,html body.v-run #main .pcal-det-rec,
+html body.v-run #main .pcal-det-ref,html body.v-run #main .pcal-det-gym,html body.v-run #main .pcal-prog{font-size:12.5px}
+html body.v-run #main .rbody .t2,html body.v-run #main .rbody .t2.note2,
+html body.v-run #main .races .ri-sub,html body.v-run #main .races .ri-memo,html body.v-run #main .races .ri-wk,
+html body.v-run #main .races .ri-vd,html body.v-run #main .races .ri-warn,html body.v-run #main .races .ri-refnote,
+html body.v-run #main .lrunrow .lrlong,html body.v-run #main .mthrow .mth2,html body.v-run #main .dlcard .dlfold b,
+html body.v-run #main .field>span,html body.v-run #main .field em,html body.v-run #main .fhint,html body.v-run #main .dls,
+html body.v-run #main .phr .phr-c>span,html body.v-run #main .phr .phr-c>span.phr-badge,
+html body.v-run #main .phr .phr-use span,html body.v-run #main .phr .phr-basis span,
+html body.v-run #main .volplan .vpd,html body.v-run #main .volplan .vpk,html body.v-run #main .volplan .vpb,
+html body.v-run #main .volplan .vpl,html body.v-run #main .volplan .vpdd,html body.v-run #main .volplan .vpbadges span,
+html body.v-run #main .volplan .vpmore,html body.v-run #main .fwwh,html body.v-run #main .fwwr,
+html body.v-run #main .fwwd i,html body.v-run #main .fwwk,html body.v-run #main .fwwk b,
+html body.v-run #main .fwwp b,html body.v-run #main .fwwc,html body.v-run #main .fwwt,html body.v-run #main .fwbtn,
+html body.v-run #main .fwrow span,html body.v-run #main .fwst,html body.v-run #main .mtht>b,
+html body.v-run #main .mtht>b i,html body.v-run #main .mthk,html body.v-run #main .mthn,html body.v-run #main .mthd,
+html body.v-run #main .mthtot b,html body.v-run #main .mthtot em,html body.v-run #main .shoe-top .shoe-km,
+html body.v-run #main .shoe-tag,html body.v-run #main .shoe-foot,html body.v-run #main .shoe-foot .chip,
+html body.v-run #main .src,html body.v-run #main .lrunrow .lr-l,html body.v-run #main .lrunrow .lrchip,
+html body.v-run #main .dtiles span,html body.v-run #main .dtiles b em,html body.v-run #main .kpi span,
+html body.v-run #main .kpi b em,html body.v-run #main .kpi i,html body.v-run #main .gauge-top span,
+html body.v-run #main .gauge-foot span,html body.v-run #main .ramptog,html body.v-run #main .ramptog b,
+html body.v-run #main .flbl,html body.v-run #main .races .raclabel,html body.v-run #main .races .raclabel em.rcnt,
+html body.v-run #main .races .ri-name,html body.v-run #main .races .ri-dd,html body.v-run #main .races .ri-mainb,
+html body.v-run #main .races .ri-att,html body.v-run #main .races .ri-badge,html body.v-run #main .races .ri-acts .mini,
+html body.v-run #main .races .ri-act-main,html body.v-run #main .race-shoe,html body.v-run #main .race-shoe .chip,
+html body.v-run #main .racechk .rcl button,html body.v-run #main .racechk .rhint,html body.v-run #main .pcal-nav .pcal-now,
+html body.v-run #main .pcal-sum span,html body.v-run #main .pcal-sum b i,html body.v-run #main .pcal-prog>span,
+html body.v-run #main .pcal-dow,html body.v-run #main .pcal .pcd .pcd-d,html body.v-run #main .pcal .pcd .pcd-ok,
+html body.v-run #main .pcal .pcd .pcd-k,html body.v-run #main .pcal .pcd .pcd-k i,html body.v-run #main .pcal .pcd .pcd-k.free,
+html body.v-run #main .pcal .pcd-t,html body.v-run #main .pcal .pcd .pcd-ov,html body.v-run #main .pcal .pcd .pcd-ref,
+html body.v-run #main .pcal .pcd .pcd-gym,html body.v-run #main .pcal-ov,html body.v-run #main .pcal-refb,
+html body.v-run #main .pcal-det-ref em,html body.v-run #main .pcal-det-run span,html body.v-run #main .pcal-det-gym span,
+html body.v-run #main .fitdiag .fd-k,html body.v-run #main .dlhead em,html body.v-run #main .dlfold button,
+html body.v-run #main .dlrow>.lbl,html body.v-run #main .dldate button,html body.v-run #main .dlchips button,
+html body.v-run #main .dltemp button,html body.v-run #main .dltemp em,html body.v-run #main .dlrpe button,
+html body.v-run #main .rpe button,html body.v-run #main .scale button,html body.v-run #main .dlhint,
+html body.v-run #main .dlsum,html body.v-run #main .dlmem,html body.v-run #main .dlmem::placeholder,
+html body.v-run #main .hdcol,html body.v-run #main .pcal .pcd-ov{font-size:12px}
+html body.v-run #main .subnav button b{font-size:13px}
+html body.v-run #main .subnav button em{font-size:11.5px}
+html body.v-run #main .chip,html body.v-run #main .tchip,html body.v-run #main .foldbtn{font-size:12px}
+html body.v-run #main .btn-ghost2,html body.v-run #main .fwtog,html body.v-run #main .fwtog i{font-size:13px}
+html body.v-run #main .rhead .sum{font-size:12px}
+html body.v-run #main .rdate span{font-size:12px}
+html body.v-run #main .rdate b{font-size:13px}
+html body.v-run #main .ract button{font-size:12px;width:32px;height:32px}
+html body.v-run #main .races .race-h .chip{font-size:12px;min-height:36px;padding:4px 12px}
+html body.v-run #main .races .raclabel{font-size:12.5px}
+html body.v-run #main .races .raclabel em.rcnt{font-size:12px}
+html body.v-run #main .races .ri-dd{font-size:12.5px}
+html body.v-run #main .races .ri-name{font-size:13.5px}
+html body.v-run #main .races .ri-name b{font-size:13.5px}
+html body.v-run #main .races .ri-acts .mini{font-size:12px;min-height:32px}
+html body.v-run #main .races .ri-act-main{font-size:12px}
+html body.v-run #main .races .ri-mainb,html body.v-run #main .races .ri-att{font-size:11px}
+html body.v-run #main .races .ri-badge{font-size:11.5px}
+html body.v-run #main .rbody .t1{font-size:13px}
+html body.v-run #main .rpace{font-size:13px}
+html body.v-run #main .pcal .pcd-t{font-size:12px}
+html body.v-run #main .pcal .pcd .pcd-k i,html body.v-run #main .pcal .pcd .pcd-ok,
+html body.v-run #main .pcal .pcd .pcd-ov,html body.v-run #main .pcal .pcd .pcd-ref,
+html body.v-run #main .pcal .pcd .pcd-gym{font-size:11.5px}
+html body.v-run #main .fwwh,html body.v-run #main .fwwr,html body.v-run #main .fwwt{font-size:12px}
+html body.v-run #main .fwrow span{font-size:12.5px}
+html body.v-run #main .mtht>b{font-size:13px}
+html body.v-run #main .mthtot b{font-size:13px}
+
+/* ── ⑦ 헬스 탭 — 세트·종목 주변 ── */
+html body #main .setnums label.sn em{font-size:11.5px}
+html body #main .setblk .set span.v{font-size:12px}
+html body #main .bwgrid div span{font-size:12px}
+html body #main .bwgrid div i{font-size:11.5px}
+html body #main .warmfold,html body #main .warmbtn{font-size:12px}
+html body #main .restrow .chip{font-size:12px}
+html body #main .liftrow .lp{font-size:12.5px}
+html body #main .bwlink{font-size:12.5px}
+html body #main .addset{font-size:12.5px}
+html body #main .tip span{font-size:12.5px}
+html body #main .alt{font-size:12.5px}
+html body #main .fp-row span{font-size:12.5px}
+html body #main .warm-tx span{font-size:12px}
+html body #main .card-head .thumb .tn{font-size:11.5px}
+html body #main .phasebtn .pb-n{font-size:12.5px}
+html body #main .gymmode .gdim-t,html body #main .gdim-t{font-size:12px}
+html body #main .names .meta em{font-size:11.5px}
+html body #main .phasebtn .pb-k,html body #main .phasebtn .pb-d{font-size:11.5px}
+html body #main .phasebtn .pb-r b,html body #main .phasebtn .pb-r em{font-size:11.5px}
+
+/* ── ⑧ 회복 탭 — 인바디 측정 기록 2줄 + 목록 ── */
+html body #main .inbrow{flex-wrap:wrap;align-items:center;row-gap:1px;padding:8px 0;column-gap:7px}
+html body #main .inbrow .inbdate{flex:0 0 auto;font-size:13px;font-weight:700;letter-spacing:-.2px;white-space:nowrap}
+html body #main .inbrow .inbwt{flex:0 0 auto;margin-left:auto;font-size:13px;font-weight:700;color:#DDE4DD;font-variant-numeric:tabular-nums;white-space:nowrap}
+html body #main .inbrow .inbacts{gap:4px}
+html body #main .inbrow .inbact{min-height:30px;height:30px;padding:0 8px;font-size:12px;font-weight:700;border-radius:8px}
+html body #main .inbrow .inbsub{flex:1 0 100%;display:block;font-style:normal;font-size:12px;font-weight:500;color:#C8D6CC;letter-spacing:-.1px;line-height:1.4;margin-top:1px;white-space:nowrap;font-variant-numeric:tabular-nums}
+html body #main .inbact{font-size:12px;min-height:30px;padding:0 8px}
+html body #main .lrow .lx i{font-size:12px}
+html body #main .nutday .nd-t em{font-size:12px}
+html body #main .sober .sbt em{font-size:12px}
+html body #main .sober .sbb{font-size:12px;min-height:38px}
+html body #main .frow>button.chip{font-size:12px;min-height:36px}
+html body #main #injFold i,html body #main #injFold em{font-size:12px}
+html body #main .inbbars .ib span{font-size:11px}
+html body #main .inbhint{font-size:11.5px}
+html body #main .rsum span{font-size:11.5px}
+html body #main .rsum i{font-size:11.5px}
+html body #main .inbrsum span{font-size:11.5px}
+html body #main .inbrsum i{font-size:11.5px}
+html body #main .scale button{font-size:12px;min-height:36px}
+html body #main .rt th{font-size:11.5px}
+html body #main .rt td{font-size:12px}
+
+/* ── ⑨ 홈 날씨 배지 — 2줄(+시각 1줄)로 압축 ── */
+.st-wxwrap .wxbar{padding:8px 10px;letter-spacing:-.2px}
+.st-wxwrap .wxr1{gap:3px 5px}
+.st-wxwrap .wxw{font-size:12.5px;font-weight:700;color:#DDE4DD}
+.st-wxwrap .wxw+.wxw{font-weight:700}
+.st-wxwrap .wxf{font-size:11.5px;color:#C8D6CC}
+.st-wxwrap .wxs,html body #main .st-wxwrap .wxs{font-size:11.5px;color:#C8D6CC}
+.st-wxwrap .wxa,html body #main .st-wxwrap .wxa{font-size:11.5px;color:#C8D6CC}
+.st-wxwrap .wxt,html body #main .st-wxwrap .wxt{font-size:11px;color:#9fb0a6}
+.st-wxwrap .wxbtn{font-size:11.5px;height:28px;padding:0 7px;gap:2px}
+.st-wxwrap .wxbtn.wxrf{width:28px;font-size:13px}
+.st-wxwrap .wxbar .g{font-size:11px;padding:1px 5px}
+.st-wxwrap .wxr2{margin-top:4px;padding-top:4px;gap:3px 4px}
+.st-wxwrap .wxside{gap:3px}
+
+/* ── ⑩ 인바디 2줄 표시 · 카드 부제 한 줄 · MAF 실측 한 줄 · 음식 환산 ── */
+html body #main #inbTrendWrap .lrow.inbrow .inbdate{display:block}
+html body #main #inbNutritionCard .listhead{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body #main .laphint{padding:5px 8px;font-size:12px;line-height:1.4;letter-spacing:-.25px}
+html body #main .ngf{letter-spacing:-.15px}
+html body #main .ngf .nws{white-space:nowrap}
+
+/* ── ⑪ 토큰 줄바꿈 방지 (nwWrap 이 감싼 span·인라인 nowrap) ── */
+.nw{white-space:nowrap}
+.fwnw{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -4835,6 +5174,36 @@ function esc(s){
   return String(s == null ? '' : s)
     .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
     .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+/* ───────── v103 — 토큰 줄바꿈 방지 (D-86 · -6.1kg · 6'11"~6'24" · 1,673kcal …) ─────────
+   #main 안 텍스트 노드에서 D-day·범위·수치+단위·날짜·시각 토큰만 <span class="nw"> 로 감싼다
+   (white-space:nowrap — 하이픈·공백에서 두 줄로 쪼개지지 않게). 글자·텍스트 내용은 그대로다. */
+var NW_TOKEN = /D[-+]\d+(?:\s*~\s*D[-+]\d+)?|D-DAY|\d+(?:\.\d+)?'\d+"(?:\s*~\s*\d+(?:\.\d+)?'\d+")?(?:\/km)?|\d+(?:\.\d+)?~\d+(?:\.\d+)?(?: ?(?:kg\/h|km\/h|kg|km|kcal|g\/kg|g|%|bpm|분|초|회|세트|주|일|배))?|[+\-±]\d+(?:[.,]\d+)?(?: ?(?:kg|km|kcal|g\/kg|g|%|bpm|분|초|회|세트|배|주|일))?|\d{1,2}:\d{2}(?::\d{2})?|\d{4}\.\d{2}\.\d{2}|\d{1,2}\/\d{1,2}|\d+(?:[.,]\d+)* ?(?:kg|km\/h|km|kcal|g\/kg|g|%|bpm|m\/s|ms|ml|분|초|회|세트|주|일|배|개|공기|스쿱|줌|큰술|시간)/g;
+function nwWrap(root){
+  if (!root || !root.querySelectorAll || typeof document.createTreeWalker !== 'function') return root;
+  var nodes = [], w = document.createTreeWalker(root, 4, null, false), n, i, m, frag, txt, last, sp, pe;
+  while ((n = w.nextNode())){
+    if (!/\S/.test(n.nodeValue || '')) continue;
+    pe = n.parentNode;
+    if (pe && pe.nodeName && /^(SCRIPT|STYLE|TEXTAREA|INPUT|OPTION)$/.test(pe.nodeName)) continue;
+    if (pe && pe.classList && pe.classList.contains('nw')) continue;
+    nodes.push(n);
+  }
+  for (i = 0; i < nodes.length; i++){
+    txt = nodes[i].nodeValue; NW_TOKEN.lastIndex = 0; last = 0; frag = null;
+    while ((m = NW_TOKEN.exec(txt))){
+      if (!m[0]){ NW_TOKEN.lastIndex++; continue; }
+      if (!frag) frag = document.createDocumentFragment();
+      if (m.index > last) frag.appendChild(document.createTextNode(txt.slice(last, m.index)));
+      sp = document.createElement('span'); sp.className = 'nw'; sp.textContent = m[0];
+      frag.appendChild(sp); last = m.index + m[0].length;
+    }
+    if (frag){
+      if (last < txt.length) frag.appendChild(document.createTextNode(txt.slice(last)));
+      nodes[i].parentNode.replaceChild(frag, nodes[i]);
+    }
+  }
+  return root;
 }
 function restLabel(sec){
   if (sec % 60 === 0) return (sec/60) + '분';
@@ -15113,18 +15482,20 @@ function inbTrendHtml(ds){
   var showN = state.inbAll ? list.length : Math.min(INB_SHOW, list.length);
   h += '<div class="listhead" style="margin-top:11px">인바디 측정 기록 <em>최근 ' + showN + '회' +
     (list.length > showN ? ' · 전체 ' + list.length + '회' : '') + '</em></div>';
+  /* v103 — 2줄 구조: 1줄 [날짜 … 체중 | 수정][삭제] · 2줄 [골격근 · 체지방 · 기초] (전체 폭) */
   for (i = list.length - 1; i >= list.length - showN; i--){
     x = list[i]; var o = state.inbody[x], sub = [];
     if (num(o.smm) > 0) sub.push('골격근 ' + fmtW(o.smm) + 'kg');
     if (num(o.fat) > 0) sub.push('체지방 ' + fmtW(o.fat) + '%');
-    if (num(o.bmr) > 0) sub.push('기초대사량 ' + fmtNum(o.bmr) + 'kcal');
-    h += '<div class="lrow" id="inbRow-' + x + '"><span class="lx">' + mdKr(x) + ' ' + dowKr(x) +
-      (sub.length ? '<i>' + esc(sub.join(' · ')) + '</i>' : '') + '</span>' +
-      '<span class="lr">' + (num(o.w) > 0 ? fmtW(o.w) + 'kg' : '—') + '</span>' +
+    if (num(o.bmr) > 0) sub.push('기초 ' + fmtNum(o.bmr) + 'kcal');
+    h += '<div class="lrow inbrow" id="inbRow-' + x + '">' +
+      '<span class="lx inbdate">' + mdKr(x) + ' ' + dowKr(x) + '</span>' +
+      '<span class="lr inbwt">' + (num(o.w) > 0 ? fmtW(o.w) + 'kg' : '—') + '</span>' +
       '<span class="inbacts">' +
         '<button class="inbact" data-act="inb-edit" data-date="' + x + '">수정</button>' +
         '<button class="inbact del" data-act="inb-del" data-date="' + x + '">삭제</button>' +
-      '</span></div>';
+      '</span>' +
+      (sub.length ? '<i class="inbsub">' + esc(sub.join(' · ')) + '</i>' : '') + '</div>';
   }
   if (list.length > INB_SHOW)
     h += '<button class="btn-ghost2" style="width:100%;margin-top:8px" data-act="inb-more">' +
@@ -15140,6 +15511,9 @@ function refreshInbDerived(){
   /* v72 — 체중·목표 체중이 바뀌면 바로 아래 🥗 탄·단·지 계산도 같이 새로 그린다 */
   var nw = $('#inbNutritionWrap');
   if (nw) nw.innerHTML = inbNutritionCardHtml();
+  if (tw) nwWrap(tw);
+  if (nt) nwWrap(nt);
+  if (nw) nwWrap(nw);
 }
 function inbCardHtml(){
   var d = isYMD(state.inbDate) ? state.inbDate : todayStr();
@@ -15418,11 +15792,17 @@ function inbGoalField(){
 }
 
 /* ───────── 화면 ───────── */
-function nutGoalRow(k, label, g, food){
+/* v103 — 음식 환산은 음식 하나(예: '프로틴 2스쿱')를 통째로 nowrap 묶어 ' + ' 자리에서만 줄을 바꾼다 */
+function nutFoodHtml(parts){
+  var out = [], i;
+  for (i = 0; i < parts.length; i++) out.push('<span class="nw">' + esc(parts[i]) + '</span>');
+  return out.join(' + ');
+}
+function nutGoalRow(k, label, g, food, foodHtml){
   return '<div class="ngr" id="nutTgt-' + k + '">' +
     '<div class="ngr-h"><span class="ngk">' + esc(label) + '</span>' +
       '<b class="ngv">' + fmtNum(g) + '<i>g</i></b></div>' +
-    '<em class="ngf">≈ ' + esc(food) + '</em></div>';
+    '<em class="ngf">≈ ' + (foodHtml != null ? foodHtml : esc(food)) + '</em></div>';
 }
 function inbNutritionCardHtml(){
   var p = nutPlan();
@@ -15433,9 +15813,9 @@ function inbNutritionCardHtml(){
   h += '<div class="nuthead"><div class="nh-l"><b>' + fmtW(p.w) + '<i>kg</i></b>' +
     '<em>목표 ' + (p.gw > 0 ? fmtW(p.gw) + 'kg' : '미설정') + ' · ' + (p.lose ? '감량기' : '유지 · 경기 준비') + '</em></div></div>';
   if (p.lose)
-    h += '<div class="nutmeta">남은 감량 <b>-' + p.left.toFixed(1) + 'kg</b> · 주 -0.5kg 권장' +
+    h += '<div class="nutmeta">남은 감량 <b><span class="nw">-' + p.left.toFixed(1) + 'kg</span></b> · 주 <span class="nw">-0.5kg</span> 권장' +
       (p.weeks > 0 ? ' (약 ' + p.weeks + '주)' : '') +
-      (p.days != null ? ' · 대회 D-' + p.days + ' · D-28 전 감량 종료' : '') + '</div>';
+      (p.days != null ? ' · 대회 <span class="nw">D-' + p.days + '</span> · <span class="nw">D-28</span> 전 감량 종료' : '') + '</div>';
   else if (p.rapid)
     h += '<div class="nutmeta">급감 신호 — <b>감량 적자 중단</b> · 유지 기준으로 계산했어요</div>';
   else if (p.stop)
@@ -15452,9 +15832,9 @@ function inbNutritionCardHtml(){
   /* 목표 3줄 + 음식 환산 — 숫자만, 게이지 없음 */
   var proPick = nutProteinPick(p.tgt.p), fatPick = nutFatPick(p.tgt.f);
   h += '<div class="nutg" id="nutGoalBox">' +
-    nutGoalRow('c', '탄수', p.tgt.c, nutCarbFood(p.tgt.c)) +
-    nutGoalRow('p', '단백질', p.tgt.p, proPick.parts.join(' + ')) +
-    nutGoalRow('f', '지방', p.tgt.f, fatPick.parts.join(' + ')) +
+    nutGoalRow('c', '탄수', p.tgt.c, nutCarbFood(p.tgt.c), nutFoodHtml([nutCarbFood(p.tgt.c)])) +
+    nutGoalRow('p', '단백질', p.tgt.p, proPick.parts.join(' + '), nutFoodHtml(proPick.parts)) +
+    nutGoalRow('f', '지방', p.tgt.f, fatPick.parts.join(' + '), nutFoodHtml(fatPick.parts)) +
     '<div class="ngcal" id="nutCal">약 ' + fmtNum(p.calMid) + 'kcal</div></div>';
   h += '<div class="nutmeal" id="nutMeal">단백질은 4끼 40g씩 나눠 드시면 좋아요</div>';
   h += '<div class="note" style="padding:8px 2px 0">기준: <b>' + esc(nutBasisText(p)) + '</b><br>' +
@@ -18523,6 +18903,7 @@ function refreshPlanCard(){
   var box = document.createElement('div');
   box.innerHTML = planCardHtml();
   if (box.firstElementChild) el.innerHTML = box.firstElementChild.innerHTML;
+  nwWrap(el);
 }
 function planChipsHtml(dow){
   var cur = planTypeName((state.weekPlan || PLAN_DEFAULT)[dow]), h = '';
@@ -19579,6 +19960,7 @@ function renderWx(){
   el.style.display = (box.firstChild.style.display === 'none') ? 'none' : '';
   el.innerHTML = box.firstChild.innerHTML;
   el.setAttribute('data-region', wxKey());
+  nwWrap(el);
 }
 /* 날씨가 새로 들어오면 날씨 바와 오늘 추천 카드(비·눈 실내 전환)를 같이 다시 그린다 */
 function refreshWxViews(){
@@ -20365,6 +20747,7 @@ function render(){
   saveWarnSync();          /* ⚠️ 저장 실패 중이면 모든 화면 위에 띄운다 */
   flashMsg = ''; flashBad = false;
   flashAutoHide();         /* v68 — 한 번짜리 알림은 2.5초 뒤 스르륵 사라진다 */
+  nwWrap(document.getElementById('main'));   /* v103 — D-86·-6.1kg·6'11"~6'24"·1,673kcal 토큰 nowrap */
 }
 function setViewClass(){
   var b = document.body, v = state.view, i,

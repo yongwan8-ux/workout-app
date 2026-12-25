@@ -3609,6 +3609,194 @@ html body #main details.st-fold>summary.st-fold-sum>.run-fold-btn .st-fold-v{fon
 html body #main details.st-fold>summary.st-fold-sum>.run-fold-btn .lbl-o{display:none}
 html body #main details.st-fold[open]>summary.st-fold-sum>.run-fold-btn .lbl-f{display:none}
 html body #main details.st-fold[open]>summary.st-fold-sum>.run-fold-btn .lbl-o{display:inline}
+
+/* ═════════════════ v108 — 찰떡이 전체점검 반영: 민트 1색 마무리 · 접힘 버튼·카드 헤더·버튼 위계 통일 · 독·달력·문구 다듬기 (2026-12-25) ═════════════════
+   기능 동결 — 계산·저장·데이터 키는 그대로. 표시(CSS)·문구만 다듬는다. */
+
+/* ① 날씨 배지 시각 — 화면엔 HH:MM 만(nowrap), '기준' 은 title·aria-label 에만. 잘림 0 */
+html body #main .st-wxwrap .wxt{flex:0 0 auto;white-space:nowrap;overflow:visible;text-overflow:clip;letter-spacing:0}
+html body #main .st-wxwrap .wxf b,html body #main .st-wxwrap .wxs b,html body #main .st-wxwrap .wxa b{color:#DDE4DD}
+
+/* ② 하단 고정 CTA 독 — 같은 동작의 카드 안 버튼이 화면에 보이면 독을 숨긴다(겹침 방지) */
+html body #main .st-dock{transition:opacity .15s ease}
+html body #main .st-dock.dock-off{opacity:0;visibility:hidden;pointer-events:none}
+html body #main .st-dock.dock-off .st-cta{pointer-events:none}
+html{scroll-padding-bottom:104px}
+
+/* ③ 카드 제목 + 부제 정렬 규칙 — 전 탭 공통 2줄(제목 / 부제) */
+html body #main .listhead em{display:block;margin-left:0;margin-top:1px;font-size:clamp(11px,3.08vw,12px);font-weight:600;letter-spacing:0;color:#C8D6CC;white-space:normal;line-height:1.35}
+
+/* ④ 접힘 버튼 — v107 박스형 [ 펼치기 ▾ ] / [ 접기 ▴ ] 한 모양으로 */
+html body #main details .lbl-o{display:none}
+html body #main details[open] .lbl-f{display:none}
+html body #main details[open] .lbl-o{display:inline}
+html body #main .foldbtn,
+html body #main .fwtog,
+html body #main .volplan .vpmore,
+html body #main .dlfold button,
+html body #main .warmfold,
+html body #main .plfold .pfc{
+  display:inline-flex;align-items:center;justify-content:center;gap:4px;
+  width:auto;min-height:36px;height:36px;padding:0 12px;margin:0;border-radius:10px;
+  border:1px solid #3C4A42;background:#242C27;color:#DDE4DD;
+  font-size:14px;font-weight:600;letter-spacing:-.1px;line-height:1;white-space:nowrap;
+}
+html body #main .fwtog,html body #main .volplan .vpmore{display:flex;width:max-content;margin-left:auto;margin-top:8px}
+html body #main .fwtog i{font-style:normal;font-size:12px;font-weight:600;color:#BBCAC0;margin-left:2px}
+html body #main .plfold{justify-content:flex-end}
+html body #main .plfold .pfc{flex:0 1 auto}
+html body #main .plfold .pfc i{font-style:normal;font-size:12px;color:#BBCAC0}
+html body #main .foldbtn:active,html body #main .fwtog:active,html body #main .volplan .vpmore:active,
+html body #main .dlfold button:active,html body #main .warmfold:active,html body #main .plfold .pfc:active{background:#2F3632}
+html body #main .offneed .offneed-sum .os-r2{display:flex;align-items:center;gap:8px;min-width:0}
+html body #main .offneed .offneed-sum .os-s{flex:1 1 auto;min-width:0}
+html body #main .offneed .offneed-btn{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:36px;padding:0 12px;border-radius:10px;border:1px solid #3C4A42;background:#242C27;color:#DDE4DD;font-size:14px;font-weight:600;line-height:1;white-space:nowrap}
+html body #main .offneed .offneed-btn b{font-weight:600;color:#DDE4DD}
+html body #main .manual-sum{display:flex;align-items:center;justify-content:space-between;gap:8px}
+html body #main .manual-btn{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 12px;border-radius:10px;border:1px solid #3C4A42;background:#242C27;color:#DDE4DD;font-size:14px;font-weight:600;line-height:1;white-space:nowrap}
+html body #main .manual-btn b{font-weight:600;color:#DDE4DD}
+html body #main .imphow summary{display:flex;align-items:center;justify-content:space-between;gap:8px}
+html body #main .imphow summary:after{content:'펼치기 ▾';float:none;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 12px;border-radius:10px;border:1px solid #3C4A42;background:#242C27;color:#DDE4DD;font-size:14px;font-weight:600;letter-spacing:-.1px}
+html body #main .imphow[open] summary:after{content:'접기 ▴'}
+html body #main .inj-fold .foldbox{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 12px;border-radius:10px;border:1px solid #3C4A42;background:#242C27;color:#DDE4DD;font-size:14px;font-weight:600;font-style:normal;letter-spacing:-.1px;white-space:nowrap}
+html body #main .inj-fold{color:#DDE4DD}
+html body #main .inj-fold em{color:#C8D6CC}
+
+/* ⑤ 버튼 크기 위계 — 1단 주 CTA(56px 채움) · 2단 보조(48px 아웃라인) · 3단 카드 내 소형(36px) */
+html body #main .st-dock .st-cta,html body #main #wrecCard .wgo,html body #main .restbtn{min-height:56px}
+html body #main .btn-ghost2,html body #main .offrec .offgo,html body #main .offgo{min-height:48px}
+html body #main .chip,html body #main .chip.addrace{min-height:36px}
+html body #main .sober .sbb{height:auto;min-height:36px;padding:0 10px}
+
+/* ⑥ 민트 1색 마무리 2차 — 옛 초록·금색·파랑·보라·주황·빨강 잔재를 민트/중립으로 (경고 #FFCCAA · 오류 #FFB4AB 만 예외) */
+html body .pill#btnTimer{background:rgba(90,240,179,.12);border-color:rgba(90,240,179,.35);color:#5AF0B3}
+html body .minihdr .m-timer{border-color:rgba(90,240,179,.32);background:rgba(90,240,179,.1);color:#5AF0B3}
+html body .minihdr .m-tab.on{background:rgba(90,240,179,.13);border-color:rgba(90,240,179,.36);color:#5AF0B3}
+html body #main .laphint{border-color:rgba(90,240,179,.3);background:rgba(90,240,179,.09);color:#9FE9C4}
+html body #main .wkprog .wkp-t{color:#C8D6CC}
+html body #main .wkprog .wkp-t b{color:#DDE4DD}
+html body #main #planCard .planrec .hl,html body #main #wrecCard .wrec .hl{color:#BBCAC0}
+html body #main .st-wxwrap .wxwet.rain{background:rgba(90,240,179,.16);color:#9FE9C4}
+html body #main .st-wxwrap .wxwet.snow{background:rgba(255,255,255,.08);color:#DDE4DD}
+html body #main .ri-bar u.ri-tgt.far{background:#FFCCAA}
+html body #main .races .raclabel em.rcnt{color:#BBCAC0}
+html body #main .lrunrow .lrchip b{color:#5AF0B3}
+html body #main .ramptog.on{border-color:rgba(90,240,179,.42);background:rgba(90,240,179,.1);color:#9FE9C4}
+html body #main .ramptog.on b{background:rgba(90,240,179,.18);color:#5AF0B3}
+html body #main .filebtn.shoeadd{border-color:rgba(90,240,179,.4);background:rgba(90,240,179,.06);color:#9FE9C4}
+html body.v-run #main .rbody .t2,html body.v-run #main .runrow .rbody .t2{color:#C8D6CC}
+html body #main .dlstat{color:#C8D6CC}
+html body.v-run #main .pcal-now{color:#5AF0B3}
+html body.v-run #main .pcal .pcd .pcd-d{color:#DDE4DD}
+html body.v-run #main .pcal .pcd .pcd-k{color:#DDE4DD}
+html body.v-run #main .pcal .pcd .pcd-k i{color:#BBCAC0}
+html body.v-run #main .pcal .pcd .pcd-k.free{color:#85948B}
+html body.v-run #main .pcal .pcd .pcd-ok{color:#5AF0B3}
+html body.v-run #main .pcal .pcd .pcd-ov{color:#FFB4AB}
+html body.v-run #main .pcal .pcd .pcd-ref{color:#BBCAC0}
+html body.v-run #main .pcal .pcd.today{background:rgba(90,240,179,.07);border-color:rgba(90,240,179,.3)}
+html body.v-run #main .pcal .pcd.sel{background:rgba(90,240,179,.18);border-color:#5AF0B3}
+html body.v-run #main .pcal .pcd.race{background:rgba(255,204,170,.08);border-color:rgba(255,204,170,.3)}
+html body.v-run #main .pcal .pcd.race.today{background:rgba(255,204,170,.13);border-color:rgba(255,204,170,.5)}
+html body.v-run #main .pcal .pcd.ovwarn.race{background:rgba(255,180,171,.09);border-color:rgba(255,180,171,.4)}
+html body.v-run #main .pcal .pcd-t.easy{color:#BBCAC0}
+html body.v-run #main .pcal .pcd-t.thr{color:#FFCCAA}
+html body.v-run #main .pcal .pcd-t.spd{color:#FFCCAA}
+html body.v-run #main .pcal .pcd-t.lng{color:#5AF0B3}
+html body.v-run #main .pcal .pcd-t.vo2{color:#FFB4AB}
+html body.v-run #main .pcal .pcd-t.rest{color:#85948B}
+html body.v-run #main .pcal .pcd-t.race{color:#FFCCAA}
+html body #main .phasebtn{border-color:rgba(90,240,179,.28);background:linear-gradient(90deg,rgba(90,240,179,.09),rgba(26,33,29,.55));color:#DDE4DD}
+html body #main .phasebtn .pb-k{color:#5AF0B3}
+html body #main .phasebtn .pb-r b{color:#5AF0B3}
+html body #main .phasebtn .pb-r em{color:#BBCAC0}
+html body #main .pbar i{background:linear-gradient(90deg,#34D399,#5AF0B3)}
+html body #main .gfo .gfdot.now{border-color:#5AF0B3;background:rgba(90,240,179,.14);color:#5AF0B3}
+html body #main .gfo .gfdot.now.done{border-color:rgba(90,240,179,.6);background:rgba(90,240,179,.18);color:#9FE9C4}
+html body #main .gfo .gfdot.done{border-color:rgba(90,240,179,.42);background:rgba(90,240,179,.12);color:#5AF0B3}
+html body #main .warm{border-color:rgba(90,240,179,.22);background:linear-gradient(180deg,rgba(90,240,179,.06),#1A211D 70%)}
+html body #main .warm.on{border-color:rgba(90,240,179,.3);background:linear-gradient(180deg,rgba(90,240,179,.1),#1A211D 70%)}
+html body #main .warm-ico{background:rgba(90,240,179,.12);color:#5AF0B3}
+html body #main .warm.on .warm-ico{background:rgba(90,240,179,.18);color:#5AF0B3}
+html body #main .warm-tx span{color:#BBCAC0}
+html body #main .warm-list li{color:#C8D6CC}
+html body #main .warm-list .wl-x b{color:#DDE4DD}
+html body #main .warm-list .wl-t,html body #main .wl-h .wl-t{color:#5AF0B3}
+html body #main .warmbtn{background:#242C27;border-color:#3C4A42;color:#DDE4DD}
+html body #main .warm.on .warmbtn{background:rgba(90,240,179,.14);border-color:rgba(90,240,179,.35);color:#5AF0B3}
+html body #main .vidbtn,html body #main .wvid{border-color:#3C4A42;background:#242C27;color:#DDE4DD}
+html body #main .card.bonus{border-color:rgba(255,204,170,.34);background:linear-gradient(180deg,rgba(255,204,170,.07),#1A211D 72%)}
+html body #main .card.bonus .bb-ico{background:rgba(255,204,170,.12)}
+html body #main .card.bonus .bb-tx b{color:#FFCCAA}
+html body #main .card.bonus .bb-tx em{color:#BBCAC0}
+html body #main .card.bonus .bb-r{color:#FFCCAA}
+html body #main .card.bonus.on{border-color:rgba(255,204,170,.5);background:linear-gradient(180deg,rgba(255,204,170,.14),#1A211D 76%)}
+html body #main .bnsb{color:#FFCCAA;background:rgba(255,204,170,.13);border-color:rgba(255,204,170,.34)}
+html body #main .skbadge{color:#BBCAC0;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14)}
+html body #main .skipbtn.on{border-color:rgba(90,240,179,.42);background:rgba(90,240,179,.1);color:#5AF0B3}
+html body #main .set.on{background:linear-gradient(160deg,#5AF0B3,#34D399);border-color:transparent;color:#003825}
+html body #main .set.on .v{color:rgba(0,56,37,.72)}
+html body #main .setblk.x4 .set{border-color:rgba(255,255,255,.12)}
+html body #main .setblk.x4 .set.on{background:linear-gradient(160deg,#5AF0B3,#34D399);border-color:transparent;color:#003825}
+html body #main .setblk.x4 .set.on .v{color:rgba(0,56,37,.72)}
+html body #main .addset.on{border-style:solid;border-color:rgba(90,240,179,.4);background:rgba(90,240,179,.08);color:#5AF0B3}
+html body #main .tip{background:rgba(90,240,179,.07);border-color:rgba(90,240,179,.2);color:#9FE9C4}
+html body #main .bb-warn{border-color:rgba(255,204,170,.32);background:rgba(255,204,170,.1);color:#FFCCAA}
+html body #main .eqn{color:#BBCAC0}
+html body #main .machb{color:#BBCAC0;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14)}
+html body #main .gdim-t.on{background:rgba(90,240,179,.14);border-color:rgba(90,240,179,.34);color:#5AF0B3}
+html body #main .sober.on{border-color:rgba(90,240,179,.2);background:rgba(90,240,179,.05)}
+html body #main .sober.on .sbt b{color:#5AF0B3}
+html body #main .sober .sbb.go{border-color:rgba(90,240,179,.28);background:rgba(90,240,179,.08);color:#5AF0B3}
+html body #main .sober .sbb.armed{border-color:rgba(255,180,171,.45);background:rgba(255,180,171,.12);color:#FFB4AB}
+html body #main .nutmeal{border-color:rgba(90,240,179,.28);background:rgba(90,240,179,.07);color:#9FE9C4}
+html body #main .rt .hi,html body #main .inbrsum i.hi{color:#C8D6CC}
+html body #main .inbact.del{color:#FFB4AB;border-color:rgba(255,180,171,.3)}
+html body #main .inbact.del.armed,html body #main .inbact.armed{border-color:rgba(255,180,171,.5);background:rgba(255,180,171,.16);color:#FFB4AB}
+html body #main .wkm.run{color:#5AF0B3}
+html body #main .mwcol.cur .mwbar{border-color:rgba(90,240,179,.42)}
+html body #main .mwcol.cur .mwv{color:#5AF0B3}
+html body #main .mwcol.cur .mwl{color:rgba(90,240,179,.85)}
+html body #main .isnum .lo b{color:#5AF0B3}
+html body #main .isnum .hi b{color:#FFCCAA}
+html body #main .isbar .hi{background:linear-gradient(90deg,#FFCCAA,#FFB4AB)}
+html body #main .hzbar .z1,html body #main .hzleg .zd.z1{background:#85948B}
+html body #main .hzbar .z2,html body #main .hzleg .zd.z2{background:#1E7F58}
+html body #main .hzbar .z3,html body #main .hzleg .zd.z3{background:#34D399}
+html body #main .hzbar .z4,html body #main .hzleg .zd.z4{background:#FFCCAA}
+html body #main .hzbar .z5,html body #main .hzleg .zd.z5{background:#FFB4AB}
+html body #main .lrow .lr{color:#C8D6CC}
+html body #main .ym .ymk{color:#DDE4DD}
+
+/* ⑦ 입력칸 단위·placeholder — 입력값처럼 보이지 않게 흐린 보조 톤 */
+html body #main .field em{color:#85948B;font-weight:600}
+html body #main .ninput::placeholder,html body #main .dinput::placeholder,html body #main .dlmem::placeholder,html body #main .drvi::placeholder{color:#85948B;font-weight:500;opacity:.9}
+
+/* ⑧ 러닝 '목표' 라벨 정렬 — 목표 줄 라벨을 필드 라벨 줄에 맞춘다 */
+html body #main .goalrow{align-items:flex-start}
+html body #main .goalrow>.flbl{padding-top:5px}
+
+/* ⑨ 달력 셀 폭 — 좁은 폰(≤360)에서 '12.5km' 도 잘리지 않게 여유 확보 */
+@media (max-width:360px){
+  html body.v-run #main .pcal{padding-left:6px;padding-right:6px}
+  html body.v-run #main .pcal-grid{gap:1px}
+  html body.v-run #main .pcal .pcd{padding-left:0;padding-right:0}
+  html body.v-run #main .pcal .pcd .pcd-k{font-size:11px;letter-spacing:-.9px}
+  html body.v-run #main .pcal .pcd .pcd-d{font-size:11.5px}
+}
+
+/* ⑩ 가로 스크롤 줄 — 오른쪽에 더 있다는 페이드 단서 */
+html body #main .hscroll.more-r{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 26px),rgba(0,0,0,0));mask-image:linear-gradient(90deg,#000 calc(100% - 26px),rgba(0,0,0,0))}
+html body #main .hscroll.more-l{-webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,0),#000 26px);mask-image:linear-gradient(90deg,rgba(0,0,0,0),#000 26px)}
+html body #main .hscroll.more-l.more-r{-webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,0),#000 26px,#000 calc(100% - 26px),rgba(0,0,0,0));mask-image:linear-gradient(90deg,rgba(0,0,0,0),#000 26px,#000 calc(100% - 26px),rgba(0,0,0,0))}
+
+/* ⑪ 헬스 — 긴 종목명은 말줄임 대신 두 줄로 자연스럽게 줄바꿈 */
+html body #main .card-head .name{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all;line-height:1.25}
+/* ⑪ 헬스 세트 입력칸 — 넓은 화면에서도 과대해지지 않게 상한 폭 */
+html body #main .sets{max-width:430px}
+/* ⑫ 헬스 하단 안내문 — 문장별 줄바꿈 + 줄 간격으로 벽처럼 보이지 않게 */
+html body #main .note{line-height:1.75;word-break:keep-all;color:#C8D6CC}
+html body #main .note b{color:#DDE4DD}
 </style>
 </head>
 <body>
@@ -6206,11 +6394,11 @@ function countDone(ds){
 }
 
 /* ───────── 렌더: Day 화면 ───────── */
-var NOTE_3SPLIT = '<b>휴식 = 복합 3분 / 고립·코어 2분(90초까지 조절).</b> 카드의 휴식 버튼으로 종목별로 바꿀 수 있어요. ' +
-       '기본 설정이면 휴식 약 26분 + 세트 수행 11분 ≈ 37분, 기구 이동·대기까지 넣어도 1시간 안에 끝납니다. ' +
-       '세트를 체크하면 휴식 타이머가 자동으로 돌아가고, 끝나면 알림음·진동이 울려요. ' +
-       '대표 종목은 카드의 <b>＋ 4세트</b>를 눌러 한 세트 더 기록할 수 있어요(보조 종목은 3세트). ' +
-       '세트·워밍업 체크는 날짜별로 자동 저장돼요 — 다음 날 앱을 열면 전날 기록은 <b>📊 기록·통계</b>에 남고 오늘 체크는 새로 시작합니다(중량·휴식은 그대로). ' +
+var NOTE_3SPLIT = '<b>휴식 = 복합 3분 / 고립·코어 2분(90초까지 조절).</b> 카드의 휴식 버튼으로 종목별로 바꿀 수 있어요.<br>' +
+       '기본 설정이면 휴식 약 26분 + 세트 수행 11분 ≈ 37분, 기구 이동·대기까지 넣어도 1시간 안에 끝납니다.<br>' +
+       '세트를 체크하면 휴식 타이머가 자동으로 돌아가고, 끝나면 알림음·진동이 울려요.<br>' +
+       '대표 종목은 카드의 <b>＋ 4세트</b>를 눌러 한 세트 더 기록할 수 있어요(보조 종목은 3세트).<br>' +
+       '세트·워밍업 체크는 날짜별로 자동 저장돼요 — 다음 날 앱을 열면 전날 기록은 <b>📊 기록·통계</b>에 남고 오늘 체크는 새로 시작합니다(중량·휴식은 그대로).<br>' +
        '아침 러닝을 하고 왔다면 워밍업은 5분으로 줄이고 바로 본운동으로 들어가세요.';
 
 function warmVidUrl(st){
@@ -6502,11 +6690,11 @@ function viewDay(pre){
            '<button class="warmbtn" data-act="warm">' + (ds.warm ? '완료' : '체크') + '</button>' +
          '</div>' +
          (warmOpen
-           ? '<button class="warmfold on" data-act="warm-open" aria-expanded="true">워밍업 자세·순서 접기 ▴</button>' +
+           ? '<button class="warmfold on" data-act="warm-open" aria-expanded="true">접기 ▴</button>' +
              '<div class="warm-hint">그림을 누르면 자세 설명이 크게 열려요 · ▶ 영상은 유튜브로</div>' +
              warmSteps(d.warm)
            : '<button class="warmfold" data-act="warm-open" aria-expanded="false">' +
-               (d.warm.steps && d.warm.steps.length ? '움직임 ' + d.warm.steps.length + '단계 보기' : '자세·순서 보기') + ' ▾</button>') +
+               (d.warm.steps && d.warm.steps.length ? '움직임 ' + d.warm.steps.length + '단계 보기 · 펼치기 ▾' : '펼치기 ▾') + '</button>') +
          '</div>';
   }
 
@@ -9748,7 +9936,7 @@ function volumePlanCardHtml(){
     '</div>';
   }
   h += '</div>';
-  h += '<button class="vpmore" data-act="vol-plan">' + (open ? '접기 ‹' : '대회까지 전체 ' + rows.length + '주 보기 ›') + '</button>';
+  h += '<button class="vpmore' + (open ? ' on' : '') + '" data-act="vol-plan">' + (open ? '접기 ▴' : '펼치기 ▾ 전체 ' + rows.length + '주') + '</button>';
   var hint = '테이퍼 ' + (planTaperWeek() ? mdKr(planTaperWeek()) + ' 주부터' : '대회 3주 전 주부터') +
     ' · 주(월~일) 단위 80→60→35%로 줄여요(대회 주 35%는 대회 당일 제외) · 회복 주 ' + recov + '번 · 달성률 90% 이상일 때 이 계획대로 올라가요';
   /* v99 — 앞으로 30km 이상 롱런 예정일이 근무일(상한 22km)이면 미리 휴무 지정을 안내한다 */
@@ -10375,13 +10563,13 @@ function formHtml(){
   var more = logMoreOpen(ld);
   var h = flashHtml();
   if (!ed && !runFormOpen){
-    h += '<div class="frow" style="margin:2px 0"><span class="flbl" style="flex:1;color:var(--ink)">➕ 직접 러닝 기록 <em style="color:#C8D6CC;font-style:normal;font-size:14px;margin-left:4px">가민 자동 동기화 외 직접 입력</em></span>' +
-         '<button class="btn-ghost2" style="flex:0 0 auto;padding:7px 12px" data-act="run-form-toggle" aria-expanded="false">열기</button></div>';
+    h += '<div class="frow" style="margin:2px 0;align-items:center"><span class="flbl" style="flex:1;color:var(--ink)">➕ 직접 러닝 기록 <em style="color:#C8D6CC;font-style:normal;font-size:14px;margin-left:4px">가민 자동 동기화 외 직접 입력</em></span>' +
+         '<button class="foldbtn" data-act="run-form-toggle" aria-expanded="false">펼치기 ▾</button></div>';
     return h;
   }
-  h += '<div class="listhead" style="margin-bottom:8px">' + (ed ? '✎ 기록 수정' : '➕ 러닝 기록') +
-       ' <em>' + (ed ? '취소하면 새 기록으로 돌아가요' : '거리와 시간만 있으면 페이스는 자동') + '</em>' +
-       (ed ? '' : '<button class="btn-ghost2" style="flex:0 0 auto;padding:4px 10px;font-size:11px;margin-left:6px" data-act="run-form-toggle" aria-expanded="true">접기</button>') +
+  h += '<div class="lhead-row"><div class="listhead" style="margin-bottom:8px">' + (ed ? '✎ 기록 수정' : '➕ 러닝 기록') +
+       ' <em>' + (ed ? '취소하면 새 기록으로 돌아가요' : '거리와 시간만 있으면 페이스는 자동') + '</em></div>' +
+       (ed ? '' : '<button class="foldbtn" data-act="run-form-toggle" aria-expanded="true">접기 ▴</button>') +
        '</div>';
   h += planTargetHtml();
   h += '<div class="frow"><span class="flbl">날짜</span>' +
@@ -12608,7 +12796,7 @@ function backupHtml(){
     driveBackupHtml() +
     '<details class="manual-backup" id="manualBackup"' + (manualOpen ? ' open' : '') + '>' +
       '<summary class="manual-sum" data-act="manual-backup-toggle" aria-expanded="' + (manualOpen ? 'true' : 'false') + '">' +
-        '<span>📁 수동 파일 백업 · 복원</span><i>▼</i></summary>' +
+        '<span>📁 수동 파일 백업 · 복원</span><span class="manual-btn"><b class="lbl-f">펼치기 ▾</b><b class="lbl-o">접기 ▴</b></span></summary>' +
       '<div class="manual-body">' +
         '<div class="frow">' +
           '<button class="btn-ghost2" data-act="backup-copy">📋 클립보드에 복사</button>' +
@@ -14166,7 +14354,8 @@ function racesCardHtml(){
   var cur = raceCurVdot();
   var h = '<div class="card races" id="racesCard"><div class="race-h"><span class="raclabel">🏆 대회 캘린더' +
     (list.length ? ' <em class="rcnt">' + list.length + '개</em>' : '') + '</span>' +
-    (raceMgrDraft ? '' : '<button class="chip addrace" data-act="racemgr-new">+ 대회 추가</button>') + '</div>';
+    /* v108 — 대회가 없을 뗀 아래 빈 상태의 [대회 추가] 하나만 둔다(버튼 중복 제거) */
+    (raceMgrDraft || !list.length ? '' : '<button class="chip addrace" data-act="racemgr-new">+ 대회 추가</button>') + '</div>';
   if (raceMgrDraft) h += raceMgrFormHtml();
   if (!list.length && !raceMgrDraft)
     h += '<div class="race-empty"><span>🏆 등록한 대회 없음</span><button class="chip addrace" data-act="racemgr-new">대회 추가</button></div>';
@@ -16462,7 +16651,7 @@ function injFoldBtnHtml(){
   var open = injOpenNow();
   return '<button class="inj-fold' + (open ? ' on' : '') + '" id="injFold" data-act="inj-toggle" aria-expanded="' + open + '">' +
     '<span>🩹 부상 · 통증 관리</span><em>' + esc(injFoldText()) + '</em>' +
-    '<i>' + (open ? '▴ 접기' : '▾ 펼치기') + '</i></button>';
+    '<span class="foldbox">' + (open ? '접기 ▴' : '펼치기 ▾') + '</span></button>';
 }
 function injCardHtml(){
   if (!injOpenNow())
@@ -16756,7 +16945,7 @@ function dlCardHtml(d){
     '<div class="dlstat" id="dlStat">' + esc(dlSumText(d)) + '</div>';
   if (!dlFormOpen){
     return h + '<div class="dlfold"><b>' + (logHas(l) ? '오늘은 이미 적어 둠' : '날씨 · 힘듦 · 몸 상태 · 메모') + '</b>' +
-      '<button data-act="dl-open" aria-expanded="false">📝 적기 ▾</button></div>';
+      '<button data-act="dl-open" aria-expanded="false">📝 적기 · 펼치기 ▾</button></div>';
   }
   h += '<div class="dldate">' +
       '<input type="date" id="dlDate" data-dl="date" value="' + d + '" max="' + addDays(todayStr(), 1) + '" aria-label="일지 날짜">' +
@@ -19624,7 +19813,8 @@ function longOffNeedHtml(){
   var h = '<details class="card offneed' + (soon ? ' soon' : ' fold') + '" id="longOffNeed"' + (soon ? ' open' : '') + '>' +
     '<summary class="offneed-sum">' +
       '<span class="os-t">🏖️ 30km 이상 롱런 · 휴무 지정 필요 <em>' + list.length + '일</em></span>' +
-      '<span class="os-s">가장 가까운 ' + mdKr(list[0].date) + ' (' + dowKr(list[0].date) + ') ' + fmtKm(list[0].km) + 'km · <i>' + (soon ? '접기' : '펼치기') + '</i></span>' +
+      '<span class="os-r2"><span class="os-s">가장 가까운 ' + mdKr(list[0].date) + ' (' + dowKr(list[0].date) + ') ' + fmtKm(list[0].km) + 'km</span>' +
+      '<span class="offneed-btn"><b class="lbl-f">펼치기 ▾</b><b class="lbl-o">접기 ▴</b></span></span>' +
     '</summary>' +
     '<div class="on-note">일요일이 근무일이면 롱런이 <b>' + fmtKm(LONG_RUN_CAP_WORK) + 'km</b> 상한에 걸려요. 휴무일로 지정하면 계획대로 오릅니다.</div>' +
     '<div class="on-rows">';
@@ -19821,8 +20011,8 @@ function planCardHtml(){
 var planChipsOpen = false;
 function planChipsFoldBtnHtml(){
   return '<div class="plfold"><button class="btn-ghost2 pfc' + (planChipsOpen ? ' on' : '') + '" data-act="plan-chips" aria-expanded="' +
-    (planChipsOpen ? 'true' : 'false') + '">' + (planChipsOpen ? '훈련 바꾸기 접기' : '🗓️ 훈련 바꾸기') +
-    '<i>' + (planChipsOpen ? '▴' : '▾') + '</i></button></div>';
+    (planChipsOpen ? 'true' : 'false') + '">' + (planChipsOpen ? '<b class="lbl-o">접기 ▴</b>' : '🗓️ 훈련 바꾸기 · <b class="lbl-f">펼치기 ▾</b>') +
+    '</button></div>';
 }
 function planChipsFoldHtml(t, editDow, dow){
   var h = planChipsFoldBtnHtml(), i;
@@ -19914,7 +20104,7 @@ function weightReco(){
   } else if (lastDay){
     head = ago + ' ' + dayById(lastDay).label + (lastFull ? ' 완료' : ' ' + lastDone + '/' + lastTotal + '세트');
     sub = swapped
-      ? tmType + ' 전날 · 하체(Day 3)는 그 뒤로 미루고 상체 먼저'
+      ? tmType + ' 전날 — 하체 대신 상체 먼저'
       : ago + ' ' + dayById(lastDay).label + ' 다음 순서예요';
   } else {
     head = '첫 웨이트 · Day 1부터';
@@ -19941,7 +20131,7 @@ function weightRecoHtml(){
   var r = weightReco(), offd = isOffDay(todayStr());
   if (homeWeightSkipped(r)) return '';
   var h = '<div class="card' + (offd ? ' offday' : '') + '" id="wrecCard"><div class="listhead">🏋️ 오늘 추천 웨이트 <em>' +
-      esc(r.head) + (offd ? ' · 🏖️ 휴무일' : '') + '</em></div>' +
+      esc(r.head) + '</em></div>' +   /* v108 — 휴무일 반복 안내: 배너·보강 카드에서 알린다 */
     '<div class="wrec"><div class="wd">' +
       '<span class="hl">' + (r.td ? '오늘 한 운동' : '다음 순서') + '</span>' +
       '<b class="wbig">' + esc(r.label) + '<i>' + esc(r.focus) + '</i></b>' +
@@ -19962,10 +20152,10 @@ function offDayExtraHtml(){
   var btn = full ? '🏅 마라톤 보강 완료 ✓'
                  : (done > 0 ? '＋ 🏅 마라톤 보강 이어서 하기 →' : '＋ 🏅 마라톤 보강까지 이어서 하기 →');
   return '<div class="offrec" id="offRec">' +
-    '<div class="off-t"><b>🏖️ 오늘 휴무일 · 여유 있게 70~80분 추천</b>' +
+    '<div class="off-t"><b>🏖️ 휴무일 · 여유 있게 70~80분 추천</b>' +
       '<em>본운동(5종목) + 보강까지 붙여 여유 있게</em></div>' +
     '<button class="offgo" data-act="go-day" data-day="4">' + btn + '</button>' +
-    '<div class="offhint"><i class="hg-ico">🏖️</i><span class="hg-tx"><span class="hg-l">휴무일이라 시간 여유가 있어요</span><span class="hg-l">본운동(5종목) 뒤 발목·종아리·코어 보강까지 챙겨 보세요.</span></span></div>' +
+    '<div class="offhint"><i class="hg-ico">🏖️</i><span class="hg-tx"><span class="hg-l">본운동(5종목) 뒤 발목·종아리·코어 보강까지 챙겨 보세요.</span></span></div>' +
     '</div>';
 }
 /* 근무일 — 퇴근 후 1시간 컷 */
@@ -19994,8 +20184,8 @@ function auxDay4Html(wr){
                  : (done > 0 ? '🏅 마라톤 보강 이어서 →' : '🏅 마라톤 보강 하기 →');
   var w = wr || weightReco();
   var h = '<div class="frow" style="margin-top:8px" id="auxRow">' +
-    '<button class="btn-ghost2" style="flex:1;height:34px;font-size:11px;font-weight:800" data-act="go-day" data-day="' + w.day + '">🏋️ 웨이트 ' + esc(w.label) + ' →</button>' +
-    '<button class="btn-ghost2" style="flex:1;height:34px;font-size:11px;font-weight:800" data-act="go-day" data-day="4">' + btn + '</button></div>';
+    '<button class="btn-ghost2" style="flex:1" data-act="go-day" data-day="' + w.day + '">🏋️ 웨이트 ' + esc(w.label) + ' →</button>' +
+    '<button class="btn-ghost2" style="flex:1" data-act="go-day" data-day="4">' + btn + '</button></div>';
   if (light && !full)
     h += '<div class="vdhint" style="padding:5px 1px 0">오늘은 ' +
       (ty === '휴식' ? '휴식일' : esc(ty)) + ' — 발목·코어 보강을 붙이기 좋아요</div>';
@@ -20692,7 +20882,7 @@ function weekReportToday(ds){
     return { cls: 'warn', txt: '중강도 또는 쉬운 유산소 · ' + (f.signals[0] || ('7일 훈련량 ' + (f.trendPct >= 0 ? '+' : '') + f.trendPct + '%')) };
   if (rc && rc.rest) return { cls: 'info', txt: '회복 우선 · 오늘은 휴식일 (걷기·스트레칭)' };
   if (rc && rc.taper && !rc.taper.raceDay) return { cls: 'info', txt: '중강도 또는 쉬운 유산소 · 테이퍼 ' + rc.taper.pctTxt + ' 주' };
-  if (!weekReportBasisOk(ds, f)) return { cls: 'info', txt: '판단 보류 · 수면·피로·최근 러닝 기록 부족' };
+  if (!weekReportBasisOk(ds, f)) return { cls: 'info', txt: '판단 보류 · 수면·피로를 적고 러닝 기록이 쌓이면 알려 드려요' };
   return { cls: 'good', txt: '고강도 세션 가능' + (f.adapted ? ' · 체력 적응 양호' : '') };
 }
 function weekReport7(ds){
@@ -20751,7 +20941,7 @@ function weekReportNext(ds){
   }
   toDate = Math.round(toDate * 10) / 10;
   if (toDate > 0 && (wkKmN <= 0 || wkKmN < toDate * 0.5))
-    return { cls: 'warn', txt: '이번 주 ' + fmtKm(wkKmN) + 'km — 가민 동기화 확인부터 · 다음 주는 유지·점검' };
+    return { cls: 'warn', txt: '이번 주 ' + fmtKm(wkKmN) + 'km — 가민 동기화를 확인한 뒤 · 다음 주는 유지·점검' };
   return { cls: 'good', txt: '다음 주 ' + fmtKm(eff) + 'km 증량 주간' + (longKm > 0 ? ' · 롱런 ' + fmtKm(longKm) + 'km 챙기기' : '') };
 }
 function weekReportData(ds){
@@ -20806,6 +20996,36 @@ function homeDockHtml(){
   return '<div class="st-dock" id="homeDock" role="region" aria-label="오늘 할 일 빠른 실행">' +
     homeDockBtnHtml('plan-log', '', '📝', '오늘 러닝 기록 추가') + '</div>';
 }
+/* v108 — 하단 독과 같은 동작의 카드 안 버튼이 화면에 보이면 독을 잠시 숨긴다.
+   스크롤 중간에 고정 CTA 가 웨이트 'Day 1 시작' 같은 카드 버튼을 덮던 문제(찰떡이 점검 #4) —
+   같은 동작이 바로 손 닿는 곳에 있으면 독은 필요 없다. 카드 버튼이 화면을 벗어나면 다시 나타난다.
+   IntersectionObserver 가 없는 환경(jsdom 등)에서는 아무 일도 하지 않고 독은 그대로 보인다. */
+var homeDockIO = null;
+function homeDockSync(){
+  if (homeDockIO && homeDockIO.disconnect) homeDockIO.disconnect();
+  homeDockIO = null;
+  var dock = document.getElementById('homeDock');
+  if (!dock) return;
+  if (typeof IntersectionObserver !== 'function') return;
+  var cta = dock.querySelector('.st-cta');
+  var act = cta && cta.getAttribute('data-act');
+  if (!act) return;
+  var els = document.querySelectorAll('#main [data-act="' + act + '"]'), targets = [], i;
+  for (i = 0; i < els.length; i++) if (!dock.contains(els[i])) targets.push(els[i]);
+  if (!targets.length) return;
+  var vis = [];
+  for (i = 0; i < targets.length; i++) vis.push(false);
+  homeDockIO = new IntersectionObserver(function(entries){
+    for (var j = 0; j < entries.length; j++){
+      var k = targets.indexOf(entries[j].target);
+      if (k >= 0) vis[k] = !!entries[j].isIntersecting;
+    }
+    var any = false;
+    for (var m = 0; m < vis.length; m++) if (vis[m]) any = true;
+    if (dock.classList) dock.classList.toggle('dock-off', any);
+  }, { threshold: 0.01 });
+  for (i = 0; i < targets.length; i++) homeDockIO.observe(targets[i]);
+}
 /* ═════════ v100 — 홈 배열 개편 (2026-12-25 회의 결론 그대로) ═════════
    ① 오늘 할 일 — 오늘 추천 러닝(날씨 배지 · 오늘 통합 부하를 카드 안에) → 오늘 추천 웨이트 → 오늘 먹을 탄·단·지
    ② 주간 리포트 — #weekReportCard 4줄 + 성장 핵심 수치 1개(#growthKeyCard, 전체 추이 #growthCard 는 통계 탭)
@@ -20847,6 +21067,7 @@ function viewHome(){
   h += homeInjuryHtml();
   h += homeDockHtml();            /* 📌 v100 — 엄지 닿는 하단 고정 CTA 독 */
   $('#main').innerHTML = h;
+  homeDockSync();                 /* v108 — 같은 동작 버튼이 보이면 독 숨김 */
 }
 
 /* ═════════ 🗓️ v55 — 4주 점검 (최근 28일) · 주간 상한 조정 ═════════
@@ -20929,8 +21150,8 @@ function fwWeeksHtml(c){
 }
 function fwWeekToggleHtml(c){
   var open = !!state.fwWeekOpen, n = fwWeeksOf(c.start, c.end).length;
-  var h = '<button class="fwtog" data-act="fw-week" aria-expanded="' + (open ? 'true' : 'false') + '">' +
-    (open ? '▴ 주별 접기' : '▾ 주별 보기') + ' <i>' + n + '주</i></button>';
+  var h = '<button class="fwtog' + (open ? ' on' : '') + '" data-act="fw-week" aria-expanded="' + (open ? 'true' : 'false') + '">' +
+    (open ? '접기 ▴' : '펼치기 ▾') + ' <i>' + n + '주</i></button>';
   if (open) h += fwWeeksHtml(c);
   return h;
 }
@@ -21149,7 +21370,7 @@ function runCarBind(){
   });
   if (!runCarBind._rs){
     runCarBind._rs = true;
-    window.addEventListener('resize', function(){ if (typeof runCarFit === 'function') runCarFit(); });
+    window.addEventListener('resize', function(){ if (typeof runCarFit === 'function') runCarFit(); if (typeof hscrollSync === 'function') hscrollSync(); });
   }
 }
 function render(){
@@ -21174,6 +21395,27 @@ function render(){
   flashMsg = ''; flashBad = false;
   flashAutoHide();         /* v68 — 한 번짜리 알림은 2.5초 뒤 스르륵 사라진다 */
   nwWrap(document.getElementById('main'));   /* v103 — D-86·-6.1kg·6'11"~6'24"·1,673kcal 토큰 nowrap */
+  hscrollSync();           /* v108 — 가로 스크롤 줄 오른쪽 페이드 단서 */
+}
+/* v108 — 가로 스크롤 컨테이너(대회·달력 캐러셀 · 주간 칩 줄 · 휴식 프리셋 · 스플릿)에
+   오른쪽에 더 있다는 시각 단서(우측 페이드)를 붙인다. 끝까지 밀면 사라진다. */
+function hscrollMark(el){
+  if (!el || !el.classList) return;
+  var more = num(el.scrollWidth) > num(el.clientWidth) + 2;
+  var atEnd = num(el.scrollLeft) + num(el.clientWidth) >= num(el.scrollWidth) - 2;
+  el.classList.toggle('hscroll', more);
+  el.classList.toggle('more-r', more && !atEnd);
+  el.classList.toggle('more-l', more && num(el.scrollLeft) > 2);
+}
+function hscrollSync(){
+  var els = document.querySelectorAll('#main .race-car, #main .run-car, #main .planweek, #main .presets, #main .sp5'), i;
+  for (i = 0; i < els.length; i++){
+    hscrollMark(els[i]);
+    if (!els[i].__hscroll){
+      els[i].__hscroll = true;
+      els[i].addEventListener('scroll', function(){ hscrollMark(this); });
+    }
+  }
 }
 function setViewClass(){
   var b = document.body, v = state.view, i,

@@ -40,6 +40,8 @@
     setTimeout(function(){
       try {
         var d = fr.contentDocument, ww = fr.contentWindow;
+        var m = d.querySelector('#tabs .tab[data-view="' + tab + '"]');
+        if (m && tab !== 'home') m.click();
         var boff = d.querySelector('[data-act="banner-off"]');
         if (boff) boff.click();
         var openIds = (q.get('open') || '').split(',').filter(Boolean);
@@ -47,9 +49,9 @@
         var clicks = (q.get('click') || '').split('|').filter(Boolean);
         clicks.forEach(function(sel){ var el = d.querySelector(sel); if (el) el.click(); });
         var to = q.get('to') || '';
-        if (to){ var el = d.getElementById(to); if (el){ ww.scrollTo(0, el.getBoundingClientRect().top + ww.scrollY - 8); } }
-        var m = d.querySelector('#tabs .tab[data-view="' + tab + '"]');
-        if (m && tab !== 'home') m.click();
+        function scrollToId(){ if (!to) return; var el = d.getElementById(to); if (el){ ww.scrollTo(0, el.getBoundingClientRect().top + ww.scrollY - 8); } }
+        scrollToId();
+        setTimeout(scrollToId, 350);
         var sy = parseInt(q.get('sy') || '0', 10);
         if (sy) window.scrollTo(0, sy);
         document.title = 'v104 ' + tab + (to ? ' ' + to : '') + ' ready';

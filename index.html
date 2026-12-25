@@ -2975,6 +2975,30 @@ body.v-run #main .rc-tab.on{color:#5AF0B3}
 .run-car::-webkit-scrollbar{display:none}
 .run-car>.run-slide{flex:0 0 100%;min-width:0;scroll-snap-align:start;padding:1px 2px 0}
 .run-car>.run-slide>.card{margin-bottom:8px}
+
+/* ── v101 컴팩트 2차 — 남은 빈 줄 정리 (글씨·터치 크기 그대로) ── */
+.laphint{margin:2px 0 4px}
+#main .fatline{margin:2px 0 4px}
+#planCard .plfold{margin-top:5px}
+#planCard .frow{margin-top:5px}
+#wkProg{margin:2px 0 4px}
+.st-wxwrap .wxbar{line-height:1.25}
+.st-wxwrap .wxr2{gap:2px 4px}
+.st-wxwrap .wxbtn{height:34px}
+#mixLoadCard .mlrow{gap:3px}
+.mixload .mlbox{padding:4px 4px 3px}
+.mixload .mlbox b{line-height:1.15}
+.st-loadwrap{margin-top:6px;padding-top:6px}
+#wrecCard .wrec{gap:6px}
+.offrec{margin-top:6px;padding:9px 10px}
+.offrec .offgo{margin-top:6px;min-height:48px}
+.offrec .offhint{margin-top:4px}
+.wrp{padding:8px 10px 6px}
+.wrp .wr-line{padding:3px 0 2px}
+.wrp .wr-v{line-height:1.32}
+#growthKeyCard{padding:10px 12px}
+.st-sechead{margin:0 2px 6px}
+.st-sec{margin:0 0 12px}
 </style>
 </head>
 <body>
@@ -18969,7 +18993,7 @@ function planCardHtml(){
      칩은 '오늘 훈련'을 바꾸는 편집기라 내일 미리보기에서는 감춘다(누르면 오늘 계획이 바뀌다). */
   if (!raceDay && !tmr) h += planChipsFoldHtml(ds, editDow, dow);
   if (!tmr)
-    h += '<div class="frow" style="margin-top:9px">' +
+    h += '<div class="frow" style="margin-top:5px">' +
       (rc.rest ? '' : '<button class="btn-ghost2" style="flex:1" data-act="plan-log">📝 이 추천으로 일지 적기</button>') +
       '</div>';
   if (rc.rest) h += '<div class="vdhint" style="padding:6px 1px 0">' +

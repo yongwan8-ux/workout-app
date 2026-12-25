@@ -3427,8 +3427,10 @@ html body #main .mixload .mlline>span{white-space:nowrap}
 html body #main .mixload .mlline>span.mlwr{margin-left:auto}
 html body #main .mixload .mlline,html body #main .mixload .mlline span,html body #main .mixload .mlline b{font-size:12px}
 
-/* ② 가로 캐러셀 — 빠르게 밀어도 한 장씩 끊어서 멈춘다(대회 캘린더 · 월간 달력/진단/페이스) */
+/* ② 가로 캐러셀 — 빠르게 밀어도 한 장씩 끊어서 멈춘다(대회 캘린더 · 월간 달력/진단/페이스)
+   끝 카드에서 더 밀어도 옆으로 넘침(bounce·브라우저 뒤로가기 제스처)이 페이지로 번지지 않게 overscroll-behavior-x:contain */
 .race-car .race-slide,.run-car>.run-slide{scroll-snap-stop:always}
+.race-car,.run-car{overscroll-behavior-x:contain}
 
 /* ③ 러닝 탭 — 16주 롱런 2줄 요약 · 기록 날짜 한 줄('12/20 일') */
 html body #main .lrunrow .lrchips{flex:0 0 100%;display:flex;flex-wrap:wrap;gap:4px}
@@ -20798,12 +20800,16 @@ function swipeModalOpen(){
   return !!(document.body && document.body.classList && document.body.classList.contains('lock'));
 }
 /* 손가락이 닿은 곳에서 위로 올라가며 가로로 넘치는(scrollWidth > clientWidth) 위젯이 있으면
-   그 위젯의 가로 스크롤을 살린다 — 탭이 바뀌면 안 된다 */
+   그 위젯의 가로 스크롤을 살린다 — 탭이 바뀌면 안 된다.
+   v104 — #main(화면 본체)은 제외한다: 페이지에 글자가 넘쳐 #main.scrollWidth 가 커져도
+   그건 '가로 스크롤 위젯'이 아니므로 탭 좌우 스와이프를 막지 않는다(대회 캘린더·월간 달력 같은
+   실제 위젯 안에서만 탭 전환을 양보한다). */
 function swipeHScroll(el){
   var n = 0;
   while (el && el.nodeType === 1 && n++ < 16){
     var tag = String(el.tagName || '').toUpperCase();
     if (tag === 'BODY' || tag === 'HTML') return false;
+    if (String(el.id || '') === 'main') return false;
     if (num(el.scrollWidth) > num(el.clientWidth) + 2) return true;
     el = el.parentElement || el.parentNode;
   }

@@ -53,6 +53,35 @@
         var sy = parseInt(q.get('sy') || '0', 10);
         if (sy) window.scrollTo(0, sy);
         document.title = 'v104 ' + tab + (to ? ' ' + to : '') + ' ready';
+        if (q.get('probe')){
+          setTimeout(function(){
+            try {
+              var out = [];
+              var rc = d.querySelector('#raceCar'), car = d.querySelector('#runCar');
+              if (rc){
+                out.push('raceCar sw=' + rc.scrollWidth + ' cw=' + rc.clientWidth + ' sl0=' + rc.scrollLeft + ' snapStop=' + ww.getComputedStyle(rc.querySelector('.race-slide') || rc).scrollSnapStop + ' osbx=' + ww.getComputedStyle(rc).overscrollBehaviorX);
+                rc.scrollLeft = 200;
+                out.push('raceCar sl@200=' + rc.scrollLeft);
+              }
+              if (car){
+                out.push('runCar sw=' + car.scrollWidth + ' cw=' + car.clientWidth + ' sl0=' + car.scrollLeft + ' snapStop=' + ww.getComputedStyle(car.children[0] || car).scrollSnapStop + ' osbx=' + ww.getComputedStyle(car).overscrollBehaviorX);
+                car.scrollLeft = 100;
+                out.push('runCar sl@100=' + car.scrollLeft);
+              }
+              var mainEl = d.querySelector('#main');
+              out.push('main sw=' + mainEl.scrollWidth + ' cw=' + mainEl.clientWidth);
+              setTimeout(function(){
+                if (rc) out.push('raceCar settled=' + rc.scrollLeft);
+                if (car) out.push('runCar settled=' + car.scrollLeft + ' tab=' + ((d.querySelector('#runCarTabs .rc-tab.on') || {}).textContent || ''));
+                var pre = document.createElement('pre'); pre.id = 'probe';
+                pre.style.cssText = 'position:fixed;left:0;bottom:0;z-index:9;background:#fff;color:#000;font-size:11px;margin:0;padding:2px;white-space:pre-wrap;width:390px';
+                pre.textContent = out.join('
+');
+                document.body.appendChild(pre);
+              }, 700);
+            } catch(e){ var pe = document.createElement('pre'); pe.id = 'probe'; pe.textContent = 'err ' + e.message; document.body.appendChild(pe); }
+          }, 800);
+        }
       } catch(e){ document.title = 'err ' + e.message; }
     }, 500);
   });

@@ -1894,6 +1894,228 @@ body.v-gym.rest-on main{padding-bottom:calc(176px + env(safe-area-inset-bottom))
 .wrp .wr-d.up{color:#ffb26b}
 .wrp .wr-d.dn{color:#7fd3ff}
 
+/* ═════════════════ v100 — Google Stitch 디자인 시스템 (2026-12-25) ═════════════════
+   출처: downloads/stitch-html/ 9종 (Marathon Runner Morning Home) 공통 tailwind.config 에서 추출.
+     포인트 민트 1색 #5AF0B3 (on #003825 · 컨테이너 #34D399)
+     배경 #0E1511 · 표면 low #161D19 / 기본 #1A211D / high #242C27 / highest #2F3632
+     본문 #DDE4DD · 보조 #BBCAC0 · outline #85948B · outline-variant #3C4A42
+     경고 #FFCCAA · 오류 #FFB4AB
+     모서리 8 / 12 / 16 / 20 / 24 / full · 페이지 여백 · 카드 간격 12 · 섹션 간격 24
+     글씨 display 32/700 · headline 28/700 · title-lg 20/700 · title-md 17/600 · body-md 14/500 · label 12/600
+     하단 CTA min-height 56px · 터치 칸 56px
+   ★ 기능 동결 — 기존 규칙은 하나도 지우지 않고 뒤에서 덮어쓰기만 한다.
+     v99 러닝 탭 가독성 블록(body.v-run … 14px+)은 그대로 살아 있다. */
+:root{
+  --st-bg:#0E1511;--st-low:#161D19;--st-card:#1A211D;--st-high:#242C27;--st-highest:#2F3632;
+  --st-on:#DDE4DD;--st-onv:#BBCAC0;--st-out:#85948B;--st-outv:#3C4A42;
+  --st-mint:#5AF0B3;--st-mint2:#34D399;--st-mint-ink:#003825;
+  --st-amber:#FFCCAA;--st-err:#FFB4AB;
+  /* 기존 변수도 Stitch 톤으로 통일 — var(--accent) 를 쓰는 곳은 전부 민트 1색 */
+  --accent:#5AF0B3;--accent2:#34D399;--line:#3C4A42;--card:#1A211D;--card2:#242C27;--tx2:#BBCAC0;
+}
+body{background:#0E1511;color:#DDE4DD;background-image:none;
+  font-family:"Instrument Sans","Noto Sans KR",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,Roboto,sans-serif}
+
+/* ── 상단 헤더 · 탭 (터치 52px+) ── */
+.hdr{background:rgba(14,21,17,.96);border-bottom-color:#3C4A42}
+.brand{color:#BBCAC0}
+.brand b{color:#5AF0B3}
+.brand span{color:#85948B}
+#elapsed{color:#DDE4DD}
+.target,#endat{color:#85948B}
+#remain{color:#DDE4DD}
+.bar{background:#2F3632}
+.bar-fill{background:linear-gradient(90deg,#34D399,#5AF0B3)}
+.tab{min-height:52px;border-radius:14px;background:#1A211D;border-color:#3C4A42;color:#BBCAC0;font-size:12px;font-weight:600}
+.tab span{font-size:10px;color:#85948B}
+.tab.on{background:rgba(90,240,179,.14);border-color:#5AF0B3;color:#5AF0B3}
+.tab.on span{color:rgba(90,240,179,.8)}
+.minihdr{background:rgba(14,21,17,.96);border-bottom-color:#3C4A42}
+.minihdr .m-tab{height:36px;font-size:11px;border-radius:12px;color:#BBCAC0}
+.minihdr .m-tab span{font-size:10px;color:#85948B}
+
+/* ── 본문 · 카드 (Stitch card-elevated: 표면 #1A211D · 테두리 #3C4A42 · 20px 모서리) ── */
+main{padding:16px 16px calc(104px + env(safe-area-inset-bottom))}
+.card{background:#1A211D;border:1px solid #3C4A42;border-radius:20px;padding:16px 16px 14px;margin-bottom:12px}
+.card.fin{border-color:rgba(90,240,179,.42);background:linear-gradient(180deg,rgba(90,240,179,.08),#1A211D 60%)}
+.rhead{margin:2px 2px 14px}
+.rhead h2{font-size:20px;font-weight:700;letter-spacing:-.3px;color:#DDE4DD}
+.rhead.hm h2{font-size:24px;font-weight:700;letter-spacing:-.4px}
+.rhead .sum{font-size:12px;color:#BBCAC0}
+.dayhead h2{font-size:20px;font-weight:700;color:#DDE4DD}
+.dayhead .sum{font-size:12px;color:#BBCAC0}
+.listhead{font-size:18px;font-weight:700;letter-spacing:-.2px;color:#DDE4DD;margin-bottom:12px}
+.listhead em{font-size:12px;font-weight:600;color:#BBCAC0;letter-spacing:0}
+
+/* ── 홈 섹션 머리 (v100 배열: 오늘 할 일 → 주간 리포트 → 목표 대회) ── */
+.st-sec{margin:0 0 24px}
+.st-sechead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 2px 12px}
+.st-sechead h2{margin:0;font-size:20px;font-weight:700;letter-spacing:-.2px;color:#DDE4DD}
+.st-seccount{font-size:12px;font-weight:600;color:#BBCAC0;letter-spacing:.1px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.st-list{display:flex;flex-direction:column;gap:12px}
+.st-list>.card,.st-list>.nutchip{margin-bottom:0}
+
+/* ── 🏃 러닝 카드 안 날씨 배지 (맨 위 고정 카드 대신) ── */
+.st-wxwrap{margin:0 0 6px}
+.st-wxwrap .wxbar{margin:0;padding:10px 12px;border-radius:16px;background:#242C27;border:1px solid #3C4A42}
+.st-wxwrap .wxw{font-size:14px;font-weight:700;color:#DDE4DD}
+.st-wxwrap .wxf{font-size:12px;font-weight:600;color:#BBCAC0}
+.st-wxwrap .wxs{font-size:11.5px;color:#BBCAC0}
+.st-wxwrap .wxa{font-size:11.5px;color:#BBCAC0}
+.st-wxwrap .wxt{font-size:11px;color:#85948B}
+.st-wxwrap .wxr2{margin-top:6px;padding-top:6px}
+.st-wxwrap .wxbtn{height:30px;padding:0 10px;border-radius:999px;border-color:#3C4A42;background:#1A211D;color:#BBCAC0;font-size:11.5px;font-weight:600}
+.st-wxwrap .wxbtn.wxrf{width:32px;color:#5AF0B3;font-size:14px}
+.st-wxwrap .wxbar .g.good{background:rgba(90,240,179,.16);color:#5AF0B3}
+
+/* ── ⚖️ 추천 러닝 카드 안으로 녹인 오늘 통합 부하 ── */
+.st-loadwrap{margin-top:12px;padding-top:12px;border-top:1px solid #3C4A42}
+#planCard #mixLoadCard{margin:0;padding:12px;border-radius:16px;border:0;background:#242C27}
+#planCard #mixLoadCard .listhead{font-size:14px;font-weight:700;color:#DDE4DD;margin-bottom:8px}
+#planCard #mixLoadCard .listhead em{font-size:11.5px;color:#BBCAC0}
+.mixload .mlbox{background:#1A211D;border-color:#3C4A42;border-radius:12px}
+.mixload .mlbox span{color:#BBCAC0}
+.mixload .mlbox b{color:#DDE4DD}
+.mixload .mlbox.tot{border-color:rgba(90,240,179,.42);background:rgba(90,240,179,.1)}
+.mixload .mlbox.tot b{color:#5AF0B3}
+.mixload .mlop{color:#85948B}
+.mixload .mlline{color:#BBCAC0}
+.mixload .mlline b{color:#DDE4DD}
+.mixload .mlready{border-color:rgba(90,240,179,.3);background:rgba(90,240,179,.08);color:#9fe9c4}
+.mixload .mlready.warn{border-color:rgba(255,204,170,.34);background:rgba(255,204,170,.09);color:#FFCCAA}
+.mixload .mlready.bad{border-color:rgba(255,180,171,.4);background:rgba(255,180,171,.1);color:#FFB4AB}
+
+/* ── 🏋️ 오늘 추천 웨이트 — 아래 전체 폭 민트 CTA (56px+) ── */
+#wrecCard .wrec{flex-direction:column;align-items:stretch;gap:12px;padding:4px 0 0}
+#wrecCard .wrec .hl{font-size:12px;font-weight:600;color:#BBCAC0}
+#wrecCard .wrec .wbig{font-size:24px;font-weight:700;letter-spacing:-.4px;color:#DDE4DD;line-height:1.2}
+#wrecCard .wrec .wbig i{font-size:14px;font-weight:600;color:#BBCAC0;margin-left:6px}
+#wrecCard .wrec .wsub{font-size:12px;color:#BBCAC0;margin-top:4px;line-height:1.45;word-break:keep-all}
+#wrecCard .wrec .wsub b{color:#DDE4DD}
+#wrecCard .wgo{width:100%;min-height:56px;padding:0 20px;border-radius:16px;border:0;background:#5AF0B3;color:#003825;font-size:17px;font-weight:700;letter-spacing:-.2px}
+#wrecCard .wgo:active{background:#34D399}
+#wrecCard .btn-ghost2{min-height:48px;font-size:13px}
+
+/* ── 🥗 오늘 먹을 탄·단·지 — Stitch 3줄 진행바 (목표 에너지 비율) ── */
+.nutchip{display:block;width:100%;background:#1A211D;border:1px solid #3C4A42;border-radius:20px;padding:16px 16px 14px;margin:0;color:#DDE4DD;text-align:left}
+.nutchip .nc-h b{font-size:18px;font-weight:700;letter-spacing:-.2px;color:#DDE4DD}
+.nutchip .nc-h em{font-size:12px;font-weight:600;color:#5AF0B3;background:rgba(90,240,179,.14);padding:3px 10px;border-radius:999px}
+.nutchip .nc-n{margin-top:6px;font-size:12px;font-weight:600;color:#BBCAC0;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.45}
+.nutchip .nc-bars{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.nutchip .nc-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 12px;align-items:baseline;min-width:0}
+.nutchip .nc-rl{font-size:14px;font-weight:500;color:#DDE4DD;min-width:0}
+.nutchip .nc-rv{font-size:14px;font-weight:600;color:#DDE4DD;font-variant-numeric:tabular-nums;white-space:nowrap}
+.nutchip .nc-track{grid-column:1 / -1;display:block;height:8px;border-radius:999px;background:#2F3632;overflow:hidden}
+.nutchip .nc-fill{display:block;height:100%;border-radius:999px;background:#5AF0B3}
+.nutchip .nc-foot{display:block;margin-top:12px;font-size:11.5px;font-weight:600;color:#85948B;line-height:1.4}
+
+/* ── 📋 주간 리포트 (v98 4줄) — Stitch 표면 톤으로 ── */
+.wrp{background:#1A211D;border-color:#3C4A42}
+.wrp .wrp-head b{font-size:18px;font-weight:700;color:#DDE4DD;letter-spacing:-.2px}
+.wrp .wrp-head em{font-size:12px;font-weight:600;color:#BBCAC0}
+.wrp .wr-line{border-top-color:#3C4A42;padding:8px 0 6px}
+.wrp .wr-k{font-size:12px;font-weight:600;color:#BBCAC0;letter-spacing:0}
+.wrp .wr-v{font-size:14px;font-weight:600;color:#DDE4DD;letter-spacing:-.1px;line-height:1.45}
+.wrp .wr-v.good{color:#5AF0B3}
+.wrp .wr-v.warn{color:#FFCCAA}
+.wrp .wr-v.bad{color:#FFB4AB}
+.wrp .wr-v.info{color:#BBCAC0}
+.wrp .wr-v.race{color:#5AF0B3}
+.wrp .wr-d{font-size:12px;font-weight:600;color:#85948B}
+.wrp .wr-d.up{color:#FFCCAA}
+.wrp .wr-d.dn{color:#5AF0B3}
+
+/* ── 🌱 성장 핵심 수치 1개 (홈) ── */
+.st-growthkey .st-gk-head{display:flex;align-items:center;gap:8px;min-width:0}
+.st-growthkey .st-gk-ico{font-size:16px;line-height:1}
+.st-growthkey .st-gk-label{font-size:12px;font-weight:600;color:#BBCAC0;letter-spacing:.1px}
+.st-growthkey .st-gk-row{display:flex;align-items:baseline;gap:8px;margin-top:8px;min-width:0}
+.st-growthkey .st-gk-num{font-size:32px;font-weight:700;letter-spacing:-.5px;line-height:1.05;color:#DDE4DD;font-variant-numeric:tabular-nums}
+.st-growthkey .st-gk-unit{font-size:14px;font-weight:600;color:#BBCAC0}
+.st-growthkey .st-gk-num.up,.st-growthkey .st-gk-unit.up{color:#5AF0B3}
+.st-growthkey .st-gk-num.dn,.st-growthkey .st-gk-unit.dn{color:#FFCCAA}
+.st-growthkey .st-gk-sub{margin-top:6px;font-size:12px;color:#BBCAC0;font-variant-numeric:tabular-nums;line-height:1.4}
+
+/* ── 🏆 목표 대회 — 왼쪽 대회명 / 오른쪽 민트 D-day 상자 ── */
+.race-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:2px}
+.race-top .race-main{display:block;flex:1;min-width:0;margin:0}
+.race-top .race-main b{display:block;font-size:20px;font-weight:700;letter-spacing:-.3px;color:#DDE4DD;line-height:1.25;white-space:normal;overflow:visible;text-overflow:clip;word-break:keep-all}
+.race-top .race-sub{margin-top:4px;font-size:14px;font-weight:500;color:#BBCAC0;gap:2px 10px}
+.race-dbox{flex:0 0 auto;min-width:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:12px 14px;border-radius:16px;background:#34D399;color:#00563B}
+.race-dbox .rday{font-size:28px;font-weight:700;letter-spacing:-.4px;line-height:1.05;color:#00563B}
+.race-dbox .race-goalt{font-size:12px;font-weight:600;color:#00563B;white-space:nowrap;font-variant-numeric:tabular-nums}
+.race-dbox.today{background:#5AF0B3;color:#003825}
+.race-dbox.today .rday,.race-dbox.today .race-goalt{color:#003825}
+.race-dbox.over{background:#2F3632;color:#BBCAC0}
+.race-dbox.over .rday,.race-dbox.over .race-goalt{color:#BBCAC0}
+#raceCard .race-h .chip{min-height:32px;padding:4px 12px;font-size:12px}
+
+/* ── ⚠️ 30km+ 롱런 휴무 지정 필요 경고 카드 — 눈에 띄게 유지 ── */
+.offneed{border-color:rgba(255,204,170,.55);background:linear-gradient(180deg,rgba(255,204,170,.12),#1A211D 70%)}
+.offneed .listhead{color:#FFCCAA}
+.offneed .listhead em{color:#FFCCAA}
+.offneed .on-note{font-size:14px;color:#DDE4DD}
+.offneed .on-row{background:rgba(255,204,170,.12);border-color:rgba(255,204,170,.45);font-size:14px}
+.offneed .on-row b{color:#FFE2CC}
+.offneed .on-row span{color:#DDE4DD}
+.offneed .on-btn{min-height:44px;padding:0 14px;border-radius:999px;border-color:#FFCCAA;background:#FFCCAA;color:#4F2500;font-size:13px;font-weight:700}
+
+/* ── 공통 조각 — 칩 · 세그먼트 · 서브탭 · KPI · 진행바 · 버튼 ── */
+.chip{min-height:32px;padding:5px 12px;border-radius:999px;border-color:#3C4A42;background:#242C27;color:#BBCAC0;font-size:12px;font-weight:600}
+.chip.on{border-color:#5AF0B3;background:rgba(90,240,179,.14);color:#5AF0B3}
+.seg{background:#161D19;border-color:#3C4A42;border-radius:16px;padding:4px}
+.seg button{height:44px;border-radius:12px;font-size:13px;font-weight:600;color:#BBCAC0}
+.seg button.on{background:rgba(90,240,179,.16);color:#5AF0B3}
+.subnav{background:#161D19;border-color:#3C4A42;border-radius:16px;padding:4px}
+.subnav button{min-height:48px;border-radius:12px;color:#BBCAC0}
+.subnav button b{font-size:13px;font-weight:600}
+.subnav button em{font-size:11px;color:#85948B}
+.subnav button.on{background:rgba(90,240,179,.16);box-shadow:inset 0 0 0 1px rgba(90,240,179,.5)}
+.subnav button.on b{color:#5AF0B3}
+.subnav button.on em{color:rgba(90,240,179,.8)}
+.kpis{gap:12px;margin-bottom:12px}
+.kpi{background:#242C27;border:0;border-radius:16px;padding:14px 14px 12px}
+.kpi span{font-size:12px;font-weight:600;color:#BBCAC0;letter-spacing:.1px}
+.kpi b{font-size:26px;font-weight:700;letter-spacing:-.4px;line-height:1.15;color:#DDE4DD}
+.kpi b em{font-size:12px;font-weight:600;color:#BBCAC0}
+.kpi i{font-size:11.5px;color:#85948B;margin-top:4px;line-height:1.35}
+.btn-ghost2{min-height:48px;height:auto;padding:0 14px;border-radius:16px;border-color:#3C4A42;background:#242C27;color:#DDE4DD;font-size:14px;font-weight:600}
+.btn-ghost2:active{background:#2F3632}
+.pill{padding:8px 14px;font-size:13px;font-weight:600}
+.ghost.txt{font-size:12px;font-weight:600}
+.restbtn{min-height:56px;height:auto;border-radius:16px;border-color:#3C4A42;background:#242C27;color:#DDE4DD;font-size:15px;font-weight:700}
+.restlog{border-radius:16px;border-color:#3C4A42;background:#242C27}
+.restlog .rlx{min-height:40px;padding:0 14px;border-radius:999px;font-size:12px}
+.set{min-height:56px}
+.offband{border-radius:20px}
+.offgo{min-height:48px}
+
+/* ── 📌 하단 고정 액션 독 (Stitch: 엄지 닿는 bottom dock · CTA min-height 56px) ── */
+.st-dock{position:fixed;left:0;right:0;bottom:0;z-index:35;padding:12px 16px calc(12px + env(safe-area-inset-bottom));
+  background:linear-gradient(180deg,rgba(14,21,17,0),rgba(14,21,17,.94) 30%,#0E1511 100%);pointer-events:none}
+.st-dock .st-cta{pointer-events:auto;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;max-width:390px;margin:0 auto;
+  min-height:56px;padding:0 20px;border-radius:20px;background:#5AF0B3;color:#003825;font-size:17px;font-weight:700;letter-spacing:-.2px;
+  box-shadow:0 10px 24px rgba(0,0,0,.45)}
+.st-dock .st-cta:active{background:#34D399;transform:scale(.99)}
+.st-dock .st-cta-ico{font-size:18px;line-height:1}
+
+/* ── 헬스 · 러닝 · 회복 · 통계 공통 표면 정리 (기존 구조 그대로, 색·간격만) ── */
+.card.ex{border-radius:20px;border-color:#3C4A42;background:#1A211D}
+.gfdot{border-radius:12px;min-height:36px}
+.gmm{background:#161D19;border-color:#3C4A42}
+.gmm-b{min-height:36px;padding:5px 12px;font-size:12px;font-weight:600}
+.gmm-b.on{background:rgba(90,240,179,.16);border-color:#5AF0B3;color:#5AF0B3}
+.gcn-b{width:44px;height:44px;border-radius:14px;border-color:#3C4A42;background:#242C27;color:#DDE4DD}
+.rsug .chip,.race-goalchips .chip{min-height:36px}
+.dinput,.ninput{color:#DDE4DD}
+.dinput:focus,.ninput:focus{border-color:#5AF0B3}
+.growth .gr-l{color:#BBCAC0}
+.growth .gr-v{color:#DDE4DD}
+.growth .gr-d.up{color:#5AF0B3}
+.growth .gr-d.dn{color:#FFCCAA}
+.growth .growrow{border-top-color:#3C4A42}
+.hzleg,.paceHrCard,.phr{color:#DDE4DD}
+
 /* ═════════════════ v99 — 러닝 탭 가독성 ═════════════════
    body.v-run (🏃 러닝 탭) 안에서만: 본문 14px 이상 · 보조 캡션·배지 최소 11~12px.
    월간 달력은 기본 접힘(planCalOpen=false) — 기본 화면 길이를 줄인다. */
@@ -11180,6 +11402,7 @@ function viewStats(pre){
   h += intensitySplitHtml();
   h += loadCardHtml();
   h += statsZoneHtml(from, to);
+  h += growthCardHtml();      /* 📈 v100 — 홈에 있던 전체 성장 추이(근력·MAF·인바디)를 통계/기록 영역으로 옮겼다(홈엔 핵심 수치 1개만) */
   h += yearSummaryHtml();
   /* ⚖️ 체중 대비 중량은 🏋️ 헬스 탭에만 둔다 (v43 — 통계와 겹치지 않게) */
   h += prCardHtml(0);
@@ -11887,12 +12110,16 @@ function raceCardHtml(){
       '<button class="chip" data-act="race-edit">대회 추가</button></div></div>';
   }
   var dd = raceDday(), goal = raceGoalSec();
+  /* 🏁 v100 — Stitch 시안: 왼쪽 대회명·날짜 / 오른쪽 민트 상자에 D-day + 목표 기록 */
   return '<div class="card race" id="raceCard">' +
     '<div class="race-h"><span class="raclabel">🏆 목표 대회</span><button class="chip" data-act="race-edit">수정</button></div>' +
-    '<div class="race-main"><b>' + esc(state.race.name || '목표 대회') + '</b><span class="rday' + dd.cls + '">' + dd.label + '</span></div>' +
-    '<div class="race-sub"><span>' + raceDateDot(state.race.date) + ' (' + dowKr(state.race.date) + ')</span>' +
-      (goal > 0 ? '<span>목표 <b>' + fmtClock(goal) + '</b></span>' : '') +
-      '<span>' + dd.sub + '</span></div>' +
+    '<div class="race-top">' +
+      '<div class="race-main"><b>' + esc(state.race.name || '목표 대회') + '</b>' +
+        '<div class="race-sub"><span>' + raceDateDot(state.race.date) + ' (' + dowKr(state.race.date) + ')</span>' +
+          '<span>' + dd.sub + '</span></div></div>' +
+      '<div class="race-dbox' + dd.cls + '"><span class="rday' + dd.cls + '">' + dd.label + '</span>' +
+        (goal > 0 ? '<span class="race-goalt">목표 ' + fmtClock(goal) + '</span>' : '') + '</div>' +
+    '</div>' +
     raceShoeLineHtml() + raceChkHtml(dd) +
     (goal > 0 ? '<div class="frow" style="margin-top:8px"><button class="btn-ghost2" data-act="race-plan">' +
       (racePlanOpenNow() ? '젤 플래너 접기' : '⚡ 젤 플래너') + '</button></div>' : '') +
@@ -14423,14 +14650,27 @@ function inbNutritionCardHtml(){
       '탄수×4 + 단백질×4 + 지방×9로 낸 참고 열량이에요.</div>';
   return h + '</div>';
 }
-/* 🏠 홈 — 오늘 먹을 탄·단·지 목표 한 줄 (누르면 🧘 회복의 카드로) */
+/* 🏠 홈 — 오늘 먹을 탄·단·지 목표 카드 (누르면 🧘 회복의 카드로)
+   v100 — Stitch 시안처럼 탄수화물·단백질·지방 진행바 3줄을 붙였다. 음식 기록은 걷어냈으니(v79)
+   '먹은 양'은 지어내지 않고, 하루 목표 에너지(탄 4 · 단 4 · 지 9 kcal)에서 차지하는 비율을 막대로 보여 준다. */
 function nutChipHtml(){
   var p = nutPlan();
   if (!(p.w > 0)) return '';
+  var kc = p.tgt.c * 4, kp = p.tgt.p * 4, kf = p.tgt.f * 9, kt = kc + kp + kf;
+  var pc = kt > 0 ? Math.round(kc / kt * 100) : 0, pp = kt > 0 ? Math.round(kp / kt * 100) : 0;
+  var pf = Math.max(0, 100 - pc - pp);
+  function nbar(label, g, pct, cls){
+    return '<span class="nc-row"><span class="nc-rl">' + label + '</span>' +
+      '<b class="nc-rv">' + g + 'g</b>' +
+      '<span class="nc-track" role="progressbar" aria-label="' + label + ' 목표 비율" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '">' +
+        '<i class="nc-fill ' + cls + '" style="width:' + pct + '%"></i></span></span>';
+  }
   return '<button class="nutchip" id="nutChip" data-act="go-nut">' +
     '<span class="nc-h"><b>🥗 오늘 먹을 탄·단·지</b><em class="nc-b">' + p.levelEmoji + ' ' + esc(p.levelShort) + '</em></span>' +
     '<span class="nc-n">오늘 탄 ' + p.tgt.c + 'g · 단 ' + p.tgt.p + 'g · 지 ' + p.tgt.f + 'g · ' +
-      (p.lose ? '감량기' : '유지') + '</span></button>';
+      (p.lose ? '감량기' : '유지') + '</span>' +
+    '<span class="nc-bars">' + nbar('탄수화물', p.tgt.c, pc, 'c') + nbar('단백질', p.tgt.p, pp, 'p') + nbar('지방', p.tgt.f, pf, 'f') + '</span>' +
+    '<span class="nc-foot">하루 목표 에너지 비율 · 탄 4kcal · 단 4kcal · 지 9kcal 기준</span></button>';
 }
 
 /* ── ⚖️ 체중 대비 중량 · 하루 단백질 — 헬스·통계 공통 ── */
@@ -17823,6 +18063,8 @@ function planCardHtml(){
       '<button class="' + (tmr ? '' : 'on') + '" data-act="plan-day-sel" data-d="0" aria-pressed="' + (!tmr) + '">오늘</button>' +
       '<button class="' + (tmr ? 'on' : '') + '" data-act="plan-day-sel" data-d="1" aria-pressed="' + tmr + '">내일</button>' +
     '</div></div>';
+  /* 🌤️ v100 — 날씨는 맨 위 고정 카드가 아니라 러닝 카드 안 배지로 (오늘 모드에서만 · 내일 미리보기는 그대로) */
+  if (!tmr) h += '<div class="st-wxwrap">' + wxBarHtml() + '</div>';
   if (ranToday){
     var tKm = sumKm(todayRuns), tSec = sumSec(todayRuns);
     var tPace = (tKm > 0 && tSec > 0) ? fmtPace(Math.round(tSec / tKm)) + '/km' : '';
@@ -17903,6 +18145,12 @@ function planCardHtml(){
       h += '<div class="ivhint" id="ivHint">🏃 ' + esc(intervalPairText()) + '</div>';
     /* 롱런 방식별 지시(MAF 심박 / 변속·빌드업 마무리 페이스)는 🏁 페이스 줄과 가이드가 이미 보여 준다
        — 같은 심박·페이스를 한 번 더 찍던 파란 줄(#longHint)은 2026-12-06 v40에서 없앴다. */
+  }
+  /* ⚖️ v100 — 오늘 통합 부하(러닝 + 하체 웨이트)는 별도 카드가 아니라 이 추천 카드 안에 녹인다.
+     mixedLoadCardHtml 이 기록이 없으면 빈 문자열이라 그대로 빠진다(빈 상자 없음). */
+  if (!tmr){
+    var mlH = mixedLoadCardHtml();
+    if (mlH) h += '<div class="st-loadwrap">' + mlH + '</div>';
   }
   /* 😴 오늘 휴식 — 일지(state.logs[today])에 바로 저장되는 1탭.
      내일 미리보기에서는 기록 버튼 자체를 두지 않는다(내일 기록이 오늘로 저장되지 않게). */
@@ -18711,6 +18959,59 @@ function growthCardHtml(){
     inb.fat, '#a78bfa', { unit: '%' });
   return h + '</div>';
 }
+/* ═════════ v100 — 🌱 성장 핵심 수치 1개 (홈 주간 리포트 아래) ═════════
+   통계 탭의 전체 성장 추이(#growthCard)와 같은 계산(growMaf · growLiftVol · growInb)에서
+   가장 의미 있는 한 줄만 골라 보여 준다. 우선순위: MAF 같은 심박 페이스 → 근력 볼륨 → 골격근량 → 체중 → 체지방률.
+   점이 2개 미만이면 그리지 않는다(빈 상자 금지 — v43 규칙 그대로). */
+function growthKeyData(){
+  var maf = growMaf(), lift = growLiftVol(), inb = growInb();
+  if (growCount(maf.vals) >= 2){
+    var first = maf.vals[0], last = maf.vals[maf.vals.length - 1];
+    var sec = Math.round(first - last);              /* +면 빨라짐 */
+    return { id: 'maf', icon: '❤️', label: 'MAF 같은 심박 페이스',
+      num: sec === 0 ? '0초' : (sec > 0 ? '-' + sec + '초' : '+' + Math.abs(sec) + '초'),
+      unit: sec > 0 ? '빨라짐' : (sec < 0 ? '느려짐' : '그대로'),
+      sub: fmtPace(first) + ' → ' + fmtPace(last) + ' · 최근 ' + growCount(maf.vals) + '회',
+      cls: sec > 0 ? 'up' : (sec < 0 ? 'dn' : '') };
+  }
+  if (growCount(lift.vals) >= 2){
+    var lf = lift.vals[0], ll = lift.vals[lift.vals.length - 1];
+    var pc = lf > 0 ? Math.round((ll - lf) / lf * 100) : 0;
+    return { id: 'lift', icon: '🏋️', label: '근력 볼륨',
+      num: (pc > 0 ? '+' : '') + pc + '%',
+      unit: pc > 0 ? '증가' : (pc < 0 ? '감소' : '그대로'),
+      sub: fmtNum(lf) + ' → ' + fmtNum(ll) + ' kg · 최근 ' + growCount(lift.vals) + '회',
+      cls: pc > 0 ? 'up' : (pc < 0 ? 'dn' : '') };
+  }
+  var cand = [
+    { id: 'smm', icon: '💪', label: '골격근량', vals: inb.smm, unit: 'kg', goodUp: true },
+    { id: 'w',   icon: '⚖️', label: '체중',     vals: inb.w,   unit: 'kg', goodUp: false },
+    { id: 'fat', icon: '🧴', label: '체지방률', vals: inb.fat, unit: '%',  goodUp: false }
+  ];
+  for (var i = 0; i < cand.length; i++){
+    var c = cand[i];
+    if (growCount(c.vals) < 2) continue;
+    var a = c.vals[0], b = c.vals[c.vals.length - 1];
+    var d = Math.round((b - a) * 10) / 10;
+    var good = (d !== 0) && ((d > 0) === !!c.goodUp);
+    return { id: c.id, icon: c.icon, label: c.label,
+      num: (d > 0 ? '+' : (d < 0 ? '-' : '')) + fmtW(Math.abs(d)) + c.unit,
+      unit: d === 0 ? '그대로' : (good ? '좋아짐' : '변화'),
+      sub: fmtW(a) + c.unit + ' → ' + fmtW(b) + c.unit + ' · 최근 ' + growCount(c.vals) + '회',
+      cls: d === 0 ? '' : (good ? 'up' : 'dn') };
+  }
+  return null;
+}
+function growthKeyCardHtml(){
+  var k = growthKeyData();
+  if (!k) return '';
+  return '<div class="card st-growthkey" id="growthKeyCard">' +
+    '<div class="st-gk-head"><span class="st-gk-ico">' + k.icon + '</span>' +
+      '<span class="st-gk-label">성장 핵심 수치 · ' + esc(k.label) + '</span></div>' +
+    '<div class="st-gk-row"><b class="st-gk-num ' + k.cls + '">' + esc(k.num) + '</b>' +
+      '<span class="st-gk-unit ' + k.cls + '">' + esc(k.unit) + '</span></div>' +
+    '<div class="st-gk-sub">' + esc(k.sub) + '</div></div>';
+}
 /* ═════════ 📋 v98 — 이번 주 리포트 4줄 카드 (홈 맨 위) ═════════
    인스타에서 본 '주간 리포트' 카드에서 아이디어를 얻어, 입력 없이 기존 기록·계획에서 매번 다시 계산해
    4줄로만 보여 준다: ① ☀️ 오늘 훈련 강도 ② 📊 최근 7일 vs 그 전 7일 ③ 🟢 쉬어야 할 신호 ④ ✅ 다음 주 할 일.
@@ -18817,6 +19118,43 @@ function weekReportHtml(){
   h += row('wrNext', '✅ 다음 주 할 일', r.next);
   return h + '</div>';
 }
+/* 📅 v100 — 주간 리포트 머리의 '12월 4주차' — 날짜에서 계산(하드코딩 없음) */
+function weekOfMonthLabel(ds){
+  var d = isYMD(ds) ? ds : todayStr();
+  var m = +d.slice(5, 7), day = +d.slice(8, 10);
+  return m + '월 ' + (Math.floor((day - 1) / 7) + 1) + '주차';
+}
+/* 📌 v100 — 홈 하단 고정 액션 독(Stitch): 엄지 닿는 56px+ 민트 CTA 1개.
+   오늘 할 일에 맞춰 ① 휴식일이면 '오늘 휴식 기록' ② 이미 뛰었으면 '웨이트 시작'
+   ③ 그 밖에는 '오늘 러닝 기록 추가' — 모두 기존 액션(rest-log · go-day · plan-log)을 그대로 부른다(새 기능 아님).
+   이미 다 끝낸 날(휴식 기록됨 · 웨이트 완료)에는 독을 감춘다. */
+function homeDockBtnHtml(act, dat, ico, label){
+  return '<button class="st-cta" data-act="' + act + '"' + (dat || '') + '>' +
+    '<span class="st-cta-ico" aria-hidden="true">' + ico + '</span><span>' + esc(label) + '</span></button>';
+}
+function homeDockHtml(){
+  var t = todayStr(), rc = planReco(t), ran = runsOn(t).length > 0;
+  if (rc.rest){
+    if (isRestLog(t) || ran) return '';
+    return '<div class="st-dock" id="homeDock" role="region" aria-label="오늘 할 일 빠른 실행">' +
+      homeDockBtnHtml('rest-log', '', '😴', '오늘 휴식 기록') + '</div>';
+  }
+  if (ran){
+    var wr = weightReco();
+    if (wr.td && wr.todayFull) return '';
+    return '<div class="st-dock" id="homeDock" role="region" aria-label="오늘 할 일 빠른 실행">' +
+      homeDockBtnHtml('go-day', ' data-day="' + wr.day + '"', '🏋️', '오늘 웨이트 ' + wr.label + ' 시작') + '</div>';
+  }
+  return '<div class="st-dock" id="homeDock" role="region" aria-label="오늘 할 일 빠른 실행">' +
+    homeDockBtnHtml('plan-log', '', '📝', '오늘 러닝 기록 추가') + '</div>';
+}
+/* ═════════ v100 — 홈 배열 개편 (2026-12-25 회의 결론 그대로) ═════════
+   ① 오늘 할 일 — 오늘 추천 러닝(날씨 배지 · 오늘 통합 부하를 카드 안에) → 오늘 추천 웨이트 → 오늘 먹을 탄·단·지
+   ② 주간 리포트 — #weekReportCard 4줄 + 성장 핵심 수치 1개(#growthKeyCard, 전체 추이 #growthCard 는 통계 탭)
+   ③ 목표 대회 D-day — #raceCard (+ 테이퍼 안내)
+   · 맨 위 고정 날씨 카드(#wxBar)는 없앴다 — #planCard 안 .st-wxwrap 배지로 들어간다.
+   · 별도 카드였던 #mixLoadCard 는 #planCard 안 .st-loadwrap 으로 들어간다.
+   · 경고카드 #longOffNeed(30km+ 롱런 휴무 지정 필요)는 활성일 때만 맨 위에 남는다. */
 function viewHome(){
   var t = todayStr(), w = weekStats(t);
   var h = backupBannerHtml();
@@ -18824,25 +19162,32 @@ function viewHome(){
   /* v68 — 제목 줄의 날짜(12/8 (화))는 뺐다. 홈 상단을 더 깔끔하게 — 이번 주 횟수만 남긴다. */
   h += '<div class="rhead hm"><h2>🏠 홈</h2><div class="sum">' +
     (w.count ? '이번 주 ' + w.count + '회 달렸어요' : '이번 주 기록을 채워 보세요') + '</div></div>';
-  h += wxBarHtml();
-  h += weekReportHtml();          /* v98 — 홈 맨 위 📋 이번 주 리포트 4줄 카드(기존 기록·계획에서 자동 계산) */
-  /* v68 — 홈 머리의 ↻(가민 동기화)를 뻤다. 바로 아래 날씨 줄의 ↻ 하나만 남긴다
+  /* v68 — 홈 머리의 ↻(가민 동기화)를 뻤다. 러닝 카드 안 날씨 배지의 ↻ 하나만 남긴다
      (가민 수동 동기화는 📊 통계의 가민 카드에 그대로 있다). */
   /* 🚫🍺 금주 바는 🧘 회복 탭으로 옮겼다 (v42) — 홈은 오늘 할 일만 남긴다 */
   h += offBandHtml();
-  h += raceCardHtml();
-  h += taperBandHtml();           /* 🎯 대회 테이퍼(주 단위) 볼륨 자동 조절 안내 */
-  h += longOffNeedHtml();         /* 🏖️ v99 — 30km 이상 롱런 예정일이 근무일(22km 상한)이면 미리 휴무 지정 안내 */
-  h += planCardHtml();
-  h += nutChipHtml();             /* 🥗 v72 — 오늘 탄·단·지 한 줄 요약(누르면 회복 탭 카드로) */
-  h += mixedLoadCardHtml();       /* ⚖️ v89 — 오늘 러닝+하체 통합 부하 · 하체 회복·내일 인터벌/장거리주 가능 여부 */
-  h += weightRecoHtml();
-  h += growthCardHtml();
+  h += longOffNeedHtml();         /* 🏖️ v99 — 30km 이상 롱런 예정일이 근무일(22km 상한)이면 미리 휴무 지정 안내(활성일 때만) */
+  /* ① 오늘 할 일 */
+  var hRun = planCardHtml(), hWei = weightRecoHtml(), hNut = nutChipHtml();
+  var taskN = 1 + (hWei ? 1 : 0) + (hNut ? 1 : 0);
+  h += '<section class="st-sec" id="secToday" aria-labelledby="secTodayH">' +
+    '<div class="st-sechead"><h2 id="secTodayH">오늘 할 일</h2><span class="st-seccount">' + taskN + '개 항목</span></div>' +
+    '<div class="st-list">' + hRun + hWei + hNut + '</div></section>';
+  /* ② 주간 리포트 + 성장 핵심 수치 1개 */
+  h += '<section class="st-sec" id="secWeek" aria-labelledby="secWeekH">' +
+    '<div class="st-sechead"><h2 id="secWeekH">주간 리포트</h2><span class="st-seccount">' + weekOfMonthLabel(t) + '</span></div>' +
+    '<div class="st-list">' + weekReportHtml() + growthKeyCardHtml() + '</div></section>';
+  /* ③ 목표 대회 D-day */
+  h += '<section class="st-sec" id="secRace" aria-labelledby="secRaceH">' +
+    '<div class="st-sechead"><h2 id="secRaceH">목표 대회</h2><span class="st-seccount">' +
+      (raceSet() ? 'D-day' : '') + '</span></div>' +
+    '<div class="st-list">' + raceCardHtml() + taperBandHtml() + '</div></section>';
   /* 🧘 '오늘의 훈련 참고' 카드는 홈·회복 모두에서 뺐다 — 🗓️ 오늘 추천 카드가 같은
      피로·수면 판정을 이미 한 줄(#fatLine)로 보여준다. 계산(calcTodayFatigue)은 그대로 쓴다. */
   /* 🎯 이번 주 목표 · 운동량 카드는 🏃 러닝 탭으로 옮겼다 (v42) — 홈의 주간 진행은
      추천 카드 안 한 줄(wkProg)만 남긴다. 같은 값을 세 번(문장·막대·KPI) 보이지 않게. */
   h += homeInjuryHtml();
+  h += homeDockHtml();            /* 📌 v100 — 엄지 닿는 하단 고정 CTA 독 */
   $('#main').innerHTML = h;
 }
 

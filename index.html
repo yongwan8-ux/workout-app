@@ -3489,6 +3489,11 @@ html body #main .offrec .offhint>span{display:block;white-space:nowrap;max-width
 
 /* ⑥ 러닝 기록 본문 줄 앞 출처 배지 — 줄 첫머리 들여쓰기 제거 */
 html body #main .runrow .rbody .t2>.src{margin-left:0}
+
+/* ═════════════════ v106 — 홈 날씨 박스 2줄 압축: '21:30' 을 2번째 줄 오른쪽 끝으로 (2026-12-25) ═════════════════ */
+
+/* 2행(일출·일몰·미세·초미세)이 310px 안에 시각까지 한 줄로 — 간격만 4→3px 로 조금 줄인다(글씨 크기 유지) */
+html body #main .st-wxwrap .wxr2{gap:2px 3px}
 </style>
 </head>
 <body>
@@ -20157,6 +20162,9 @@ function wxBarHtml(){
   if (wet)
     wetChip = '<span class="wxwet ' + (wet.kind === '눈' ? 'snow' : 'rain') + '">' +
       (wet.kind === '눈' ? '🌨️ 눈' : '☔ 비') + (wet.now ? '' : ' 예보') + '</span>';
+  /* v106 — '21:30 기준' 이 390px 에서 3번째 줄 오른쪽으로 떨어지던 것 → '21:30' 만 2번째 줄 오른쪽 끝에.
+     '기준' 은 title·aria-label 로 남긴다. */
+  var wxAt = c.at ? wxTime(c.at) : '';
   return '<div class="wxbar" id="wxBar" data-region="' + esc(wxKey()) + '">' +
     '<div class="wxr1">' +
       '<span class="wxw">' + wxSky(c.code) + ' ' + wxNum1(c.temp) + '°C</span>' +
@@ -20167,7 +20175,7 @@ function wxBarHtml(){
     /* v69 — 미세·초미세는 따로 한 줄을 차지하지 않고 비 예보와 같은 줄에 붙는다.
        줄이 하나 줄어든 만큼 카드도 짧아져 아래 카드가 그대로 올라온다. */
     '<div class="wxr2">' + sun + wetChip + air + '<span class="wxsp"></span>' +
-      (c.at ? '<em class="wxt">' + wxTime(c.at) + ' 기준</em>' : '') + '</div>' +
+      (wxAt ? '<em class="wxt" title="' + wxAt + ' 기준" aria-label="' + wxAt + ' 기준">' + wxAt + '</em>' : '') + '</div>' +
     '</div>';
 }
 function renderWx(){

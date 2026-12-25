@@ -3783,13 +3783,14 @@ html body #main .goalrow>.flbl{padding-top:5px}
 
 /* ⑨ 달력 셀 폭 — 좁은 폰(≤360)에서 '12.5km' 도 잘리지 않게 여유 확보 */
 @media (max-width:360px){
-  html body #tabs .tab span{font-size:9.5px}
   html body.v-run #main .pcal{padding-left:6px;padding-right:6px}
   html body.v-run #main .pcal-grid{gap:1px}
   html body.v-run #main .pcal .pcd{padding-left:0;padding-right:0}
   html body.v-run #main .pcal .pcd .pcd-k{font-size:11px;letter-spacing:-.9px}
   html body.v-run #main .pcal .pcd .pcd-d{font-size:11.5px}
 }
+/* ≤360 — 상단 탭 부제 자간만 좁혀 '일지·페이스' 말줄임 없이 (글자 크기 11px 유지) */
+@media (max-width:360px){ html body #tabs .tab span{letter-spacing:-1.4px} }
 
 /* ⑩ 가로 스크롤 줄 — 오른쪽에 더 있다는 페이드 단서 */
 html body #main .hscroll.more-r{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 26px),rgba(0,0,0,0));mask-image:linear-gradient(90deg,#000 calc(100% - 26px),rgba(0,0,0,0))}

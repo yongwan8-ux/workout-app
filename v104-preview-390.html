@@ -75,8 +75,7 @@
                 if (car) out.push('runCar settled=' + car.scrollLeft + ' tab=' + ((d.querySelector('#runCarTabs .rc-tab.on') || {}).textContent || ''));
                 var pre = document.createElement('pre'); pre.id = 'probe';
                 pre.style.cssText = 'position:fixed;left:0;bottom:0;z-index:9;background:#fff;color:#000;font-size:11px;margin:0;padding:2px;white-space:pre-wrap;width:390px';
-                pre.textContent = out.join('
-');
+                pre.textContent = out.join(String.fromCharCode(10));
                 document.body.appendChild(pre);
               }, 700);
             } catch(e){ var pe = document.createElement('pre'); pe.id = 'probe'; pe.textContent = 'err ' + e.message; document.body.appendChild(pe); }

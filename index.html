@@ -3494,6 +3494,108 @@ html body #main .runrow .rbody .t2>.src{margin-left:0}
 
 /* 2행(일출·일몰·미세·초미세)이 310px 안에 시각까지 한 줄로 — 간격만 4→3px 로 조금 줄인다(글씨 크기 유지) */
 html body #main .st-wxwrap .wxr2{gap:2px 3px}
+
+/* ═════════════════ v107 — 350·390 전체점검: 잘림·가로 넘침 0 · 반응형 clamp 타이포 · 아코디언·runCar 높이 (2026-12-25) ═════════════════ */
+
+/* ① 화면 여백 — 좁은 폭(≤360)에서 바깥·카드 좌우 패딩을 살짝 줄여 안쪽 콘텐츠 폭을 넓힌다 */
+html body main{padding-left:14px;padding-right:14px}
+html body #main .card.races{padding:11px 13px 10px 11px}
+
+/* ② 반응형 글자 크기 — 화면 폭 350~430px 에서 390px 비율을 유지하며 부드럽게 스케일(최소 가독성 바닥 유지) */
+html body #main{font-size:clamp(12px,3.33vw,13px)}
+html body #main .rhead.hm h2{font-size:clamp(18px,5.13vw,20px)}
+html body #main .rhead h2{font-size:clamp(16.2px,4.62vw,18px)}
+html body #main .dayhead h2,html body #main .st-sechead h2{font-size:clamp(15.3px,4.36vw,17px)}
+html body #main .listhead{font-size:clamp(14.5px,4.1vw,16px)}
+html body #main .listhead em{font-size:clamp(11px,3.08vw,12px)}
+html body #main .st-seccount,html body #main .rhead .sum,html body #main .dayhead .sum{font-size:clamp(11px,3.08vw,12px)}
+html body #main .wrp .wrp-head b{font-size:clamp(16.2px,4.62vw,18px)}
+html body #main .wrp .wrp-head em{font-size:clamp(12.5px,3.59vw,14px)}
+html body #main .wrp .wr-v{font-size:clamp(11.8px,3.33vw,13px)}
+html body #main .wrp .wr-k,html body #main .wrp .wr-d{font-size:clamp(11px,3.08vw,12px)}
+html body #main .st-gk-num{font-size:clamp(23px,6.67vw,26px)}
+html body #main .st-gk-unit,html body #main .st-gk-label,html body #main .st-gk-sub{font-size:clamp(11px,3.08vw,12px)}
+html body #main .planrec .hbig{font-size:clamp(25px,7.18vw,28px)}
+html body #main .planrec .hbig.rest{font-size:clamp(18px,5.13vw,20px)}
+html body #main .race-dbox .rday{font-size:clamp(23px,6.67vw,26px)}
+html body #main .race-dbox .race-goalt{font-size:clamp(11px,3.08vw,12px)}
+html body #main .race-top .race-main b{font-size:clamp(16.2px,4.62vw,18px)}
+html body #main .wrec .wbig,html body #main .nuthead .nh-l>b,html body #main .inbnow b{font-size:clamp(19.5px,5.64vw,22px)}
+html body #main .wrec .wbig i,html body #main .nuthead .nh-l>b i,html body #main .inbnow b i{font-size:clamp(10.8px,2.95vw,11.5px)}
+html body #main .kpi b{font-size:clamp(21px,6.15vw,24px)}
+html body #main .kpi span,html body #main .kpi i,html body #main .kpi b em{font-size:clamp(12px,3.59vw,14px)}
+html body #main .ngv{font-size:clamp(13.5px,3.85vw,15px)}
+html body #main .nutchip .nc-h b{font-size:clamp(14px,4.1vw,16px)}
+html body #main .nutchip .nc-h em.nc-b{font-size:clamp(11px,3.08vw,12px)}
+html body #main .nutchip .nc-n{font-size:clamp(11.2px,3.2vw,12.5px)}
+html body #main .nutchip .nc-n b{font-size:clamp(13.5px,3.85vw,15px)}
+html body #main .offneed .os-t{font-size:clamp(13.5px,3.85vw,15px)}
+html body #main .offneed .os-t em{font-size:clamp(11px,3.08vw,12px)}
+html body #main .run-fold .st-fold-t,html body #main .inb-fold .st-fold-t{font-size:clamp(14.5px,4.1vw,16px)}
+html body #main .run-fold .st-fold-s,html body #main .inb-fold .st-fold-s{font-size:clamp(11px,3.08vw,12px)}
+html body #main .st-fold .st-fold-s{font-size:clamp(12px,3.59vw,14px)}
+html body #main .fatline,html body #main .fatline .fat-cue{font-size:clamp(11.5px,3.2vw,12.5px)}
+html body #main .mixload .mlready{font-size:clamp(11px,2.95vw,11.5px)}
+html body #main .tip span,html body #main .fp-row span,html body #main .tip i,html body #main .fp-dot{font-size:clamp(11.5px,3.2vw,12.5px)}
+html body #main .st-wxwrap .wxw{font-size:clamp(11.5px,3.2vw,12.5px)}
+html body #main .st-wxwrap .wxf,html body #main .st-wxwrap .wxs,html body #main .st-wxwrap .wxa{font-size:clamp(10.8px,2.95vw,11.5px)}
+html body #main .st-wxwrap .wxt{font-size:clamp(10.5px,2.82vw,11px)}
+html body #main .st-wxwrap .wxbtn{font-size:clamp(10.8px,2.95vw,11.5px)}
+html body #main .st-wxwrap .wxbar .g{font-size:clamp(10.5px,2.82vw,11px)}
+html body.v-run #main .races .ri-name,html body.v-run #main .races .ri-name b,html body #main .races .ri-name{font-size:clamp(12.2px,3.46vw,13.5px)}
+html body.v-run #main .races .ri-dd,html body #main .races .ri-dd{font-size:clamp(12.2px,3.46vw,13.5px)}
+html body #main .tab{font-size:clamp(11.5px,3.33vw,13px)}
+html body #main .tab span{font-size:clamp(9.8px,2.82vw,11px)}
+html body #main .chip,html body #main .races .race-h .chip,html body.v-run #main .races .race-h .chip,html body.v-run #main .chip{font-size:clamp(11px,3.08vw,12px)}
+
+/* ③ 잘림(…) 금지 — 이번 주 리포트 날짜 · 대회 D-day · 부제 */
+html body #main .wrp .wrp-head{flex-wrap:wrap;row-gap:2px}
+html body #main #weekReportCard .wrp-head b{flex:0 0 auto;white-space:nowrap}
+html body #main .wrp .wrp-head em{flex:0 0 auto;min-width:auto;overflow:visible;text-overflow:clip;white-space:nowrap}
+html body #main .races .ri-top{align-items:center;gap:4px;min-width:0;overflow:visible}
+html body #main .races .ri-top .ri-name{flex:1 1 auto;min-width:0;white-space:normal;overflow:visible;text-overflow:clip;word-break:keep-all;overflow-wrap:anywhere;line-height:1.3}
+html body #main .races .ri-top .ri-dd{flex:0 0 auto;white-space:nowrap;overflow:visible;text-overflow:clip}
+html body #main .race-car .race-item .ri-name{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.3}
+html body #main .st-gk-sub,html body #main .kpi i{white-space:normal;line-height:1.35;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+html body #main #inbNutritionCard .listhead{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.35}
+html body #main #inbNutritionCard .listhead em{white-space:normal}
+html body #main .st-fold .st-fold-s{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.3;overflow-wrap:anywhere}
+html body #main .run-fold .st-fold-s,html body #main .inb-fold .st-fold-s{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.3}
+html body #main .drvrow{flex-wrap:wrap}
+html body #main .drvrow button{flex:1 1 auto;white-space:nowrap;overflow:visible;text-overflow:clip}
+html body #main .liftrow .lp,html body #main .liftrow i{white-space:nowrap}
+
+/* ④ flex·grid 자식 min-width:0 — 넓은 글꼴에서도 카드 밖으로 삐져나오지 않게 */
+html body #main .card,html body #main .card *{box-sizing:border-box}
+html body #main .lhead-row,html body #main .wrp-head,html body #main .ri-top,html body #main .ri-stat,
+html body #main .ri-vd,html body #main .ri-acts,html body #main .st-fold-sum,html body #main .liftrow,
+html body #main .drvrow,html body #main .fatline,html body #main .mlready,html body #main .offhint,
+html body #main .st-gk-row,html body #main .kpi,html body #main .nutchip .nc-h{min-width:0}
+
+/* ⑤ 이모지 안내 박스 행잉 인덴트 — 아이콘은 왼쪽 열, 글은 오른쪽 열(둘째 줄도 첫 줄 글자 시작점에 맞춘다) */
+html body #main .hg-ico{flex:0 0 auto;font-style:normal;line-height:inherit;opacity:1}
+html body #main .hg-tx{flex:1 1 auto;min-width:0}
+html body #main .fatline{display:flex;align-items:flex-start;gap:6px}
+html body #main .fatline>.hg-tx{display:block}
+html body #main .fatline .fat-cue{display:flex;align-items:flex-start;gap:6px}
+html body #main .mixload .mlready{display:flex;align-items:flex-start;gap:6px}
+html body #main .offrec .offhint{display:flex;flex-direction:row;align-items:flex-start;flex-wrap:nowrap;gap:6px}
+html body #main .offrec .offhint>.hg-tx{display:flex;flex-direction:column;gap:1px;min-width:0;white-space:normal}
+html body #main .offrec .offhint>.hg-tx>.hg-l{display:block;white-space:normal;max-width:100%}
+html body #main .tip{gap:6px}
+html body #main .tip>i{flex:0 0 auto}
+
+/* ⑥ #runCar — 활성 슬라이드 높이에 맞추고(빈 검은 여백 0) 세로가 늘어나지 않게 */
+html body #main .run-car{align-items:flex-start}
+html body #main .run-car>.run-slide{padding-top:0}
+
+/* ⑦ 좁은 폭(≤360) — 바깥·카드 안쪽 좌우 여백을 줄여 콘텐츠 폭을 넓힌다 */
+@media (max-width:360px){
+  html body main{padding-left:11px;padding-right:11px}
+  html body #main .card{padding-left:10px;padding-right:10px}
+  html body #main .wrp{padding-left:10px;padding-right:10px}
+  html body #main .card.races{padding-left:10px;padding-right:12px}
+}
 </style>
 </head>
 <body>
@@ -5282,7 +5384,7 @@ function esc(s){
    (white-space:nowrap — 하이픈·공백에서 두 줄로 쪼개지지 않게). 글자·텍스트 내용은 그대로다. */
 /* v104 — '최근 7일'(최근 N일 · 뒤에 거리 km 이 오면 그 숫자까지)을 한 토큰으로 묶어 '최근'과 '7일'이 갈라지지 않게.
    '4.5→3.5km' 같은 화살표 범위도 한 토큰으로. */
-var NW_TOKEN = /최근\s*\d+일(?:\s*\d+(?:\.\d+)?\s*km)?|D[-+]\d+(?:\s*~\s*D[-+]\d+)?|D-DAY|\d+(?:\.\d+)?'\d+"(?:\s*~\s*\d+(?:\.\d+)?'\d+")?(?:\/km)?|\d+(?:\.\d+)?\s*→\s*\d+(?:\.\d+)?\s*(?:km|kg|%)?|\d+(?:\.\d+)?~\d+(?:\.\d+)?(?: ?(?:kg\/h|km\/h|kg|km|kcal|g\/kg|g|%|bpm|분|초|회|세트|주|일|배))?|[↑↓▲▼][+\-±]?\d+(?:[.,]\d+)?(?: ?(?:kg|km|kcal|g\/kg|g|%|bpm|분|초|회|세트|배|주|일))?|[+\-±]\d+(?:[.,]\d+)?(?: ?(?:kg|km|kcal|g\/kg|g|%|bpm|분|초|회|세트|배|주|일))?|\d{1,2}:\d{2}(?::\d{2})?|\d{4}\.\d{2}\.\d{2}|\d+(?:\.\d+)? ?\/ ?\d+(?:\.\d+)?(?: ?(?:km|kg|회|분|%))?|\d{1,2}\/\d{1,2}|\d+(?:[.,]\d+)* ?(?:kg|km\/h|km|kcal|g\/kg|g|%|bpm|m\/s|ms|ml|분|초|회|세트|주|일|배|개월|개|공기|스쿱|줌|큰술|시간)/g;
+var NW_TOKEN = /최근\s*\d+일(?:\s*\d+(?:\.\d+)?\s*km)?|D[-+]\d+(?:\s*~\s*D[-+]\d+)?|D-DAY|\d+(?:\.\d+)?'\d+"(?:\s*~\s*\d+(?:\.\d+)?'\d+")?(?:\/km)?|\d+(?:\.\d+)?\s*→\s*\d+(?:\.\d+)?\s*(?:km|kg|%)?|\d+(?:\.\d+)?~\d+(?:\.\d+)?(?: ?(?:kg\/h|km\/h|kg|km|kcal|g\/kg|g|%|bpm|분|초|회|세트|주|일|배))?|[↑↓▲▼][+\-±]?\d+(?:[.,]\d+)?(?: ?(?:kg|km|kcal|g\/kg|g|%|bpm|분|초|회|세트|배|주|일))?|[+\-±]\d+(?:[.,]\d+)?(?: ?(?:kg|km|kcal|g\/kg|g|%|bpm|분|초|회|세트|배|주|일))?|\d{1,2}:\d{2}(?::\d{2})?|\d{4}\.\d{2}\.\d{2}|\d+(?:\.\d+)? ?\/ ?\d+(?:\.\d+)?(?: ?(?:km|kg|회|분|%))?|\([^)]*\d{1,2}\/\d{1,2}[^)]*\)|\d{1,2}\/\d{1,2}|\d+(?:[.,]\d+)* ?(?:kg|km\/h|km|kcal|g\/kg|g|%|bpm|m\/s|ms|ml|분|초|회|세트|주|일|배|개월|개|공기|스쿱|줌|큰술|시간)/g;
 function nwWrap(root){
   if (!root || !root.querySelectorAll || typeof document.createTreeWalker !== 'function') return root;
   var nodes = [], w = document.createTreeWalker(root, 4, null, false), n, i, m, frag, txt, last, sp, pe;
@@ -5310,6 +5412,33 @@ function nwWrap(root){
     }
   }
   return root;
+}
+/* ───────── v107 — 이모지 안내 박스 행잉 인덴트 — 앞 이모지 토큰과 나머지 글을 나눈다 ───────── */
+function hgSplit(s){
+  s = String(s == null ? '' : s);
+  var i = s.indexOf(' ');
+  if (i > 0){
+    var tk = s.slice(0, i);
+    if (/[^\w가-힣]/.test(tk)) return [tk, s.slice(i + 1)];
+  }
+  return ['', s];
+}
+/* v107 — 러닝·회복 탭의 상태 기반 접힘 카드 토글을 한 곳으로(아코디언: 새로 펼치면 다른 펼침은 닫힘) */
+function foldToggle(name){
+  var cur = false, set = function(v){};
+  if (name === 'fw-card'){ cur = fwCardOpen; set = function(v){ fwCardOpen = v; }; }
+  else if (name === 'month-sum'){ cur = monthSumOpen; set = function(v){ monthSumOpen = v; }; }
+  else if (name === 'vol-card'){ cur = volPlanCardOpen; set = function(v){ volPlanCardOpen = v; }; }
+  else if (name === 'plancal-fold'){ cur = planCalOpen; set = function(v){ planCalOpen = v; }; }
+  else if (name === 'fitdiag-fold'){ cur = fitDiagOpen; set = function(v){ fitDiagOpen = v; }; }
+  else if (name === 'pacehr-fold'){ cur = paceHrOpen; set = function(v){ paceHrOpen = v; }; }
+  else if (name === 'runrec-fold'){ cur = runRecOpen; set = function(v){ runRecOpen = v; }; }
+  else if (name === 'inb-rec-fold'){ cur = inbRecOpen; set = function(v){ inbRecOpen = v; }; }
+  else if (name === 'dl-open'){ cur = dlFormOpen; set = function(v){ dlFormOpen = v; }; }
+  else if (name === 'runform'){ cur = runFormOpen; set = function(v){ runFormOpen = v; }; }
+  if (cur) set(false);
+  else { foldCloseStateOthers(name); set(true); }
+  render();
 }
 function restLabel(sec){
   if (sec % 60 === 0) return (sec/60) + '분';
@@ -6882,7 +7011,7 @@ function handleAct(el){
   }
   if (act === 'run-cancel'){ state.rfn = blankRunForm(); save(); render(); return; }
   if (act === 'run-edit'){ runFormOpen = true; startEdit(el.getAttribute('data-id')); return; }
-  if (act === 'run-form-toggle'){ runFormOpen = !runFormOpen; render(); return; }
+  if (act === 'run-form-toggle'){ foldToggle('runform'); return; }
   if (act === 'run-del'){
     if (!armedTap(el)){ armTap(el); return; }
     disarmTap(true);
@@ -6898,21 +7027,21 @@ function handleAct(el){
   }
   if (act === 'run-more'){ state.runAll = !state.runAll; render(); return; }
   /* v105 — 최근 러닝 기록 <details> 접기/펼치기(기본 접힘) */
-  if (act === 'runrec-fold'){ runRecOpen = !runRecOpen; render(); return; }
+  if (act === 'runrec-fold'){ foldToggle('runrec-fold'); return; }
   /* 📅 v65 — 주간 볼륨 계획 카드: 5주만 보기 ↔ 대회까지 전체 */
   if (act === 'vol-plan'){ state.planVolOpen = !state.planVolOpen; save(); render(); return; }
   /* 🗓️ v70 — 4주 점검 주별 표: 접기 ↔ 펼치기 */
   if (act === 'fw-week'){ state.fwWeekOpen = !state.fwWeekOpen; save(); render(); return; }
-  /* v80 — 러닝 탭 카드 접기: 4주 점검 · 월별 요약 · 주간 볼륨 계획(기본 접힘) */
-  if (act === 'fw-card'){ fwCardOpen = !fwCardOpen; render(); return; }
-  if (act === 'month-sum'){ monthSumOpen = !monthSumOpen; render(); return; }
-  if (act === 'vol-card'){ volPlanCardOpen = !volPlanCardOpen; render(); return; }
+  /* v107 — 러닝 탭 접힘 카드 아코디언: 하나를 펼치면 다른 펼침은 자동으로 닫는다 */
+  if (act === 'fw-card'){ foldToggle('fw-card'); return; }
+  if (act === 'month-sum'){ foldToggle('month-sum'); return; }
+  if (act === 'vol-card'){ foldToggle('vol-card'); return; }
   /* 📆 v95 — 월간 훈련 달력(접기 · 달 이동 · 날짜 선택) · 🩺 현재 수준 진단 · 💪 강도별 페이스·심박표 */
   /* v101 — 러닝 탭 월간 달력·현재 진단·강도·페이스 가로 캐러셀: 탭으로 바로 이동 */
   if (act === 'runcar-go'){ runCarGo(parseInt(el.getAttribute('data-i'), 10) || 0); return; }
-  if (act === 'plancal-fold'){ planCalOpen = !planCalOpen; render(); return; }
-  if (act === 'fitdiag-fold'){ fitDiagOpen = !fitDiagOpen; render(); return; }
-  if (act === 'pacehr-fold'){ paceHrOpen = !paceHrOpen; render(); return; }
+  if (act === 'plancal-fold'){ foldToggle('plancal-fold'); return; }
+  if (act === 'fitdiag-fold'){ foldToggle('fitdiag-fold'); return; }
+  if (act === 'pacehr-fold'){ foldToggle('pacehr-fold'); return; }
   if (act === 'plancal-prev' || act === 'plancal-next'){
     var pcYm = planCalYmValid(planCalMonth) ? planCalMonth : monthKeyOf(todayStr());
     planCalMonth = shiftMonth(pcYm, act === 'plancal-prev' ? -1 : 1);
@@ -6949,7 +7078,7 @@ function handleAct(el){
   }
   if (act === 'inb-more'){ state.inbAll = !state.inbAll; render(); return; }
   /* v105 — 인바디 측정 기록 목록 <details> 접기/펼치기(기본 접힘 · 위 추이·막대는 그대로 펼침) */
-  if (act === 'inb-rec-fold'){ inbRecOpen = !inbRecOpen; render(); return; }
+  if (act === 'inb-rec-fold'){ foldToggle('inb-rec-fold'); return; }
   if (act === 'pr-more'){ state.prAll = !state.prAll; render(); return; }
   /* ── ⌚ 가민 커넥트 직접 동기화 ── */
   if (act === 'garmin-sync'){
@@ -7535,7 +7664,7 @@ function handleAct(el){
   }
   /* ── 📝 상세 러닝 일지 카드 — 날씨·기온·힘듦·몸 상태·신발 (state.logs[d] 하나) ── */
   if (act === 'dl-open'){          /* v42 — 상세 일지 입력칸 접기/펴기 */
-    dlFormOpen = !dlFormOpen; render(); return;
+    foldToggle('dl-open'); return;
   }
   if (act === 'dl-day'){
     var dlday = el.getAttribute('data-d');
@@ -12641,8 +12770,8 @@ function mixReadyHtml(m){
   else if (m.legToday) legTxt = '가벼운 자극(' + m.legSetsAll + '세트)';
   else legTxt = '오늘 하체 없음';
   var why = m.reasons.length ? ' · ' + m.reasons.join(' · ') : '';
-  return '<div class="mlready' + cls + '">🦵 하체 회복 ' + esc(legTxt) + ' · ' + icon + ' ' +
-    esc(m.readyLabel) + esc(why) + '</div>';
+  return '<div class="mlready' + cls + '"><i class="hg-ico">🦵</i><span class="hg-tx">하체 회복 ' + esc(legTxt) + ' · ' + icon + ' ' +
+    esc(m.readyLabel) + esc(why) + '</span></div>';
 }
 function mixWeekLineHtml(m){
   /* v104 — 왼쪽 '최근 7일 누적 868' · 오른쪽 '러닝 868 · 하체 0' 두 덩어리로 묶어 한 줄(좁으면 덩어리째 줄바꿈).
@@ -19223,9 +19352,12 @@ function fatigueLineHtml(rc){
   var cls = f.level >= 2 ? ' bad' : (f.level === 1 ? ' warn' : '');
   if (!rc.rest && cue && f.level <= 0) cls = ' warn';      /* 어제 부하·하체 웨이트로 낮춘 날 */
   /* 휴식일에는 감량 % 대신 오늘 쉬면 된다는 안내만 */
-  if (rc.rest)
-    return '<div class="fatline' + cls + '" id="fatLine">' +
-      esc(dayWord('😴 오늘은 휴식일' + (det.length ? ' · ' + det.join(' · ') : '') + ' · 이 신호는 다음 훈련일에 반영돼요', rc.date)) + '</div>';
+  /* v107 — 이모지 아이콘은 왼쪽 열, 글은 오른쪽 열(둘째 줄도 첫 줄 글자 시작점에 맞춘다 = 행잉 인덴트) */
+  if (rc.rest){
+    var rp = hgSplit(dayWord('😴 오늘은 휴식일' + (det.length ? ' · ' + det.join(' · ') : '') + ' · 이 신호는 다음 훈련일에 반영돼요', rc.date));
+    return '<div class="fatline' + cls + '" id="fatLine"><i class="hg-ico">' + esc(rp[0]) + '</i>' +
+      '<span class="hg-tx">' + esc(rp[1]) + '</span></div>';
+  }
   var head, ic = (f.acwr >= 1.4 && f.level > 0) ? '⚡' : f.icon;
   if (f.level <= 0) head = lowered ? '🛡️ 어제 부하 반영 · 강도를 낮췄어요'
     : (f.adapted ? '✅ 체력 적응 양호 · 계획대로 100%'
@@ -19234,11 +19366,15 @@ function fatigueLineHtml(rc){
   else if (f.level === 1) head = ic + ' 피로·추이 반영 (80%)';
   else if (f.level === 2) head = ic + ' 피로 누적 (60%) · 회복 추천';
   else head = '🛌 강한 피로 · 휴식 권장';
-  var txt = head + (det.length ? ' · ' + det.join(' · ') : '');
+  var hp = hgSplit(head);
+  var txt = hp[1] + (det.length ? ' · ' + det.join(' · ') : '');
   if (rc.type !== rc.planType) txt += ' · ' + rc.planType + '→' + rc.type;
   else if (rc.adjusted && !rc.taper) txt += ' · ' + fmtKm(rc.plannedKm) + '→' + fmtKm(rc.km) + 'km';
-  return '<div class="fatline' + cls + '" id="fatLine">' + esc(dayWord(txt, rc.date)) +
-    (cue ? '<div class="fat-cue" id="fatCue">' + esc(cue) + '</div>' : '') + '</div>';
+  var cp = cue ? hgSplit(dayWord(cue, rc.date)) : null;
+  return '<div class="fatline' + cls + '" id="fatLine"><i class="hg-ico">' + esc(hp[0]) + '</i>' +
+    '<span class="hg-tx">' + esc(dayWord(txt, rc.date)) +
+    (cp ? '<div class="fat-cue" id="fatCue"><i class="hg-ico">' + esc(cp[0]) + '</i><span class="hg-tx">' + esc(cp[1]) + '</span></div>' : '') +
+    '</span></div>';
 }
 /* 📏 페이스초 → 트레드밀 속도(km/h). 초가 작을수록 빠르다. */
 function paceToKmh(sec){ return (num(sec) > 0) ? 3600 / num(sec) : 0; }
@@ -19815,7 +19951,7 @@ function offDayExtraHtml(){
     '<div class="off-t"><b>🏖️ 오늘 휴무일 · 여유 있게 70~80분 추천</b>' +
       '<em>본운동(5종목) + 보강까지 붙여 여유 있게</em></div>' +
     '<button class="offgo" data-act="go-day" data-day="4">' + btn + '</button>' +
-    '<div class="offhint"><span>🏖️ 휴무일이라 시간 여유가 있어요</span><span>본운동(5종목) 뒤 발목·종아리·코어 보강까지 챙겨 보세요.</span></div>' +
+    '<div class="offhint"><i class="hg-ico">🏖️</i><span class="hg-tx"><span class="hg-l">휴무일이라 시간 여유가 있어요</span><span class="hg-l">본운동(5종목) 뒤 발목·종아리·코어 보강까지 챙겨 보세요.</span></span></div>' +
     '</div>';
 }
 /* 근무일 — 퇴근 후 1시간 컷 */
@@ -20619,7 +20755,7 @@ function weekReportHtml(){
       '<b class="wr-v ' + o.cls + '">' + esc(o.txt) + (extra || '') + '</b></div>';
   }
   var h = '<div class="card wrp" id="weekReportCard">' +
-    '<div class="wrp-head"><b>📋 이번 주 리포트</b><em>' + mdKr(t) + ' (' + dowKr(t) + ')</em></div>';
+    '<div class="wrp-head"><b>📋 이번 주 리포트</b><em>' + mdKr(t) + '(' + dowKr(t) + ')</em></div>';
   h += row('wrToday', '☀️ 오늘 훈련 강도', r.today);
   h += row('wr7', '📊 최근 7일 vs 그 전 7일', { cls: '', txt: r.wk7.txt }, ' <i class="wr-d ' + dCls + '">' + dTxt + '</i>');
   h += row('wrSignal', '🟢 쉬어야 할 신호', r.signal);
@@ -20911,6 +21047,44 @@ function weeklyGoalCardHtml(){
 /* ═════ v101 — 러닝 탭 가로 캐러셀: 월간 훈련 달력 · 현재 수준 진단 · 강도별 페이스·심박표 ═════
    세 카드를 overflow-x auto + scroll-snap 으로 옆으로 밀어 본다. 위 3칸 탭(.rc-tab)으로 바로 이동. */
 var runCarIdx = 0;
+/* v107 — 아코디언: 한 화면(탭)에서 접힘 카드는 한 번에 하나만.
+   새로 펼치면 같은 화면의 다른 펼침(상태 변수 + <details open>)을 자동으로 닫는다. */
+function foldCloseStateOthers(keep){
+  var ch = false;
+  if (keep !== 'fw-card' && fwCardOpen){ fwCardOpen = false; ch = true; }
+  if (keep !== 'month-sum' && monthSumOpen){ monthSumOpen = false; ch = true; }
+  if (keep !== 'vol-card' && volPlanCardOpen){ volPlanCardOpen = false; ch = true; }
+  if (keep !== 'plancal-fold' && planCalOpen){ planCalOpen = false; ch = true; }
+  if (keep !== 'fitdiag-fold' && fitDiagOpen){ fitDiagOpen = false; ch = true; }
+  if (keep !== 'pacehr-fold' && paceHrOpen){ paceHrOpen = false; ch = true; }
+  if (keep !== 'runrec-fold' && runRecOpen){ runRecOpen = false; ch = true; }
+  if (keep !== 'inb-rec-fold' && inbRecOpen){ inbRecOpen = false; ch = true; }
+  if (keep !== 'dl-open' && dlFormOpen){ dlFormOpen = false; ch = true; }
+  if (keep !== 'runform' && runFormOpen){ runFormOpen = false; ch = true; }
+  if (keep !== 'manual-backup-toggle' && manualBackupOpen){ manualBackupOpen = false; ch = true; }
+  /* 열려 있던 <details> 도 닫는다(통계 가민·백업, 러닝 지난 대회 등) — 30km+ 롱런 안내 박스는 자동 열림이라 제외 */
+  try {
+    var ms = document.querySelectorAll('#main details[open]');
+    for (var i = 0; i < ms.length; i++) if (ms[i].id !== 'longOffNeed') ms[i].open = false;
+  } catch(e){}
+  return ch;
+}
+/* v107 — #runCar 높이를 지금 보이는 슬라이드 높이에 맞춘다(접힘 카드가 접혔을 때 아래 빈 검은 여백 0) */
+function runCarFit(){
+  var c = document.getElementById('runCar');
+  if (!c || !c.children.length) return;
+  var kid = c.children[runCarIdx] || c.children[0];
+  var h = Math.ceil(kid.getBoundingClientRect().height);
+  if (h > 0 && c.style.height !== h + 'px') c.style.height = h + 'px';
+}
+/* v107 — #runCar 슬라이드를 옆으로 넘기면 이전에 펼쳐 둔 슬라이드의 접힘을 자동으로 닫는다 */
+function runCarCloseFolds(){
+  var ch = false;
+  if (planCalOpen){ planCalOpen = false; ch = true; }
+  if (fitDiagOpen){ fitDiagOpen = false; ch = true; }
+  if (paceHrOpen){ paceHrOpen = false; ch = true; }
+  return ch;
+}
 function runCarMark(i){
   var t = document.getElementById('runCarTabs');
   if (!t) return;
@@ -20929,18 +21103,21 @@ function runCarGo(i){
   var c = document.getElementById('runCar');
   if (!c || !c.children.length) return;
   i = Math.max(0, Math.min(c.children.length - 1, num(i)));
-  var kid = c.children[i];
+  var prev = runCarIdx, kid = c.children[i];
   if (kid){
     var left = runCarLeft(c, kid);
     if (c.scrollTo) c.scrollTo({ left: left, behavior: 'smooth' }); else c.scrollLeft = left;
   }
   runCarMark(i);
+  if (i !== prev && runCarCloseFolds()){ render(); return; }
+  runCarFit();
 }
 function runCarBind(){
   var c = document.getElementById('runCar');
   if (!c) return;
   if (runCarIdx > 0 && c.children[runCarIdx]) c.scrollLeft = runCarLeft(c, c.children[runCarIdx]);
   else runCarMark(0);
+  runCarFit();
   c.addEventListener('scroll', function(){
     if (c._rcT) clearTimeout(c._rcT);
     c._rcT = setTimeout(function(){
@@ -20949,10 +21126,17 @@ function runCarBind(){
         var d = Math.abs(runCarLeft(c, c.children[k]) - c.scrollLeft);
         if (d < bd){ bd = d; best = k; }
       }
-      if (best !== runCarIdx) runCarMark(best);
-      if (typeof save === 'function') {} /* 표시만 — 스크롤 위치는 저장하지 않는다 */
+      if (best !== runCarIdx){
+        runCarMark(best);
+        if (runCarCloseFolds()){ render(); return; }
+      }
+      runCarFit();
     }, 70);
   });
+  if (!runCarBind._rs){
+    runCarBind._rs = true;
+    window.addEventListener('resize', function(){ if (typeof runCarFit === 'function') runCarFit(); });
+  }
 }
 function render(){
   numpadClear();          /* v66 — 다시 그리면 입력칸이 사라지므로 키패드 타이머만 정리(blur 없음) */
@@ -21034,7 +21218,11 @@ function swipeHScroll(el){
     var tag = String(el.tagName || '').toUpperCase();
     if (tag === 'BODY' || tag === 'HTML') return false;
     if (String(el.id || '') === 'main') return false;
-    if (num(el.scrollWidth) > num(el.clientWidth) + 2) return true;
+    /* v107 — 실제 가로 스크롤 컨테이너(overflow-x auto·scroll)이고 넘칠 때만 양보한다.
+       글자가 1~2px 넘쳐 scrollWidth 만 큰 일반 카드·배지·문단에서 탭 스와이프가 막히던 버그 근절. */
+    var ox = '';
+    try { var cs = window.getComputedStyle(el); ox = cs ? String(cs.overflowX || cs.overflow || '') : ''; } catch(e){}
+    if ((ox === 'auto' || ox === 'scroll') && num(el.scrollWidth) > num(el.clientWidth) + 2) return true;
     el = el.parentElement || el.parentNode;
   }
   return false;
@@ -21741,6 +21929,21 @@ document.addEventListener('touchend', swipeEnd, { passive: true });
 document.addEventListener('touchstart', carSwipeStart, { passive: true });   /* v63 — 집중 카드 캐러셀 */
 document.addEventListener('touchend', carSwipeEnd, { passive: true });
 document.addEventListener('touchcancel', swipeCancel, { passive: true });
+
+/* v107 — <details> 접힘 카드 아코디언: 하나를 펼치면 같은 화면의 다른 <details> 는 자동으로 접는다
+   (통계 가민·백업, 러닝 지난 대회 등. 30km+ 롱런 안내 #longOffNeed 는 자동 열림 박스라 제외) */
+document.addEventListener('toggle', function(ev){
+  var el = ev.target;
+  if (!el || el.nodeName !== 'DETAILS' || !el.open) return;
+  if (el.id === 'longOffNeed') return;
+  var ms = document.querySelectorAll('#main details[open]');
+  for (var i = 0; i < ms.length; i++){
+    var d = ms[i];
+    if (d === el) continue;
+    if (d.contains(el) || el.contains(d)) continue;   /* 중첩 details 부모-자식은 예외 */
+    d.open = false;
+  }
+}, true);
 
 /* ───────── 시계 ───────── */
 var lastPersist = 0, lastDayProbe = 0;

@@ -3595,6 +3595,7 @@ html body #main .run-car>.run-slide{padding-top:0}
   html body #main .card{padding-left:10px;padding-right:10px}
   html body #main .wrp{padding-left:10px;padding-right:10px}
   html body #main .card.races{padding-left:10px;padding-right:12px}
+  html body #main .gym-carousel{margin-left:-11px;margin-right:-11px}
 }
 </style>
 </head>
@@ -21115,7 +21116,7 @@ function runCarGo(i){
 function runCarBind(){
   var c = document.getElementById('runCar');
   if (!c) return;
-  if (runCarIdx > 0 && c.children[runCarIdx]) c.scrollLeft = runCarLeft(c, c.children[runCarIdx]);
+  if (runCarIdx > 0 && c.children[runCarIdx]){ c.scrollLeft = runCarLeft(c, c.children[runCarIdx]); runCarMark(runCarIdx); }
   else runCarMark(0);
   runCarFit();
   c.addEventListener('scroll', function(){

@@ -1893,6 +1893,176 @@ body.v-gym.rest-on main{padding-bottom:calc(176px + env(safe-area-inset-bottom))
 .wrp .wr-d{font-style:normal;font-size:9.5px;font-weight:800;color:#8b98ab;white-space:nowrap}
 .wrp .wr-d.up{color:#ffb26b}
 .wrp .wr-d.dn{color:#7fd3ff}
+
+/* ═════════════════ v99 — 러닝 탭 가독성 ═════════════════
+   body.v-run (🏃 러닝 탭) 안에서만: 본문 14px 이상 · 보조 캡션·배지 최소 11~12px.
+   월간 달력은 기본 접힘(planCalOpen=false) — 기본 화면 길이를 줄인다. */
+body.v-run #main{font-size:14px}
+/* ① 본문·설명·값 14px */
+body.v-run #main .rbody .t2,
+body.v-run #main .rbody .t2.note2,
+body.v-run #main .rpace,
+body.v-run #main .note,
+body.v-run #main .rnote,
+body.v-run #main .vdhint,
+body.v-run #main .whyline,
+body.v-run #main .rampnote,
+body.v-run #main .offhint,
+body.v-run #main .dlstat,
+body.v-run #main .fitdiag .fd-v,
+body.v-run #main .fitdiag .fd-j,
+body.v-run #main .fitdiag .fd-gate,
+body.v-run #main .fitdiag .fd-note,
+body.v-run #main .phr .phr-c>em,
+body.v-run #main .phr .phr-use,
+body.v-run #main .phr .phr-basis,
+body.v-run #main .phr .phr-note,
+body.v-run #main .pcal-det-h,
+body.v-run #main .pcal-det-p,
+body.v-run #main .pcal-det-p em,
+body.v-run #main .pcal-det-run,
+body.v-run #main .pcal-det-none,
+body.v-run #main .pcal-det-warn,
+body.v-run #main .pcal-det-rec,
+body.v-run #main .pcal-det-ref,
+body.v-run #main .pcal-det-gym,
+body.v-run #main .pcal-prog,
+body.v-run #main .races .ri-sub,
+body.v-run #main .races .ri-memo,
+body.v-run #main .races .ri-wk,
+body.v-run #main .races .ri-vd,
+body.v-run #main .races .ri-warn,
+body.v-run #main .races .ri-refnote,
+body.v-run #main .lrunrow .lrlong,
+body.v-run #main .mthrow .mth2,
+body.v-run #main .dlcard .dlfold b{font-size:14px;line-height:1.5}
+/* ② 보조 캡션·제목·입력 12~13.5px */
+body.v-run #main .rhead .sum{font-size:12px}
+body.v-run #main .rdate b{font-size:14px}
+body.v-run #main .rdate span{font-size:12px}
+body.v-run #main .rbody .t1{font-size:14px}
+body.v-run #main .subnav button b{font-size:13.5px}
+body.v-run #main .subnav button em{font-size:11px}
+body.v-run #main .listhead em{font-size:12px}
+body.v-run #main .chip{font-size:12px}
+body.v-run #main .foldbtn{font-size:12.5px}
+body.v-run #main .btn-ghost2{font-size:13.5px}
+body.v-run #main .tchip{font-size:12px}
+body.v-run #main .src{font-size:11px}
+body.v-run #main .lrunrow .lr-l{font-size:12.5px}
+body.v-run #main .lrunrow .lrchip{font-size:11.5px}
+body.v-run #main .dtiles span{font-size:12px}
+body.v-run #main .dtiles b em{font-size:11.5px}
+body.v-run #main .kpi span{font-size:12px}
+body.v-run #main .kpi b em{font-size:11.5px}
+body.v-run #main .kpi i{font-size:11.5px}
+body.v-run #main .gauge-top span{font-size:12px}
+body.v-run #main .gauge-foot span{font-size:12px}
+body.v-run #main .ramptog{font-size:13px}
+body.v-run #main .ramptog b{font-size:12.5px}
+body.v-run #main .flbl{font-size:13px}
+body.v-run #main .field>span{font-size:12.5px}
+body.v-run #main .field em{font-size:12px}
+body.v-run #main .fhint{font-size:12px}
+/* 대회 캘린더 */
+body.v-run #main .races .race-h .chip{font-size:12px}
+body.v-run #main .races .raclabel em.rcnt{font-size:11.5px}
+body.v-run #main .races .ri-name{font-size:15px}
+body.v-run #main .races .ri-dd{font-size:13px}
+body.v-run #main .races .ri-mainb{font-size:11px}
+body.v-run #main .races .ri-att{font-size:11px}
+body.v-run #main .races .ri-badge{font-size:11.5px}
+body.v-run #main .races .ri-acts .mini{font-size:12px}
+body.v-run #main .races .ri-act-main{font-size:11px}
+body.v-run #main .race-shoe{font-size:12.5px}
+body.v-run #main .race-shoe .chip{font-size:12px}
+body.v-run #main .racechk .rcl button{font-size:12px}
+body.v-run #main .racechk .rhint{font-size:12px}
+/* 월간 달력 */
+body.v-run #main .pcal-nav .pcal-now{font-size:12px}
+body.v-run #main .pcal-sum span{font-size:12px}
+body.v-run #main .pcal-sum b i{font-size:12px}
+body.v-run #main .pcal-prog>span{font-size:12px}
+body.v-run #main .pcal-dow{font-size:12px}
+body.v-run #main .pcal .pcd .pcd-d{font-size:12.5px}
+body.v-run #main .pcal .pcd .pcd-ok{font-size:11px}
+body.v-run #main .pcal .pcd .pcd-k{font-size:12px}
+body.v-run #main .pcal .pcd .pcd-k i{font-size:11px}
+body.v-run #main .pcal .pcd .pcd-k.free{font-size:12px}
+body.v-run #main .pcal .pcd-t{font-size:11px}
+body.v-run #main .pcal .pcd .pcd-ov{font-size:11px}
+body.v-run #main .pcal .pcd .pcd-ref{font-size:11px}
+body.v-run #main .pcal .pcd .pcd-gym{font-size:11px}
+body.v-run #main .pcal-ov{font-size:11.5px}
+body.v-run #main .pcal-refb{font-size:11.5px}
+body.v-run #main .pcal-det-ref em{font-size:12px}
+body.v-run #main .pcal-det-run span{font-size:12px}
+body.v-run #main .pcal-det-gym span{font-size:12px}
+/* 현재 수준 진단 · 페이스·심박표 */
+body.v-run #main .fitdiag .fd-k{font-size:12.5px}
+body.v-run #main .phr .phr-c>span{font-size:11.5px}
+body.v-run #main .phr .phr-c>span.phr-badge{font-size:11.5px}
+body.v-run #main .phr .phr-use span,
+body.v-run #main .phr .phr-basis span{font-size:12px}
+/* 주간 볼륨 계획 */
+body.v-run #main .volplan .vpbadges span{font-size:12px}
+body.v-run #main .volplan .vpd{font-size:12px}
+body.v-run #main .volplan .vpk{font-size:13px}
+body.v-run #main .volplan .vpb{font-size:11.5px}
+body.v-run #main .volplan .vpl{font-size:12.5px}
+body.v-run #main .volplan .vpdd{font-size:11.5px}
+body.v-run #main .volplan .vpmore{font-size:12.5px}
+/* 4주 점검 · 월별 요약 */
+body.v-run #main .fwtog{font-size:12.5px}
+body.v-run #main .fwtog i{font-size:11px}
+body.v-run #main .fwwh{font-size:11px}
+body.v-run #main .fwwr{font-size:12px}
+body.v-run #main .fwwd i{font-size:11px}
+body.v-run #main .fwwk{font-size:12px}
+body.v-run #main .fwwk b{font-size:12.5px}
+body.v-run #main .fwwp b{font-size:12px}
+body.v-run #main .fwwc{font-size:12px}
+body.v-run #main .fwwt{font-size:12px}
+body.v-run #main .fwbtn{font-size:12px}
+body.v-run #main .fwrow span{font-size:13px}
+body.v-run #main .fwst{font-size:12px}
+body.v-run #main .mtht>b{font-size:14px}
+body.v-run #main .mtht>b i{font-size:11px}
+body.v-run #main .mthk{font-size:12px}
+body.v-run #main .mthn{font-size:12px}
+body.v-run #main .mthd{font-size:12px}
+body.v-run #main .mthtot b{font-size:13px}
+body.v-run #main .mthtot em{font-size:11.5px}
+/* 상세 일지 입력칸 */
+body.v-run #main .dlhead em{font-size:12.5px}
+body.v-run #main .dlfold button{font-size:12px}
+body.v-run #main .dlrow>.lbl{font-size:12.5px}
+body.v-run #main .dldate button{font-size:12px}
+body.v-run #main .dlchips button{font-size:12px}
+body.v-run #main .dltemp button{font-size:12px}
+body.v-run #main .dltemp em{font-size:12px}
+body.v-run #main .dlrpe button{font-size:12px}
+body.v-run #main .rpe button{font-size:12px}
+body.v-run #main .scale button{font-size:12px}
+body.v-run #main .dlhint{font-size:12px}
+body.v-run #main .dlsum{font-size:12.5px}
+body.v-run #main .dlmem{font-size:13px}
+body.v-run #main .dlmem::placeholder{font-size:12px}
+/* 러닝화 */
+body.v-run #main .shoe-top .shoe-km{font-size:12.5px}
+body.v-run #main .shoe-tag{font-size:11px}
+body.v-run #main .shoe-foot{font-size:12.5px}
+body.v-run #main .shoe-foot .chip{font-size:12px}
+body.v-run #main .filebtn{font-size:13px}
+/* 🏖️ v99 — 30km 이상 롱런 휴무 지정 안내 카드 (홈) */
+.offneed .on-note{font-size:13px;color:#c2cbd8;line-height:1.5;margin:0 2px 7px;word-break:keep-all}
+.offneed .on-rows{display:flex;flex-direction:column;gap:6px}
+.offneed .on-row{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:10px;background:rgba(233,188,87,.08);border:1px solid rgba(233,188,87,.28);font-size:13px;min-width:0}
+.offneed .on-row b{color:#ffe6a8;white-space:nowrap}
+.offneed .on-row span{flex:1;min-width:0;color:#c2cbd8}
+.offneed .on-btn{flex:0 0 auto;height:30px;padding:0 9px;border-radius:8px;border:1px solid rgba(233,188,87,.45);background:rgba(233,188,87,.14);color:#ffe6a8;font-size:12px;font-weight:800;white-space:nowrap}
+.shoe-tag.def{color:#8fe8bf;background:rgba(48,189,118,.14);border:1px solid rgba(48,189,118,.4)}
+.shoe-foot .chip.defon{border-color:rgba(48,189,118,.5);background:rgba(48,189,118,.14);color:#8fe8bf}
 </style>
 </head>
 <body>
@@ -2622,6 +2792,7 @@ function fresh(){
     race: { name: '', date: '', goalSec: 0, raceShoeId: '', checklist: { date: '', done: {} } },
     races: [],                    /* 🏁 v94 — 다중 대회 목록 [{ id, name, date, distM, goalSec, main, memo }] · 비어 있으면 state.race 에서 채운다 */
     shoes: [], shoeDraft: null,
+    defaultShoeId: '',               /* 👟 v99 — 기본 신발(가민 동기화·shoeId 없는 러닝에 자동으로 붙는다) */
     logs: {}, recovery: {}, lifts: {}, injuries: [], injDraft: blankInjDraft(),
     inbody: {}, inbDate: todayStr(),
     inbodyGoal: 0,                /* v72 — 목표 체중(kg). 0 = 미설정 — 인바디 체중과 견줘 감량기/유지기를 가른다 */
@@ -3097,6 +3268,8 @@ function normalize(raw){
       if (!dupSh) st.shoes.push(nsh);
     }
   }
+  /* 👟 v99 — 기본 신발. 저장값이 있고 은퇴하지 않았으면 그대로, 없으면 신발이 1개일 때 자동 지정 */
+  st.defaultShoeId = String(raw.defaultShoeId == null ? '' : raw.defaultShoeId).slice(0, 40);
   /* v43 — 대회화로 지정한 신발이 목록에 없거나 은퇴했으면 지정을 풉니다 */
   if (st.race && st.race.raceShoeId){
     var rshOk = false;
@@ -3338,6 +3511,9 @@ function normalize(raw){
   st.riceBowlG = (rb0 >= 80 && rb0 <= 500) ? Math.round(rb0) : 210;
   /* 📝 일지에서 고른 신발을 그날 러닝에 이어 준다 — 예전 버전에서 일지만 골라 둔 날도 누적에 들어간다 */
   try { syncLogShoes(st); } catch(e){}
+  /* 👟 v99 — 기본 신발 자동 지정 + shoeId 없는 러닝(가민 동기화 등)에 기본 신발 연결.
+     다른 신발이 이미 적힌 기록은 건드리지 않는다(마이그레이션은 한 번만 들어가고 그 뒤로는 비어 있는 기록만 채운다). */
+  try { shoeDefaultMigrate(st); } catch(e){}
   return st;
 }
 
@@ -5801,6 +5977,18 @@ function handleAct(el){
     }
     return;
   }
+  if (act === 'shoe-default'){
+    /* 👟 v99 — 기본화 지정: 신발을 안 적은 가민 동기화 러닝·빈 shoeId 러닝에 자동으로 붙는다 */
+    if (setDefaultShoe(el.getAttribute('data-id'))){
+      var dshNow = defaultShoeOf(), dshN = fillDefaultShoeIn(state);
+      flashMsg = dshNow
+        ? ('👟 기본화로 지정 — ' + dshNow.name + ' · 누적 ' + fmtKm(shoeKm(dshNow)) + ' km' + (dshN ? ' · 신발 없는 러닝 ' + dshN + '회 연결' : ''))
+        : '👟 기본화를 지정했어요';
+      flashBad = false;
+      save(); render();
+    }
+    return;
+  }
   if (act === 'shoe-edit'){ startShoeEdit(el.getAttribute('data-id')); return; }
   if (act === 'shoe-save'){ saveShoe(); return; }
   if (act === 'shoe-cancel'){ state.shoeDraft = null; render(); return; }
@@ -5822,6 +6010,7 @@ function handleAct(el){
       var shid2 = state.shoes[shi2].id;
       state.shoes.splice(shi2, 1);
       if (raceShoeId() === String(shid2)) state.race.raceShoeId = '';   /* v43 — 지운 신발은 지정도 같이 푼다 */
+      if (String(state.defaultShoeId || '') === String(shid2)) state.defaultShoeId = '';   /* v99 — 기본화 지정도 푼다 */
       for (var shri = 0; shri < state.runs.length; shri++)
         if (String(state.runs[shri].shoeId || '') === String(shid2)) state.runs[shri].shoeId = '';
       state.shoeDraft = null;
@@ -5984,7 +6173,7 @@ function handleAct(el){
     var rkey = el.getAttribute('data-key'), rn = +el.getAttribute('data-n'), rdk = state.recDate || todayStr();
     var robj = state.recovery[rdk] || blankRec();
     robj[rkey] = (num(robj[rkey]) === rn) ? 0 : rn;
-    state.recovery[rdk] = robj; save(); render(); return;
+    state.recovery[rdk] = normRec(robj); save(); render(); return;
   }
   /* ── 🩹 부상 · 통증 관리 ── */
   if (act === 'inj-part'){
@@ -6372,22 +6561,92 @@ function planWeight(t){
   if (t === '휴식') return 0;
   return 1.0;                       /* MAF · 이지런 · 트레드밀 */
 }
-/* ── 🏃 롱런 비중 상한 (v41) ──
-   평소에는 주간 목표의 35%(휴무일 36km·근무일 22km 상한은 그대로)를 넘지 않게 나누고,
-   마라톤 12~3주 전(테이퍼·회복 주간 밖)의 휴무일 롱런만 55%까지 키운다 — 목표 60km 에서도
-   롱런이 18.5km(31%)에 그쳐 '35km 롱런'에 닿지 못했다(2026-12-06). 올린 비중만큼 다른
-   러닝일이 조금씩 줄어 주간 합계는 목표 그대로다. */
-var LONG_SHARE = 0.35, LONG_SHARE_PEAK = 0.55, LONG_PEAK_FROM = 21, LONG_PEAK_TO = 84;
-function longBoostOn(ds){
-  var d = isYMD(ds) ? ds : todayStr();
-  if (!isOffDay(d)) return false;
-  var days = daysToRaceOn(d);
-  if (days == null || days <= LONG_PEAK_FROM || days > LONG_PEAK_TO) return false;
-  /* v49 — 회복(디로드) 주간에도 55% 를 유지한다. 주간 목표가 이미 75% 로 줄어 있어
-     여기서 35% 로 되돌리면 -53% 이중 감소가 됐다(45km × 55% ≈ 25km = -25%). */
-  return true;
+/* ═════════ 🏃 v99 — 롱런 단계 상승 (휴무 여부는 상한에만) ═════════
+   기존(v41~v98): 휴무 표시 여부로 롱런 비중이 35%/55%로 갈려, 일요일을 모두 휴무로 표시하면
+   12/28 주에 바로 28.5km 로 급증하고 평일 MAF 가 3~5.5km 로 줄었다.
+   v99: 롱런은 대회까지 남은 주 수에 따라 '빌드 주마다 +2km' 로 오르고, 휴무 여부는 상한에만 쓴다
+   (휴무일 36km · 근무일 22km — 36km 상한 설계는 그대로).
+   · 대회 12주 전 주(2027 동아 3/21 → 2026-12-21 주) 22km 에서 시작, 빌드 주마다 +2km.
+     회복 주(3:1 디로드 · planCycleOf==='recovery')는 그 추이값의 70%(DELOAD_PCT) — 빌드 단계는 건너뛰지 않는다.
+     테이퍼 직전 피크 주는 '마지막 롱런'으로 대회 거리 × 2/3(42.195 → 28km) 상한.
+     테이퍼 주는 마지막 롱런 × 기존 테이퍼 배율(80%·60%), 대회 주는 0(대회일).
+   · 주간 목표 대비 상한(LONG_SHARE_CAP 55%) — 아주 작은 목표일 때만 걸린다.
+   · 12/24 폰 백업(weekGoals 47~67 · 회복 주 1/4·2/1 · 피크 2/22)으로 3/1 전:
+     12/27 22 · 1/3 24 · 1/10 18 · 1/17 26 · 1/24 28 · 1/31 30 · 2/7 22 · 2/14 32 · 2/21 34 · 2/28 28 */
+var LONG_RAMP_WEEKS = 12;           /* 대회 12주 전 주부터 단계 상승 */
+var LONG_RAMP_START_KM = 22;        /* 시작 롱런(대회 12주 전) */
+var LONG_RAMP_STEP_KM = 2;          /* 빌드 주마다 +2km */
+var LONG_RUN_CAP_OFF = 36;          /* 휴무일 상한 */
+var LONG_RUN_CAP_WORK = 22;         /* 근무일 상한 */
+var LONG_LAST_DIST_FRAC = 2 / 3;    /* 마지막 롱런(피크 주) = 대회 거리 × 2/3 */
+var LONG_SHARE_CAP = 0.55;          /* 주간 목표 대비 롱런 상한(작은 목표 보호) */
+var LONG_PEAK_FROM = 21, LONG_PEAK_TO = 84;   /* 휴무 안내 창(대회 12~3주 전) — 기존 값 유지 */
+function longRunCapKm(d){ return isOffDay(d) ? LONG_RUN_CAP_OFF : LONG_RUN_CAP_WORK; }
+/* 대회 12주 전 주(월요일) */
+function longRampAnchorWeek(){ var rw = planRaceWeek(); return rw ? addDays(rw, -7 * LONG_RAMP_WEEKS) : ''; }
+/* 대회 12주 전 주에서 이 주 전까지 지나온 '빌드 주' 수 — 회복 주는 세지 않는다(상승 단계가 멈추지 않는다) */
+function longRampBuildIdx(ws){
+  ws = weekStartOf(isYMD(ws) ? ws : todayStr());
+  var a = longRampAnchorWeek();
+  if (!a || ws <= a) return 0;
+  var n = 0, w = a, g = 0;
+  while (w < ws && g++ < 80){ if (!isRecoveryWeek(w)) n++; w = addDays(w, 7); }
+  return n;
 }
-function longShareMax(ds){ return longBoostOn(ds) ? LONG_SHARE_PEAK : LONG_SHARE; }
+/* 그 주 롱런 추이값(회복 주 70%·피크 상한 전) — 22 · 24 · 26 · 28 · 30 · 32 · 34 · 36 … */
+function longRampTrendKm(ws){ return LONG_RAMP_START_KM + LONG_RAMP_STEP_KM * longRampBuildIdx(ws); }
+/* 마지막 롱런(테이퍼 직전 피크 주) — 대회 거리의 2/3 상한(42.195 → 28km) */
+function longLastRunKm(){
+  var dM = 0, pk = planPeakWeek(), tr = 0;
+  try { dM = num(raceDistGuess(state.race && state.race.name)); } catch(e){ dM = 0; }
+  if (pk) tr = longRampTrendKm(pk);
+  if (!(tr > 0)) tr = LONG_RAMP_START_KM + LONG_RAMP_STEP_KM * 4;
+  var cap = 0;
+  if (dM > 0){
+    cap = Math.floor(dM / 1000 * LONG_LAST_DIST_FRAC * 2) / 2;    /* 42.195 × 2/3 = 28.13 → 28.0 */
+    cap = Math.round(cap);
+  }
+  return (cap > 0 && tr > cap) ? cap : Math.round(tr);
+}
+/* 그 주 롱런 목표 km (휴무/근무 상한 적용 전 · 테이퍼 배율 포함).
+   0 = 이 규칙을 쓰지 않음(목표 대회 없음 · 대회 주/대회 뒤 회복·복귀 주 · 그 주에 롱런 없음) → 기존 가중치 배분 그대로. */
+function longRunTargetKm(ws, typeOf){
+  ws = weekStartOf(isYMD(ws) ? ws : todayStr());
+  if (!raceSet()) return 0;
+  var rw = planRaceWeek();
+  if (!rw) return 0;
+  var dto = ymdDiff(addDays(ws, 6), raceDateStr());              /* 이 주 일요일 → 대회 */
+  if (ws >= rw || dto <= 0) return 0;
+  var hasLong = false, i, t, ty;
+  for (i = 0; i < 7; i++){
+    t = addDays(ws, i); ty = planTypeName(typeOf ? typeOf(t) : planTypeOn(t));
+    if (ty === '롱런'){ hasLong = true; break; }
+  }
+  if (!hasLong) return 0;
+  var ph = planCycleOf(ws), km;
+  if (ph === 'taper') km = longLastRunKm() * taperWeekPct(ws);   /* 80% · 60% — 대회 주는 위에서 0 */
+  else {
+    km = longRampTrendKm(ws);
+    if (isRecoveryWeek(ws)) km = km * DELOAD_PCT;               /* 회복 주 — 그 추이값의 70% */
+    /* 피크 주(테이퍼 직전)만 '마지막 롱런' 상한 — 36 추이 → 28 */
+    if (ws === planPeakWeek()){
+      var last = longLastRunKm();
+      if (last > 0 && km > last) km = last;
+    }
+  }
+  km = Math.round(km);                                           /* 정수 km — 22·24·18·26·28·30·32·34 */
+  return km > 0 ? km : 0;
+}
+/* 화면 안내용 — 그 주 목표(weekBaseGoalOf) 와 주간 상한(LONG_SHARE_CAP 55%)까지 반영한 롱런 예정 거리
+   (휴무/근무 상한 적용 전 — 휴무로만 늘어날 수 있는 거리) */
+function longRunWeekKmFor(ws){
+  ws = weekStartOf(isYMD(ws) ? ws : todayStr());
+  var t = longRunTargetKm(ws);
+  if (!(t > 0)) return 0;
+  var g = weekBaseGoalOf(ws);
+  if (g > 0) t = Math.min(t, Math.round(g * LONG_SHARE_CAP * 2) / 2);
+  return t > 0 ? t : 0;
+}
 function planWeekOtherW(ds){
   var s = 0, ws = weekStartOf(isYMD(ds) ? ds : todayStr()), i;
   for (i = 0; i < 7; i++){
@@ -6396,23 +6655,14 @@ function planWeekOtherW(ds){
   }
   return s;
 }
-/* 그 날의 배분 가중치 — 롱런 강화 주간에는 롱런이 주간의 55%가 되도록 가중치를 올린다
-   (롱런이 주 2회면 나눠 가진다). v73 — 회복 주에는 주간 총량과 같은 비율(70%)로
-   롱런도 같이 줄인다(MAF 고정은 longStyleFor 가 그대로 지킨다). */
+/* 그 날의 배분 가중치 — v99: 롱런은 longRunTargetKm 로 먼저 떼므로(planWeekAlloc) 여기서는
+   일반 가중치(planWeight)를 쓴다. 회복 주는 주간 총량과 같은 비율(70%)로 롱런도 같이 줄인다
+   (DELOAD_LONG_RATIO == DELOAD_PCT 라 비중은 그대로 — 예전 계산도 그대로 통과한다). */
 function planWeightOn(ds, type){
   var t = planTypeName(type), w = planWeight(t);
   if (t !== '롱런' || !(w > 0)) return w;
-  var others = planWeekOtherW(ds), ws = weekStartOf(isYMD(ds) ? ds : todayStr()), w0 = w, boost = longBoostOn(ds);
-  var share = longShareMax(ds), n = 0, i;
-  for (i = 0; i < 7; i++) if (planTypeOn(addDays(ws, i)) === '롱런') n++;
-  if (boost && others > 0 && share > 0 && share < 1){
-    var bt = share / (1 - share) * others;
-    if (n > 1) bt = bt / n;
-    if (bt > w0) w0 = bt;
-  }
+  var others = planWeekOtherW(ds), w0 = w;
   if (!isRecoveryWeek(ds) || !(others > 0) || !(w0 > 0)) return w0;
-  /* 회복 주 — 롱런도 주간 총량과 같은 비율(-30%)로 줄인다. DELOAD_LONG_RATIO 가
-     DELOAD_PCT 와 같으면 비중이 그대로라 아래 계산은 w0 를 돌려준다(다른 날도 같이 줄어든다). */
   var share0 = w0 / (w0 + others), target = share0 * DELOAD_LONG_RATIO / DELOAD_PCT;
   if (!(target > 0 && target < 0.95)) return w0;
   return target / (1 - target) * others;
@@ -7080,96 +7330,59 @@ function planReco(ds){
              legDay: false, legHeavy: false, legNames: '', km: 0, plannedKm: 0, adjusted: false,
              remain: Math.max(0, rg - wsStats.km), goal: rg, weekKm: wsStats.km, weekA: wsStats.a, weekB: wsStats.b, rest: false };
   }
-  /* ② 달력과 같은 주간 배분(planCalWeekAlloc)을 그대로 쓰는 주 — 대회 뒤 회복 주 · 테이퍼 주 · 참가 대회일이 낀 주.
-     (회복 주: 풀 25/50/70% → 완충 85% · 하프 40/70% · 10km/5km 70% · 참가 대회일은 배분에서 빠진 날) */
-  var rec = postRaceRecoveryOf(ds);
-  var rw0 = planRaceWeek(), pf0 = planTaperWeek();
-  var inTaper0 = !!(rw0 && pf0 && wStart >= pf0 && wStart <= rw0);
-  var hasRaceDay = false, hasRefDay = false;
-  if (!rec && !inTaper0){
-    var rm0 = planCalRaceMap(wStart), rk0, all0 = planRaceByDate(), dd0;
-    for (rk0 in rm0) if (rm0.hasOwnProperty(rk0)){ hasRaceDay = true; break; }
-    for (dd0 = wStart, rk0 = 0; rk0 < 7; rk0++, dd0 = addDays(dd0, 1)) if (all0[dd0]){ hasRefDay = true; break; }
+  /* ② 대표 대회 당일 — 훈련 거리 대신 D-DAY. 대회날은 훈련일 배분에서 빠진다(거리 0). */
+  if (jr && jr.main){
+    var gRace = weekBaseGoalOf(wStart);
+    return { date: ds, type: '대회', planType: '대회', manual: false, fatigue: f,
+             yHard: '', guard: '', legGuard: false, taper: tp, raceDay: raceDayInfoOf(jr), recovery: null,
+             legDay: false, legHeavy: false, legNames: '', km: 0, plannedKm: 0, adjusted: false,
+             remain: Math.max(0, gRace - wsStats.km), goal: gRace, weekKm: wsStats.km, weekA: wsStats.a, weekB: wsStats.b, rest: false };
   }
-  var allocAl = (rec || (!inTaper0 && (hasRaceDay || hasRefDay))) ? planCalWeekAlloc(wStart) : null;
-  var allocOn = !!(allocAl && (allocAl.recovery || (!inTaper0 && !!(hasRaceDay || hasRefDay))));
-  if (allocOn && !manual){
-    var dayAl = null, i;
-    for (i = 0; i < allocAl.days.length; i++) if (allocAl.days[i].date === ds){ dayAl = allocAl.days[i]; break; }
-    if (dayAl){
-      var rType = planTypeName(dayAl.type), rPlan = num(dayAl.km), rRest = (rType === '휴식' || !(rPlan > 0));
-      var aType = rType, aGoal = allocAl.eff;
-      var yHardA = dayHardKind(addDays(ds, -1)), legIA = fatLegInfo(addDays(ds, -1)), guardA = '', legGuardA = false;
-      if (!rRest && planWeight(rType) > 0){
-        aType = fatigueAdjustType(rType, f);
-        var hardA = isQualityType(rType) || rType === '롱런' || isQualityType(aType) || aType === '롱런';
-        if (yHardA && hardA){ guardA = rType; aType = '회복주'; }
-        if (legIA.leg && hardA){
-          if (!guardA) guardA = rType;
-          aType = legIA.heavy ? '회복주' : '이지런';
-          if (!yHardA) yHardA = '하체 웨이트';
-          legGuardA = true;
-        }
+  /* ③ v99 — 모든 주가 달력·7일 칩과 같은 주간 배분(planCalWeekAlloc)을 그대로 쓴다.
+     밀린 거리를 남은 날에 얹지 않고(재분배 없음) 그날의 계획 거리를 그대로 추천한다.
+     회복 주(풀 25/50/70% → 완충 85% · 하프 40/70% · 10km/5km 70%) · 테이퍼 주(80/60/35%) ·
+     참가 대회일 제외 · 롱런 단계 상승(longRunTargetKm)이 모두 여기서 나온다. */
+  var allocAl = planCalWeekAlloc(wStart);
+  var dayAl = null, i;
+  for (i = 0; i < allocAl.days.length; i++) if (allocAl.days[i].date === ds){ dayAl = allocAl.days[i]; break; }
+  if (dayAl){
+    var rType = planTypeName(dayAl.type), rPlan = num(dayAl.km), rRest = (rType === '휴식' || !(rPlan > 0));
+    var aType = rType, aGoal = num(allocAl.eff) > 0 ? num(allocAl.eff) : weekBaseGoalOf(wStart);
+    /* 🛡️ 어제 품질훈련·롱런 다음 날 — 질주계·롱런을 연달아 두지 않는다(직접 고른 날은 그대로) */
+    var yHard = dayHardKind(addDays(ds, -1)), legI = fatLegInfo(addDays(ds, -1)), guard = '', legGuard = false;
+    if (!manual && !rRest && planWeight(rType) > 0){
+      aType = fatigueAdjustType(rType, f);
+      var hardPick = isQualityType(rType) || rType === '롱런' || isQualityType(aType) || aType === '롱런';
+      if (yHard && hardPick){ guard = rType; aType = '회복주'; }
+      /* 🦵 어제 하체 웨이트 다음 날 — 질주계·롱런이면 강도를 낮춘다. 무거운 하체 날은 회복주,
+         가벼운 날은 이지런. 직접 고른 날(planPick)은 그대로 존중한다. */
+      if (legI.leg && hardPick){
+        if (!guard) guard = rType;
+        aType = legI.heavy ? '회복주' : '이지런';
+        if (!yHard) yHard = '하체 웨이트';
+        legGuard = true;
       }
-      var rKm = rRest ? 0 : rPlan;
-      if (!rRest && f.pct < 1){
-        rKm = Math.round(rKm * f.pct * 2) / 2;
-        if (rPlan > 0 && rKm <= 0) rKm = 0.5;
-      }
-      return { date: ds, type: rRest ? '휴식' : aType, planType: rType, manual: false, fatigue: f,
-               yHard: yHardA, guard: guardA, legGuard: legGuardA, taper: tp,
-               raceDay: null, recovery: allocAl.recovery ? allocAl.rec : null,
-               legDay: legIA.leg, legHeavy: legIA.heavy, legNames: legIA.names,
-               km: rKm, plannedKm: rRest ? 0 : rPlan, adjusted: !rRest && rKm !== rPlan,
-               remain: Math.max(0, aGoal - wsStats.km), goal: aGoal, weekKm: wsStats.km, weekA: wsStats.a, weekB: wsStats.b, rest: rRest };
     }
+    var rKm = rRest ? 0 : rPlan;
+    if (!rRest && f.pct < 1){                     /* 피로 반영 — 0.5km 단위 */
+      rKm = Math.round(rKm * f.pct * 2) / 2;
+      if (rPlan > 0 && rKm <= 0) rKm = 0.5;
+    }
+    return { date: ds, type: rRest ? '휴식' : aType, planType: rType, manual: !!manual, fatigue: f,
+             yHard: yHard, guard: guard, legGuard: legGuard, taper: tp,
+             raceDay: null, recovery: allocAl.recovery ? allocAl.rec : null,
+             legDay: legI.leg, legHeavy: legI.heavy, legNames: legI.names,
+             km: rRest ? 0 : rKm, plannedKm: rRest ? 0 : rPlan, adjusted: !rRest && rKm !== rPlan,
+             remain: Math.max(0, aGoal - wsStats.km), goal: aGoal, weekKm: wsStats.km, weekA: wsStats.a, weekB: wsStats.b, rest: rRest };
   }
-  /* v98 — 대회 뒤 회복·완충·복귀 주는 대회 전 피크 목표(weekBaseGoalOf)로 남은 거리를 나눈다 */
-  var ws = wsStats, goal = (allocOn && allocAl && allocAl.recovery) ? allocAl.eff : weekBaseGoalOf(wStart);
-  var remain = Math.max(0, goal - ws.km), planType = planTypeOn(ds);
-  var type = planType;
-  if (planWeight(planType) > 0 && !manual) type = fatigueAdjustType(planType, f);
-  var wsum = 0, d = ds;
-  while (d <= ws.b){ wsum += planWeightOn(d, (allocOn && allocAl && allocAl.recovery) ? allocAl.days[dowIdx(d)].type : planTypeOn(d)); d = addDays(d, 1); }
-  /* 🛡️ 어제 품질훈련·롱런 다음 날 — 질주계·롱런을 연달아 두지 않는다(직접 고른 날은 그대로) */
-  var yHard = dayHardKind(addDays(ds, -1)), legI = fatLegInfo(addDays(ds, -1)), guard = '', legGuard = false;
-  var hardPick = isQualityType(planType) || planType === '롱런' || isQualityType(type) || type === '롱런';
-  if (!manual && planWeight(planType) > 0 && yHard && hardPick){
-    guard = planType;
-    type = '회복주';
-  }
-  /* 🦵 어제 하체 웨이트 다음 날 — 질주계·롱런이면 강도를 낮춘다. 무거운 하체 날은 회복주,
-     가벼운 날은 이지런. 직접 고른 날(planPick)은 그대로 존중한다. */
-  if (!manual && planWeight(planType) > 0 && legI.leg && hardPick){
-    if (!guard) guard = planType;
-    type = legI.heavy ? '회복주' : '이지런';
-    if (!yHard) yHard = '하체 웨이트';
-    legGuard = true;
-  }
-  var w = planWeightOn(ds, type), km = 0;
-  if (w > 0 && wsum > 0 && remain > 0) km = remain * w / wsum;
-  var cap;
-  if (type === '롱런') cap = Math.min(isOffDay(ds) ? 36 : 22, Math.max(10, Math.round(goal * longShareMax(ds) * 2) / 2));
-  else cap = Math.max(5, Math.round(goal * 0.5) / 2);
-  if (km > cap) km = cap;
-  km = Math.round(km * 2) / 2;
-  var plannedKm = km;
-  if (w > 0 && f.pct < 1){                        /* 피로 반영 — 0.5km 단위 */
-    km = Math.round(km * f.pct * 2) / 2;
-    if (plannedKm > 0 && km <= 0) km = 0.5;
-  }
-  /* 🎯 대회 테이퍼 — 대회 전 3주(주 단위) 80·60·35%로 거리를 줄인다 (대회 당일은 그대로) */
-  if (tp && w > 0 && !tp.raceDay && km > 0){
-    km = Math.round(km * tp.pct * 2) / 2;
-    if (plannedKm > 0 && km <= 0) km = 0.5;
-  }
-  return { date: ds, type: type, planType: planType, manual: !!manual, fatigue: f,
-           yHard: yHard, guard: guard, legGuard: legGuard, taper: tp, raceDay: jr ? raceDayInfoOf(jr) : null,
-           recovery: (allocOn && allocAl && allocAl.recovery) ? allocAl.rec : null,
-           legDay: legI.leg, legHeavy: legI.heavy, legNames: legI.names,
-           km: w > 0 ? km : 0, plannedKm: w > 0 ? plannedKm : 0,
-           adjusted: w > 0 && km !== plannedKm,
-           remain: remain, goal: goal, weekKm: ws.km, weekA: ws.a, weekB: ws.b, rest: w === 0 };
+  /* 방어 — 그날이 배분에 없을 일은 없지만, 있더라도 기존 규칙으로 돌아간다 */
+  var goalF = weekBaseGoalOf(wStart), planTypeF = planTypeOn(ds);
+  var typeF = planTypeF;
+  if (planWeight(planTypeF) > 0 && !manual) typeF = fatigueAdjustType(planTypeF, f);
+  return { date: ds, type: typeF, planType: planTypeF, manual: !!manual, fatigue: f,
+           yHard: '', guard: '', legGuard: false, taper: tp, raceDay: null, recovery: null,
+           legDay: false, legHeavy: false, legNames: '', km: 0, plannedKm: 0, adjusted: false,
+           remain: Math.max(0, goalF - wsStats.km), goal: goalF, weekKm: wsStats.km, weekA: wsStats.a, weekB: wsStats.b, rest: planWeight(planTypeF) === 0 };
 }
 
 /* 받침 유무에 따라 '로 / 으로' — '회복주로', '이지런으로' */
@@ -7193,10 +7406,11 @@ function planWhyText(rc){
   return '';
 }
 /* ── 주간 목표 → 7일 자동 거리 배분 ──
-   state.goals.km 를 요일별 훈련 비중(planWeight: 롱런 2.3 · 질주계 1.5 · 회복런 0.7 · 휴식 0)대로
-   나눈 뒤 0.5km 단위로 반올림하고, 반올림으로 남거나 모자란 0.5km는 가장 긴 날(롱런 우선)에
-   몰아 7일 합계가 주간 목표와 정확히 맞도록 한다. 롱런 한 번은 휴무일 36km·근무일 22km를 넘기지 않고,
-   넘는 몫은 다른 훈련일로 비중대로 나눈다. 계획(weekPlan)이나 목표가 바뀌면 즉시 다시 계산. */
+   v99 — 대회 전(테이퍼 전) 주는 롱런을 longRunTargetKm(단계 상승 목표)로 먼저 떼고(휴무일 36km·근무일 22km 상한),
+   남은 주간 거리를 다른 훈련일 비중(planWeight: 질주계 1.5 · 회복주 0.7 · MAF 1.0)대로 0.5km 단위로 나눠
+   7일 합계가 주간 목표와 정확히 맞도록 한다. 롱런 목표가 없으면(목표 대회 없음 · 대회 뒤 회복·복귀 주 · 그 주에 롱런 없음)
+   기존 가중치 배분(롱런 2.3 · 질주계 1.5 …)과 휴무일 36km·근무일 22km 상한(넘는 몫 다른 날로)을 그대로 쓴다.
+   계획(weekPlan)이나 목표가 바뀌면 즉시 다시 계산. */
 function planWeekAlloc(ds, typeOf){
   ds = isYMD(ds) ? ds : todayStr();
   var start = weekStartOf(ds), goal = Math.max(0, num(state.goals.km) || 40);
@@ -7210,6 +7424,48 @@ function planWeekAlloc(ds, typeOf){
   var totalU = Math.round(goal * 2),                          /* 0.5km 단위 */
       out = { start: start, end: addDays(start, 6), goal: goal, days: days, wsum: wsum, total: 0 };
   if (!(totalU > 0) || !(wsum > 0)) return out;
+  /* 🏃 v99 — 대회 전 롱런 단계 상승 목표를 먼저 떼는 배분 */
+  var longIdx = -1, longN = 0, lt = longRunTargetKm(start, typeOf), longU = 0, capU = 0;
+  if (lt > 0){
+    for (i = 0; i < 7; i++) if (days[i].w > 0 && planTypeName(days[i].type) === '롱런'){ longN++; if (longIdx < 0) longIdx = i; }
+    if (longN > 0){
+      for (i = 0; i < 7; i++) if (days[i].w > 0 && planTypeName(days[i].type) === '롱런') capU += longRunCapKm(days[i].date) * 2;
+      var shareU = Math.round(goal * LONG_SHARE_CAP * 2);
+      longU = Math.min(Math.round(lt * 2), capU, shareU > 0 ? shareU : totalU, totalU);
+      if (!(longU > 0)) longU = 0;
+    }
+  }
+  if (longU > 0){
+    var remU = totalU - longU;
+    if (remU > 0){
+      var others = [], osum = 0, moved = 0, ex, base, frac = [];
+      for (i = 0; i < 7; i++){
+        if (!(days[i].w > 0)) continue;
+        if (planTypeName(days[i].type) === '롱런') continue;
+        others.push(days[i]); osum += days[i].w;
+      }
+      if (others.length && osum > 0){
+        for (i = 0; i < others.length; i++){                    /* 비중대로 내림 배분 + 나머지는 소수부 큰 날부터 */
+          ex = remU * others[i].w / osum; base = Math.floor(ex);
+          others[i].units = base; moved += base;
+          frac.push({ day: others[i], rest: ex - base });
+        }
+        frac.sort(function(a, b){ return b.rest - a.rest; });
+        for (i = 0; moved < remU; i++){ frac[i % frac.length].day.units++; moved++; }
+      } else {
+        longU = totalU; remU = 0;                              /* 다른 훈련일이 없는 주 — 전부 롱런 */
+      }
+    }
+    /* 롱런 날(보통 1일)에 longU — 주 2회면 비중대로 나눠 가진다 */
+    var lsum = 0, lmoved = 0, lfrac = [], lex, lb;
+    for (i = 0; i < 7; i++) if (days[i].w > 0 && planTypeName(days[i].type) === '롱런') lsum += days[i].w;
+    for (i = 0; i < 7; i++) if (days[i].w > 0 && planTypeName(days[i].type) === '롱런'){
+      lex = longU * days[i].w / lsum; lb = Math.floor(lex); days[i].units = lb; lmoved += lb;
+      lfrac.push({ day: days[i], rest: lex - lb });
+    }
+    lfrac.sort(function(a, b){ return b.rest - a.rest; });
+    for (i = 0; lmoved < longU; i++){ lfrac[i % lfrac.length].day.units++; lmoved++; }
+  } else {
   var sumU = 0;
   for (i = 0; i < 7; i++){
     if (!(days[i].w > 0)) continue;
@@ -7232,28 +7488,29 @@ function planWeekAlloc(ds, typeOf){
     }
   }
   /* 롱런 한 번은 휴무일 36km(72단위)·근무일 22km(44단위)까지 — 넘는 몫은 다른 훈련일로 비중대로 나눠 주간 합계를 지킨다 */
-  var over = 0, others = [], osum = 0, ex, base, moved, frac = [], capU = 0;
+  var over = 0, others2 = [], osum2 = 0, ex2, base2, moved2, frac2 = [], capU2 = 0;
   for (i = 0; i < 7; i++){
     if (days[i].type !== '롱런') continue;
-    capU = isOffDay(days[i].date) ? 72 : 44;
-    if (days[i].units > capU){
-      over += days[i].units - capU;
-      days[i].units = capU;
+    capU2 = isOffDay(days[i].date) ? 72 : 44;
+    if (days[i].units > capU2){
+      over += days[i].units - capU2;
+      days[i].units = capU2;
     }
   }
   if (over > 0){
     for (i = 0; i < 7; i++)
-      if (days[i].w > 0 && days[i].type !== '롱런'){ others.push(days[i]); osum += days[i].w; }
-    if (others.length && osum > 0){
-      moved = 0;
-      for (i = 0; i < others.length; i++){                     /* 비중대로 내림 배분 + 나머지는 소수부 큰 날부터 */
-        ex = over * others[i].w / osum; base = Math.floor(ex);
-        others[i].units += base; moved += base;
-        frac.push({ day: others[i], rest: ex - base });
+      if (days[i].w > 0 && days[i].type !== '롱런'){ others2.push(days[i]); osum2 += days[i].w; }
+    if (others2.length && osum2 > 0){
+      moved2 = 0;
+      for (i = 0; i < others2.length; i++){                    /* 비중대로 내림 배분 + 나머지는 소수부 큰 날부터 */
+        ex2 = over * others2[i].w / osum2; base2 = Math.floor(ex2);
+        others2[i].units += base2; moved2 += base2;
+        frac2.push({ day: others2[i], rest: ex2 - base2 });
       }
-      frac.sort(function(a, b){ return b.rest - a.rest; });
-      for (i = 0; moved < over; i++){ frac[i % frac.length].day.units++; moved++; }
+      frac2.sort(function(a, b){ return b.rest - a.rest; });
+      for (i = 0; moved2 < over; i++){ frac2[i % frac2.length].day.units++; moved2++; }
     }
+  }
   }
   var sum = 0;
   for (i = 0; i < 7; i++){ days[i].km = days[i].units / 2; sum += days[i].km; }
@@ -7781,8 +8038,7 @@ function planRowOf(ws, km){
   var ph = planCycleOf(ws) || 'build';
   var tp = (ph === 'taper' || ph === 'race') ? taperWeekPct(ws) : 0;
   var lk = planLongKmOf(km, ws);
-  /* v93 — 테이퍼 주는 주(월~일) 단위 80/60/35%로 줄여 보여 준다(대회 주 35%는 대회 당일 제외) */
-  if (tp > 0 && tp < 1 && lk > 0) lk = Math.round(lk * tp * 2) / 2;
+  /* v99 — 테이퍼 주 롱런은 longRunTargetKm 이 이미 마지막 롱런 × 테이퍼 배율(80%·60%) 로 내놓는다(여기서 또 곱하지 않는다) */
   /* 대회 주에는 훈련 롱런이 없다 — 대회 당일(일요일 롱런 자리)은 대회다 */
   if (ph === 'race') lk = 0;
   var effKm = tp > 0 && tp < 1 ? Math.round(km * tp * 2) / 2 : km;
@@ -7878,9 +8134,10 @@ function volumePlanCardHtml(){
   h += '<button class="vpmore" data-act="vol-plan">' + (open ? '접기 ‹' : '대회까지 전체 ' + rows.length + '주 보기 ›') + '</button>';
   var hint = '테이퍼 ' + (planTaperWeek() ? mdKr(planTaperWeek()) + ' 주부터' : '대회 3주 전 주부터') +
     ' · 주(월~일) 단위 80→60→35%로 줄여요(대회 주 35%는 대회 당일 제외) · 회복 주 ' + recov + '번 · 달성률 90% 이상일 때 이 계획대로 올라가요';
-  /* 피크 주 일요일이 휴무일이 아니면 롱런이 출근일 상한 22km에 걸린다 — 한 줄로 알려 준다 */
-  if (peak && peak.longKm < 35 && !isOffDay(addDays(peak.ws, 6)))
-    hint += ' · 피크 주 일요일을 휴무일로 켜면 롱런이 36km까지 올라가요';
+  /* v99 — 앞으로 30km 이상 롱런 예정일이 근무일(상한 22km)이면 미리 휴무 지정을 안내한다 */
+  var offNeed = 0;
+  try { offNeed = longOffNeedList(todayStr()).length; } catch(e){ offNeed = 0; }
+  if (offNeed > 0) hint += ' · 30km 이상 롱런 ' + offNeed + '일은 휴무일 지정이 필요해요(근무일 상한 ' + LONG_RUN_CAP_WORK + 'km)';
   /* 🧪 v82 — 복귀 주(회복 주 다음 주)는 품질훈련을 1회로 완화한다 */
   var retN = 0;
   for (i = 0; i < rows.length; i++) if (rows[i].ret) retN++;
@@ -9284,6 +9541,8 @@ function garminApply(acts, rhrs, sleeps, hrvs){
     if (ex){
       dup++;
       if (garminRetag(ex, cands[i], zc)) retag++;           /* 예전에 이지런으로 들어간 기록도 종류·심박존을 다시 맞춤 */
+      /* 👟 v99 — 이미 들어 있는 기록에 신발이 비어 있으면 기본 신발을 붙인다(다른 신발이 적힌 기록은 그대로) */
+      if (!String(ex.shoeId || '')){ var dsh0 = defaultShoeOf(); if (dsh0) ex.shoeId = String(dsh0.id); }
       continue;
     }
     var run = cleanRun(cands[i]);
@@ -9291,6 +9550,8 @@ function garminApply(acts, rhrs, sleeps, hrvs){
     /* 일지에 그날 신발을 먼저 적어 두었으면 새로 들어온 러닝에도 붙인다 — 누적 마일리지에 바로 들어간다 */
     var dlg = (run.date && state.logs) ? normLog(state.logs[run.date]) : null;
     if (dlg && dlg.shoe && shoeById(dlg.shoe)) run.shoeId = String(dlg.shoe);
+    /* 👟 v99 — 신발을 안 적은 가민 러닝에는 기본 신발을 자동으로 붙인다 */
+    if (!String(run.shoeId || '')){ var dsh1 = defaultShoeOf(); if (dsh1) run.shoeId = String(dsh1.id); }
     state.runs.push(run);
     if (normHrZones(run.hrZones)) zc.zones++;              /* 목록이 실어 온 심박존 */
     added++;
@@ -12137,6 +12398,50 @@ function shoeById(id){
   var i = shoeIndex(id);
   return i >= 0 ? state.shoes[i] : null;
 }
+/* 👟 v99 — 기본 신발. 가민 동기화처럼 신발을 안 적은 러닝에 자동으로 붙어 누적 마일리지에 들어간다.
+   지정(defaultShoeId)이 없으면 은퇴하지 않은 신발이 1개일 때 그 신발을 기본으로 본다. */
+function defaultShoeIn(st){
+  st = st || state;
+  var shoes = (st && st.shoes) || [], i;
+  var id = String((st && st.defaultShoeId) || '');
+  if (id) for (i = 0; i < shoes.length; i++) if (String(shoes[i].id) === id && !shoes[i].retired) return shoes[i];
+  var one = null, n = 0;
+  for (i = 0; i < shoes.length; i++) if (!shoes[i].retired){ n++; one = shoes[i]; }
+  return n === 1 ? one : null;
+}
+function defaultShoeOf(){ return defaultShoeIn(state); }
+/* shoeId 가 비어 있는 러닝에 기본 신발을 붙인다 — 이미 다른 신발이 적힌 기록은 덮어쓰지 않는다 */
+function fillDefaultShoeIn(st){
+  st = st || state;
+  var sh = defaultShoeIn(st);
+  if (!sh || !st.runs) return 0;
+  var n = 0;
+  for (var i = 0; i < st.runs.length; i++){
+    var r = st.runs[i];
+    if (r && !String(r.shoeId || '')){ r.shoeId = String(sh.id); n++; }
+  }
+  return n;
+}
+/* 로드·복원용 마이그레이션 — 기본 신발이 없으면 신발 1개일 때 자동 지정하고, 빈 shoeId 러닝을 연결한다 */
+function shoeDefaultMigrate(st){
+  st = st || state;
+  if (!st.shoes || !st.shoes.length) return 0;
+  var valid = false, i;
+  if (st.defaultShoeId) for (i = 0; i < st.shoes.length; i++)
+    if (String(st.shoes[i].id) === String(st.defaultShoeId) && !st.shoes[i].retired) valid = true;
+  if (!valid){
+    var act = [], j;
+    for (j = 0; j < st.shoes.length; j++) if (!st.shoes[j].retired) act.push(st.shoes[j]);
+    st.defaultShoeId = act.length === 1 ? String(act[0].id) : '';
+  }
+  return fillDefaultShoeIn(st);
+}
+function setDefaultShoe(id){
+  var s = shoeById(id);
+  if (!s || s.retired) return false;
+  state.defaultShoeId = String(s.id);
+  return true;
+}
 /* 📝 일지의 신발 ↔ 그날 러닝 기록 — 일지에서 신발을 고르면 그날 러닝(가민 자동 동기화 포함)에도 붙여
    누적 마일리지(shoeKm)에 들어가고, 일지에 안 적혀 있으면 러닝에 적힌 신발을 일지 선택으로 보여 준다. */
 function dayShoeOf(d){
@@ -12209,14 +12514,20 @@ function shoeStatusLabel(s){ var w = shoeWarn(s); return w === 'bad' ? '교체 �
 function shoeRowHtml(s){
   var km = shoeKm(s), tgt = shoeTarget(s), pct = Math.round(shoePct(s));
   var w = Math.max(0, Math.min(100, pct)), warn = shoeWarn(s), tag = shoeStatusLabel(s);
+  var def = defaultShoeOf(), isDef = !!(def && String(def.id) === String(s.id));
   var left = s.retired ? '은퇴한 신발' :
     (km >= tgt ? ('목표보다 ' + fmtKm(km - tgt) + ' km 더 뛰었어요') : ('교체까지 ' + fmtKm(tgt - km) + ' km'));
   return '<div class="shoerow' + (s.retired ? ' off' : '') + '">' +
     '<div class="shoe-top"><b>' + esc(s.name) + '</b>' +
+      (isDef ? '<span class="shoe-tag def">기본</span>' : '') +
       (s.retired ? '<span class="shoe-tag off">은퇴</span>' : (tag ? '<span class="shoe-tag ' + warn + '">' + tag + '</span>' : '')) +
       '<span class="shoe-km">' + fmtKm(km) + ' / ' + fmtKm(tgt) + ' km</span></div>' +
     '<div class="gbar shoebar"><i class="' + warn + '" style="width:' + w + '%"></i></div>' +
     '<div class="shoe-foot"><span>' + left + ' · ' + shoeRunCount(s) + '회</span>' +
+      (!s.retired
+        ? '<button class="chip' + (isDef ? ' defon' : '') + '" data-act="shoe-default" data-id="' + esc(s.id) + '" aria-pressed="' + isDef + '">' +
+            (isDef ? '👟 기본화' : '기본화로') + '</button>'
+        : '') +
       (raceSet() && !s.retired
         ? '<button class="chip' + (raceShoeId() === String(s.id) ? ' raceon' : '') + '" data-act="shoe-race" data-id="' +
             esc(s.id) + '" aria-pressed="' + (raceShoeId() === String(s.id)) + '">' +
@@ -12244,11 +12555,14 @@ function shoeEditorHtml(){
 function shoesCardHtml(){
   var act = activeShoes();
   var list = state.shoes.slice().sort(function(a, b){ return (a.retired ? 1 : 0) - (b.retired ? 1 : 0); });
+  var def = defaultShoeOf();
   var h = '<div class="card" id="shoeCard">' +
     '<div class="listhead">👟 러닝화 마일리지 <em>' + (act.length ? act.length + '켤레 사용 중' : '등록 없음') + '</em></div>';
   if (!list.length){
     h += '<div class="note" style="padding:2px 2px 6px">신발을 등록하고 러닝에 연결하면 그 거리만큼 누적돼요. 85%에서 <b>교체 임박</b>, 100%에서 <b>교체 권장</b>으로 알려 드려요.</div>';
   } else {
+    if (def) h += '<div class="vdhint" style="padding:0 2px 6px">👟 기본화 <b>' + esc(def.name) + '</b> — 신발을 안 적은 가민 동기화 러닝에도 자동으로 붙어 누적에 들어가요.</div>';
+    else h += '<div class="vdhint" style="padding:0 2px 6px">기본화를 정하면 신발을 안 적은 가민 동기화 러닝에도 자동으로 붙어요.</div>';
     for (var i = 0; i < list.length; i++) h += shoeRowHtml(list[i]);
   }
   if (state.shoeDraft) h += shoeEditorHtml();
@@ -12279,6 +12593,8 @@ function saveShoe(){
     var nid = 'sh' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36);
     state.shoes.push({ id: nid, name: rec.name, baseKm: rec.baseKm, targetKm: rec.targetKm, retired: false });
   }
+  /* 👟 v99 — 기본화가 없고 이제 신발이 1개만 사용 중이면 자동 기본화 · 빈 shoeId 러닝 연결 */
+  try { if (!defaultShoeOf() || !state.defaultShoeId) shoeDefaultMigrate(state); } catch(e){}
   state.shoeDraft = null;
   save(); render();
 }
@@ -12663,7 +12979,9 @@ function driveRestoreCancel(){
    거리와 종류는 기존 계산을 그대로 쓴다(새 공식 없음):
      주간 목표 weekGoalOf → 계획 행 planRowOf(effKm = 테이퍼 주 단위 배율) → 7일 배분 planWeekAlloc.
    대회 주(phase race)는 대회 당일을 빼고 훈련일만 effKm 로 줄인다(v93, 대회 당일은 '대회'). */
-var planCalOpen = true;          /* 기본 펼침 — 머리의 접기 버튼으로 접는다 */
+/* v95 기본 펼침 → v99 기본 접힘: 한 달 달력(4~5주 격자 + 상세)이 러닝 탭에서 가장 길어서 기본 접어 둔다.
+   머리줄의 월 계획 요약은 그대로 보이고, 접기 버튼으로 펼친다. */
+var planCalOpen = false;
 var planCalMonth = '';           /* 보고 있는 달 'YYYY-MM' (빈 값 = 이번 달) */
 var planCalSel = '';             /* 달력에서 고른 날 (빈 값 = 이번 달이면 오늘) */
 function planCalYmValid(ym){ return /^\d{4}-\d{2}$/.test(String(ym || '')) && +String(ym).slice(5, 7) >= 1 && +String(ym).slice(5, 7) <= 12; }
@@ -17084,24 +17402,15 @@ function paceHrCardHtml(){
 }
 /* ── 홈 대시보드 ── */
 /* ── 🗓️ 오늘 추천 러닝 훈련 ── */
-/* 이번 주 7일 칩 — 실제 뛴/휴식 기록이 있으면 그걸 반영하고, 남은 요일은 남은 주간 목표를 배분.
-   v97 — 달력과 같은 주간 규칙(planCalWeekAlloc)을 쓴다: 참가 대회일은 대회 거리 · 회복 주(25/50/70/85% 완충 · 하프 40/70%)
-   · 테이퍼 주는 그 주의 배분 거리를 그대로 보여 준다. */
+/* 이번 주 7일 칩 — 실제 뛴/휴식 기록이 있으면 그걸 반영하고, 남은 요일은 달력·추천과 같은 주간 배분 값(planCalWeekAlloc)을 그대로 보여 준다.
+   v97 — 달력과 같은 주간 규칙(참가 대회일은 대회 거리 · 회복 주 25/50/70/85% 완충 · 하프 40/70% · 테이퍼 주).
+   v99 — 밀린 거리를 남은 날에 얹던 '남은 목표 재분배'를 없앴다: 남은 요일은 그날의 계획 거리 그대로(월간 달력·오늘/내일 추천과 일치). */
 function planWeekStripHtml(ds){
   var t = todayStr(), h = '';
   var wStart = weekStartOf(isYMD(ds) ? ds : t);
   var al = planCalWeekAlloc(wStart);
-  var ws = weekStats(t), goal = al.eff;
-  var remain = Math.max(0, goal - ws.km);
-  var remW = 0, i, a;
-  for (i = 0; i < 7; i++){
-    a = al.days[i];
-    if (a.date > t || (a.date === t && runsOn(a.date).length === 0 && !isRestLog(a.date)))
-      remW += a.race ? 0 : planWeightOn(a.date, a.type);
-  }
-  var allocView = !!(al.recovery || al.tapered);
-  for (i = 0; i < 7; i++){
-    a = al.days[i];
+  for (var i = 0; i < 7; i++){
+    var a = al.days[i];
     var dayRuns = runsOn(a.date), rKm = sumKm(dayRuns), restD = isRestDay(a.date);
     var lblType = a.race ? '대회' : a.type;
     var showKm = a.race ? Math.round(num(a.race.distM) / 1000 * 10) / 10 : a.km;
@@ -17118,18 +17427,10 @@ function planWeekStripHtml(ds){
       var rct = planReco(t);
       if (rct.raceDay){ lblType = '대회'; showKm = rct.raceDay.distKm; }
       else { lblType = rct.rest ? '휴식' : rct.type; showKm = rct.rest ? 0 : rct.km; }
-    } else if (a.date > t || (a.date === t && dayRuns.length === 0 && !restD)){
-      if (a.race){ showKm = Math.round(num(a.race.distM) / 1000 * 10) / 10; }
-      else if (allocView){ showKm = a.km; }        /* 회복·완충·테이퍼 주 — 달력·추천과 같은 배분 값 */
-      else {
-        var w = planWeightOn(a.date, a.type);
-        if (w > 0 && remW > 0 && remain > 0) showKm = Math.round((remain * w / remW) * 2) / 2;
-        else if (w > 0 && remain <= 0) showKm = 0;
-        /* 롱런 칩도 같은 상한 — 휴무일 36km · 근무일 22km */
-        if (lblType === '롱런' && showKm > 0) showKm = Math.min(showKm, isOffDay(a.date) ? 36 : 22);
-        /* 🎯 테이퍼 — 남은 날도 줄어든 볼륨으로 보여 준다(오늘 칸은 planReco 가 이미 적용) */
-        if (a.date > t && showKm > 0) showKm = taperKm(showKm, a.date);
-      }
+    } else if (a.date > t){
+      /* 남은 요일은 그날의 계획 거리 그대로 — 재분배 없음(달력·추천과 같은 값) */
+      if (a.race) showKm = Math.round(num(a.race.distM) / 1000 * 10) / 10;
+      else showKm = a.km;
     } else {
       showKm = 0;
     }
@@ -17427,21 +17728,53 @@ function goalPaceHintHtml(rc){
   return '<div class="vdhint" id="goalPaceHint" style="padding:0 1px 7px">' + esc(goalPaceTag()) + '</div>';
 }
 /* 🎯 대회 테이퍼 — 오늘 추천 카드에 왜 거리가 줄었는지 한 줄 (대회 당일은 카드가 D-DAY 로 바뀐다) */
-/* 🏖️ v49 — 마라톤 12~3주 전(D-84~D-22) 일요일 롱런인데 휴무일이 아니면
-   출근일 상한 22km 에서 막힌다. 그 자리에서 휴무일로 바꿀 수 있게 홈 롱런 카드에 한 줄 둔다. */
+/* 🏖️ v49 — 일요일 롱런인데 휴무일이 아니면 출근일 상한 22km 에서 막힌다. 그 자리에서 휴무일로 바꿀 수 있게 한 줄 둔다.
+   v99 — 비중(55%)이 아니라 단계 상승 목표(longRunTargetKm)가 22km 상한을 넘는 날에 띄운다(30km 이상이면 '휴무 지정 필요'). */
 function longOffHintHtml(ds){
   ds = isYMD(ds) ? ds : todayStr();
   if (parseYMD(ds).getDay() !== 0) return '';
   if (planTypeOn(ds) !== '롱런') return '';
   if (isOffDay(ds)) return '';
-  var days = daysToRaceOn(ds);
-  if (days == null || days <= LONG_PEAK_FROM || days > LONG_PEAK_TO) return '';
-  var goal = Math.max(0, num(state.goals && state.goals.km) || 40);
-  var offCap = Math.min(36, Math.max(10, Math.round(goal * LONG_SHARE_PEAK * 2) / 2));   /* 휴무일이면 55% 적용 */
-  if (!(offCap > 22.5)) return '';      /* 휴무일로 바꿔도 22km 상한이 걸리지 않으면 안내하지 않는다 */
-  return '<div class="offhint" id="longOffHint"><span>🏖️ 일요일 롱런인데 휴무일이 아니라 <b>22km</b>까지만 배정돼요. ' +
-    '<b>휴무일로 지정하면 ' + fmtKm(offCap) + 'km까지</b> 배정돼요.</span>' +
-    '<button class="offon" data-act="go-offdays" data-off="1">🏖️ 휴무일 켜기 →</button></div>';
+  var tgt = longRunWeekKmFor(weekStartOf(ds));
+  var cap = longRunCapKm(ds);
+  if (!(tgt > cap)) return '';      /* 휴무일로 바꿔도 22km 상한이 걸리지 않으면 안내하지 않는다 */
+  var need = tgt >= 30;
+  var btn = (ds === todayStr())
+    ? '<button class="offon" data-act="go-offdays" data-off="1">🏖️ 휴무일 켜기 →</button>'
+    : '<button class="offon" data-act="offday-toggle" data-date="' + ds + '">🏖️ 휴무일 켜기 →</button>';
+  return '<div class="offhint" id="longOffHint"><span>🏖️ ' + (need ? '<b>30km 이상 롱런</b>인데 ' : '일요일 롱런인데 ') +
+    '휴무일이 아니라 <b>' + fmtKm(cap) + 'km</b> 상한이 걸려요. ' +
+    '<b>휴무일로 지정하면 ' + fmtKm(tgt) + 'km까지</b> 배정돼요.</span>' + btn + '</div>';
+}
+/* 🏖️ v99 — 앞으로 30km 이상 롱런 예정일(휴무일이 아닌 일요일) 목록 — 미리 휴무 지정을 안내한다 */
+function longOffNeedList(fromDs){
+  var out = [], from = isYMD(fromDs) ? fromDs : todayStr();
+  if (!raceSet()) return out;
+  var ws = weekStartOf(from), pf = planTaperWeek(), g = 0;
+  while (g++ < 30){
+    if (pf && ws >= pf) break;
+    var sun = addDays(ws, 6);
+    if (sun >= from && planTypeOn(sun) === '롱런' && !isOffDay(sun)){
+      var tgt = longRunWeekKmFor(ws);
+      if (tgt >= 30) out.push({ date: sun, km: tgt });
+    }
+    ws = addDays(ws, 7);
+  }
+  return out;
+}
+function longOffNeedHtml(){
+  var list = longOffNeedList(todayStr());
+  if (!list.length) return '';
+  var h = '<div class="card offneed" id="longOffNeed">' +
+    '<div class="listhead">🏖️ 30km 이상 롱런 · 휴무 지정 필요 <em>' + list.length + '일</em></div>' +
+    '<div class="on-note">일요일이 근무일이면 롱런이 <b>' + fmtKm(LONG_RUN_CAP_WORK) + 'km</b> 상한에 걸려요. 휴무일로 지정하면 계획대로 오릅니다.</div>' +
+    '<div class="on-rows">';
+  for (var i = 0; i < list.length; i++){
+    h += '<div class="on-row"><b>' + mdKr(list[i].date) + ' (' + dowKr(list[i].date) + ')</b>' +
+      '<span>롱런 ' + fmtKm(list[i].km) + 'km</span>' +
+      '<button class="on-btn" data-act="offday-toggle" data-date="' + list[i].date + '">🏖️ 휴무일 켜기</button></div>';
+  }
+  return h + '</div></div>';
 }
 /* 🏁 v55 — 대회 D-42~D-22 롱런에 격주 변속이 자동으로 걸린 주를 알린다.
    칩을 직접 고른 날(longStylePick)은 자동 추천이 아니므로 띄우지 않는다.
@@ -17598,9 +17931,9 @@ function planCardHtml(){
       '<em>' + (rc.remain <= 0 ? '목표 달성' : '남은 ' + fmtKm(rc.remain) + 'km') + '</em></div>';
   }
   /* 🩹 부상은 위 피로 박스(#fatLine)가 부위·상태와 함께 이미 보여 준다 — 노란 박스를 하나 더 쌓지 않는다 */
-  var pAl = planWeekAlloc(ds), planToday = rc.recovery ? rc.plannedKm : pAl.days[dowIdx(ds)].km;
-  if (!raceDay && !rc.rest && !rc.taper && !rc.recovery && planToday > 0 && Math.abs(rc.km - planToday) >= 0.5)
-    h += '<div class="vdhint" style="padding:0 1px 7px">✎ 계획 ' + fmtKm(planToday) + 'km · 남은 목표 기준 ' + fmtKm(rc.km) + 'km</div>';
+  /* v99 — 계획 거리를 그대로 추천한다(밀린 거리 재분배 없음). 피로도로 줄인 날만 한 줄로 알려 준다. */
+  if (!raceDay && !rc.rest && rc.adjusted && rc.plannedKm > 0 && Math.abs(rc.km - rc.plannedKm) >= 0.5)
+    h += '<div class="vdhint" style="padding:0 1px 7px">✎ 계획 ' + fmtKm(rc.plannedKm) + 'km · 오늘 추천 ' + fmtKm(rc.km) + 'km (피로도 반영)</div>';
   /* 🗓️ 7일 칸 · 종류 칩 · 롱런 칩(모두 18개)은 기본으로 접어 두고 '훈련 바꾸기'로 편다.
      칩은 '오늘 훈련'을 바꾸는 편집기라 내일 미리보기에서는 감춘다(누르면 오늘 계획이 바뀌다). */
   if (!raceDay && !tmr) h += planChipsFoldHtml(ds, editDow, dow);
@@ -18380,6 +18713,17 @@ function growthCardHtml(){
    인스타에서 본 '주간 리포트' 카드에서 아이디어를 얻어, 입력 없이 기존 기록·계획에서 매번 다시 계산해
    4줄로만 보여 준다: ① ☀️ 오늘 훈련 강도 ② 📊 최근 7일 vs 그 전 7일 ③ 🟢 쉬어야 할 신호 ④ ✅ 다음 주 할 일.
    모든 값은 지금 상태(피로도 · 회복 주 · ACWR · 대회 · 주간 배분)에서 그대로 파생한다 — 별도 저장 없음. */
+/* v99 — 훈련 강도·신호를 판단할 값이 있는지. 수면·피로도·RHR·HRV 같은 회복 기록, 최근 28일 러닝,
+   어제 고강도·하체 웨이트·부상 중 하나라도 있어야 판단한다. 없으면 '고강도 세션 가능' 대신 '판단 보류'. */
+function weekReportBasisOk(ds, f){
+  ds = isYMD(ds) ? ds : todayStr();
+  var r = state.recovery && state.recovery[ds];
+  if (recHas(r)) return true;
+  if (runsBetween(addDays(ds, -27), ds).length > 0) return true;
+  if (f && (f.km28 > 0 || f.yHard || f.legDay || f.streak > 0)) return true;
+  try { if (injActive().length > 0) return true; } catch(e){}
+  return false;
+}
 function weekReportToday(ds){
   ds = isYMD(ds) ? ds : todayStr();
   var rj = planRaceJoinOn(ds);
@@ -18398,6 +18742,7 @@ function weekReportToday(ds){
     return { cls: 'warn', txt: '중강도 또는 쉬운 유산소 · ' + (f.signals[0] || ('7일 훈련량 ' + (f.trendPct >= 0 ? '+' : '') + f.trendPct + '%')) };
   if (rc && rc.rest) return { cls: 'info', txt: '회복 우선 · 오늘은 휴식일 (걷기·스트레칭)' };
   if (rc && rc.taper && !rc.taper.raceDay) return { cls: 'info', txt: '중강도 또는 쉬운 유산소 · 테이퍼 ' + rc.taper.pctTxt + ' 주' };
+  if (!weekReportBasisOk(ds, f)) return { cls: 'info', txt: '판단 보류 · 수면·피로·최근 러닝 기록 부족' };
   return { cls: 'good', txt: '고강도 세션 가능' + (f.adapted ? ' · 체력 적응 양호' : '') };
 }
 function weekReport7(ds){
@@ -18419,6 +18764,7 @@ function weekReportSignal(ds, f){
     var parts = f.signals.slice(0, 2);
     return { cls: f.level >= 2 ? 'bad' : 'warn', txt: parts.join(' · ') };
   }
+  if (!weekReportBasisOk(ds, f)) return { cls: 'info', txt: '판단 보류 · 회복·훈련 기록 부족' };
   if (f.adapted) return { cls: 'good', txt: '특이 신호 없음 · 체력 적응 양호' };
   return { cls: 'good', txt: '특이 신호 없음 · 정상 컨디션' };
 }
@@ -18484,6 +18830,7 @@ function viewHome(){
   h += offBandHtml();
   h += raceCardHtml();
   h += taperBandHtml();           /* 🎯 대회 테이퍼(주 단위) 볼륨 자동 조절 안내 */
+  h += longOffNeedHtml();         /* 🏖️ v99 — 30km 이상 롱런 예정일이 근무일(22km 상한)이면 미리 휴무 지정 안내 */
   h += planCardHtml();
   h += nutChipHtml();             /* 🥗 v72 — 오늘 탄·단·지 한 줄 요약(누르면 회복 탭 카드로) */
   h += mixedLoadCardHtml();       /* ⚖️ v89 — 오늘 러닝+하체 통합 부하 · 하체 회복·내일 인터벌/장거리주 가능 여부 */
@@ -19137,13 +19484,14 @@ document.addEventListener('input', function(ev){
         if (sh > 24){ sh = 24; el.value = '24'; }
         if (sm > 59){ sm = 59; el.value = '59'; }
         ro.sleep = sleepFromHM(sh, sm);
-        state.recovery[rd2] = ro;
+        state.recovery[rd2] = normRec(ro);
         refreshRecoveryDerived();
         saveSoon();
         return;
       }
       ro[rcv] = el.value;
-      state.recovery[rd2] = ro;
+      /* v99 — 회복 기록은 항상 숫자로 저장한다(rhr·hrv 등이 문자열로 남아 백업에 섞이지 않게) */
+      state.recovery[rd2] = normRec(ro);
       if (rcv === 'hrv') refreshRecoveryDerived();
       saveSoon();
       return;

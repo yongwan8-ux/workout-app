@@ -75,6 +75,8 @@
     setTimeout(function(){
       try {
         var d = fr.contentDocument, ww = fr.contentWindow;
+        var tabBtn = d.querySelector('#tabs .tab[data-view="' + tab + '"]');
+        if (tabBtn && tab !== 'home') tabBtn.click();
         var boff = d.querySelector('[data-act="banner-off"]');
         if (boff) boff.click();
         if (window.__fs !== 1){

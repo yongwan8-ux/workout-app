@@ -3444,6 +3444,48 @@ html body #main .races .ri-acts .mini.dager{margin-left:0}
 /* ⑤ 헬스 탭 — 캐러셀 안내는 '·' 자리에서만 두 줄, '저장돼요' 한 단어가 떨어지지 않게 */
 html body #main .gc-hint{font-size:11.5px}
 html body #main .gc-hint span{white-space:nowrap}
+
+/* ═════════════════ v105 — 최근 러닝 기록·인바디 측정 기록 접기 · 기록 줄 위쪽 한 줄 · 대회 목표 한 줄 · 캐러셀 터치 · 가민 신발 연동 준비 (2026-12-25) ═════════════════ */
+
+/* ① 접이식 <details> 머리 한 줄 — 제목 · 요약 + 펼치기 ▾ (기존 st-fold 디자인 기준, 러닝 기록 카드는 card 안 padding 제거) */
+html body #main details.card.run-fold{padding:0;margin-bottom:8px;overflow:hidden}
+html body #main details.run-fold>summary,html body #main details.inb-fold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:7px;min-width:0}
+html body #main details.run-fold>summary::-webkit-details-marker,html body #main details.inb-fold>summary::-webkit-details-marker{display:none}
+html body #main details.run-fold>summary::marker,html body #main details.inb-fold>summary::marker{content:''}
+html body #main details.run-fold>summary{min-height:56px;padding:12px 14px}
+html body #main details.inb-fold>summary{min-height:48px;padding:8px 10px}
+html body #main .run-fold .st-fold-t,html body #main .inb-fold .st-fold-t{flex:0 0 auto;font-size:16px;font-weight:700;color:#DDE4DD;letter-spacing:-.2px;white-space:nowrap}
+html body #main .run-fold .st-fold-s,html body #main .inb-fold .st-fold-s{flex:1 1 auto;min-width:0;font-size:12px;font-weight:600;color:#C8D6CC;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body #main .run-fold .run-fold-btn,html body #main .inb-fold .run-fold-btn{flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;font-size:12.5px;font-weight:700;color:#5AF0B3;white-space:nowrap}
+html body #main .run-fold .run-fold-lbl,html body #main .inb-fold .run-fold-lbl{font-weight:700;color:#5AF0B3}
+html body #main .run-fold .st-fold-v,html body #main .inb-fold .st-fold-v{flex:0 0 auto;font-style:normal;font-size:12px;color:#5AF0B3;transition:transform .15s}
+html body #main .run-fold[open] .st-fold-v,html body #main .inb-fold[open] .st-fold-v{transform:rotate(180deg)}
+html body #main .run-fold .run-fold-body{border-top:1px solid #3C4A42;padding:10px 12px 12px}
+html body #main .run-fold .run-fold-body>.dtiles{margin-top:0}
+html body #main .inb-fold{margin:12px 0 0;border:1px solid #3C4A42;border-radius:14px;background:#121821;overflow:hidden}
+html body #main .inb-fold .inb-fold-body{border-top:1px solid #3C4A42;padding:2px 10px 8px}
+html body #main .inb-fold .inbrow:first-child{border-top:0}
+
+/* ② 러닝 기록 항목 — 인바디 2줄 카드처럼: 1줄(전체 폭 nowrap) = 날짜 · 배지 · [페이스 … 아이콘], 아래 전체 폭 본문 */
+html body #main .runrow{display:block;padding:10px 0}
+html body #main .runrow>.rhead1{display:flex;align-items:center;gap:6px;min-width:0;white-space:nowrap}
+html body.v-run #main .runrow>.rhead1>.rdate{flex:0 0 auto;min-width:0;display:flex;align-items:baseline;justify-content:flex-start;gap:3px;white-space:nowrap;padding-top:0;text-align:left}
+html body #main .runrow>.rhead1>.tchip{flex:0 0 auto}
+html body #main .runrow>.rhead1>.rpace{flex:0 0 auto;margin-left:auto}
+html body #main .runrow>.rhead1>.ract{flex:0 0 auto;margin-left:2px;padding-top:0}
+html body #main .runrow>.rbody{width:100%;margin-top:4px}
+
+/* ③ 대회 캐러셀 — '목표 51.8 (+3.3)' 가 '(+3.3)' 에서 두 줄로 꺾이지 않게 한 줄 */
+html body #main .races .ri-vd{flex-wrap:nowrap}
+html body #main .races .ri-vd>span{white-space:nowrap}
+
+/* ④ 가로 캐러셀 — 세로·가로 스크롤 모두 자연스럽게(touch-action:pan-x 만 걸면 세로가 막힌다) */
+.race-car,.run-car{touch-action:pan-x pan-y;overscroll-behavior-x:contain;scroll-snap-type:x mandatory}
+.race-car .race-slide,.run-car>.run-slide{scroll-snap-stop:always}
+
+/* ⑤ 홈 휴무일 박스 — 의미 단위 두 줄(12px · 각 줄 nowrap) */
+html body #main .offrec .offhint{flex-direction:column;align-items:flex-start;flex-wrap:nowrap;gap:1px;font-size:12px;line-height:1.5;letter-spacing:-.3px}
+html body #main .offrec .offhint>span{display:block;white-space:nowrap;max-width:100%}
 </style>
 </head>
 <body>
@@ -6847,6 +6889,8 @@ function handleAct(el){
     save(); render(); return;
   }
   if (act === 'run-more'){ state.runAll = !state.runAll; render(); return; }
+  /* v105 — 최근 러닝 기록 <details> 접기/펼치기(기본 접힘) */
+  if (act === 'runrec-fold'){ runRecOpen = !runRecOpen; render(); return; }
   /* 📅 v65 — 주간 볼륨 계획 카드: 5주만 보기 ↔ 대회까지 전체 */
   if (act === 'vol-plan'){ state.planVolOpen = !state.planVolOpen; save(); render(); return; }
   /* 🗓️ v70 — 4주 점검 주별 표: 접기 ↔ 펼치기 */
@@ -6896,6 +6940,8 @@ function handleAct(el){
     render(); return;
   }
   if (act === 'inb-more'){ state.inbAll = !state.inbAll; render(); return; }
+  /* v105 — 인바디 측정 기록 목록 <details> 접기/펼치기(기본 접힘 · 위 추이·막대는 그대로 펼침) */
+  if (act === 'inb-rec-fold'){ inbRecOpen = !inbRecOpen; render(); return; }
   if (act === 'pr-more'){ state.prAll = !state.prAll; render(); return; }
   /* ── ⌚ 가민 커넥트 직접 동기화 ── */
   if (act === 'garmin-sync'){
@@ -10242,21 +10288,25 @@ function runRowHtml(r){
   if (num(r.cadence) > 0) metrics.push('<span class="nw">🦶 ' + Math.round(num(r.cadence)) + ' spm</span>');
   if (num(r.elevGain) > 0) metrics.push('<span class="nw">⛰️ +' + Math.round(num(r.elevGain)) + ' m</span>');
   if (num(r.calories) > 0) metrics.push('<span class="nw">🔥 ' + Math.round(num(r.calories)) + ' kcal</span>');
+  /* v105 — 인바디 2줄 카드처럼: 1줄(전체 폭 nowrap) = 날짜 · 종류 배지 · [페이스 … 아이콘],
+     2줄부터 = 날짜 칸 없이 전체 폭으로 시간·거리·심박·출처·스플릿·신발·지표. */
   return '<div class="runrow">' +
-    /* v104 — 날짜와 요일을 한 줄로('12/20 일') — 공간이 허용하면 한 줄, 좁으면 통째로 두 줄 */
-    '<div class="rdate"><b>' + mdKr(r.date) + '</b> <span>' + dowKr(r.date) + '</span></div>' +
+    '<div class="rhead1">' +
+      /* v104 — 날짜와 요일을 한 줄로('12/20 일') */
+      '<div class="rdate"><b>' + mdKr(r.date) + '</b> <span>' + dowKr(r.date) + '</span></div>' +
+      '<span class="tchip tp-' + typeCls(r.type) + '">' + esc(r.type) + '</span>' +
+      '<span class="rpace">' + fmtPace(p) + '/km</span>' +
+      '<div class="ract">' +
+        '<button data-act="run-open" data-id="' + esc(r.id) + '" aria-label="러닝 상세">📈</button>' +
+        '<button data-act="run-edit" data-id="' + esc(r.id) + '" aria-label="수정">✎</button>' +
+        '<button data-act="run-del" data-id="' + esc(r.id) + '" aria-label="삭제">🗑</button>' +
+      '</div>' +
+    '</div>' +
     '<div class="rbody" data-act="run-open" data-id="' + esc(r.id) + '" style="cursor:pointer">' +
-      '<div class="t1"><span class="tchip tp-' + typeCls(r.type) + '">' + esc(r.type) + '</span>' +
-        '<span class="rpace">' + fmtPace(p) + '/km</span></div>' +
       '<div class="t2">' + fmtClock(r.durSec) + ' · ' + fmtKm(r.distanceKm) + 'km' + hr + ' ' + srcBadge(r.source) + spn + shn + '</div>' +
       (metrics.length ? '<div class="t2" style="color:#9eb3c9">' + metrics.join(' · ') + '</div>' : '') +
       dlRowLineHtml(r.date, !r.shoeId) +
       (r.note ? '<div class="t2 note2">' + esc(r.note) + '</div>' : '') +
-    '</div>' +
-    '<div class="ract">' +
-      '<button data-act="run-open" data-id="' + esc(r.id) + '" aria-label="러닝 상세">📈</button>' +
-      '<button data-act="run-edit" data-id="' + esc(r.id) + '" aria-label="수정">✎</button>' +
-      '<button data-act="run-del" data-id="' + esc(r.id) + '" aria-label="삭제">🗑</button>' +
     '</div></div>';
 }
 var RECENT_SHOW = 3;        /* 최근 러닝 기록은 3개만 접어 두고 더보기로 편다 */
@@ -10268,8 +10318,8 @@ function recentHtml(){
   var t = todayStr(), wk0 = weekStartOf(t), wk1 = addDays(wk0, 6);
   var mo0 = t.slice(0, 7) + '-01', mo1 = t.slice(0, 7) + '-31';
   var ws = sumStats(wk0, wk1), ms = sumStats(mo0, mo1);
-  var h = '<div class="listhead">최근 러닝 기록 <em>' + rs.length + '회 · ' + fmtKm(km) + ' km</em></div>';
-  h += '<div class="dtiles" style="margin:6px 0 8px">' +
+  /* v105 — 제목·요약은 접힌 머리(summary)로 옮겼다 — 몸통은 요약 칸부터 */
+  var h = '<div class="dtiles" style="margin:2px 0 8px">' +
     '<div><span>이번 주</span><b>' + fmtKm(ws.km) + '<em>km</em></b></div>' +
     '<div><span>이번 달</span><b>' + fmtKm(ms.km) + '<em>km</em></b></div>' +
     '<div><span>전체 누적</span><b>' + fmtKm(km) + '<em>km</em></b></div>' +
@@ -10285,6 +10335,22 @@ function recentHtml(){
     h += '<button class="btn-ghost2" style="width:100%;margin-top:9px" data-act="run-more">' +
       (state.runAll ? '접기' : '더보기 · 전체 ' + rs.length + '회') + '</button>';
   return h;
+}
+/* v105 — 최근 러닝 기록 카드: <details> 기본 접힘.
+   머리 한 줄(제목 · 요약 + 펼치기 ▾)만 보이고, 펼치면 dtiles·16주 롱런·기록 목록·더보기가 그대로.
+   열림 상태는 runRecOpen — 다시 그려도(더보기 등) 펼침이 유지된다. */
+var runRecOpen = false;
+function recentCardHtml(){
+  var rs = allRuns(), km = 0, i;
+  for (i=0;i<rs.length;i++) km += num(rs[i].distanceKm);
+  var open = !!runRecOpen;
+  return '<details class="card st-fold run-fold" id="runRecordsCard"' + (open ? ' open' : '') + '>' +
+    '<summary class="st-fold-sum run-fold-sum" data-act="runrec-fold" aria-expanded="' + (open ? 'true' : 'false') + '">' +
+      '<span class="st-fold-t">최근 러닝 기록</span>' +
+      '<span class="st-fold-s">· ' + rs.length + '회 · ' + fmtKm(km) + 'km</span>' +
+      '<span class="run-fold-btn"><b class="run-fold-lbl">' + (open ? '접기' : '펼치기') + '</b> <i class="st-fold-v" aria-hidden="true">▾</i></span>' +
+    '</summary>' +
+    '<div class="st-fold-body run-fold-body">' + recentHtml() + '</div></details>';
 }
 function viewLog(pre){
   var wk0 = weekStartOf(todayStr()), wk1 = addDays(wk0, 6), s = sumStats(wk0, wk1);
@@ -10309,7 +10375,7 @@ function viewLog(pre){
   /* 📋 v42 — 실제 러닝 기록을 맨 위에. 입력칸(상세 일지·직접 기록)은 아래에서 접혀 있다.
      v90 — 홈과 겹치던 러닝 추천(짧은 추천 카드 · 품질훈련 카드)은 러닝 일지에서 뺐다.
      오늘 추천은 🏠 홈의 🗓️ 오늘 추천 러닝 훈련 카드에서만 본다. */
-  h += '<div class="card">' + recentHtml() + '</div>';
+  h += recentCardHtml();
   /* 🗓️ v55 — 4주 점검(달성률·MAF 페이스·피로) + 주간 상한 -5/+5 — 기록이 쌓였을 때만 */
   h += fourWeekCardHtml();
   /* 📅 v70 — 월별 요약(최근 3개월)을 바로 아래에 둔다. 4주 창 하나로는 11월과 12월이 섞여 보여서,
@@ -11641,6 +11707,129 @@ function garminDetailFetch(from, to, limit, forceFit){
   return p.then(function(){ return out; }, function(e){ out.err = e; return out; });
 }
 
+/* ── 👟 v105 — 가민 신발(Gear) 연동 준비 — 선택 호출 ──
+   Personal API 가 /gear-service/ 를 막아 두었을 수 있으므로 404·403 은 조용히 무시하고
+   동기화 실패(res.fails) 로 세지 않는다(에러 토스트 없음). 응답이 오면 활동에 연결된
+   장비(신발)의 이름으로 기존 신발을 찾아 shoeId 를 채우고, 없으면 신발을 하나 등록한다.
+   v104 의 '기본 신발(defaultShoeId) 자동 연결'은 그대로 꺼 둔다 — 여기서는 가민이 그 활동에
+   실제로 연결해 둔 장비만 쓴다. 이미 사용자가 고른 신발(s Use shoeId)은 건드리지 않는다. */
+var GARMIN_GEAR_MAX = 4, GARMIN_GEAR_GAP = 150;
+var GK_GEAR = 'garminGearState';
+function garminGearState(){
+  try { var o = JSON.parse(gsGet(GK_GEAR) || 'null'); return (o && typeof o === 'object') ? o : {}; }
+  catch(e){ return {}; }
+}
+function garminGearSkip(){ return num(garminGearState().blockUntil) > Date.now(); }
+function garminGearBlock(hours, why){
+  gsSet(GK_GEAR, JSON.stringify({ blockUntil: Date.now() + hours * 3600 * 1000,
+                                  why: String(why || '').slice(0, 20), at: Date.now() }));
+}
+function garminGearOk(){
+  var st = garminGearState();
+  if (st.blockUntil || st.why) gsSet(GK_GEAR, JSON.stringify({ at: Date.now(), why: '' }));
+}
+function garminGearList(json){
+  if (Object.prototype.toString.call(json) === '[object Array]') return json;
+  if (json && typeof json === 'object'){
+    var keys = ['gearList', 'gear', 'gears', 'data', 'items', 'result', 'results'];
+    for (var i = 0; i < keys.length; i++)
+      if (Object.prototype.toString.call(json[keys[i]]) === '[object Array]') return json[keys[i]];
+    if (typeof json === 'object' && (json.displayName || json.gearName || json.name || json.gearModelName || json.uuid || json.gearPk != null)) return [json];
+  }
+  return [];
+}
+function garminGearNameOf(g){
+  if (g == null) return '';
+  if (typeof g === 'string') return g.trim().slice(0, 30);
+  if (typeof g !== 'object') return '';
+  var keys = ['displayName', 'gearName', 'name', 'customMakeModel'], v;
+  for (var i = 0; i < keys.length; i++){
+    v = String(g[keys[i]] == null ? '' : g[keys[i]]).trim();
+    if (v) return v.slice(0, 30);
+  }
+  var mk = String(g.gearMakeName || g.make || '').trim(), md = String(g.gearModelName || g.model || '').trim();
+  v = (mk + ' ' + md).trim();
+  return v ? v.slice(0, 30) : '';
+}
+function garminGearIsShoe(g){
+  if (!g || typeof g !== 'object') return true;
+  var t = String(g.gearTypeName || g.typeName || g.gearType || g.type || '');
+  if (!t) return true;
+  return /shoe|신발|running|run/i.test(t);
+}
+function garminShoeKey(s){ return String(s == null ? '' : s).trim().toLowerCase().replace(/\s+/g, ' '); }
+function garminGearShoeFor(name){
+  var nm = String(name == null ? '' : name).trim().slice(0, 30);
+  if (!nm) return '';
+  var key = garminShoeKey(nm), i, k;
+  if (!state.shoes) state.shoes = [];
+  for (i = 0; i < state.shoes.length; i++){
+    if (garminShoeKey(state.shoes[i] && state.shoes[i].name) === key) return String(state.shoes[i].id);
+  }
+  /* 하나가 다른 이름을 품고 있으면 같은 신발로 본다(예: '나이트로 퓨마' ↔ 'PUMA Deviate Nitro') */
+  for (i = 0; i < state.shoes.length; i++){
+    k = garminShoeKey(state.shoes[i] && state.shoes[i].name);
+    if (k.length >= 3 && key.length >= 3 && (k.indexOf(key) >= 0 || key.indexOf(k) >= 0)) return String(state.shoes[i].id);
+  }
+  var nid = 'sh' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36);
+  for (i = 0; i < state.shoes.length; i++) if (String(state.shoes[i].id) === nid) nid = 'shg' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36);
+  state.shoes.push({ id: nid, name: nm, baseKm: 0, targetKm: 700, retired: false });
+  return nid;
+}
+function garminGearTargets(from, to, limit){
+  var out = [], i, r;
+  for (i = 0; i < state.runs.length; i++){
+    r = state.runs[i];
+    if (!r || String(r.source) !== 'garmin' || !r.garminId) continue;
+    if (from && r.date < from) continue;
+    if (to && r.date > to) continue;
+    if (String(r.shoeId || '')) continue;         /* 이미 고른 신발은 그대로 */
+    if (r.gearAt) continue;                        /* 한 번 확인한 기록은 다시 안 본다 */
+    out.push(r);
+  }
+  out.sort(runSort);
+  var n = Math.max(0, Math.round(num(limit)));
+  return n > 0 ? out.slice(0, n) : [];
+}
+function garminGearFetch(from, to, limit, force){
+  var none = { tried: 0, linked: 0, added: 0, ok: false, code: '' };
+  if (typeof fetch !== 'function' || !garminKey()) return Promise.resolve(none);
+  if (!force && garminGearSkip()) return Promise.resolve(none);
+  var list = garminGearTargets(from, to, limit);
+  var out = { tried: list.length, linked: 0, added: 0, ok: false, code: '', blocked: false };
+  var p = Promise.resolve();
+  for (var i = 0; i < list.length; i++){
+    (function(r){
+      p = p.then(function(){
+        if (out.blocked) return null;
+        return garminSleep(GARMIN_GEAR_GAP).then(function(){
+          return garminGet('/gear-service/gear/filterGear?activityId=' + encodeURIComponent(r.garminId));
+        }).then(function(res){
+          var gears = garminGearList(garminJson(res)), j, pick = null;
+          for (j = 0; j < gears.length; j++){
+            if (garminGearIsShoe(gears[j]) && garminGearNameOf(gears[j])){ pick = gears[j]; break; }
+          }
+          garminGearOk(); out.ok = true;
+          if (pick && !String(r.shoeId || '')){
+            var had = (state.shoes || []).length;
+            var sid = garminGearShoeFor(garminGearNameOf(pick));
+            if (sid){ r.shoeId = String(sid); out.linked++; if ((state.shoes || []).length > had) out.added++; }
+          }
+          r.gearAt = todayStr();
+        }).catch(function(e){
+          /* 404·403 — Personal API 가 /gear-service/ 를 열지 않은 경우(예상됨). 조용히 잠그고 동기화는 성공 유지 */
+          var c = num(e && e.status) || +String((e && e.message) || '').replace(/[^0-9]/g, '');
+          out.code = String(c || garminFailCode(e));
+          out.blocked = true;
+          if (c === 404 || c === 403) garminGearBlock(24, c);
+          else garminGearBlock(6, out.code);
+        });
+      });
+    })(list[i]);
+  }
+  return p.then(function(){ return out; });
+}
+
 function garminFatal(e){
   var c = String(e && e.message || e || '');
   return c === 'NO_KEY' || c === 'KEY' || c === 'TOKEN' || c === 'TOKEN_PARSE' ||
@@ -11690,6 +11879,7 @@ function garminSummaryText(res){
   if (zn) s += ' · 심박존 ' + zn + '회';
   if (res.zoneRecalc) s += ' · 존 재계산 ' + res.zoneRecalc + '회';
   if (res.splits) s += ' · 스플릿 ' + res.splits + '회';
+  if (res.gear) s += ' · 신발 ' + res.gear + '회';
   if (res.hrZone) s += ' · 심박존 설정';
   var bad = garminFailText(res);
   if (bad) s += ' (오류: ' + bad + ')';
@@ -11750,16 +11940,25 @@ function garminSync(opts){
          쉬는 중(403·404 24시간, 429 6시간)에는 자동 동기화(silent)만 건너뛰고,
          사용자가 직접 누른 '지금 동기화'는 다시 시도한다 — 프록시를 고친 뒤 바로 풀리게.
          성공하면 garminDetailOk()가 잠금을 풀고, 또 실패하면 noteErr가 다시 잠근다. */
-      if (opts.silent && garminDetailSkip()) return res;
-      return garminDetailFetch(start, end, GARMIN_DETAIL_MAX, !opts.silent).then(function(dt){
-        res.zones = (dt && dt.zones) || 0;
-        res.zoneRecalc = (dt && dt.zoneRecalc) || 0;
-        res.splits = (dt && dt.splits) || 0;
-        res.splitFits = (dt && dt.fits) || 0;
-        res.detailTried = (dt && dt.tried) || 0;
-        return res;
+      /* v105 — 심박존·스플릿 상세와 가민 신발(Gear)은 선택 호출. 막혀 있으면(404·403) 조용히 건너뛴다. */
+      var pDet = (opts.silent && garminDetailSkip()) ? Promise.resolve(null)
+        : garminDetailFetch(start, end, GARMIN_DETAIL_MAX, !opts.silent);
+      return pDet.then(function(dt){
+        if (dt){
+          res.zones = (dt && dt.zones) || 0;
+          res.zoneRecalc = (dt && dt.zoneRecalc) || 0;
+          res.splits = (dt && dt.splits) || 0;
+          res.splitFits = (dt && dt.fits) || 0;
+          res.detailTried = (dt && dt.tried) || 0;
+        }
+        if (opts.silent && garminGearSkip()) return res;
+        return garminGearFetch(start, end, GARMIN_GEAR_MAX, !opts.silent).then(function(gt){
+          res.gear = (gt && gt.linked) || 0;
+          res.gearAdded = (gt && gt.added) || 0;
+          res.gearTried = (gt && gt.tried) || 0;
+          return res;
+        }, function(){ return res; });
       });
-      return res;
     })
     .then(function(res){
       garminBusy = false;
@@ -11795,7 +11994,7 @@ function garminAutoSyncRun(){
     if (!res) return;
     /* 심박존·스플릿만 새로 채워진 경우에도 화면을 다시 그린다(이미 넣어 둔 기록의 상세가 늦게 채워짐) */
     var changed = (res.added + res.retag + res.rhr + res.sleep + res.hrv +
-                   (res.zones || 0) + (res.zoneRecalc || 0) + (res.splits || 0)) > 0;
+                   (res.zones || 0) + (res.zoneRecalc || 0) + (res.splits || 0) + (res.gear || 0)) > 0;
     var ae = document.activeElement;
     var typing = !!(ae && /^(INPUT|TEXTAREA|SELECT)$/.test(String(ae.tagName || '')));
     if (changed && !typing) render();      /* 새 기록이 왔을 때만 — 입력 중이면 방해하지 않는다 */
@@ -15373,6 +15572,7 @@ function hrvInfoHtml(r){
   return h + '</div>';
 }
 /* ── ⚖️ 인바디 — 체중·골격근량·체지방률·기초대사량 (날짜별 저장) ── */
+var inbRecOpen = false;     /* v105 — 인바디 측정 기록 목록 <details> 열림 상태(기본 접힘) */
 var INB_LIM = { w:300, smm:100, fat:70, bmr:5000 };
 var INB_UNIT = { w:'kg', smm:'kg', fat:'%', bmr:'kcal' };
 function blankInb(){ return { w:'', smm:'', fat:'', bmr:'' }; }
@@ -15451,9 +15651,11 @@ function inbTrendHtml(ds){
     return h + '<div class="note" style="padding:2px 2px 0">측정 기록은 ' + mdKr(list[0]) + '부터 있어요. 측정일을 그 날 이후로 바꾸면 추이를 볼 수 있어요.</div>';
   }
   var c = state.inbody[p.date], pv = p.prevDate ? state.inbody[p.prevDate] : null;
+  /* v105 — '골격근 32.2kg · 체지방 22.8%' 가 '체지방 / 22.8%' 로 갈라지지 않게 항목마다 nowrap 토큰 */
   h += '<div class="inbnow"><b>' + (num(c.w) > 0 ? fmtW(c.w) : '—') + '<i>kg</i></b><em>' +
-    mdKr(p.date) + ' ' + dowKr(p.date) + ' 측정<br>골격근 ' + (num(c.smm) > 0 ? fmtW(c.smm) + 'kg' : '—') +
-    ' · 체지방 ' + (num(c.fat) > 0 ? fmtW(c.fat) + '%' : '—') + '</em></div>';
+    '<span class="nw">' + mdKr(p.date) + ' ' + dowKr(p.date) + ' 측정</span><br>' +
+    '<span class="nw">골격근 ' + (num(c.smm) > 0 ? fmtW(c.smm) + 'kg' : '—') + '</span>'
+    + ' · <span class="nw">체지방 ' + (num(c.fat) > 0 ? fmtW(c.fat) + '%' : '—') + '</span></em></div>';
   function dlt(k, goodUp){
     var cv = num(c[k]), ov = pv ? num(pv[k]) : 0;
     if (!(cv > 0) || !(ov > 0)) return { txt:'', cls:'', none:true };   /* v71 — 이전 측정이 없을 때 */
@@ -15464,7 +15666,8 @@ function inbTrendHtml(ds){
   }
   function box(k, label, goodUp){
     var dd = dlt(k, goodUp), v = num(c[k]);
-    var sub = dd.none ? '이전 측정 없음' : (dd.same ? '이전 측정과 같음' : dd.txt + ' 이전 측정');
+    /* v105 — 3칸 KPI 정렬 통일: 증감은 한 줄(nowrap) · '이전 측정'은 아래 줄. 세 칸이 같게 두 줄. */
+    var sub = dd.none ? '이전 측정 없음' : (dd.same ? '이전 측정과 같음' : '<span class="nw">' + dd.txt + '</span><br>이전 측정');
     return '<div><span>' + label + '</span><b>' + (v > 0 ? fmtW(v) + INB_UNIT[k] : '—') + '</b>' +
       '<i class="' + dd.cls + '">' + sub + '</i></div>';
   }
@@ -15482,10 +15685,19 @@ function inbTrendHtml(ds){
     }
     h += '</div><div class="inbhint">막대는 최근 ' + bs.length + '회 체중 변화 · 최저 ' + fmtW(mn) + 'kg ~ 최고 ' + fmtW(mx) + 'kg</div>';
   }
-  /* 측정 기록 — 최근 3회만, 더보기로 예전 기록까지 (수정 / 두 번 탭 삭제) */
+  /* 측정 기록 — 최근 3회만, 더보기로 예전 기록까지 (수정 / 두 번 탭 삭제)
+     v105 — 이 목록만 <details> 기본 접힘(머리 줄: 인바디 측정 기록 · 최근 3회 · 전체 5회 + 펼치기 ▾).
+     위 요약·최근 측정 추이·체중 막대는 그대로 펼침. 열림 상태는 inbRecOpen. */
   var showN = state.inbAll ? list.length : Math.min(INB_SHOW, list.length);
-  h += '<div class="listhead" style="margin-top:11px">인바디 측정 기록 <em>최근 ' + showN + '회' +
-    (list.length > showN ? ' · 전체 ' + list.length + '회' : '') + '</em></div>';
+  var foldOpen = !!inbRecOpen;
+  var recSub = '· 최근 ' + showN + '회' + (list.length > showN ? ' · 전체 ' + list.length + '회' : '');
+  h += '<details class="st-fold inb-fold" id="inbRecFold"' + (foldOpen ? ' open' : '') + '>' +
+    '<summary class="st-fold-sum inb-fold-sum" data-act="inb-rec-fold" aria-expanded="' + (foldOpen ? 'true' : 'false') + '">' +
+      '<span class="st-fold-t">인바디 측정 기록</span>' +
+      '<span class="st-fold-s">' + esc(recSub) + '</span>' +
+      '<span class="run-fold-btn"><b class="run-fold-lbl">' + (foldOpen ? '접기' : '펼치기') + '</b> <i class="st-fold-v" aria-hidden="true">▾</i></span>' +
+    '</summary>' +
+    '<div class="st-fold-body inb-fold-body">';
   /* v103 — 2줄 구조: 1줄 [날짜 … 체중 | 수정][삭제] · 2줄 [골격근 · 체지방 · 기초] (전체 폭) */
   for (i = list.length - 1; i >= list.length - showN; i--){
     x = list[i]; var o = state.inbody[x], sub = [];
@@ -15504,6 +15716,7 @@ function inbTrendHtml(ds){
   if (list.length > INB_SHOW)
     h += '<button class="btn-ghost2" style="width:100%;margin-top:8px" data-act="inb-more">' +
       (state.inbAll ? '접기' : '더보기 · 전체 ' + list.length + '회') + '</button>';
+  h += '</div></details>';
   return h;
 }
 function refreshInbDerived(){
@@ -19594,7 +19807,7 @@ function offDayExtraHtml(){
     '<div class="off-t"><b>🏖️ 오늘 휴무일 · 여유 있게 70~80분 추천</b>' +
       '<em>본운동(5종목) + 보강까지 붙여 여유 있게</em></div>' +
     '<button class="offgo" data-act="go-day" data-day="4">' + btn + '</button>' +
-    '<div class="offhint">🏖️ 휴무일이라 시간 여유가 있어요 — 본운동(5종목) 뒤 발목·종아리·코어 보강까지 넉넉히 챙겨 보세요.</div>' +
+    '<div class="offhint"><span>🏖️ 휴무일이라 시간 여유가 있어요</span><span>본운동(5종목) 뒤 발목·종아리·코어 보강까지 챙겨 보세요.</span></div>' +
     '</div>';
 }
 /* 근무일 — 퇴근 후 1시간 컷 */
@@ -20395,7 +20608,7 @@ function weekReportHtml(){
       '<b class="wr-v ' + o.cls + '">' + esc(o.txt) + (extra || '') + '</b></div>';
   }
   var h = '<div class="card wrp" id="weekReportCard">' +
-    '<div class="wrp-head"><b>📋 이번 주 리포트</b><em>' + mdKr(t) + ' (' + dowKr(t) + ') · 자동 계산</em></div>';
+    '<div class="wrp-head"><b>📋 이번 주 리포트</b><em>' + mdKr(t) + ' (' + dowKr(t) + ')</em></div>';
   h += row('wrToday', '☀️ 오늘 훈련 강도', r.today);
   h += row('wr7', '📊 최근 7일 vs 그 전 7일', { cls: '', txt: r.wk7.txt }, ' <i class="wr-d ' + dCls + '">' + dTxt + '</i>');
   h += row('wrSignal', '🟢 쉬어야 할 신호', r.signal);
@@ -20835,6 +21048,7 @@ function swipeStart(ev){
   if (t && t.closest){
     if (t.closest('input, textarea, select, [contenteditable="true"]')) return;
     if (t.closest('.gym-carousel')) return;          /* v63 — 캐러셀 안은 종목 넘김(아래 carSwipe 가 맡는다) */
+    if (t.closest('#raceCar, #runCar')) return;      /* v105 — 가로 캐러셀 안은 네이티브 가로 스크롤에 양보 */
     if (swipeHScroll(t)) return;
   }
   var p = ev.touches[0];
@@ -21011,7 +21225,9 @@ document.addEventListener('click', function(ev){
   var actEl = t.closest('[data-act]');
   if (actEl){
     /* v92 — <summary data-act="manual-backup-toggle"> 는 브라우저 기본 토글 대신 상태 변수로 다시 그린다 */
-    if (actEl.getAttribute('data-act') === 'manual-backup-toggle') ev.preventDefault();
+    /* v105 — 최근 러닝 기록 · 인바디 측정 기록 <summary> 도 상태 변수(runRecOpen · inbRecOpen)로 접고 펼친다 */
+    var actName = actEl.getAttribute('data-act');
+    if (actName === 'manual-backup-toggle' || actName === 'runrec-fold' || actName === 'inb-rec-fold') ev.preventDefault();
     handleAct(actEl); return;
   }
 });

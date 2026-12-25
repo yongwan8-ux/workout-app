@@ -3486,6 +3486,9 @@ html body #main .races .ri-vd>span{white-space:nowrap}
 /* ⑤ 홈 휴무일 박스 — 의미 단위 두 줄(12px · 각 줄 nowrap) */
 html body #main .offrec .offhint{flex-direction:column;align-items:flex-start;flex-wrap:nowrap;gap:1px;font-size:12px;line-height:1.5;letter-spacing:-.3px}
 html body #main .offrec .offhint>span{display:block;white-space:nowrap;max-width:100%}
+
+/* ⑥ 러닝 기록 본문 줄 앞 출처 배지 — 줄 첫머리 들여쓰기 제거 */
+html body #main .runrow .rbody .t2>.src{margin-left:0}
 </style>
 </head>
 <body>
@@ -10288,8 +10291,8 @@ function runRowHtml(r){
   if (num(r.cadence) > 0) metrics.push('<span class="nw">🦶 ' + Math.round(num(r.cadence)) + ' spm</span>');
   if (num(r.elevGain) > 0) metrics.push('<span class="nw">⛰️ +' + Math.round(num(r.elevGain)) + ' m</span>');
   if (num(r.calories) > 0) metrics.push('<span class="nw">🔥 ' + Math.round(num(r.calories)) + ' kcal</span>');
-  /* v105 — 인바디 2줄 카드처럼: 1줄(전체 폭 nowrap) = 날짜 · 종류 배지 · [페이스 … 아이콘],
-     2줄부터 = 날짜 칸 없이 전체 폭으로 시간·거리·심박·출처·스플릿·신발·지표. */
+  /* v105 — 1줄(시간·거리·심박) / 2줄(출처·스플릿·신발) — 스플릿이나 신발이 있으면 출처부터 새 줄 */
+  var extra = srcBadge(r.source) + spn + shn;
   return '<div class="runrow">' +
     '<div class="rhead1">' +
       /* v104 — 날짜와 요일을 한 줄로('12/20 일') */
@@ -10303,7 +10306,7 @@ function runRowHtml(r){
       '</div>' +
     '</div>' +
     '<div class="rbody" data-act="run-open" data-id="' + esc(r.id) + '" style="cursor:pointer">' +
-      '<div class="t2">' + fmtClock(r.durSec) + ' · ' + fmtKm(r.distanceKm) + 'km' + hr + ' ' + srcBadge(r.source) + spn + shn + '</div>' +
+      '<div class="t2">' + fmtClock(r.durSec) + ' · ' + fmtKm(r.distanceKm) + 'km' + hr + ((spn || shn) ? '<br>' + extra : ' ' + extra) + '</div>' +
       (metrics.length ? '<div class="t2" style="color:#9eb3c9">' + metrics.join(' · ') + '</div>' : '') +
       dlRowLineHtml(r.date, !r.shoeId) +
       (r.note ? '<div class="t2 note2">' + esc(r.note) + '</div>' : '') +

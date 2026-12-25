@@ -1957,16 +1957,20 @@ main{padding:16px 16px calc(104px + env(safe-area-inset-bottom))}
 
 /* ── 🏃 러닝 카드 안 날씨 배지 (맨 위 고정 카드 대신) ── */
 .st-wxwrap{margin:0 0 6px}
-.st-wxwrap .wxbar{margin:0;padding:10px 12px;border-radius:16px;background:#242C27;border:1px solid #3C4A42}
-.st-wxwrap .wxw{font-size:14px;font-weight:700;color:#DDE4DD}
-.st-wxwrap .wxf{font-size:12px;font-weight:600;color:#BBCAC0}
-.st-wxwrap .wxs{font-size:11.5px;color:#BBCAC0}
-.st-wxwrap .wxa{font-size:11.5px;color:#BBCAC0}
+.st-wxwrap .wxbar{margin:0;padding:9px 11px;border-radius:16px;background:#242C27;border:1px solid #3C4A42}
+.st-wxwrap .wxr1{gap:4px}
+.st-wxwrap .wxw{font-size:13px;font-weight:700;color:#DDE4DD}
+.st-wxwrap .wxf{font-size:11.5px;font-weight:600;color:#BBCAC0}
+.st-wxwrap .wxs{font-size:11px;color:#BBCAC0}
+.st-wxwrap .wxa{font-size:11px;color:#BBCAC0}
 .st-wxwrap .wxt{font-size:11px;color:#85948B}
-.st-wxwrap .wxr2{margin-top:6px;padding-top:6px}
-.st-wxwrap .wxbtn{height:30px;padding:0 10px;border-radius:999px;border-color:#3C4A42;background:#1A211D;color:#BBCAC0;font-size:11.5px;font-weight:600}
-.st-wxwrap .wxbtn.wxrf{width:32px;color:#5AF0B3;font-size:14px}
+.st-wxwrap .wxr2{margin-top:6px;padding-top:6px;gap:4px}
+.st-wxwrap .wxbtn{height:28px;padding:0 8px;border-radius:999px;border-color:#3C4A42;background:#1A211D;color:#BBCAC0;font-size:11px;font-weight:600}
+.st-wxwrap .wxbtn.wxrf{width:28px;color:#5AF0B3;font-size:13px}
 .st-wxwrap .wxbar .g.good{background:rgba(90,240,179,.16);color:#5AF0B3}
+/* 러닝 카드 머리 — [오늘][내일] 세그먼트와 한 줄에 들어가게 제목 16px (Stitch title-md 자리) */
+#planCard .lhead-row>.listhead{font-size:16px;letter-spacing:-.3px;margin-bottom:10px}
+#planCard .lhead-row>.listhead em{font-size:11.5px}
 
 /* ── ⚖️ 추천 러닝 카드 안으로 녹인 오늘 통합 부하 ── */
 .st-loadwrap{margin-top:12px;padding-top:12px;border-top:1px solid #3C4A42}
@@ -14729,7 +14733,7 @@ function bwCardHtml(){
   /* v85 — 체중×1.6~2.0 g 단백질 상자를 걷어냈다. 단백질·탄수·지방 목표는 🥗 오늘 먹을 탄·단·지
      카드 하나로 통합(같은 숫자를 두 카드가 다르게 적어 헷갈리던 중복). 여기는 체중 대비 중량만. */
   h += '<button class="bwlink" data-act="go-nut">🥗 하루 탄·단·지 목표는 회복 탭에서</button>';
-  h += '<div class="note" style="padding:8px 2px 0">' + +
+  h += '<div class="note" style="padding:8px 2px 0">' +
     (any ? '비율은 종목별 최고 기록(PR) 무게 기준이에요. ' : '무게를 적고 세트를 체크하면 종목별 비율이 채워져요. ') +
     '체중은 🧘 회복 → ⚖️ 인바디에서 고칠 수 있어요.</div></div>';
   return h;

@@ -2772,6 +2772,101 @@ body.v-run #main .pcal .pcd .pcd-ov,body.v-run #main .pcal .pcd .pcd-ref,body.v-
 .minihdr .m-tab{font-size:12px}
 .minihdr .m-tab span{font-size:11px}
 #btnList{font-size:13px}
+
+/* ── v101 가독성 3차 — 2차 실측에서 남은 12~13px 설명·라벨을 14px 로, 단위 표시만 12~13px ── */
+#main .plfold .pfc{font-size:14px;height:40px}
+#main .plfold .pfc i{font-size:14px;color:#C8D6CC}
+#main .race-shoe .chip{font-size:14px;min-height:36px}
+#main .chip{font-size:13px}
+#main button.chip{min-height:36px}
+
+/* 러닝 */
+body.v-run #main .races .ri-act-main{font-size:13px;color:#C8D6CC}
+body.v-run #main .races .ri-acts .mini{font-size:13px;min-height:32px}
+body.v-run #main .src{font-size:14px}
+
+/* 헬스 설명글 14px */
+#main .warm-tx span{font-size:14px}
+#main .warmfold{font-size:14px}
+#main .warmbtn{font-size:14px}
+#main .fp-row span{font-size:14px}
+#main .fp-dot{font-size:14px}
+#main .tip span{font-size:14px}
+#main .alt{font-size:14px}
+#main .gc-hint{font-size:14px}
+#main .bwgrid div span{font-size:14px}
+#main .liftrow .lp{font-size:14px}
+#main .restper{font-size:13px}
+#main .restrow .lbl{font-size:14px}
+#main .restrow .chip{font-size:14px}
+#main .addset{font-size:14px}
+#main .bwlink{font-size:14px}
+#main .gymSub button em,#main #gymSub button em{font-size:13px}
+#main .meta{font-size:14px}
+#main .names .meta{font-size:14px}
+#main .names .meta em{font-size:13px}
+#main .phasebtn .pb-k{font-size:13px}
+#main .phasebtn .pb-d{font-size:13px}
+#main .phasebtn .pb-n{font-size:14px}
+#main .phasebtn .pb-r b{font-size:13px}
+#main .phasebtn .pb-r em{font-size:13px}
+#main .skipbtn{font-size:13px}
+#main .setblk .set span.v{font-size:14px;color:#DDE4DD}
+#main .setblk .set span.n{font-size:14px}
+#main .card-head .thumb .tn{font-size:13px}
+#main .names .meta .gfi{font-size:13px}
+#main .gymmode .gdim-t{font-size:13px}
+#main .bb-tx em{font-size:13px}
+#main .bb-r{font-size:14px}
+#main .bb-ico{font-size:15px}
+
+/* 회복 표·목록 14px */
+#main .rt th{font-size:13px}
+#main .rt td{font-size:14px}
+#main .inbbars .ib span{font-size:12px}
+#main .lrow .lx i{font-size:14px}
+#main .inbact{font-size:14px;min-height:34px}
+#main .sober .sbt em{font-size:14px}
+#main .sober .sbb{font-size:14px;min-height:38px}
+#main .frow>button.chip{font-size:14px;min-height:38px}
+#main .nutday .nd-t em{font-size:14px}
+#main .nutday .nd-t b{font-size:15px}
+#main .inj-oneline{font-size:14px}
+#main #injFold i,#main #injFold em{font-size:14px}
+#main .ngcal{font-size:14px}
+
+/* 통계 14px */
+#main .seg button{font-size:14px}
+#main .statnav div span{font-size:14px}
+#main .statnav div b{font-size:16px}
+#main .wk2 .wk-h .wkn{font-size:11.5px}
+#main .wk2 .wk-h .wkd{font-size:11.5px}
+#main .wk2 .wk-h .wkm{font-size:11.5px}
+#main .wk2 .wk-sub{font-size:14px}
+#main .wk-tot{font-size:14px}
+#main .ishint{font-size:14px}
+#main .mlrow .mlbox span{font-size:14px;color:#C8D6CC}
+#main .growth .growrow .gr-l{font-size:14px}
+#main .growth .growrow .gr-d{font-size:13px}
+#main .growth .growrow .gr-v em{font-size:13px}
+#main .ysum .yhead .yt{font-size:14px}
+#main .ysum .yhead .yx{font-size:13px}
+#main .lrow .lx i{font-size:14px}
+#main .presets button{font-size:14px;min-height:36px}
+#main .imphow summary{font-size:14px}
+#main .howto div{font-size:14px}
+#main .drvrow .btn-ghost2{font-size:14px}
+#main .driveBox .backup-toggle span,#main .backup-toggle span{font-size:14px;color:#DDE4DD}
+#main .manual-sum span{font-size:14px}
+#main .backup-toggle i{font-size:13px}
+#main .garminCard .chip{font-size:13px}
+#main .hwkey span{font-size:12px}
+#main .hzleg span{font-size:13px}
+#main .mwchart .mwcol .mwl{font-size:12px}
+#main .mwchart .mwcol .mwv{font-size:13px}
+#main .mwkey span{font-size:13px}
+#main .kpi b em{font-size:13px}
+#main .lrow .ln{font-size:13px}
 </style>
 </head>
 <body>
@@ -9483,7 +9578,7 @@ function formHtml(){
   var more = logMoreOpen(ld);
   var h = flashHtml();
   if (!ed && !runFormOpen){
-    h += '<div class="frow" style="margin:2px 0"><span class="flbl" style="flex:1;color:var(--ink)">➕ 직접 러닝 기록 <em style="color:var(--mute);font-style:normal;font-size:11px;margin-left:4px">가민 자동 동기화 외 직접 입력</em></span>' +
+    h += '<div class="frow" style="margin:2px 0"><span class="flbl" style="flex:1;color:var(--ink)">➕ 직접 러닝 기록 <em style="color:#C8D6CC;font-style:normal;font-size:14px;margin-left:4px">가민 자동 동기화 외 직접 입력</em></span>' +
          '<button class="btn-ghost2" style="flex:0 0 auto;padding:7px 12px" data-act="run-form-toggle" aria-expanded="false">열기</button></div>';
     return h;
   }
@@ -15439,7 +15534,7 @@ function homeInjuryHtml(){
   if (!act.length)
     return '<div class="card"><div class="injnoline">' +
       '<span>🩹 부상 없음</span>' +
-      '<span style="color:#66748a;font-size:11px;font-weight:500;margin-left:auto">' + (all.length ? '완치 ' + all.length + '곳' : '특이사항 없음') + '</span>' +
+      '<span style="color:#C8D6CC;font-size:14px;font-weight:500;margin-left:auto">' + (all.length ? '완치 ' + all.length + '곳' : '특이사항 없음') + '</span>' +
       '</div></div>';
   var h = '<div class="card"><div class="listhead">🩹 부상 · 통증 <em>진행 중 ' + act.length + '곳</em></div>';
   for (var i = 0; i < act.length; i++){

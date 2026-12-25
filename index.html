@@ -2895,6 +2895,86 @@ body.v-run #main .races .ri-acts .mini{font-size:14px;min-height:32px}
 #main .chip{font-size:14px}
 #main .chip.addrace{font-size:14px}
 .wk2 .wk-sub{color:#C8D6CC}
+
+/* ═════════════════ v101 레이아웃 컴팩트 + 가로 캐러셀 ═════════════════
+   사용자: "글이 커지면 좋은데 스크롤이 많으면 보기 힘들거든" → 글씨 크기(14px+)와 터치 영역(44~56px)은 절대 줄이지 않고
+   카드 안 여백·카드/섹션 간격만 줄여 스크롤을 줄인다. 핵심 수치·맥락(목표·단위·전주 대비)은 그대로. */
+main{padding-top:12px}
+.card{padding:12px 12px 11px;margin-bottom:8px}
+.nutchip{padding:12px 12px 11px}
+.listhead{margin-bottom:8px}
+.rhead{margin:2px 2px 9px}
+.st-sec{margin:0 0 14px}
+.st-sechead{margin:0 2px 8px}
+.st-list{gap:8px}
+.st-wxwrap{margin:0 0 4px}
+.st-wxwrap .wxbar{padding:7px 10px}
+.st-wxwrap .wxr2{margin-top:4px;padding-top:4px}
+.st-loadwrap{margin-top:8px;padding-top:8px}
+#planCard #mixLoadCard{padding:10px 10px 9px}
+#planCard #mixLoadCard .listhead{margin-bottom:6px}
+.mixload .mlline{margin-top:4px}
+.mixload .mlready{margin-top:4px;padding:4px 8px}
+#planCard .lhead-row>.listhead{margin-bottom:6px}
+#wrecCard .wrec{gap:8px;padding:2px 0 0}
+.wrp{padding:9px 11px 7px}
+.wrp .wr-line{padding:4px 0 3px}
+.wrp .wrp-head + .wr-line{margin-top:3px}
+/* 홈 — 30km 휴무 안내·휴무일 배너·성장 핵심 카드 */
+details.offneed>summary{padding:11px 13px}
+.offneed .on-note{margin:8px 13px 6px}
+.offneed .on-rows{padding:0 13px 10px;gap:6px}
+.offband{padding:10px 12px}
+.card.offday{padding:11px 12px}
+#growthKeyCard{padding:11px 12px 11px}
+/* 러닝 탭 — 대회 캘린더·세로 카드들 */
+.card.races{padding:10px 10px 9px}
+.race-item{padding:9px 0 8px}
+.races .race-h{margin-bottom:4px}
+.pcal{padding:10px 10px 9px}
+.pcal-nav{margin:1px 0 4px}
+.pcal-grid{gap:1px 2px}
+.pcal-dow{padding:2px 0 3px}
+.pcd{min-height:48px;padding:3px 1px}
+.fitdiag{padding:10px 10px 9px}
+.phr{padding:10px 10px 9px}
+.card.phr .ptable td,.card.phr .ptable th{padding-top:6px;padding-bottom:6px}
+.card.pcal .pcal-det{margin-top:6px;padding-top:6px}
+.lhead-row{margin-bottom:6px}
+.card>.btn-ghost2{margin-top:6px}
+/* 회복 탭 — 입력칸 주변 */
+.frow{margin-top:6px}
+.rt td,.rt th{padding-top:6px;padding-bottom:6px}
+/* 통계 탭 */
+.statnav{margin:0 0 8px}
+.seg{margin:0 0 8px}
+.kpi{padding:10px 10px 9px}
+.wk2{padding:8px 0 6px}
+.lrow{padding:8px 0}
+.yhead{padding:8px 2px 7px}
+.imphow summary,.manual-sum{padding:8px 0}
+.drvrow{margin-top:6px}
+#growthCard .growrow{padding:6px 0 5px}
+
+/* ── 🏆 대회 캘린더 — 대표 대회 아래 나머지는 가로 스와이프(헬스 캐러셀과 같은 결) ── */
+.race-car{display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:2px 2px 4px;margin:0 -2px}
+.race-car::-webkit-scrollbar{display:none}
+.race-car .race-slide{flex:0 0 calc(86% - 6px);min-width:0;scroll-snap-align:start;display:flex}
+.race-car .race-slide>.race-item{width:100%;min-width:0;margin:0;padding:10px 10px 9px;border:1px solid #3C4A42;border-radius:14px;background:#242C27}
+.race-car .race-item>.ri-name{white-space:normal}
+.race-swipe{font-size:13px;font-weight:600;color:#BBCAC0;padding:2px 2px 0;text-align:right}
+.race-slide-ref{}
+
+/* ── 📆 월간 달력 · 🩺 현재 진단 · 💪 강도·페이스 — 가로 스와이프 캐러셀 + 3칸 탭 ── */
+.run-car-tabs{display:flex;gap:6px;margin:0 0 8px;padding:0 1px}
+.rc-tab{flex:1 1 0;min-width:0;min-height:44px;padding:0 4px;border-radius:12px;border:1px solid #3C4A42;background:#1A211D;color:#BBCAC0;font-size:13px;font-weight:700;letter-spacing:-.3px;white-space:nowrap;font-family:inherit;cursor:pointer}
+.rc-tab.on{border-color:#5AF0B3;background:rgba(90,240,179,.14);color:#5AF0B3}
+body.v-run #main .rc-tab{font-size:13px;color:#BBCAC0}
+body.v-run #main .rc-tab.on{color:#5AF0B3}
+.run-car{display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;scroll-padding:0;padding:0}
+.run-car::-webkit-scrollbar{display:none}
+.run-car>.run-slide{flex:0 0 100%;min-width:0;scroll-snap-align:start;padding:1px 2px 0}
+.run-car>.run-slide>.card{margin-bottom:8px}
 </style>
 </head>
 <body>
@@ -6273,6 +6353,8 @@ function handleAct(el){
   if (act === 'month-sum'){ monthSumOpen = !monthSumOpen; render(); return; }
   if (act === 'vol-card'){ volPlanCardOpen = !volPlanCardOpen; render(); return; }
   /* 📆 v95 — 월간 훈련 달력(접기 · 달 이동 · 날짜 선택) · 🩺 현재 수준 진단 · 💪 강도별 페이스·심박표 */
+  /* v101 — 러닝 탭 월간 달력·현재 진단·강도·페이스 가로 캐러셀: 탭으로 바로 이동 */
+  if (act === 'runcar-go'){ runCarGo(parseInt(el.getAttribute('data-i'), 10) || 0); return; }
   if (act === 'plancal-fold'){ planCalOpen = !planCalOpen; render(); return; }
   if (act === 'fitdiag-fold'){ fitDiagOpen = !fitDiagOpen; render(); return; }
   if (act === 'pacehr-fold'){ paceHrOpen = !paceHrOpen; render(); return; }
@@ -9720,10 +9802,18 @@ function viewLog(pre){
        (s.hr > 0 ? '평균 심박 ' + s.hr + ' bpm' : '심박 기록 없음') + '</div></div>';
   /* 🏁 v94 — 다중 대회 관리 카드: D-day · 목표/현재 VDOT · 회복 주 겹침 경고 */
   h += racesCardHtml();
-  /* 📆 v95 — 월간 훈련 달력(기본 펼침 · 접기 버튼) · 🩺 현재 수준 진단(접힘) · 💪 강도별 페이스·심박표(접힘) */
-  h += planCalCardHtml();
-  h += fitDiagCardHtml();
-  h += paceHrCardHtml();
+  /* 📆 v95 — 월간 훈련 달력(기본 펼침 · 접기 버튼) · 🩺 현재 수준 진단(접힘) · 💪 강도별 페이스·심박표(접힘)
+     v101 — 세로로 쌓지 않고 가로 스와이프 캐러셀 하나로. 위 3칸 탭으로 바로 이동 (#runCar / .rc-tab) */
+  h += '<div class="run-car-tabs" id="runCarTabs" role="tablist" aria-label="월간 달력 · 현재 진단 · 강도·페이스">' +
+       '<button type="button" class="rc-tab on" role="tab" aria-selected="true" data-act="runcar-go" data-i="0">📆 월간 달력</button>' +
+       '<button type="button" class="rc-tab" role="tab" aria-selected="false" data-act="runcar-go" data-i="1">🩺 현재 진단</button>' +
+       '<button type="button" class="rc-tab" role="tab" aria-selected="false" data-act="runcar-go" data-i="2">💪 강도·페이스</button>' +
+       '</div>' +
+       '<div class="run-car" id="runCar" role="group" aria-label="월간 달력 · 현재 진단 · 강도·페이스 — 옆으로 밀어 보기">' +
+       '<div class="run-slide" data-i="0">' + planCalCardHtml() + '</div>' +
+       '<div class="run-slide" data-i="1">' + fitDiagCardHtml() + '</div>' +
+       '<div class="run-slide" data-i="2">' + paceHrCardHtml() + '</div>' +
+       '</div>';
   /* 📋 v42 — 실제 러닝 기록을 맨 위에. 입력칸(상세 일지·직접 기록)은 아래에서 접혀 있다.
      v90 — 홈과 겹치던 러닝 추천(짧은 추천 카드 · 품질훈련 카드)은 러닝 일지에서 뺐다.
      오늘 추천은 🏠 홈의 🗓️ 오늘 추천 러닝 훈련 카드에서만 본다. */
@@ -13230,7 +13320,16 @@ function racesCardHtml(){
   if (raceMgrDraft) h += raceMgrFormHtml();
   if (!list.length && !raceMgrDraft)
     h += '<div class="race-empty"><span>🏆 등록한 대회 없음</span><button class="chip addrace" data-act="racemgr-new">대회 추가</button></div>';
-  for (i = 0; i < up.length; i++) h += raceItemHtml(up[i], list, cur);
+  /* v101 — 대표(본) 대회는 맨 위에 그대로, 나머지 대회는 헬스 캐러셀처럼 옆으로 밀어 본다 */
+  var upMain = [], upMore = [];
+  for (i = 0; i < up.length; i++){ if (up[i].main) upMain.push(up[i]); else upMore.push(up[i]); }
+  if (!upMain.length && upMore.length) upMain.push(upMore.shift());
+  for (i = 0; i < upMain.length; i++) h += raceItemHtml(upMain[i], list, cur);
+  if (upMore.length){
+    h += '<div class="race-car" id="raceCar" role="group" aria-label="추가 대회 ' + upMore.length + '개 — 옆으로 밀어 보기">';
+    for (i = 0; i < upMore.length; i++) h += '<div class="race-slide" data-rid="' + esc(upMore[i].id) + '">' + raceItemHtml(upMore[i], list, cur) + '</div>';
+    h += '</div><div class="race-swipe">↔ 옆으로 밀어서 다른 대회 ' + upMore.length + '개 보기</div>';
+  }
   if (past.length){
     h += '<details class="rpast"><summary>지난 대회 ' + past.length + '개 보기</summary>';
     for (i = 0; i < past.length; i++) h += raceItemHtml(past[i], list, cur);
@@ -20116,6 +20215,52 @@ function weeklyGoalCardHtml(){
 }
 
 /* ───────── 렌더 진입 ───────── */
+/* ═════ v101 — 러닝 탭 가로 캐러셀: 월간 훈련 달력 · 현재 수준 진단 · 강도별 페이스·심박표 ═════
+   세 카드를 overflow-x auto + scroll-snap 으로 옆으로 밀어 본다. 위 3칸 탭(.rc-tab)으로 바로 이동. */
+var runCarIdx = 0;
+function runCarMark(i){
+  var t = document.getElementById('runCarTabs');
+  if (!t) return;
+  var bs = t.querySelectorAll('.rc-tab'), k;
+  for (k = 0; k < bs.length; k++){
+    var on = (k === i);
+    if (on) bs[k].classList.add('on'); else bs[k].classList.remove('on');
+    bs[k].setAttribute('aria-selected', on ? 'true' : 'false');
+  }
+  runCarIdx = i;
+}
+function runCarLeft(c, kid){
+  return kid.getBoundingClientRect().left - c.getBoundingClientRect().left + c.scrollLeft;
+}
+function runCarGo(i){
+  var c = document.getElementById('runCar');
+  if (!c || !c.children.length) return;
+  i = Math.max(0, Math.min(c.children.length - 1, num(i)));
+  var kid = c.children[i];
+  if (kid){
+    var left = runCarLeft(c, kid);
+    if (c.scrollTo) c.scrollTo({ left: left, behavior: 'smooth' }); else c.scrollLeft = left;
+  }
+  runCarMark(i);
+}
+function runCarBind(){
+  var c = document.getElementById('runCar');
+  if (!c) return;
+  if (runCarIdx > 0 && c.children[runCarIdx]) c.scrollLeft = runCarLeft(c, c.children[runCarIdx]);
+  else runCarMark(0);
+  c.addEventListener('scroll', function(){
+    if (c._rcT) clearTimeout(c._rcT);
+    c._rcT = setTimeout(function(){
+      var best = 0, bd = 1e9, k;
+      for (k = 0; k < c.children.length; k++){
+        var d = Math.abs(runCarLeft(c, c.children[k]) - c.scrollLeft);
+        if (d < bd){ bd = d; best = k; }
+      }
+      if (best !== runCarIdx) runCarMark(best);
+      if (typeof save === 'function') {} /* 표시만 — 스크롤 위치는 저장하지 않는다 */
+    }, 70);
+  });
+}
 function render(){
   numpadClear();          /* v66 — 다시 그리면 입력칸이 사라지므로 키패드 타이머만 정리(blur 없음) */
   if (!gymViewOn()) gymDimHide(false);      /* 헬스 탭을 벗어나면 절전 화면을 닫는다 */
@@ -20132,6 +20277,7 @@ function render(){
   setViewClass();
   /* v64 — 집중 카드 트랙 높이를 지금 카드에 맞춘다(그린 직후 한 번, 그 뒤로는 ResizeObserver) */
   gymCarFit(); gymFitBind(); gymCarFitSoon();
+  runCarBind();            /* v101 — 월간 달력·현재 진단·강도·페이스 가로 캐러셀 탭 표시 동기화 */
   renderHeader(); renderRest();
   saveWarnSync();          /* ⚠️ 저장 실패 중이면 모든 화면 위에 띄운다 */
   flashMsg = ''; flashBad = false;

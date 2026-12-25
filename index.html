@@ -3187,6 +3187,7 @@ html body #main .races .ri-badge,html body #main .races .ri-mainb,html body #mai
 html body #main .races .ri-act-main,html body #main .races .ri-acts .mini,html body #main .races .raclabel,
 html body #main .races .raclabel em.rcnt,html body #main .ract button,
 html body #main .races .race-h .chip,html body #main .races .race-h .raclabel,
+html body #main .chip{white-space:nowrap}
 html body #main .chip,html body #main .chip.addrace,html body #main .tchip,
 html body #main .field>span,html body #main .field em,html body #main .flbl,
 html body #main .foldbtn,html body #main .fwtog,html body #main .btn-ghost2,
@@ -3387,6 +3388,8 @@ html body #main #inbNutritionCard .listhead{white-space:nowrap;overflow:hidden;t
 html body #main .laphint{padding:4px 8px;font-size:11.5px;line-height:1.4;letter-spacing:-.45px}
 html body #main .ngf{letter-spacing:-.15px}
 html body #main .ngf .nws{white-space:nowrap}
+html body #main .shoe-foot{gap:4px}
+html body #main .shoe-foot .chip{padding:5px 9px}
 /* v103 — id 선택자(v101 2·3차)가 이기는 자리도 같은 값으로 맞춘다 */
 html body #main #planCard .lhead-row>.listhead em{display:block;margin-left:0;margin-top:1px;font-size:12px}
 html body #main #planCard #mixLoadCard .listhead{font-size:13.5px}
@@ -5196,7 +5199,7 @@ function esc(s){
 /* ───────── v103 — 토큰 줄바꿈 방지 (D-86 · -6.1kg · 6'11"~6'24" · 1,673kcal …) ─────────
    #main 안 텍스트 노드에서 D-day·범위·수치+단위·날짜·시각 토큰만 <span class="nw"> 로 감싼다
    (white-space:nowrap — 하이픈·공백에서 두 줄로 쪼개지지 않게). 글자·텍스트 내용은 그대로다. */
-var NW_TOKEN = /D[-+]\d+(?:\s*~\s*D[-+]\d+)?|D-DAY|\d+(?:\.\d+)?'\d+"(?:\s*~\s*\d+(?:\.\d+)?'\d+")?(?:\/km)?|\d+(?:\.\d+)?~\d+(?:\.\d+)?(?: ?(?:kg\/h|km\/h|kg|km|kcal|g\/kg|g|%|bpm|분|초|회|세트|주|일|배))?|[↑↓▲▼][+\-±]?\d+(?:[.,]\d+)?(?: ?(?:kg|km|kcal|g\/kg|g|%|bpm|분|초|회|세트|배|주|일))?|[+\-±]\d+(?:[.,]\d+)?(?: ?(?:kg|km|kcal|g\/kg|g|%|bpm|분|초|회|세트|배|주|일))?|\d{1,2}:\d{2}(?::\d{2})?|\d{4}\.\d{2}\.\d{2}|\d{1,2}\/\d{1,2}|\d+(?:[.,]\d+)* ?(?:kg|km\/h|km|kcal|g\/kg|g|%|bpm|m\/s|ms|ml|분|초|회|세트|주|일|배|개월|개|공기|스쿱|줌|큰술|시간)/g;
+var NW_TOKEN = /D[-+]\d+(?:\s*~\s*D[-+]\d+)?|D-DAY|\d+(?:\.\d+)?'\d+"(?:\s*~\s*\d+(?:\.\d+)?'\d+")?(?:\/km)?|\d+(?:\.\d+)?~\d+(?:\.\d+)?(?: ?(?:kg\/h|km\/h|kg|km|kcal|g\/kg|g|%|bpm|분|초|회|세트|주|일|배))?|[↑↓▲▼][+\-±]?\d+(?:[.,]\d+)?(?: ?(?:kg|km|kcal|g\/kg|g|%|bpm|분|초|회|세트|배|주|일))?|[+\-±]\d+(?:[.,]\d+)?(?: ?(?:kg|km|kcal|g\/kg|g|%|bpm|분|초|회|세트|배|주|일))?|\d{1,2}:\d{2}(?::\d{2})?|\d{4}\.\d{2}\.\d{2}|\d+(?:\.\d+)? ?\/ ?\d+(?:\.\d+)?(?: ?(?:km|kg|회|분|%))?|\d{1,2}\/\d{1,2}|\d+(?:[.,]\d+)* ?(?:kg|km\/h|km|kcal|g\/kg|g|%|bpm|m\/s|ms|ml|분|초|회|세트|주|일|배|개월|개|공기|스쿱|줌|큰술|시간)/g;
 function nwWrap(root){
   if (!root || !root.querySelectorAll || typeof document.createTreeWalker !== 'function') return root;
   var nodes = [], w = document.createTreeWalker(root, 4, null, false), n, i, m, frag, txt, last, sp, pe;
@@ -12443,7 +12446,7 @@ function loadCardHtml(){
   h += mixEqHtml(mx) + mixWeekLineHtml(mx);
   h += '<div class="vdhint" style="padding:2px 1px 0">' +
     (ratio > 0 ? '세션 부하 <b class="' + cls + '">' + (Math.round(ratio * 100) / 100).toFixed(2) + '배</b>' : '부하 비율은 4주 기록이 더 쌓이면 나와요') +
-    ' · 1.5배가 넘으면 급증으로 봐요' + (trimp > 0 ? ' · TRIMP ' + trimp : '') + '</div>';
+    ' · 1.5배가 넘으면 급증으로 봐요' + (trimp > 0 ? ' · <span class="nw">TRIMP ' + trimp + '</span>' : '') + '</div>';
   h += mixReadyHtml(mx);
   return h + '</div>';
 }

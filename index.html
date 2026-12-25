@@ -19013,9 +19013,11 @@ function fatigueLineHtml(rc){
   else if (f.level === 1) head = ic + ' 피로·추이 반영 (80%)';
   else if (f.level === 2) head = ic + ' 피로 누적 (60%) · 회복 추천';
   else head = '🛌 강한 피로 · 휴식 권장';
-  var txt = head + (det.length ? ' · ' + det.join(' · ') : '');
-  if (rc.type !== rc.planType) txt += ' · ' + rc.planType + '→' + rc.type;
-  else if (rc.adjusted && !rc.taper) txt += ' · ' + fmtKm(rc.plannedKm) + '→' + fmtKm(rc.km) + 'km';
+  /* v104 — 구분자 ' · ' 의 점을 앞 조각에 붙인다(앞 공백만 줄바꿈 금지 \u00A0) — 좁은 폰에서 둘째 줄이 '· 최근 7일…' 로 시작하지 않고 '… ·' 뒤에서 끊긴다 */
+  var SEP = '\u00A0· ';
+  var txt = head + (det.length ? SEP + det.join(SEP) : '');
+  if (rc.type !== rc.planType) txt += SEP + rc.planType + '→' + rc.type;
+  else if (rc.adjusted && !rc.taper) txt += SEP + fmtKm(rc.plannedKm) + '→' + fmtKm(rc.km) + 'km';
   return '<div class="fatline' + cls + '" id="fatLine">' + esc(dayWord(txt, rc.date)) +
     (cue ? '<div class="fat-cue" id="fatCue">' + esc(cue) + '</div>' : '') + '</div>';
 }

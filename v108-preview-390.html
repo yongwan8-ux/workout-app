@@ -79,20 +79,25 @@
         if (tabBtn && tab !== 'home') tabBtn.click();
         var boff = d.querySelector('[data-act="banner-off"]');
         if (boff) boff.click();
-        if (window.__fs !== 1){
+        function applyFs(){
+          if (window.__fs === 1) return;
           /* 넓은 글꼴 시뮬레이션: 글자 크기만 fs 배 (레이아웃 폭은 그대로) */
           var els = d.querySelectorAll('#main *, header *, .minihdr *, .st-dock *');
           var sizes = [];
           for (var i=0;i<els.length;i++){
+            if (els[i].getAttribute('data-fs')) continue;
             var c = ww.getComputedStyle(els[i]);
             sizes.push([els[i], parseFloat(c.fontSize) * window.__fs]);
           }
-          for (var j=0;j<sizes.length;j++){ sizes[j][0].style.fontSize = sizes[j][1].toFixed(2) + 'px'; }
+          for (var j=0;j<sizes.length;j++){ sizes[j][0].setAttribute('data-fs','1'); sizes[j][0].style.fontSize = sizes[j][1].toFixed(2) + 'px'; }
         }
+        window.__applyFs = applyFs;
+        applyFs();
         var openIds = (q.get('open') || '').split(',').filter(Boolean);
         openIds.forEach(function(id){ var el = d.getElementById(id); if (el) el.setAttribute('open', ''); });
         var clicks = (q.get('click') || '').split('|').filter(Boolean);
         clicks.forEach(function(sel){ var el; try { el = d.querySelector(sel); } catch(e){} if (el) el.click(); });
+        applyFs();
         var to = q.get('to') || '';
         function scrollToId(){ if (!to) return; var el = d.getElementById(to) || d.querySelector('.' + to); if (el){ ww.scrollTo(0, el.getBoundingClientRect().top + ww.scrollY - 8); } }
         scrollToId();

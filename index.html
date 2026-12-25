@@ -2999,6 +2999,58 @@ body.v-run #main .rc-tab.on{color:#5AF0B3}
 #growthKeyCard{padding:10px 12px}
 .st-sechead{margin:0 2px 6px}
 .st-sec{margin:0 0 12px}
+
+/* ═════════════════ v102 — 줄바꿈 고아·글자 잘림 마무리 (390px 5탭 실측 · 기능 변화 없음) ═════════════════ */
+
+/* ① 홈 날씨 배지 — 📍 파주와 ↻ 새로고침을 오른쪽 한 그룹으로 묶는다(↻ 만 다음 줄에 떨어지지 않게) */
+.wxside{flex:0 0 auto;display:flex;align-items:center;gap:4px;margin-left:auto}
+
+/* ② 러닝 대회 캐러셀 카드 — 참가/참고용 · 대표로 · 수정 · 삭제 4버튼 한 줄 */
+.race-car .ri-acts{flex-wrap:nowrap;gap:4px}
+.race-car .ri-acts .mini{padding:0 8px}
+
+/* ③ 최근 8주 주간 마일리지 범례 — 민트 1색 안에서 명도 3단(보통 중간 초록 · +10%↑ 밝은 민트 · 컷백 짙은 회녹색) */
+.mwcol .mwbar i{background:linear-gradient(180deg,#1f6b50,#25a86b)}
+.mwcol.up .mwbar i{background:linear-gradient(180deg,#34D399,#5AF0B3)}
+.mwcol.cut .mwbar i{background:linear-gradient(180deg,#5A6A60,#3C4A42)}
+.mwkey span:nth-child(1) i{background:#25a86b!important}
+.mwkey span:nth-child(2) i{background:#5AF0B3!important}
+.mwkey span:nth-child(3) i{background:#5A6A60!important}
+
+/* ④ 러닝 페이스 — 대회 목표 줄의 '목표 변경' 칩이 제목과 한 줄에 */
+.splitrace .chip{padding:0 9px}
+
+/* ⑤ 헬스 Day 탭 — '가슴·어깨·삼두' · '부상 방지·지구력' 이 잘리지 않게 칸 폭을 글자에 맞춘다 */
+#main .subnav#gymSub{display:flex;gap:4px}
+#main .subnav#gymSub button{flex:1 1 auto;min-width:0;padding-left:4px;padding-right:4px}
+#main .subnav#gymSub button b,#main .subnav#gymSub button em{overflow:visible;text-overflow:clip}
+
+/* ⑥ 통계 — 헬스 완료 KPI 부제(D1 0 · D2 0 · D3 0 · 보강 0)를 '…' 대신 줄바꿈으로 */
+#main .kpi i{white-space:normal;line-height:1.3;text-overflow:clip}
+
+/* ⑦ 통계 백업 머리 — 부제가 모자라면 아래 줄로('☁️ 구글 드라이브 자동 백업' / '폰을 바꿔도 기록이 살아나요') */
+#main .drvh{flex-wrap:wrap;row-gap:1px}
+#main .drvh em{white-space:normal;overflow:visible;text-overflow:clip;flex:1 1 auto}
+
+/* ⑧ 러닝 상세 일지 칩 — 한 줄에 하나만 떨어지던 것들(풍향 8 · 몸 상태 7 · 급수 4)을 고른 칸으로 */
+#main .dlchips.winddir{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
+#main .dlchips.winddir button{padding:0 4px}
+#main .dlchips.fuel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+#main .dlchips.feel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+#main .dlchips.feel button{padding:0 4px;min-width:0}
+#main .dlchips.feel button[data-v="무릎·발목"]{grid-column:span 2}
+
+/* ⑨ 러닝 4주 점검 주별 표 — 14px 글씨에 맞춘 열 폭(거리/목표·횟수 잘림·머리 줄바꿈 해소) */
+@media (min-width:350px){
+  body.v-run #main .fwwh,body.v-run #main .fwwr,body.v-run #main .fwwt{grid-template-columns:minmax(0,1fr) 70px 78px 32px;gap:4px}
+  body.v-run #main .fwwh span{white-space:nowrap}
+}
+
+/* ⑩ 러닝 주간 볼륨 계획 — '12/21 이번'이 옆 km 와 겹치지 않게 첫 칸을 글자 폭에 맞춤 */
+body.v-run #main .volplan .vprow{grid-template-columns:auto 48px auto minmax(0,1fr) auto;gap:4px}
+
+/* ⑪ 러닝 4주 점검 상한 줄 — 문장이 '…'로 잘리지 않고 두 줄로 */
+body.v-run #main .fwrow span{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.3}
 </style>
 </head>
 <body>
@@ -11416,7 +11468,7 @@ function goalCardHtml(){
     /* 🏆 목표 대회가 있으면 그 기록으로 계산 — 대회 날 뛸 계획이니까. 다른 목표는 한 번 눌러 시험한다. */
     goalBox = '<div class="splitrace">🏆 <b>' + esc(state.race.name || '목표 대회') + '</b> ' +
       fmtClock(g.sec) + ' · 풀 42.195km' +
-      '<button class="chip" data-act="split-alt" data-on="1">다른 목표로 계산</button></div>';
+      '<button class="chip" data-act="split-alt" data-on="1" title="다른 목표 기록으로 다시 계산해 보기">목표 변경</button></div>';
   } else {
     goalBox = '<div class="presets">' + raceChips(num(c.goal) || 42195) + '</div>' +
       '<label class="field solo"><span>목표 기록 · 시·분·초</span><b class="hms">' +
@@ -11869,9 +11921,10 @@ function mileageWeeksHtml(){
       '<span class="mwl">' + mdKr(r.a) + '</span></div>';
   }
   h += '</div><div class="mwkey">' +
+       /* v102 — 민트 1색 안에서 명도로 3종 구분: 보통(중간 초록) · +10%↑(밝은 민트) · 컷백(짙은 회녹색) */
        '<span><i style="background:#25a86b"></i>보통</span>' +
-       '<span><i style="background:#c9a03c"></i>+10%↑</span>' +
-       '<span><i style="background:#3f6ea6"></i>컷백</span>' +
+       '<span><i style="background:#5AF0B3"></i>+10%↑</span>' +
+       '<span><i style="background:#5A6A60"></i>컷백</span>' +
        '<span class="sp">주 최고 ' + fmtKm(max) + 'km</span></div>';
   return h + '</div>';
 }
@@ -12145,7 +12198,8 @@ function viewStats(pre){
   /* ⚖️ 체중 대비 중량은 🏋️ 헬스 탭에만 둔다 (v43 — 통계와 겹치지 않게) */
   h += prCardHtml(0);
   /* v101 — 통계 탭이 길어지지 않게 가민 동기화·설정과 백업은 기본 접힘 <details> 로 둔다(기능은 그대로) */
-  h += statsFoldHtml('garminFold', '⌚ 가민 동기화 · 설정', '러닝 · 수면 · 안정시 심박 · HRV', garminCardHtml());
+  /* v102 — 좁은 390px 요약 줄에서 부제가 잘리지 않게 짧게 */
+  h += statsFoldHtml('garminFold', '⌚ 가민 동기화 · 설정', '러닝·수면·심박·HRV', garminCardHtml());
   /* v85 — 수동 파일 가져오기 카드는 걷어냈다. 러닝은 가민 커넥트 동기화로만 들어오고,
      기기를 바꿀 때는 아래 💾 백업/복원(JSON·드라이브)을 쓴다. */
   h += statsFoldHtml('backupFold', '💾 백업 · 복원', '드라이브 자동 백업 · 파일 백업', backupHtml());
@@ -13194,7 +13248,8 @@ function raceItemHtml(r, list, cur){
   }
   h += '<div class="ri-acts">' +
     (r.main ? '<span class="ri-act-main">참가 전용 · 테이퍼·목표 기록 기준</span>'
-            : '<button class="mini att' + (isJoin ? ' on' : ' ref') + '" data-act="racemgr-attend" data-id="' + esc(r.id) + '" data-att="' + esc(at) + '" aria-pressed="' + (isJoin ? 'true' : 'false') + '" title="1탭으로 참가 ↔ 참고용">' + (isJoin ? '참가 ✓ · 누르면 참고용' : '참고용 · 누르면 참가') + '</button>' +
+            /* v102 — 라벨을 짧게(참가 ✓ / 참고용) 해 #raceCar 카드에서 4버튼이 한 줄에 들어간다. 토글 안내는 툴팁·aria-label 로 */
+            : '<button class="mini att' + (isJoin ? ' on' : ' ref') + '" data-act="racemgr-attend" data-id="' + esc(r.id) + '" data-att="' + esc(at) + '" aria-pressed="' + (isJoin ? 'true' : 'false') + '" title="1탭으로 참가 ↔ 참고용" aria-label="' + (isJoin ? '참가 — 누르면 참고용으로 바뀜' : '참고용 — 누르면 참가로 바뀜') + '">' + (isJoin ? '참가 ✓' : '참고용') + '</button>' +
               '<button class="mini" data-act="racemgr-main" data-id="' + esc(r.id) + '">대표로</button>') +
     '<button class="mini" data-act="racemgr-edit" data-id="' + esc(r.id) + '">수정</button>' +
     '<button class="mini dager" data-act="racemgr-del" data-id="' + esc(r.id) + '">삭제</button></div>';
@@ -19469,10 +19524,12 @@ function wxWetOn(ds){
 }
 function wxBarHtml(){
   var here = wxHere(), v = wxView(), c = v.c;
-  var side = '<span class="wxsp"></span>' +
+  /* v102 — 📍 위치와 ↻ 새로고침을 한 오른쪽 그룹(.wxside)으로 묶는다.
+     자리가 좁으면 두 버튼이 함께 다음 줄 오른쪽으로 내려가고, ↻ 만 혼자 떨어지지 않는다. */
+  var side = '<span class="wxside">' +
     '<button class="wxbtn wxloc" data-act="wx-locate" aria-label="현재 위치로 날씨 다시 찾기">' +
       (wxLocating ? '📍 찾는 중' : '📍 ' + esc(here.label)) + '</button>' +
-    '<button class="wxbtn wxrf" data-act="wx-refresh" aria-label="날씨 새로고침">↻</button>';
+    '<button class="wxbtn wxrf" data-act="wx-refresh" aria-label="날씨 새로고침">↻</button></span>';
   if (!c){
     /* v42 — 날씨를 못 불러왔고(오프라인·서버 오류) 저장해 둔 값도 없으면 오류 상자 대신 바를 감춘다.
        자리(#wxBar)는 남겨 두어 나중에 날씨가 들어오면 그 자리에서 바로 채운다. */

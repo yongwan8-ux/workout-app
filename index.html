@@ -3418,6 +3418,30 @@ html body #main #planCard .planrec .plr b{font-size:12.5px}
 /* ── ⑪ 토큰 줄바꿈 방지 (nwWrap 이 감싼 span·인라인 nowrap) ── */
 .nw{display:inline!important;white-space:nowrap!important}
 .fwnw{white-space:nowrap}
+
+/* ═════════════════ v104 — 최근 7일 누적 한 줄 · 캐러셀 한 칸씩 · 러닝·헬스 줄맞춤 · 신발 직접 고른 기록만 (2026-12-25) ═════════════════ */
+
+/* ① 홈 '오늘 통합 부하' — 최근 7일 누적은 한 덩어리로 · 왼쪽/오른쪽 한 줄, 좁으면 덩어리째 줄바꿈(누적과 숫자가 갈라지지 않는다) */
+html body #main .mixload .mlline{flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 8px}
+html body #main .mixload .mlline>span{white-space:nowrap}
+html body #main .mixload .mlline>span.mlwr{margin-left:auto}
+html body #main .mixload .mlline,html body #main .mixload .mlline span,html body #main .mixload .mlline b{font-size:12px}
+
+/* ② 가로 캐러셀 — 빠르게 밀어도 한 장씩 끊어서 멈춘다(대회 캘린더 · 월간 달력/진단/페이스) */
+.race-car .race-slide,.run-car>.run-slide{scroll-snap-stop:always}
+
+/* ③ 러닝 탭 — 16주 롱런 2줄 요약 · 기록 날짜 한 줄('12/20 일') */
+html body #main .lrunrow .lrchips{flex:0 0 100%;display:flex;flex-wrap:wrap;gap:4px}
+html body #main .lrunrow .lrlong{margin-left:auto}
+html body.v-run #main .rdate{flex:0 0 auto;min-width:40px;display:flex;align-items:baseline;justify-content:center;gap:3px;white-space:nowrap}
+html body.v-run #main .rdate b{display:inline}
+
+/* ④ 대회 카드 — 삭제 버튼을 오른쪽 끝에 띄우지 않고 수정 옆에 gap 으로 붙인다 */
+html body #main .races .ri-acts .mini.dager{margin-left:0}
+
+/* ⑤ 헬스 탭 — 캐러셀 안내는 '·' 자리에서만 두 줄, '저장돼요' 한 단어가 떨어지지 않게 */
+html body #main .gc-hint{font-size:11.5px}
+html body #main .gc-hint span{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -4147,7 +4171,7 @@ function fresh(){
     race: { name: '', date: '', goalSec: 0, raceShoeId: '', checklist: { date: '', done: {} } },
     races: [],                    /* 🏁 v94 — 다중 대회 목록 [{ id, name, date, distM, goalSec, main, memo }] · 비어 있으면 state.race 에서 채운다 */
     shoes: [], shoeDraft: null,
-    defaultShoeId: '',               /* 👟 v99 — 기본 신발(가민 동기화·shoeId 없는 러닝에 자동으로 붙는다) */
+    defaultShoeId: '',               /* 👟 v99 기본 신발 — v104 부터 자동 연결 안 함(저장값만 남겨 둔다) */
     logs: {}, recovery: {}, lifts: {}, injuries: [], injDraft: blankInjDraft(),
     inbody: {}, inbDate: todayStr(),
     inbodyGoal: 0,                /* v72 — 목표 체중(kg). 0 = 미설정 — 인바디 체중과 견줘 감량기/유지기를 가른다 */
@@ -4623,7 +4647,7 @@ function normalize(raw){
       if (!dupSh) st.shoes.push(nsh);
     }
   }
-  /* 👟 v99 — 기본 신발. 저장값이 있고 은퇴하지 않았으면 그대로, 없으면 신발이 1개일 때 자동 지정 */
+  /* 👟 v99 — 기본 신발 저장값은 그대로 보존한다(v104 부터 자동 연결에는 쓰지 않는다) */
   st.defaultShoeId = String(raw.defaultShoeId == null ? '' : raw.defaultShoeId).slice(0, 40);
   /* v43 — 대회화로 지정한 신발이 목록에 없거나 은퇴했으면 지정을 풉니다 */
   if (st.race && st.race.raceShoeId){
@@ -4866,9 +4890,8 @@ function normalize(raw){
   st.riceBowlG = (rb0 >= 80 && rb0 <= 500) ? Math.round(rb0) : 210;
   /* 📝 일지에서 고른 신발을 그날 러닝에 이어 준다 — 예전 버전에서 일지만 골라 둔 날도 누적에 들어간다 */
   try { syncLogShoes(st); } catch(e){}
-  /* 👟 v99 — 기본 신발 자동 지정 + shoeId 없는 러닝(가민 동기화 등)에 기본 신발 연결.
-     다른 신발이 이미 적힌 기록은 건드리지 않는다(마이그레이션은 한 번만 들어가고 그 뒤로는 비어 있는 기록만 채운다). */
-  try { shoeDefaultMigrate(st); } catch(e){}
+  /* v104 — v99 의 기본 신발 자동 지정·빈 shoeId 러닝 자동 연결(shoeDefaultMigrate)은 해제했다.
+     신발은 사용자가 직접 고른(수정한) 기록에만 붙고, 신발을 고르지 않은 가민 연동 기록은 비어 있는 그대로 둔다. */
   return st;
 }
 
@@ -5205,7 +5228,9 @@ function esc(s){
 /* ───────── v103 — 토큰 줄바꿈 방지 (D-86 · -6.1kg · 6'11"~6'24" · 1,673kcal …) ─────────
    #main 안 텍스트 노드에서 D-day·범위·수치+단위·날짜·시각 토큰만 <span class="nw"> 로 감싼다
    (white-space:nowrap — 하이픈·공백에서 두 줄로 쪼개지지 않게). 글자·텍스트 내용은 그대로다. */
-var NW_TOKEN = /D[-+]\d+(?:\s*~\s*D[-+]\d+)?|D-DAY|\d+(?:\.\d+)?'\d+"(?:\s*~\s*\d+(?:\.\d+)?'\d+")?(?:\/km)?|\d+(?:\.\d+)?~\d+(?:\.\d+)?(?: ?(?:kg\/h|km\/h|kg|km|kcal|g\/kg|g|%|bpm|분|초|회|세트|주|일|배))?|[↑↓▲▼][+\-±]?\d+(?:[.,]\d+)?(?: ?(?:kg|km|kcal|g\/kg|g|%|bpm|분|초|회|세트|배|주|일))?|[+\-±]\d+(?:[.,]\d+)?(?: ?(?:kg|km|kcal|g\/kg|g|%|bpm|분|초|회|세트|배|주|일))?|\d{1,2}:\d{2}(?::\d{2})?|\d{4}\.\d{2}\.\d{2}|\d+(?:\.\d+)? ?\/ ?\d+(?:\.\d+)?(?: ?(?:km|kg|회|분|%))?|\d{1,2}\/\d{1,2}|\d+(?:[.,]\d+)* ?(?:kg|km\/h|km|kcal|g\/kg|g|%|bpm|m\/s|ms|ml|분|초|회|세트|주|일|배|개월|개|공기|스쿱|줌|큰술|시간)/g;
+/* v104 — '최근 7일'(최근 N일 · 뒤에 거리 km 이 오면 그 숫자까지)을 한 토큰으로 묶어 '최근'과 '7일'이 갈라지지 않게.
+   '4.5→3.5km' 같은 화살표 범위도 한 토큰으로. */
+var NW_TOKEN = /최근\s*\d+일(?:\s*\d+(?:\.\d+)?\s*km)?|D[-+]\d+(?:\s*~\s*D[-+]\d+)?|D-DAY|\d+(?:\.\d+)?'\d+"(?:\s*~\s*\d+(?:\.\d+)?'\d+")?(?:\/km)?|\d+(?:\.\d+)?\s*→\s*\d+(?:\.\d+)?\s*(?:km|kg|%)?|\d+(?:\.\d+)?~\d+(?:\.\d+)?(?: ?(?:kg\/h|km\/h|kg|km|kcal|g\/kg|g|%|bpm|분|초|회|세트|주|일|배))?|[↑↓▲▼][+\-±]?\d+(?:[.,]\d+)?(?: ?(?:kg|km|kcal|g\/kg|g|%|bpm|분|초|회|세트|배|주|일))?|[+\-±]\d+(?:[.,]\d+)?(?: ?(?:kg|km|kcal|g\/kg|g|%|bpm|분|초|회|세트|배|주|일))?|\d{1,2}:\d{2}(?::\d{2})?|\d{4}\.\d{2}\.\d{2}|\d+(?:\.\d+)? ?\/ ?\d+(?:\.\d+)?(?: ?(?:km|kg|회|분|%))?|\d{1,2}\/\d{1,2}|\d+(?:[.,]\d+)* ?(?:kg|km\/h|km|kcal|g\/kg|g|%|bpm|m\/s|ms|ml|분|초|회|세트|주|일|배|개월|개|공기|스쿱|줌|큰술|시간)/g;
 function nwWrap(root){
   if (!root || !root.querySelectorAll || typeof document.createTreeWalker !== 'function') return root;
   var nodes = [], w = document.createTreeWalker(root, 4, null, false), n, i, m, frag, txt, last, sp, pe;
@@ -6241,7 +6266,7 @@ function gymBonusHtml(d, ds){
   var first = names[0] || '';
   var sub = on
     ? (esc(first) + ' 등 ' + bx.length + '종목 · 기본 5종목과 함께 ' + d.ex.length + '종목 ' + totalSetsOf(ds) + '세트')
-    : ('로테이션 무관 고정 · ' + esc(first) + ' 등 3종목 추가 (약 ' + bonusEstMin(d) + '분)');
+    : ('로테이션 무관 고정 · ' + esc(first) + ' 등 3종목 추가 <span class="nw">(약 ' + bonusEstMin(d) + '분)</span>');
   var warn = legBonusWarnOf(d);
   return '<button class="card bonus' + (on ? ' on' : '') + '" data-act="gym-bonus" data-day="' + d.id + '"' +
     ' aria-pressed="' + (on ? 'true' : 'false') + '"' +
@@ -6372,7 +6397,8 @@ function viewDay(pre){
 
   h += cardsHtml;
   if (focus) h += '</div></div>' + gymCarNavHtml(d, ds) +
-    '<div class="gc-hint">좌우로 밀거나 위 번호를 눌러 종목을 넘겨요 · 세트 체크는 그대로 저장돼요</div>';
+    /* v104 — '·' 자리에서만 두 줄로 — '저장돼요' 한 단어만 둘째 줄에 떨어지지 않게(각 조각 nowrap) */
+    '<div class="gc-hint"><span>좌우로 밀거나 위 번호를 눌러 종목을 넘겨요</span> · <span>세트 체크는 그대로 저장돼요</span></div>';
 
   h += gymBonusHtml(d, ds);                     /* 🔥 v83 — 더 털기(+러닝 보강 3종목) 토글 */
   h += bwCardHtml();
@@ -7361,18 +7387,6 @@ function handleAct(el){
       flashMsg = rshNow
         ? ('👟 대회화로 지정 — ' + rshNow.name + ' · 누적 ' + fmtKm(shoeKm(rshNow)) + ' km')
         : '👟 대회화 지정을 풀었어요';
-      flashBad = false;
-      save(); render();
-    }
-    return;
-  }
-  if (act === 'shoe-default'){
-    /* 👟 v99 — 기본화 지정: 신발을 안 적은 가민 동기화 러닝·빈 shoeId 러닝에 자동으로 붙는다 */
-    if (setDefaultShoe(el.getAttribute('data-id'))){
-      var dshNow = defaultShoeOf(), dshN = fillDefaultShoeIn(state);
-      flashMsg = dshNow
-        ? ('👟 기본화로 지정 — ' + dshNow.name + ' · 누적 ' + fmtKm(shoeKm(dshNow)) + ' km' + (dshN ? ' · 신발 없는 러닝 ' + dshN + '회 연결' : ''))
-        : '👟 기본화를 지정했어요';
       flashBad = false;
       save(); render();
     }
@@ -10227,7 +10241,8 @@ function runRowHtml(r){
   if (num(r.elevGain) > 0) metrics.push('<span class="nw">⛰️ +' + Math.round(num(r.elevGain)) + ' m</span>');
   if (num(r.calories) > 0) metrics.push('<span class="nw">🔥 ' + Math.round(num(r.calories)) + ' kcal</span>');
   return '<div class="runrow">' +
-    '<div class="rdate"><b>' + mdKr(r.date) + '</b><span>' + dowKr(r.date) + '</span></div>' +
+    /* v104 — 날짜와 요일을 한 줄로('12/20 일') — 공간이 허용하면 한 줄, 좁으면 통째로 두 줄 */
+    '<div class="rdate"><b>' + mdKr(r.date) + '</b> <span>' + dowKr(r.date) + '</span></div>' +
     '<div class="rbody" data-act="run-open" data-id="' + esc(r.id) + '" style="cursor:pointer">' +
       '<div class="t1"><span class="tchip tp-' + typeCls(r.type) + '">' + esc(r.type) + '</span>' +
         '<span class="rpace">' + fmtPace(p) + '/km</span></div>' +
@@ -10954,8 +10969,7 @@ function garminApply(acts, rhrs, sleeps, hrvs){
     if (ex){
       dup++;
       if (garminRetag(ex, cands[i], zc)) retag++;           /* 예전에 이지런으로 들어간 기록도 종류·심박존을 다시 맞춤 */
-      /* 👟 v99 — 이미 들어 있는 기록에 신발이 비어 있으면 기본 신발을 붙인다(다른 신발이 적힌 기록은 그대로) */
-      if (!String(ex.shoeId || '')){ var dsh0 = defaultShoeOf(); if (dsh0) ex.shoeId = String(dsh0.id); }
+      /* v104 — 신발은 직접 고른 기록에만 — 이미 있는 기록의 빈 shoeId 에 자동으로 붙이지 않는다 */
       continue;
     }
     var run = cleanRun(cands[i]);
@@ -10963,8 +10977,7 @@ function garminApply(acts, rhrs, sleeps, hrvs){
     /* 일지에 그날 신발을 먼저 적어 두었으면 새로 들어온 러닝에도 붙인다 — 누적 마일리지에 바로 들어간다 */
     var dlg = (run.date && state.logs) ? normLog(state.logs[run.date]) : null;
     if (dlg && dlg.shoe && shoeById(dlg.shoe)) run.shoeId = String(dlg.shoe);
-    /* 👟 v99 — 신발을 안 적은 가민 러닝에는 기본 신발을 자동으로 붙인다 */
-    if (!String(run.shoeId || '')){ var dsh1 = defaultShoeOf(); if (dsh1) run.shoeId = String(dsh1.id); }
+    /* v104 — 신발을 안 적은 가민 러닝은 비어 있는 그대로 둔다(기본 신발 자동 연결 해제 — 사용자가 직접 고른 기록에만) */
     state.runs.push(run);
     if (normHrZones(run.hrZones)) zc.zones++;              /* 목록이 실어 온 심박존 */
     added++;
@@ -12282,13 +12295,16 @@ function longRunStatsHtml(){
     if (km >= 25) c25++;
     if (km >= 30) c30++;
   }
+  /* v104 — 2줄 요약: 1줄 '🏅 16주 롱런 … 최장 21.3km' · 2줄 '[20km+ 2][25km+ 0][30km+ 0]' (최장이 오른쪽 아래에 혼자 떨어지지 않게) */
   return '<div class="lrunrow" id="longRunStats" data-c20="' + c20 + '" data-c25="' + c25 +
     '" data-c30="' + c30 + '" data-longest="' + (Math.round(longest * 10) / 10) + '">' +
     '<span class="lr-l">🏅 16주 롱런</span>' +
-    '<span class="lrchip">20km+<b>' + c20 + '</b></span>' +
-    '<span class="lrchip">25km+<b>' + c25 + '</b></span>' +
-    '<span class="lrchip">30km+<b>' + c30 + '</b></span>' +
-    '<span class="lrlong">최장 ' + (longest > 0 ? fmtKm(longest) : '—') + 'km</span></div>';
+    '<span class="lrlong">최장 ' + (longest > 0 ? fmtKm(longest) : '—') + 'km</span>' +
+    '<span class="lrchips">' +
+      '<span class="lrchip">20km+<b>' + c20 + '</b></span>' +
+      '<span class="lrchip">25km+<b>' + c25 + '</b></span>' +
+      '<span class="lrchip">30km+<b>' + c30 + '</b></span>' +
+    '</span></div>';
 }
 /* ── 📈 최근 8주 주간 마일리지 — 주 10% 규칙 · 컷백 주를 한눈에 ── */
 function weekMileageRows(n){
@@ -12420,8 +12436,11 @@ function mixReadyHtml(m){
     esc(m.readyLabel) + esc(why) + '</div>';
 }
 function mixWeekLineHtml(m){
-  return '<div class="mlline"><span>최근 7일 누적 <b>' + fmtNum(m.total7) + '</b></span>' +
-    '<span>러닝 <b>' + fmtNum(m.run7) + '</b></span><span>하체 <b>' + fmtNum(m.leg7) + '</b></span></div>';
+  /* v104 — 왼쪽 '최근 7일 누적 868' · 오른쪽 '러닝 868 · 하체 0' 두 덩어리로 묶어 한 줄(좁으면 덩어리째 줄바꿈).
+     '누적'과 숫자, '최근'과 '7일'이 따로 떨어지지 않는다(그룹 span 에 white-space:nowrap). */
+  return '<div class="mlline">' +
+    '<span class="mlwl">최근 7일 누적 <b>' + fmtNum(m.total7) + '</b></span>' +
+    '<span class="mlwr">러닝 <b>' + fmtNum(m.run7) + '</b> · 하체 <b>' + fmtNum(m.leg7) + '</b></span></div>';
 }
 function mixedLoadCardHtml(ds){
   ds = isYMD(ds) ? ds : todayStr();
@@ -13838,50 +13857,9 @@ function shoeById(id){
   var i = shoeIndex(id);
   return i >= 0 ? state.shoes[i] : null;
 }
-/* 👟 v99 — 기본 신발. 가민 동기화처럼 신발을 안 적은 러닝에 자동으로 붙어 누적 마일리지에 들어간다.
-   지정(defaultShoeId)이 없으면 은퇴하지 않은 신발이 1개일 때 그 신발을 기본으로 본다. */
-function defaultShoeIn(st){
-  st = st || state;
-  var shoes = (st && st.shoes) || [], i;
-  var id = String((st && st.defaultShoeId) || '');
-  if (id) for (i = 0; i < shoes.length; i++) if (String(shoes[i].id) === id && !shoes[i].retired) return shoes[i];
-  var one = null, n = 0;
-  for (i = 0; i < shoes.length; i++) if (!shoes[i].retired){ n++; one = shoes[i]; }
-  return n === 1 ? one : null;
-}
-function defaultShoeOf(){ return defaultShoeIn(state); }
-/* shoeId 가 비어 있는 러닝에 기본 신발을 붙인다 — 이미 다른 신발이 적힌 기록은 덮어쓰지 않는다 */
-function fillDefaultShoeIn(st){
-  st = st || state;
-  var sh = defaultShoeIn(st);
-  if (!sh || !st.runs) return 0;
-  var n = 0;
-  for (var i = 0; i < st.runs.length; i++){
-    var r = st.runs[i];
-    if (r && !String(r.shoeId || '')){ r.shoeId = String(sh.id); n++; }
-  }
-  return n;
-}
-/* 로드·복원용 마이그레이션 — 기본 신발이 없으면 신발 1개일 때 자동 지정하고, 빈 shoeId 러닝을 연결한다 */
-function shoeDefaultMigrate(st){
-  st = st || state;
-  if (!st.shoes || !st.shoes.length) return 0;
-  var valid = false, i;
-  if (st.defaultShoeId) for (i = 0; i < st.shoes.length; i++)
-    if (String(st.shoes[i].id) === String(st.defaultShoeId) && !st.shoes[i].retired) valid = true;
-  if (!valid){
-    var act = [], j;
-    for (j = 0; j < st.shoes.length; j++) if (!st.shoes[j].retired) act.push(st.shoes[j]);
-    st.defaultShoeId = act.length === 1 ? String(act[0].id) : '';
-  }
-  return fillDefaultShoeIn(st);
-}
-function setDefaultShoe(id){
-  var s = shoeById(id);
-  if (!s || s.retired) return false;
-  state.defaultShoeId = String(s.id);
-  return true;
-}
+/* 👟 v104 — v99 의 '기본 신발(defaultShoeId)' 자동 지정·빈 shoeId 러닝 자동 연결은 해제했다.
+   신발은 사용자가 직접 고른(수정한) 기록에만 붙고, 신발을 고르지 않은 가민 연동 기록은 비어 있는 그대로 둔다.
+   (옛 저장값 defaultShoeId 는 데이터 호환으로만 남겨 둔다) */
 /* 📝 일지의 신발 ↔ 그날 러닝 기록 — 일지에서 신발을 고르면 그날 러닝(가민 자동 동기화 포함)에도 붙여
    누적 마일리지(shoeKm)에 들어가고, 일지에 안 적혀 있으면 러닝에 적힌 신발을 일지 선택으로 보여 준다. */
 function dayShoeOf(d){
@@ -13954,20 +13932,14 @@ function shoeStatusLabel(s){ var w = shoeWarn(s); return w === 'bad' ? '교체 �
 function shoeRowHtml(s){
   var km = shoeKm(s), tgt = shoeTarget(s), pct = Math.round(shoePct(s));
   var w = Math.max(0, Math.min(100, pct)), warn = shoeWarn(s), tag = shoeStatusLabel(s);
-  var def = defaultShoeOf(), isDef = !!(def && String(def.id) === String(s.id));
   var left = s.retired ? '은퇴한 신발' :
     (km >= tgt ? ('목표보다 ' + fmtKm(km - tgt) + ' km 더 뛰었어요') : ('교체까지 ' + fmtKm(tgt - km) + ' km'));
   return '<div class="shoerow' + (s.retired ? ' off' : '') + '">' +
     '<div class="shoe-top"><b>' + esc(s.name) + '</b>' +
-      (isDef ? '<span class="shoe-tag def">기본</span>' : '') +
       (s.retired ? '<span class="shoe-tag off">은퇴</span>' : (tag ? '<span class="shoe-tag ' + warn + '">' + tag + '</span>' : '')) +
       '<span class="shoe-km">' + fmtKm(km) + ' / ' + fmtKm(tgt) + ' km</span></div>' +
     '<div class="gbar shoebar"><i class="' + warn + '" style="width:' + w + '%"></i></div>' +
     '<div class="shoe-foot"><span>' + left + ' · ' + shoeRunCount(s) + '회</span>' +
-      (!s.retired
-        ? '<button class="chip' + (isDef ? ' defon' : '') + '" data-act="shoe-default" data-id="' + esc(s.id) + '" aria-pressed="' + isDef + '">' +
-            (isDef ? '👟 기본화' : '기본화로') + '</button>'
-        : '') +
       (raceSet() && !s.retired
         ? '<button class="chip' + (raceShoeId() === String(s.id) ? ' raceon' : '') + '" data-act="shoe-race" data-id="' +
             esc(s.id) + '" aria-pressed="' + (raceShoeId() === String(s.id)) + '">' +
@@ -13995,14 +13967,13 @@ function shoeEditorHtml(){
 function shoesCardHtml(){
   var act = activeShoes();
   var list = state.shoes.slice().sort(function(a, b){ return (a.retired ? 1 : 0) - (b.retired ? 1 : 0); });
-  var def = defaultShoeOf();
   var h = '<div class="card" id="shoeCard">' +
     '<div class="listhead">👟 러닝화 마일리지 <em>' + (act.length ? act.length + '켤레 사용 중' : '등록 없음') + '</em></div>';
   if (!list.length){
     h += '<div class="note" style="padding:2px 2px 6px">신발을 등록하고 러닝에 연결하면 그 거리만큼 누적돼요. 85%에서 <b>교체 임박</b>, 100%에서 <b>교체 권장</b>으로 알려 드려요.</div>';
   } else {
-    if (def) h += '<div class="vdhint" style="padding:0 2px 6px">👟 기본화 <b>' + esc(def.name) + '</b> — 신발을 안 적은 가민 동기화 러닝에도 자동으로 붙어 누적에 들어가요.</div>';
-    else h += '<div class="vdhint" style="padding:0 2px 6px">기본화를 정하면 신발을 안 적은 가민 동기화 러닝에도 자동으로 붙어요.</div>';
+    /* v104 — 기본 신발 자동 연결 해제: 신발은 직접 고른 기록에만 붙는다 */
+    h += '<div class="vdhint" style="padding:0 2px 6px">👟 신발은 러닝을 수정하거나 일지에서 직접 고른 기록에만 붙어 누적에 들어가요.</div>';
     for (var i = 0; i < list.length; i++) h += shoeRowHtml(list[i]);
   }
   if (state.shoeDraft) h += shoeEditorHtml();
@@ -14033,8 +14004,7 @@ function saveShoe(){
     var nid = 'sh' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36);
     state.shoes.push({ id: nid, name: rec.name, baseKm: rec.baseKm, targetKm: rec.targetKm, retired: false });
   }
-  /* 👟 v99 — 기본화가 없고 이제 신발이 1개만 사용 중이면 자동 기본화 · 빈 shoeId 러닝 연결 */
-  try { if (!defaultShoeOf() || !state.defaultShoeId) shoeDefaultMigrate(state); } catch(e){}
+  /* 👟 v104 — 기본화 자동 지정·빈 shoeId 연결 해제(사용자가 직접 고른 기록에만) */
   state.shoeDraft = null;
   save(); render();
 }
@@ -14749,12 +14719,15 @@ function planCalMonthData(ym){
   var keys = Object.keys(byDate), x;
   for (var q = 0; q < keys.length; q++){
     x = byDate[keys[q]];
-    planKm += x.km; doneKm += x.doneKm;
+    planKm += x.km;
     if (x.isRace) continue;                    /* 대회 당일은 포인트 훈련도 롱런도 아니다 */
     if (x.km > 0 && isQualityType(x.type)) pointN++;
     if (x.type === '롱런' && x.km > longKm) longKm = x.km;
     if (x.km > 0 && x.date >= t && !x.done) leftN++;
   }
+  /* v104 — 완료 거리는 그날그날 반올림한 값의 합이 아니라 그 달 러닝 원값의 합을 한 번만 반올림한다.
+     '이번 달' KPI(sumStats)와 같은 집계·같은 반올림 → 111.5 vs 111.6 같은 0.1km 차이가 나지 않는다. */
+  doneKm = Math.round(sumStats(first, last).km * 10) / 10;
   return { ym: ym, curYm: curYm, y: y, m: m, days: days, byDate: byDate, sel: sel,
            planKm: Math.round(planKm * 10) / 10, doneKm: Math.round(doneKm * 10) / 10,
            pointN: pointN, longKm: Math.round(longKm * 10) / 10, leftN: leftN,
@@ -15927,7 +15900,7 @@ function bwCardHtml(){
     return h + '<div class="note" style="padding:2px 2px 0">🧘 회복 탭의 <b>⚖️ 인바디</b>에 체중을 적으면 벤치프레스·스쿼트·데드리프트가 체중의 몇 %인지 여기서 보여 드려요.</div>' +
       '<button class="btn-ghost2" style="width:100%;margin-top:8px" data-act="go-rec">⚖️ 인바디 적으러 가기</button></div>';
   }
-  h += '<div class="inbnow"><b>' + fmtW(r.w) + '<i>kg</i></b><em>최근 인바디 ' + mdKr(r.date) + '<br>무게 ÷ 체중 = 비율</em></div>';
+  h += '<div class="inbnow"><b>' + fmtW(r.w) + '<i>kg</i></b><em><span class="nw">최근 인바디 ' + mdKr(r.date) + '</span><br>무게 ÷ 체중 = 비율</em></div>';
   var rows = bwLiftRows(), any = false;
   h += '<div class="bwgrid">';
   for (var i = 0; i < rows.length; i++){

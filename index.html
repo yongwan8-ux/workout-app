@@ -3071,7 +3071,7 @@ html body #main .rhead h2{font-size:18px}
 html body #main .dayhead h2{font-size:17px}
 html body #main .st-sechead h2{font-size:17px}
 html body #main .listhead{font-size:16px;letter-spacing:-.3px;line-height:1.35;color:#DDE4DD}
-html body #main .listhead em{font-size:12px;font-weight:600;letter-spacing:0;color:#C8D6CC}
+html body #main .listhead em{font-size:12px;font-weight:600;letter-spacing:0;color:#C8D6CC;white-space:nowrap}
 html body #main .st-seccount{font-size:12px}
 html body #main .rhead .sum,html body #main .dayhead .sum{font-size:12px}
 html body #main .planrec .hbig{font-size:28px;letter-spacing:-1.2px}
@@ -3407,7 +3407,7 @@ html body #main #planCard .planrec .plr{font-size:12.5px}
 html body #main #planCard .planrec .plr b{font-size:12.5px}
 
 /* ── ⑪ 토큰 줄바꿈 방지 (nwWrap 이 감싼 span·인라인 nowrap) ── */
-.nw{white-space:nowrap}
+.nw{display:inline!important;white-space:nowrap!important}
 .fwnw{white-space:nowrap}
 </style>
 </head>
@@ -5196,7 +5196,7 @@ function esc(s){
 /* ───────── v103 — 토큰 줄바꿈 방지 (D-86 · -6.1kg · 6'11"~6'24" · 1,673kcal …) ─────────
    #main 안 텍스트 노드에서 D-day·범위·수치+단위·날짜·시각 토큰만 <span class="nw"> 로 감싼다
    (white-space:nowrap — 하이픈·공백에서 두 줄로 쪼개지지 않게). 글자·텍스트 내용은 그대로다. */
-var NW_TOKEN = /D[-+]\d+(?:\s*~\s*D[-+]\d+)?|D-DAY|\d+(?:\.\d+)?'\d+"(?:\s*~\s*\d+(?:\.\d+)?'\d+")?(?:\/km)?|\d+(?:\.\d+)?~\d+(?:\.\d+)?(?: ?(?:kg\/h|km\/h|kg|km|kcal|g\/kg|g|%|bpm|분|초|회|세트|주|일|배))?|[↑↓▲▼][+\-±]?\d+(?:[.,]\d+)?(?: ?(?:kg|km|kcal|g\/kg|g|%|bpm|분|초|회|세트|배|주|일))?|[+\-±]\d+(?:[.,]\d+)?(?: ?(?:kg|km|kcal|g\/kg|g|%|bpm|분|초|회|세트|배|주|일))?|\d{1,2}:\d{2}(?::\d{2})?|\d{4}\.\d{2}\.\d{2}|\d{1,2}\/\d{1,2}|\d+(?:[.,]\d+)* ?(?:kg|km\/h|km|kcal|g\/kg|g|%|bpm|m\/s|ms|ml|분|초|회|세트|주|일|배|개|공기|스쿱|줌|큰술|시간)/g;
+var NW_TOKEN = /D[-+]\d+(?:\s*~\s*D[-+]\d+)?|D-DAY|\d+(?:\.\d+)?'\d+"(?:\s*~\s*\d+(?:\.\d+)?'\d+")?(?:\/km)?|\d+(?:\.\d+)?~\d+(?:\.\d+)?(?: ?(?:kg\/h|km\/h|kg|km|kcal|g\/kg|g|%|bpm|분|초|회|세트|주|일|배))?|[↑↓▲▼][+\-±]?\d+(?:[.,]\d+)?(?: ?(?:kg|km|kcal|g\/kg|g|%|bpm|분|초|회|세트|배|주|일))?|[+\-±]\d+(?:[.,]\d+)?(?: ?(?:kg|km|kcal|g\/kg|g|%|bpm|분|초|회|세트|배|주|일))?|\d{1,2}:\d{2}(?::\d{2})?|\d{4}\.\d{2}\.\d{2}|\d{1,2}\/\d{1,2}|\d+(?:[.,]\d+)* ?(?:kg|km\/h|km|kcal|g\/kg|g|%|bpm|m\/s|ms|ml|분|초|회|세트|주|일|배|개월|개|공기|스쿱|줌|큰술|시간)/g;
 function nwWrap(root){
   if (!root || !root.querySelectorAll || typeof document.createTreeWalker !== 'function') return root;
   var nodes = [], w = document.createTreeWalker(root, 4, null, false), n, i, m, frag, txt, last, sp, pe;
@@ -10210,13 +10210,13 @@ function formHtml(){
 function runRowHtml(r){
   var p = runPace(r);
   var hr = (num(r.avgHr) > 0) ? (' · ♥' + Math.round(num(r.avgHr)) + (num(r.maxHr) > 0 ? '/' + Math.round(num(r.maxHr)) : '')) : '';
-  var spn = (r.splits && r.splits.length) ? (' · 스플릿 ' + r.splits.length) : '';
+  var spn = (r.splits && r.splits.length) ? (' · <span class="nw">스플릿 ' + r.splits.length + '</span>') : '';
   var sh = r.shoeId ? shoeById(r.shoeId) : null;
-  var shn = sh ? (' · 👟 ' + esc(sh.name)) : '';
+  var shn = sh ? (' · <span class="nw">👟 ' + esc(sh.name) + '</span>') : '';
   var metrics = [];
-  if (num(r.cadence) > 0) metrics.push('🦶 ' + Math.round(num(r.cadence)) + ' spm');
-  if (num(r.elevGain) > 0) metrics.push('⛰️ +' + Math.round(num(r.elevGain)) + ' m');
-  if (num(r.calories) > 0) metrics.push('🔥 ' + Math.round(num(r.calories)) + ' kcal');
+  if (num(r.cadence) > 0) metrics.push('<span class="nw">🦶 ' + Math.round(num(r.cadence)) + ' spm</span>');
+  if (num(r.elevGain) > 0) metrics.push('<span class="nw">⛰️ +' + Math.round(num(r.elevGain)) + ' m</span>');
+  if (num(r.calories) > 0) metrics.push('<span class="nw">🔥 ' + Math.round(num(r.calories)) + ' kcal</span>');
   return '<div class="runrow">' +
     '<div class="rdate"><b>' + mdKr(r.date) + '</b><span>' + dowKr(r.date) + '</span></div>' +
     '<div class="rbody" data-act="run-open" data-id="' + esc(r.id) + '" style="cursor:pointer">' +

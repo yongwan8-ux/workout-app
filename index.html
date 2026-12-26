@@ -3835,6 +3835,29 @@ html body #main .vidbtn,html body #main .wvid{min-height:36px}
 
 /* ② 버전 표기 — 통계 탭 맨 아래 한 줄 */
 html body #main .appver{margin:14px 0 6px;text-align:center;font-size:11.5px;font-weight:600;letter-spacing:.1px;color:#85948B}
+
+/* ═════════════════ v110 — 대회 카드 정렬 · 좌우 균형 마무리 (2026-12-26) ═════════════════
+   기능 동결 — 계산·저장 방식은 그대로. 표시(CSS)만 다듬는다. */
+
+/* ① 대회 캘린더 카드 좌우 패딩 대칭 — 캐러셀 음수 마진(0 -2px)을 없앤 만큼 우측 여유(13→11)를 되돌린다 (≤360 은 10/10) */
+html body #main .card.races{padding:11px 11px 10px 11px}
+@media (max-width:360px){ html body #main .card.races{padding-left:10px;padding-right:10px} }
+
+/* ② 대회 캐러셀 — 음수 마진·좌우 패딩 제거: scroll-snap 이 패딩을 먹어 첫 카드 테두리가 대표 대회 글자 시작선보다 2px 왼쪽으로 밀리던 것을 맞춘다 */
+html body #main .race-car{margin:0;padding:2px 0 4px}
+
+/* ③ 캐러셀 카드 버튼 4개([참고용][대표로][수정][삭제]) — 카드 안쪽 너비에 맞춰 균등 분배(오른쪽 빈칸 0 · 한 줄 유지) */
+html body #main .race-car .ri-acts{display:flex;gap:6px;min-width:0}
+html body #main .race-car .ri-acts>.mini{flex:1 1 0;min-width:0;padding:0 3px;text-align:center}
+
+/* ④ 캐러셀 카드 상단 줄 — 참고용 배지 · 이름 · D-day 사이 간격을 조금 넓힌다 */
+html body #main .race-car .ri-top{gap:6px}
+
+/* ⑤ 대표 대회 하단 줄 — '참가 전용 · 테이퍼·목표 기록 기준' 왼쪽, [수정][삭제] 오른쪽 끝 (왼쪽 빈칸 0) */
+html body #main .races .ri-acts .ri-act-main{margin-left:0;margin-right:auto;flex:1 1 auto;min-width:0}
+
+/* ⑥ 러닝화 마일리지 — '교체까지 … · N회' 왼쪽, [대회화로][수정] 오른쪽 끝 (v103 이 지운 오른쪽 정렬을 span 여백으로 대신) */
+html body #main .shoe-foot>span{margin-right:auto}
 </style>
 </head>
 <body>
@@ -13208,7 +13231,7 @@ function viewStats(pre){
   /* v85 — 수동 파일 가져오기 카드는 걷어냈다. 러닝은 가민 커넥트 동기화로만 들어오고,
      기기를 바꿀 때는 아래 💾 백업/복원(JSON·드라이브)을 쓴다. */
   h += statsFoldHtml('backupFold', '💾 백업 · 복원', '드라이브 자동 백업 · 파일 백업', backupHtml());
-  h += '<div class="appver" id="appVer">운동 앱 v109</div>';
+  h += '<div class="appver" id="appVer">운동 앱 v110</div>';
   $('#main').innerHTML = h;
 }
 /* v101 — 통계 탭 접이식 섹션(요약 한 줄 + 펼치면 내용). 안의 기존 id·버튼·기능은 그대로.

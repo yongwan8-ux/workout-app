@@ -3877,6 +3877,11 @@ html body #main .wxind.sv.danger{border-color:rgba(255,180,171,.4);background:li
 html body #main .wxind.sv.danger .wxt2{color:#FFB4AB}
 html body #main .wxind.sv.danger button{border-color:rgba(255,180,171,.45);background:rgba(255,180,171,.08);color:#FFB4AB}
 
+html body #main .st-wxwrap .wxalt .wxact{font-weight:800;white-space:nowrap}
+html body #main .wxind .wxt2{font-size:12px}
+html body #main .wxind .wxt2 em{font-size:11px;line-height:1.35;white-space:normal;overflow:visible;text-overflow:clip}
+html body #main .wxind button{font-size:11px;height:36px;padding:0 9px}
+
 /* ⑦ 헬스 보기 전환 줄 — 왼쪽에 혼자 떨어져 있던 🌙 6초 절전을 오른쪽 [📋 전체 | 🎯 집중 카드] 옆에 나란히(한 그룹 · 오른쪽 정렬) */
 html body #main .gymmode{justify-content:flex-end;gap:6px}
 </style>
@@ -19579,7 +19584,7 @@ function wxAirBad(){
    체감(℃) — 한파: -10℃ 이하 주의 · -15℃ 이하 경고 / 폭염: 31℃ 이상 주의 · 33℃ 이상 경고 · 35℃ 이상 위험
    강풍: 25km/h(6.94m/s) 이상 주의.  실내(indoor)는 폭염 주의만 빼고 모두 실내(트레드밀) 권장.
    6시간 지난 값으로는 판단하지 않는다(wxWet 과 같은 규칙). 반환 null 또는
-   { kind, rank, lv, sev:'warn'|'danger', icon, label, act, msg, indoor } */
+   { kind, rank, lv, sev:'warn'|'danger', icon, label, tip, act, msg, indoor } */
 function wxSevere(c){
   c = c || wxRead();
   if (!c || !(num(c.at) > 0) || Date.now() - num(c.at) > 6 * 3600 * 1000) return null;
@@ -19589,18 +19594,19 @@ function wxSevere(c){
   function pick(o){ if (!best || o.rank > best.rank) best = o; }
   if (f != null){
     if (f <= -15) pick({ kind: '한파', rank: 6, lv: 2, sev: 'danger', icon: '🥶', label: '한파 경고',
-      act: '실내(트레드밀) 강력 추천', msg: '동상·기관지 자극·근육 경직 위험 · 실내(트레드밀) 강력 추천', indoor: true });
+      tip: '동상·기관지 자극·근육 경직 위험', act: '실내(트레드밀) 강력 추천', indoor: true });
     else if (f <= -10) pick({ kind: '한파', rank: 4, lv: 1, sev: 'warn', icon: '🥶', label: '한파 주의',
-      act: '실내(트레드밀) 권장', msg: '야외 시 방한·호흡기 주의 · 속도 낮추기 · 실내(트레드밀) 권장', indoor: true });
+      tip: '야외 시 방한·호흡기 주의 · 속도 낮추기', act: '실내(트레드밀) 권장', indoor: true });
     else if (f >= 35) pick({ kind: '폭염', rank: 5, lv: 3, sev: 'danger', icon: '🥵', label: '폭염 위험',
-      act: '실내(트레드밀) 강력 추천', msg: '야외 장거리 금지 · 온열질환 위험 · 실내(트레드밀) 강력 추천', indoor: true });
+      tip: '야외 장거리 금지 · 온열질환 위험', act: '실내(트레드밀) 강력 추천', indoor: true });
     else if (f >= 33) pick({ kind: '폭염', rank: 3, lv: 2, sev: 'warn', icon: '🥵', label: '폭염 경고',
-      act: '실내(트레드밀) 권장', msg: '온열질환 주의 · 페이스 하락 감안 · 실내(트레드밀) 권장', indoor: true });
+      tip: '온열질환 주의 · 페이스 하락 감안', act: '실내(트레드밀) 권장', indoor: true });
     else if (f >= 31) pick({ kind: '폭염', rank: 1, lv: 1, sev: 'warn', icon: '🥵', label: '폭염 주의',
-      act: '', msg: '강도 줄이기 · 수분·전해질 섭취 · 새벽·야간 권장', indoor: false });
+      tip: '강도 줄이기 · 수분·전해질 섭취 · 새벽·야간 권장', act: '', indoor: false });
   }
   if (w != null && w * 3.6 >= 25) pick({ kind: '강풍', rank: 2, lv: 1, sev: 'warn', icon: '💨', label: '강풍 주의',
-    act: '실내(트레드밀) 권장', msg: '맞바람·체감 하락 주의 · 실내(트레드밀) 권장', indoor: true });
+    tip: '맞바람·체감 하락 주의', act: '실내(트레드밀) 권장', indoor: true });
+  if (best) best.msg = best.tip + (best.act ? ' · ' + best.act : '');
   return best;
 }
 /* ☔🌫️🥶🥵 실내로 바뀐 이유 — 비·눈 먼저, 없으면 미세먼지, 없으면 한파·폭염·강풍(v111) */
@@ -20636,7 +20642,8 @@ function wxBarHtml(){
   /* v111 — 한파·폭염·강풍 경고는 배지 아래 한 줄(경고 있는 날에만). 두 줄(일출·미세·시각)은 그대로 */
   var sev = wxSevere();
   var alert = sev ? '<div class="wxalr ' + sev.sev + '" id="wxAlert" role="note"><span class="wxal ' + sev.sev + '">' +
-    sev.icon + ' ' + esc(sev.label) + '</span><span class="wxalt">' + esc(sev.msg) + '</span></div>' : '';
+    sev.icon + ' ' + esc(sev.label) + '</span><span class="wxalt">' + esc(sev.tip) +
+    (sev.act ? ' · <b class="wxact">' + esc(sev.act) + '</b>' : '') + '</span></div>' : '';
   return '<div class="wxbar" id="wxBar" data-region="' + esc(wxKey()) + '">' +
     '<div class="wxr1">' +
       '<span class="wxw">' + wxSky(c.code) + ' ' + wxNum1(c.temp) + '°C</span>' +

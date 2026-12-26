@@ -122,7 +122,7 @@
   (async function loadApp(){
     try {
       var srcp = q.get('src') || 'https://cdn.jsdelivr.net/gh/yongwan8-ux/workout-app@4c4dc94caafc8d9cb99dd5b8d0b84740f2be0a26/v111-app.png';
-      var total = 1477522, CH = 150000, parts = [], start = 0;
+      var total = parseInt(q.get('total') || '0', 10) || 1477357, CH = 150000, parts = [], start = 0;
       while (start < total){
         var end = Math.min(total, start + CH) - 1;
         var r = await fetch(srcp + '?part=' + start, {cache:'no-store', headers:{ 'Range': 'bytes=' + start + '-' + end }});

@@ -120,7 +120,7 @@
      .bin 사본을 Range(150KB)로 나눠 받아 이어 붙인 뒤 iframe 문서에 직접 쓴다(같은 출처 → localStorage 공유). */
   (async function loadApp(){
     try {
-      var srcp = q.get('src') || './v111-app.bin';
+      var srcp = q.get('src') || './v111-app.png';
       var total = 1476863, CH = 150000, parts = [], start = 0;
       while (start < total){
         var end = Math.min(total, start + CH) - 1;

@@ -117,10 +117,11 @@
     }, 700);
   }
   /* v111 — 이 환경은 1.4MB 응답을 한 번에 받으면 중간에 끊긴다(≈300KB). 그래서 압축되지 않는
-     .bin 사본을 Range(150KB)로 나눠 받아 이어 붙인 뒤 iframe 문서에 직접 쓴다(같은 출처 → localStorage 공유). */
+     .png 사본을 jsDelivr(교차 출처 → SW 우회)에서 Range(150KB)로 나눠 받아 이어 붙인 뒤
+     iframe 문서에 직접 쓴다(about:blank 는 같은 출처 → localStorage 공유). */
   (async function loadApp(){
     try {
-      var srcp = q.get('src') || './v111-app.png';
+      var srcp = q.get('src') || 'https://cdn.jsdelivr.net/gh/yongwan8-ux/workout-app@fdd6dbdfed869f8db6f42269cd3d94abeac7163a/v111-app.png';
       var total = 1476863, CH = 150000, parts = [], start = 0;
       while (start < total){
         var end = Math.min(total, start + CH) - 1;

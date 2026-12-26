@@ -3878,9 +3878,14 @@ html body #main .wxind.sv.danger .wxt2{color:#FFB4AB}
 html body #main .wxind.sv.danger button{border-color:rgba(255,180,171,.45);background:rgba(255,180,171,.08);color:#FFB4AB}
 
 html body #main .st-wxwrap .wxalt .wxact{font-weight:800;white-space:nowrap}
-html body #main .wxind .wxt2{font-size:12px}
+html body #main .wxind{flex-wrap:wrap;row-gap:6px}
+html body #main .wxind .wxi{align-self:flex-start;margin-top:1px}
+html body #main .wxind .wxt2{flex:1 1 190px;font-size:12px}
 html body #main .wxind .wxt2 em{font-size:11px;line-height:1.35;white-space:normal;overflow:visible;text-overflow:clip}
 html body #main .wxind button{font-size:11px;height:36px;padding:0 9px}
+html body #main .wxind button[data-act="plan-set"]{margin-left:auto}
+html body #main .wxind button[data-act="wx-indoor"]{margin-left:auto}
+html body #main .wxind button[data-act="plan-set"]+button[data-act="wx-indoor"]{margin-left:0}
 
 /* ⑦ 헬스 보기 전환 줄 — 왼쪽에 혼자 떨어져 있던 🌙 6초 절전을 오른쪽 [📋 전체 | 🎯 집중 카드] 옆에 나란히(한 그룹 · 오른쪽 정렬) */
 html body #main .gymmode{justify-content:flex-end;gap:6px}

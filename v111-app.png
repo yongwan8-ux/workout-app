@@ -20646,7 +20646,7 @@ function wxBarHtml(){
   var sev = wxSevere();
   var alert = sev ? '<div class="wxalr ' + sev.sev + '" id="wxAlert" role="note"><span class="wxal ' + sev.sev + '">' +
     sev.icon + ' ' + esc(sev.label) + '</span><span class="wxalt">' + esc(sev.tip) +
-    (sev.act ? ' · <b class="wxact">' + esc(sev.act) + '</b>' : '') + '</span></div>' : '';
+    (sev.act ? ' <b class="wxact">' + esc(sev.act) + '</b>' : '') + '</span></div>' : '';
   return '<div class="wxbar" id="wxBar" data-region="' + esc(wxKey()) + '">' +
     '<div class="wxr1">' +
       '<span class="wxw">' + wxSky(c.code) + ' ' + wxNum1(c.temp) + '°C</span>' +

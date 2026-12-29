@@ -114,6 +114,8 @@
     setTimeout(function(){
       try {
         var d = fr.contentDocument, ww = fr.contentWindow;
+        var tabBtn = d.querySelector('#tabs .tab[data-view="' + (q.get('tab') || 'gym') + '"]');
+        if (tabBtn) tabBtn.click();
         var boff = d.querySelector('[data-act="banner-off"]'); if (boff) boff.click();
         var clicks = (q.get('click') || '').split('|').filter(Boolean);
         clicks.forEach(function(sel){ var el; try { el = d.querySelector(sel); } catch(e){} if (el) el.click(); });

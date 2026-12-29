@@ -3899,6 +3899,8 @@ html body #main .nutchip.is-empty .nc-n{margin-top:6px;font-size:12px;font-weigh
 /* ② ⚖️ 오늘 통합 부하 빈 상태 — 러닝·하체 기록이 쌓이면 표시 */
 html body #main .st-load-empty{display:block;padding:8px 10px;border-radius:12px;background:#242C27;color:#BBCAC0;font-size:12px;font-weight:600;line-height:1.45;letter-spacing:-.2px;word-break:keep-all;overflow-wrap:anywhere;white-space:normal;overflow:visible;text-overflow:clip}
 html body #main .st-load-empty b{color:#DDE4DD;font-weight:700}
+/* 좁은 폭(350 + 넓은 글꼴)에서는 제목과 안내를 두 줄로 — 안내 문장이 단어 하나만 떨어지지 않게 한 덩어리로 내린다 */
+html body #main .st-load-empty span{display:inline-block}
 
 /* ③ 🌱 성장 핵심 수치 빈 상태 — 기록이 2회 이상 쌓이면 변화 비교 */
 html body #main .st-growthkey.is-empty{border-style:dashed;border-color:#3C4A42;background:#1A211D}

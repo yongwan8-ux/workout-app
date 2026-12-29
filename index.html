@@ -3887,6 +3887,22 @@ html body #main .wxind button[data-act="plan-set"]{margin-left:auto}
 
 /* ⑦ 헬스 보기 전환 줄 — 왼쪽에 혼자 떨어져 있던 🌙 6초 절전을 오른쪽 [📋 전체 | 🎯 집중 카드] 옆에 나란히(한 그룹 · 오른쪽 정렬) */
 html body #main .gymmode{justify-content:flex-end;gap:6px}
+
+/* ═════════════════ v112 — 빈 상태 안내 문구 (2026-12-29) ═════════════════
+   기록이 없는 빈 상태에서도 홈의 탄·단·지 · 오늘 통합 부하 · 성장 핵심 수치가
+   자리를 비우지 않고 차분한 안내 한 줄을 보여 준다(가짜 숫자 없음 · 기록이 있으면 기존 화면 그대로). */
+
+/* ① 🥗 탄·단·지 빈 상태 — 체중을 입력하면 하루 목표를 계산 */
+html body #main .nutchip.is-empty{border-style:dashed;border-color:#3C4A42;background:#1A211D}
+html body #main .nutchip.is-empty .nc-n{margin-top:6px;font-size:12px;font-weight:600;color:#BBCAC0;line-height:1.45;letter-spacing:-.2px;word-break:keep-all;overflow-wrap:anywhere;white-space:normal;overflow:visible;text-overflow:clip}
+
+/* ② ⚖️ 오늘 통합 부하 빈 상태 — 러닝·하체 기록이 쌓이면 표시 */
+html body #main .st-load-empty{display:block;padding:8px 10px;border-radius:12px;background:#242C27;color:#BBCAC0;font-size:12px;font-weight:600;line-height:1.45;letter-spacing:-.2px;word-break:keep-all;overflow-wrap:anywhere;white-space:normal;overflow:visible;text-overflow:clip}
+html body #main .st-load-empty b{color:#DDE4DD;font-weight:700}
+
+/* ③ 🌱 성장 핵심 수치 빈 상태 — 기록이 2회 이상 쌓이면 변화 비교 */
+html body #main .st-growthkey.is-empty{border-style:dashed;border-color:#3C4A42;background:#1A211D}
+html body #main .st-growthkey.is-empty .st-gk-sub{margin-top:4px;font-size:12px;font-weight:600;color:#BBCAC0;line-height:1.45;letter-spacing:-.2px;word-break:keep-all;overflow-wrap:anywhere;white-space:normal;overflow:visible;text-overflow:clip}
 </style>
 </head>
 <body>
@@ -13260,7 +13276,7 @@ function viewStats(pre){
   /* v85 — 수동 파일 가져오기 카드는 걷어냈다. 러닝은 가민 커넥트 동기화로만 들어오고,
      기기를 바꿀 때는 아래 💾 백업/복원(JSON·드라이브)을 쓴다. */
   h += statsFoldHtml('backupFold', '💾 백업 · 복원', '드라이브 자동 백업 · 파일 백업', backupHtml());
-  h += '<div class="appver" id="appVer">운동 앱 v111</div>';
+  h += '<div class="appver" id="appVer">운동 앱 v112</div>';
   $('#main').innerHTML = h;
 }
 /* v101 — 통계 탭 접이식 섹션(요약 한 줄 + 펼치면 내용). 안의 기존 id·버튼·기능은 그대로.
@@ -16505,7 +16521,11 @@ function inbNutritionCardHtml(){
    하루 목표 g 숫자만 깔끔하게 보여 준다. */
 function nutChipHtml(){
   var p = nutPlan();
-  if (!(p.w > 0)) return '';
+  /* v112 — 체중 기록이 없어도 자리를 비우지 않고 안내 한 줄을 보여 준다(가짜 숫자 없음 · 누르면 회복 탭) */
+  if (!(p.w > 0))
+    return '<button class="nutchip is-empty" id="nutChip" data-act="go-nut">' +
+      '<span class="nc-h"><b>🥗 오늘 먹을 탄·단·지</b></span>' +
+      '<span class="nc-n">체중을 입력하면 하루 목표를 계산해 드려요</span></button>';
   return '<button class="nutchip" id="nutChip" data-act="go-nut">' +
     '<span class="nc-h"><b>🥗 오늘 먹을 탄·단·지</b><em class="nc-b">' + p.levelEmoji + ' ' + esc(p.levelShort) + '</em></span>' +
     '<span class="nc-n">오늘 탄 <b>' + p.tgt.c + 'g</b> · 단 <b>' + p.tgt.p + 'g</b> · 지 <b>' + p.tgt.f + 'g</b> · ' +
@@ -20091,10 +20111,11 @@ function planCardHtml(){
        — 같은 심박·페이스를 한 번 더 찍던 파란 줄(#longHint)은 2026-12-06 v40에서 없앴다. */
   }
   /* ⚖️ v100 — 오늘 통합 부하(러닝 + 하체 웨이트)는 별도 카드가 아니라 이 추천 카드 안에 녹인다.
-     mixedLoadCardHtml 이 기록이 없으면 빈 문자열이라 그대로 빠진다(빈 상자 없음). */
+     v112 — 기록이 없어도 자리를 비우지 않고 안내 바(.st-load-empty)를 보여 준다(실데이터면 기존 카드 그대로). */
   if (!tmr){
     var mlH = mixedLoadCardHtml();
-    if (mlH) h += '<div class="st-loadwrap">' + mlH + '</div>';
+    if (!mlH) mlH = '<div class="st-load-empty" id="mixLoadEmpty"><b>⚖️ 오늘 통합 부하</b> <span>러닝·하체 기록이 쌓이면 표시돼요</span></div>';
+    h += '<div class="st-loadwrap">' + mlH + '</div>';
   }
   /* 😴 오늘 휴식 — 일지(state.logs[today])에 바로 저장되는 1탭.
      내일 미리보기에서는 기록 버튼 자체를 두지 않는다(내일 기록이 오늘로 저장되지 않게). */
@@ -20940,7 +20961,8 @@ function growthCardHtml(){
 /* ═════════ v100 — 🌱 성장 핵심 수치 1개 (홈 주간 리포트 아래) ═════════
    통계 탭의 전체 성장 추이(#growthCard)와 같은 계산(growMaf · growLiftVol · growInb)에서
    가장 의미 있는 한 줄만 골라 보여 준다. 우선순위: MAF 같은 심박 페이스 → 근력 볼륨 → 골격근량 → 체중 → 체지방률.
-   점이 2개 미만이면 그리지 않는다(빈 상자 금지 — v43 규칙 그대로). */
+   v112 — 점이 2개 미만이면 growthKeyData() 는 null 이고, 카드 자체는 안내 한 줄(빈 상태)을 보여 준다.
+   통계 탭의 전체 성장 추이(#growthCard)는 v43 그대로 2회 미만이면 숨김. */
 function growthKeyData(){
   var maf = growMaf(), lift = growLiftVol(), inb = growInb();
   /* v101 — MAF 는 야외 MAF 태그 기록만 + 최근 2주 평균 vs 그 전 2주 평균 비교.
@@ -20984,7 +21006,12 @@ function growthKeyData(){
 }
 function growthKeyCardHtml(){
   var k = growthKeyData();
-  if (!k) return '';
+  /* v112 — 모든 지표가 2회 미만이어도 자리를 비우지 않고 안내 한 줄을 보여 준다(가짜 수치 없음) */
+  if (!k)
+    return '<div class="card st-growthkey is-empty" id="growthKeyCard">' +
+      '<div class="st-gk-head"><span class="st-gk-ico">🌱</span>' +
+        '<span class="st-gk-label">성장 핵심 수치</span></div>' +
+      '<div class="st-gk-sub">기록이 2회 이상 쌓이면 변화를 비교해 드려요</div></div>';
   return '<div class="card st-growthkey" id="growthKeyCard">' +
     '<div class="st-gk-head"><span class="st-gk-ico">' + k.icon + '</span>' +
       '<span class="st-gk-label">성장 핵심 수치 · ' + esc(k.label) + '</span></div>' +

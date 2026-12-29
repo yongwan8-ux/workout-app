@@ -182,21 +182,9 @@ main.sw-p{animation:swInP .17s ease-out}
   border:1px dashed rgba(255,255,255,.16);background:transparent;color:#8b98ab;font-size:11px;font-weight:700;
 }
 .addset.on{border-style:solid;border-color:rgba(233,188,87,.4);background:rgba(233,188,87,.08);color:#e9bc57}
-/* v83 — 🔥 더 털기: Day 1·2·3 러닝 보강 3종목 토글 (종목 카드 목록 아래 · 완료 바 위) */
-.card.bonus{display:flex;align-items:center;gap:9px;width:100%;text-align:left;padding:10px 11px;
-  border-style:dashed;border-color:rgba(255,140,80,.34);
-  background:linear-gradient(180deg,rgba(255,120,60,.07),rgba(14,18,24,1) 72%)}
-.card.bonus .bb-ico{flex:0 0 auto;width:26px;height:26px;border-radius:9px;display:flex;align-items:center;justify-content:center;
-  font-size:13px;background:rgba(255,120,60,.12)}
-.card.bonus .bb-tx{flex:1;min-width:0;line-height:1.35}
-.card.bonus .bb-tx b{display:block;font-size:12.5px;font-weight:800;color:#f3c39c;letter-spacing:-.3px}
-.card.bonus .bb-tx em{display:block;font-style:normal;font-size:9.5px;color:#96837a;margin-top:2px;line-height:1.35}
-.card.bonus .bb-r{flex:0 0 auto;width:12px;text-align:right;font-size:12px;font-weight:800;color:#e08d5c;line-height:1}
-.card.bonus.on{border-style:solid;border-color:rgba(255,140,80,.5);
-  background:linear-gradient(180deg,rgba(255,120,60,.14),rgba(14,18,24,1) 76%)}
-.card.bonus.on .bb-tx b{color:#ffb47d}
-.card.bonus.on .bb-r{color:#ffb47d}
-/* v84 — Day 3 하체 '더 털기' 보강 경고 한 줄 (테이퍼 · 내일 롱런 · 복귀 주 · 60km+) — 토글 바로 아래 */
+/* v113 — v83 하단 .card.bonus 토글 카드(더 털기)는 .gymmode 의 🔥 더 털기 버튼으로 이동.
+   CSS 는 styles/03-screens.css 끝 v113 블록(.gbns-t)에 있다. */
+/* v84 — Day 3 하체 '더 털기' 보강 경고 한 줄 (테이퍼 · 내일 롱런 · 복귀 주 · 60km+) — .gymmode 바로 아래 */
 .bb-warn{display:block;margin:-3px 0 9px;padding:7px 10px;border-radius:10px;border:1px solid rgba(233,188,87,.32);
   background:rgba(233,188,87,.1);color:#e9c979;font-size:11.5px;font-weight:700;letter-spacing:-.2px;line-height:1.5;
   word-break:keep-all;overflow-wrap:anywhere}
@@ -3905,6 +3893,22 @@ html body #main .st-load-empty span{display:inline-block}
 /* ③ 🌱 성장 핵심 수치 빈 상태 — 기록이 2회 이상 쌓이면 변화 비교 */
 html body #main .st-growthkey.is-empty{border-style:dashed;border-color:#3C4A42;background:#1A211D}
 html body #main .st-growthkey.is-empty .st-gk-sub{margin-top:4px;font-size:12px;font-weight:600;color:#BBCAC0;line-height:1.45;letter-spacing:-.2px;word-break:keep-all;overflow-wrap:anywhere;white-space:normal;overflow:visible;text-overflow:clip}
+
+/* ═════════════════ v113 — 🔥 더 털기 버튼 이동 · 🌙 6초 절전 원복 (2026-12-29) ═════════════════
+   v111 에서 [📋 전체 | 🎯 집중 카드] 옆으로 옮겼던 🌙 6초 절전을 왼쪽 끝 원래 자리로 되돌리고,
+   그 자리(집중 카드 옆)에 Day 1·2·3 의 🔥 더 털기 토글을 둔다(Day 4 에는 없다).
+   v83 하단 .card.bonus 카드는 없앴다 — 토글은 이 버튼 하나뿐이고 6~8번 종목 추가·기록 보관/복구는 그대로. */
+html body #main .gymmode{justify-content:space-between;gap:5px}
+html body #main .gymmode .gmr{display:inline-flex;align-items:center;gap:5px;flex:0 0 auto;min-width:0}
+html body #main .gymmode .gdim-t,html body #main .gymmode .gbns-t{min-height:36px;padding:0 7px;font-size:11.5px;font-weight:700;letter-spacing:-.3px;white-space:nowrap}
+html body #main .gymmode .gbns-t{border-radius:99px;border:1px solid #3C4A42;background:#0b0f15;color:#BBCAC0}
+html body #main .gymmode .gbns-t.on{border-color:rgba(90,240,179,.5);background:rgba(90,240,179,.14);color:#5AF0B3}
+html body #main .gymmode .gmm{gap:1px;padding:2px}
+html body #main .gymmode .gmm-b{padding:0 7px;font-size:11.5px;letter-spacing:-.3px}
+/* 350px + 115% 넓은 글꼴: [🎯 집중 카드] 를 [🎯 집중] 으로 줄여 🌙 6초 절전 · 🔥 더 털기 · [전체 | 집중] 이 한 줄에 들어간다 */
+@media (max-width:360px){
+  html body #main .gymmode .gmm-b .gmm-2{display:none}
+}
 </style>
 </head>
 <body>
@@ -6560,15 +6564,33 @@ function exFinished(ds, i){
   if (ds.skip && ds.skip[i]) return true;
   return allDone(ds.sets[i]);
 }
-function gymModeHtml(){
+/* v113 — 🌙 6초 절전은 왼쪽 끝 원래 자리로 되돌리고, 🔥 더 털기( Day 1·2·3 보강 3종목 토글)를
+   오른쪽 [📋 전체 | 🎯 집중 카드] 옆에 둔다. Day 4(마라톤 보강)에는 더 털기 버튼이 없다. */
+function gymModeHtml(d, ds){
   var f = gymFocusOn();
+  var bx = (d && GYM_BONUS[d.id]) || null;
+  var on = !!(bx && d.bonus), bns = '';
+  if (bx){
+    var bnames = [], bi;
+    for (bi = 0; bi < bx.length; bi++) bnames.push(bx[bi].n);
+    var bfirst = bnames[0] || '';
+    var bsub = on
+      ? (bfirst + ' 등 ' + bx.length + '종목 · 기본 5종목과 함께 ' + d.ex.length + '종목 ' + totalSetsOf(ds || curDay()) + '세트')
+      : ('로테이션 무관 고정 · ' + bfirst + ' 등 3종목 추가 (약 ' + bonusEstMin(d) + '분)');
+    bns = '<button class="gbns-t' + (on ? ' on' : '') + '" data-act="gym-bonus" data-day="' + d.id + '"' +
+      ' aria-pressed="' + (on ? 'true' : 'false') + '"' +
+      ' title="' + esc(bsub) + '"' +
+      ' aria-label="' + esc(bsub) + (on ? ' — 누르면 러닝 보강 3종목 접기(기본 5종목으로)' : ' — 누르면 러닝 보강 3종목을 더 붙이기') + '">' +
+      '🔥 더 털기' + (on ? '<span class="gbns-ck" aria-hidden="true"> ✓</span>' : '') + '</button>';
+  }
   return '<div class="gymmode">' +
     '<button class="gdim-t' + (state.gymDim === false ? '' : ' on') + '" data-act="gym-dim-toggle" aria-pressed="' +
       (state.gymDim === false ? 'false' : 'true') + '" title="헬스 화면을 6초 무조작이면 꺼 둔다">🌙 6초 절전</button>' +
+    '<div class="gmr">' + bns +
     '<div class="gmm">' +
     '<button class="gmm-b' + (f ? '' : ' on') + '" data-act="gym-mode" data-mode="all" aria-pressed="' + (f ? 'false' : 'true') + '">📋 전체</button>' +
-    '<button class="gmm-b' + (f ? ' on' : '') + '" data-act="gym-mode" data-mode="focus" aria-pressed="' + (f ? 'true' : 'false') + '">🎯 집중 카드</button>' +
-    '</div></div>';
+    '<button class="gmm-b' + (f ? ' on' : '') + '" data-act="gym-mode" data-mode="focus" aria-pressed="' + (f ? 'true' : 'false') + '">🎯 집중<span class="gmm-2"> 카드</span></button>' +
+    '</div></div></div>';
 }
 /* 캐러셀 위 진행 점 — 지금 종목은 테 + 밝게, 끝낸 종목은 초록 + ✓ */
 function gymDotsHtml(d, ds){
@@ -6753,25 +6775,11 @@ function legBonusWarnOf(d){
   if (num(wkEff) >= LEG_WARN_VOL_KM) return LEG_WARN.volt;                         /* 4) 60km+ */
   return '';
 }
-function gymBonusHtml(d, ds){
-  var bx = d && GYM_BONUS[d.id];
-  if (!bx) return '';
-  var on = !!d.bonus, names = [], i;
-  for (i = 0; i < bx.length; i++) names.push(bx[i].n);
-  var first = names[0] || '';
-  var sub = on
-    ? (esc(first) + ' 등 ' + bx.length + '종목 · 기본 5종목과 함께 ' + d.ex.length + '종목 ' + totalSetsOf(ds) + '세트')
-    : ('로테이션 무관 고정 · ' + esc(first) + ' 등 3종목 추가 <span class="nw">(약 ' + bonusEstMin(d) + '분)</span>');
+/* v113 — v83 하단 .card.bonus 토글 카드는 .gymmode 의 🔥 더 털기 버튼으로 옮겼다(중복 토글 제거).
+   Day 3(하체) 보강 경고 한 줄(#bbWarn)은 .gymmode 바로 아래에 그대로 남는다. */
+function gymBonusWarnHtml(d){
   var warn = legBonusWarnOf(d);
-  return '<button class="card bonus' + (on ? ' on' : '') + '" data-act="gym-bonus" data-day="' + d.id + '"' +
-    ' aria-pressed="' + (on ? 'true' : 'false') + '"' +
-    ' aria-label="' + (on ? '러닝 보강 3종목 접기 — 기본 5종목으로' : '러닝 보강 3종목을 더 붙이기') + '">' +
-    '<span class="bb-ico" aria-hidden="true">🔥</span>' +
-    '<span class="bb-tx"><b>' + (on ? '러닝 보강 3종목 추가됨 · 접기' : '더 털기 (+러닝 보강 3종목)') + '</b>' +
-      '<em>' + sub + '</em></span>' +
-    '<span class="bb-r" aria-hidden="true">' + (on ? '▴' : '▾') + '</span>' +
-  '</button>' +
-  (warn ? '<div class="bb-warn" id="bbWarn" role="note"><span>' + esc(warn) + '</span></div>' : '');
+  return warn ? '<div class="bb-warn" id="bbWarn" role="note"><span>' + esc(warn) + '</span></div>' : '';
 }
 
 function viewDay(pre){
@@ -6781,7 +6789,8 @@ function viewDay(pre){
   h += '<div class="dayhead"><h2>' + esc(d.label) + ' · ' + esc(d.focus) + '</h2>' +
        '<div class="sum">' + d.ex.length + '종목 ' + total + '세트<br>본운동 약 ' + estMin(ds) + '분' +
        (d.warm ? ' + 워밍업 ' + d.warm.min + '분' : '') + '</div></div>';
-  h += gymModeHtml();                           /* v63 — 📋 전체 / 🎯 집중 카드 전환 */
+  h += gymModeHtml(d, ds);                      /* v63 — 📋 전체 / 🎯 집중 카드 전환 · v113 — 🌙 6초 절전 왼쪽 · 🔥 더 털기(집중 카드 옆) */
+  h += gymBonusWarnHtml(d);                     /* ⚠️ v84 — Day 3(하체) 보강 경고 한 줄 (v113 — .gymmode 바로 아래) */
   if (d.id !== 4) h += gymPhaseHtml();          /* 🔄 3주 로테이션 배지 (마라톤 보강은 해당 없음) */
   var tpLeg = taperInfo(todayStr());
   /* 🎯 대회 D-10~D-1 — Day 3(하체) 머리말에 하체 고중량을 쉬라는 안내 */
@@ -6895,7 +6904,6 @@ function viewDay(pre){
     /* v104 — '·' 자리에서만 두 줄로 — '저장돼요' 한 단어만 둘째 줄에 떨어지지 않게(각 조각 nowrap) */
     '<div class="gc-hint"><span>좌우로 밀거나 위 번호를 눌러 종목을 넘겨요</span> · <span>세트 체크는 그대로 저장돼요</span></div>';
 
-  h += gymBonusHtml(d, ds);                     /* 🔥 v83 — 더 털기(+러닝 보강 3종목) 토글 */
   h += bwCardHtml();
   h += '<div class="ctrl">' +
        '<button class="btn-ghost2" data-act="reset-day">이 날 기록 초기화</button>' +
@@ -13278,7 +13286,7 @@ function viewStats(pre){
   /* v85 — 수동 파일 가져오기 카드는 걷어냈다. 러닝은 가민 커넥트 동기화로만 들어오고,
      기기를 바꿀 때는 아래 💾 백업/복원(JSON·드라이브)을 쓴다. */
   h += statsFoldHtml('backupFold', '💾 백업 · 복원', '드라이브 자동 백업 · 파일 백업', backupHtml());
-  h += '<div class="appver" id="appVer">운동 앱 v112</div>';
+  h += '<div class="appver" id="appVer">운동 앱 v113</div>';
   $('#main').innerHTML = h;
 }
 /* v101 — 통계 탭 접이식 섹션(요약 한 줄 + 펼치면 내용). 안의 기존 id·버튼·기능은 그대로.

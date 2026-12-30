@@ -192,7 +192,18 @@
           } catch(e){}
           setTimeout(function(){
             try { var bo2 = d.querySelector('[data-act="banner-off"]'); if (bo2) bo2.click(); } catch(e){}
-            setTimeout(finish, 1300);
+            /* 홈 날씨가 실측으로 들어올 때까지(최대 20초) 기다렸다가 마무리 */
+            var tries = 0;
+            (function poll(){
+              var done = false;
+              try {
+                var dd = fr.contentDocument;
+                var bar = dd.getElementById('wxBar');
+                done = !!(bar && (bar.querySelector('.wxr2') || bar.style.display === 'none'));
+              } catch(e){}
+              if (done || tries++ > 40){ setTimeout(finish, 250); return; }
+              setTimeout(poll, 500);
+            })();
           }, 300);
         } else setTimeout(finish, hasAct ? 3200 : 2600);
       }, hasAct ? 3200 : 100);

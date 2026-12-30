@@ -11508,9 +11508,9 @@ function garminBpmOf(o, names, lo, hi){
     var v = o[names[i]];
     if (v == null || (typeof v === 'string' && v.trim() === '')) continue;
     var n = garminFiniteNum(v);
-    if (!isFinite(n)) return 0;                       /* 값이 있는데 숫자가 아니면 잘못된 값 — 다음 이름으로 넘어가지 않는다 */
+    if (!isFinite(n)) continue;                       /* 숫자가 아닌 값은 버리고 다른 이름(camelCase·snake_case)을 본다 */
     var r = Math.round(n);
-    return (r >= lo && r <= hi) ? r : 0;
+    if (r >= lo && r <= hi) return r;                 /* 범위 밖 값은 버리고 다음 이름을 본다 */
   }
   return 0;
 }

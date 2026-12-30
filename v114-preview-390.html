@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>v114 확인 (임시)</title>
+<style>html,body{margin:0;background:#111}iframe{border:0;display:block;width:390px;height:844px;background:#0E1511}</style>
+</head><body>
+<iframe id="fr" scrolling="no"></iframe>
+<script>
+(function(){
+  var q = new URLSearchParams(location.search);
+  var h = parseInt(q.get('h') || '844', 10);
+  var w = parseInt(q.get('w') || '390', 10);
+  var fs = parseFloat(q.get('fs') || '1');
+  var fr = document.getElementById('fr');
+  fr.style.height = h + 'px'; fr.style.width = w + 'px';
+  window.__errs = [];
+  window.addEventListener('error', function(e){ window.__errs.push(String(e.message)); });
+
+  function ymd(d){ return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+  var now = new Date();
+  var today = ymd(now);
+  var mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7));
+  var mkey = ymd(mon);
+
+  var st = {
+    view: q.get('tab') || 'home', day: parseInt(q.get('day') || '1', 10), sound: true,
+    lastDate: today, gymCycleStart: '2026-12-16', gymPhase: 0, phaseActive: 1,
+    goals: { km: 47.5, strength: 3, autoRamp: false, rampCap: 67, weekGoals: {} },
+    race: { name: '2027 동아마라톤', date: '2027-03-21', goalSec: 11100 },
+    v81Goal305: true,
+    runs: [], history: {}, offDays: [], logs: {}, lifts: {}, shoes: [], injuries: [],
+    recovery: {}, inbody: {}, inbodyGoal: 0,
+    hr: { age: '51', adj: 0, maxHr: '171', maxMode: 'pct', restHr: '' },
+    stat: { mode: 'week', w: '', m: '', sel: '', years: {} },
+    c2: { goal: 42195, gh: '3', gm: '05', gs: '00' },
+    backup: { at: 1, sig: 0 }
+  };
+  try {
+    localStorage.setItem('workout3split.v1', JSON.stringify(st));
+    localStorage.setItem('garminAutoSync', '0');
+    localStorage.removeItem('workout3split.wx.v1');
+    localStorage.removeItem('workout3split.wx.loc.v1');
+    localStorage.removeItem('airkoreaApiKey');
+    localStorage.removeItem('airkoreaStation');
+    localStorage.removeItem('kmaUvAreaNo');
+    localStorage.removeItem('airkoreaPmCache');
+    localStorage.removeItem('airkoreaStationCache');
+    localStorage.removeItem('kmaNcstCache');
+    localStorage.removeItem('kmaUvCache');
+  } catch(e){}
+
+  /* wxdemo — 레이아웃 확인용 시드(자외선 칩·실측 태그가 함께 뜨는 날) — 실제 API 호출 없이 고정값 */
+  if (q.get('wxdemo') === '1'){
+    var demo = { region: 'paju', key: 'paju', at: Date.now(), temp: -3.0, code: 0, dcode: 0, feels: -8.7,
+      wind: 5.0, windDeg: 256, windDir: '서', pm10: 40, pm25: 28, pmSrc: 'airkorea', pmStation: '운정', pmTime: '18:00',
+      pmFull: '2026-12-30 18:00', obsSrc: 'kma', obsTime: '18:00', hum: 71, pty: 0, rain: 0, uv: parseInt(q.get('uv') || '4', 10),
+      sunrise: '07:46', sunset: '17:24', sunrise: '07:46' };
+    try { localStorage.setItem('workout3split.wx.v1', JSON.stringify(demo)); } catch(e){}
+  }
+
+  window.__fs = fs;
+  function vis(ww, el){ var c = ww.getComputedStyle(el); if (c.display === 'none' || c.visibility === 'hidden') return false; var r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; }
+  function scrollable(ww, el){
+    var p = el, c;
+    while (p && p.tagName !== 'BODY' && p.tagName !== 'HTML'){
+      c = ww.getComputedStyle(p);
+      if ((c.overflowX === 'auto' || c.overflowX === 'scroll') && p.scrollWidth > p.clientWidth + 1) return true;
+      p = p.parentElement;
+    }
+    return false;
+  }
+  function scan(){
+    var d = fr.contentDocument, ww = fr.contentWindow;
+    if (!d || !d.body) return {err:'no doc'};
+    var de = d.documentElement, iw = ww.innerWidth;
+    var out = {w: iw, docSW: de.scrollWidth, docCW: de.clientWidth, docSH: de.scrollHeight,
+      overflow: [], ellipsis: [], clipped: [], smallTouch: []};
+    var all = d.querySelectorAll('#main *, header *, .minihdr *');
+    for (var i = 0; i < all.length; i++){
+      var el = all[i]; if (!vis(ww, el)) continue;
+      var r = el.getBoundingClientRect(), c = ww.getComputedStyle(el);
+      if (r.right > iw + 1.01 || r.left < -1.01){
+        if (!scrollable(ww, el)) out.overflow.push({tag: el.tagName, cls: String(el.className).slice(0,60), id: el.id, t: (el.textContent||'').replace(/\s+/g,' ').trim().slice(0,40), l: Math.round(r.left), r: Math.round(r.right)});
+      }
+      if (el.children.length === 0 && (el.textContent || '').trim()){
+        if (c.textOverflow === 'ellipsis' && el.scrollWidth > el.clientWidth + 1)
+          out.ellipsis.push({tag: el.tagName, cls: String(el.className).slice(0,60), id: el.id, t: (el.textContent||'').trim().slice(0,50), sw: el.scrollWidth, cw: el.clientWidth});
+        else if ((c.overflowX === 'hidden' || c.overflowX === 'clip') && el.scrollWidth > el.clientWidth + 1 && c.whiteSpace !== 'normal')
+          out.clipped.push({tag: el.tagName, cls: String(el.className).slice(0,60), id: el.id, t: (el.textContent||'').trim().slice(0,50), sw: el.scrollWidth, cw: el.clientWidth});
+      }
+    }
+    var taps = d.querySelectorAll('#main button, #main a, #main summary, header button, .minihdr button');
+    for (var j = 0; j < taps.length; j++){
+      var b = taps[j]; if (!vis(ww, b)) continue;
+      var br = b.getBoundingClientRect();
+      if (br.height < 35.5 || br.width < 35.5) out.smallTouch.push({tag: b.tagName, cls: String(b.className).slice(0,50), t: (b.textContent||'').replace(/\s+/g,' ').trim().slice(0,24), w: Math.round(br.width*10)/10, h: Math.round(br.height*10)/10});
+    }
+    out.overflow = out.overflow.slice(0, 30); out.ellipsis = out.ellipsis.slice(0, 30); out.clipped = out.clipped.slice(0, 30); out.smallTouch = out.smallTouch.slice(0, 30);
+
+    function bx(el){ if (!el) return null; var x = el.getBoundingClientRect(), cc = ww.getComputedStyle(el); return {cls: String(el.className).slice(0,40), t:(el.textContent||'').replace(/\s+/g,' ').trim().slice(0,80), l:Math.round(x.left*10)/10, r:Math.round(x.right*10)/10, w:Math.round(x.width*10)/10, h:Math.round(x.height*10)/10, top:Math.round(x.top*10)/10, fs:cc.fontSize, title: el.getAttribute('title')||''}; }
+    var bar = d.querySelector('#wxBar');
+    if (bar){
+      var r1 = bar.querySelector('.wxr1'), r2 = bar.querySelector('.wxr2');
+      var kids2 = r2 ? Array.from(r2.children).map(bx) : [];
+      var tops = {}; kids2.forEach(function(k){ tops[k.top] = 1; });
+      var tw = bar.querySelector('.wxw');
+      out.wx = { h: Math.round(bar.getBoundingClientRect().height*10)/10, w: Math.round(bar.getBoundingClientRect().width*10)/10,
+        r2rows: Object.keys(tops).length, kids2: kids2, src: bx(bar.querySelector('.wxsrc')), uv: bx(bar.querySelector('.wxuv')),
+        wxt: bx(bar.querySelector('.wxt')), temp: bx(tw), tempTitle: tw ? (tw.getAttribute('title')||'') : '',
+        text: (bar.textContent||'').replace(/\s+/g,' ').trim(), alert: !!d.querySelector('#wxAlert') };
+    } else out.wx = null;
+    var af = d.querySelector('#airFold');
+    if (af){
+      var card = d.getElementById('akCard');
+      var key = card ? card.querySelector('#akKey') : null;
+      out.ak = { open: !!af.open, sub: af.querySelector('.st-fold-s') ? af.querySelector('.st-fold-s').textContent.replace(/\s+/g,' ').trim() : null,
+        card: !!card, keyType: key ? key.type : null, keyValLen: key ? key.value.length : null, keyPh: key ? key.placeholder : null,
+        save: bx(card ? card.querySelector('[data-act="ak-save"]') : null),
+        test: bx(card ? card.querySelector('[data-act="ak-test"]') : null),
+        del: bx(card ? card.querySelector('[data-act="ak-clear"]') : null),
+        eye: bx(card ? card.querySelector('[data-act="ak-eye"]') : null),
+        station: bx(card ? card.querySelector('#akStation') : null),
+        area: bx(card ? card.querySelector('#akArea') : null),
+        status: bx(card ? card.querySelector('#akStatus') : null),
+        statusCls: (card && card.querySelector('#akStatus')) ? card.querySelector('#akStatus').className : null,
+        listhead: bx(card ? card.querySelector('.listhead') : null),
+        howto: bx(card ? card.querySelector('.imphow summary') : null),
+        keyOverflow: key ? (key.scrollWidth > key.clientWidth + 1) : null };
+    } else out.ak = null;
+    out.appver = (d.getElementById('appVer')||{}).textContent || null;
+    out.errs = window.__errs.slice(0, 10);
+    return out;
+  }
+  window.__scan = scan;
+
+  function applyFs(){
+    if (window.__fs === 1) return;
+    var d = fr.contentDocument, ww = fr.contentWindow;
+    var els = d.querySelectorAll('#main *, header *, .minihdr *, .st-dock *');
+    var sizes = [];
+    for (var i=0;i<els.length;i++){
+      if (els[i].getAttribute('data-fs')) continue;
+      var c = ww.getComputedStyle(els[i]);
+      sizes.push([els[i], parseFloat(c.fontSize) * window.__fs]);
+    }
+    for (var j=0;j<sizes.length;j++){ sizes[j][0].setAttribute('data-fs','1'); sizes[j][0].style.fontSize = sizes[j][1].toFixed(2) + 'px'; }
+  }
+  window.__applyFs = applyFs;
+
+  function finish(){
+    try {
+      var d = fr.contentDocument, ww = fr.contentWindow;
+      applyFs();
+      var to = q.get('to') || '';
+      if (to){ var el = d.getElementById(to) || d.querySelector('.' + to); if (el) ww.scrollTo(0, el.getBoundingClientRect().top + ww.scrollY - 6); }
+      var sy = parseInt(q.get('sy') || '0', 10); if (sy) ww.scrollTo(0, sy);
+      document.title = 'v114 ready';
+    } catch(e){ document.title = 'err ' + e.message; }
+  }
+
+  function runSetup(){
+    var d = fr.contentDocument, ww = fr.contentWindow;
+    try {
+      ww.addEventListener('error', function(e){ window.__errs.push('err ' + String(e.message)); });
+      var tabBtn = d.querySelector('#tabs .tab[data-view="' + (q.get('tab') || 'home') + '"]');
+      if (tabBtn) tabBtn.click();
+      var boff = d.querySelector('[data-act="banner-off"]'); if (boff) boff.click();
+      if (q.get('open') === 'air'){
+        var af = d.getElementById('airFold');
+        if (af) af.open = true;
+      }
+    } catch(e){ document.title = 'setup err ' + e.message; return; }
+    var hasAct = !!q.get('ak');
+    setTimeout(function(){
+      try {
+        if (hasAct){
+          var kin = d.getElementById('akKey');
+          if (kin){ kin.value = q.get('ak'); kin.dispatchEvent(new ww.Event('input', {bubbles:true})); }
+          var stn = d.getElementById('akStation');
+          if (stn && q.get('stn')){ stn.value = q.get('stn'); stn.dispatchEvent(new ww.Event('input', {bubbles:true})); }
+          var act = q.get('act') || '';
+          if (act === 'save'){ var sb = d.querySelector('[data-act="ak-save"]'); if (sb) sb.click(); }
+          else if (act === 'test'){ var tb = d.querySelector('[data-act="ak-test"]'); if (tb) tb.click(); }
+        }
+      } catch(e){ document.title = 'act err ' + e.message; }
+      setTimeout(finish, hasAct ? 4500 : 2600);
+    }, 250);
+  }
+
+  /* 이 환경은 1.4MB 응답을 한 번에 받으면 끊긴다(≈300KB) → jsDelivr(교차 출처)에서
+     .png 사본을 Range(150KB)로 나눠 받아 iframe 문서에 직접 쓴다. */
+  (async function loadApp(){
+    try {
+      var srcp = q.get('src') || 'https://cdn.jsdelivr.net/gh/yongwan8-ux/workout-app@1aaee49ed8f32ef3b701526c81213993a0258e93/v114-app.png';
+      var total = parseInt(q.get('total') || '0', 10) || 1514311, CH = 150000, parts = [], start = 0;
+      while (start < total){
+        var end = Math.min(total, start + CH) - 1;
+        var r = await fetch(srcp + '?part=' + start, {cache:'no-store', headers:{ 'Range': 'bytes=' + start + '-' + end }});
+        if (r.status !== 206 && r.status !== 200) throw new Error('range ' + r.status);
+        var b = new Uint8Array(await r.arrayBuffer());
+        if (!b.length) throw new Error('empty part ' + start);
+        if (r.status === 200){ parts = [b]; start = b.length; break; }
+        parts.push(b); start += b.length;
+      }
+      var all = new Uint8Array(start), off = 0;
+      for (var i = 0; i < parts.length; i++){ all.set(parts[i], off); off += parts[i].length; }
+      var html = new TextDecoder('utf-8').decode(all);
+      var d = fr.contentDocument;
+      d.open(); d.write(html); d.close();
+      runSetup();
+    } catch(e){ document.title = 'load err ' + e.message; }
+  })();
+})();
+</script></body></html>

@@ -183,16 +183,25 @@
           else if (act === 'test'){ var tb = d.querySelector('[data-act="ak-test"]'); if (tb) tb.click(); }
         }
       } catch(e){ document.title = 'act err ' + e.message; }
-      setTimeout(finish, hasAct ? 4500 : 2600);
-    }, 250);
+      setTimeout(function(){
+        var thenTab = q.get('then');
+        if (thenTab){
+          try {
+            var tb2 = d.querySelector('#tabs .tab[data-view="' + thenTab + '"]');
+            if (tb2) tb2.click();
+          } catch(e){}
+          setTimeout(finish, 2200);
+        } else setTimeout(finish, hasAct ? 3200 : 2600);
+      }, hasAct ? 3200 : 100);
+    }, hasAct ? 250 : 100);
   }
 
   /* 이 환경은 1.4MB 응답을 한 번에 받으면 끊긴다(≈300KB) → jsDelivr(교차 출처)에서
      .png 사본을 Range(150KB)로 나눠 받아 iframe 문서에 직접 쓴다. */
   (async function loadApp(){
     try {
-      var srcp = q.get('src') || 'https://cdn.jsdelivr.net/gh/yongwan8-ux/workout-app@1aaee49ed8f32ef3b701526c81213993a0258e93/v114-app.png';
-      var total = parseInt(q.get('total') || '0', 10) || 1514311, CH = 150000, parts = [], start = 0;
+      var srcp = q.get('src') || 'https://cdn.jsdelivr.net/gh/yongwan8-ux/workout-app@95031c521a5d4ee594443b636a4c1441867b0fbf/v114-app.png';
+      var total = parseInt(q.get('total') || '0', 10) || 1514702, CH = 150000, parts = [], start = 0;
       while (start < total){
         var end = Math.min(total, start + CH) - 1;
         var r = await fetch(srcp + '?part=' + start, {cache:'no-store', headers:{ 'Range': 'bytes=' + start + '-' + end }});

@@ -3934,6 +3934,7 @@ html body #main #akCard .akbtns .pill{flex:1 1 auto;min-width:0;height:44px;min-
 html body #main #akCard .akbtns .btn-ghost2{flex:0 0 auto;height:44px;min-height:44px;padding:0 10px;border-radius:11px;white-space:nowrap}
 html body #main #akCard .field>span em{font-style:normal;font-weight:600;margin-left:4px;color:#85948B}
 html body #main #akCard .keyrow .dinput{letter-spacing:.5px}
+html body #main #akCard .keyrow .kbt{flex:0 0 36px;width:36px;min-width:36px;height:36px;min-height:36px}
 </style>
 </head>
 <body>
@@ -20580,7 +20581,7 @@ var WX_AREAS = [
   ['통영', 34.85, 128.43, .05, .05], ['제주', 33.49, 126.53, .07, .10],
   ['서귀포', 33.25, 126.56, .05, .07]
 ];
-var wxBusy = false, wxFailed = false, wxLocating = false, wxGpsBusy = false;
+var wxBusy = false, wxFailed = false, wxLocating = false, wxGpsBusy = false, wxAgain = false;
 /* 좌표 두 자리 — 서버 캐시 키와 같은 모양(37.72,126.73)으로 맞춘다 */
 function wxLat(v){ return (Math.round(num(v) * 100) / 100).toFixed(2); }
 /* (위도, 경도) → 동네 이름. 표 밖이면 '현재위치' (값이 이상하면 빈 값) */
@@ -21257,8 +21258,10 @@ function wxFromDirect(l, key){
     return out;
   });
 }
+function wxNext(){ if (wxAgain){ wxAgain = false; wxSync(true); } }
 function wxSync(force){
-  if (wxBusy) return;
+  /* v114 — 날씨를 받는 중에 강제 새로고침(키 저장·↻)이 오면 버리지 않고 끝난 뒤 한 번 더 */
+  if (wxBusy){ if (force) wxAgain = true; return; }
   var l = wxLoc(), c = wxRead(), key = wxKey();
   if (!force && wxHasData(c, key) && (Date.now() - num(c.at)) < WX_TTL && wxHasExtras(c)){ wxFailed = false; return; }
   if (typeof fetch !== 'function' || typeof Promise !== 'function'){ wxFailed = !wxView().c; renderWx(); return; }
@@ -21270,7 +21273,7 @@ function wxSync(force){
     .then(function(v){
       wxBusy = false;
       if (!v || typeof v !== 'object' || v.temp == null || v.temp === '' || !isFinite(num(v.temp))){
-        wxFailed = !wxView().c; refreshWxViews(); return;
+        wxFailed = !wxView().c; refreshWxViews(); wxNext(); return;
       }
       v.key = key;
       if (key !== wxKey()){ wxSync(true); return; }   /* 받는 사이 자리를 옮겼다 — 새 좌표로 다시 */
@@ -21278,11 +21281,13 @@ function wxSync(force){
       wxWrite(v);
       if (akMsg){ akMsg = ''; akMsgBad = false; }   /* v114 — 새 실측이 들어왔으면 연결 확인 문구 대신 상태 줄로 */
       refreshWxViews();
+      wxNext();
     })
     .catch(function(){
       wxBusy = false;
       wxFailed = !wxView().c;
       refreshWxViews();
+      wxNext();
     });
 }
 /* 현재 위치 찾기 — 성공하면 좌표·동네 이름을 남기고 그 자리 날씨로 바꾼다 */

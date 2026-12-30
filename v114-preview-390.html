@@ -190,7 +190,10 @@
             var tb2 = d.querySelector('#tabs .tab[data-view="' + thenTab + '"]');
             if (tb2) tb2.click();
           } catch(e){}
-          setTimeout(finish, 2200);
+          setTimeout(function(){
+            try { var bo2 = d.querySelector('[data-act="banner-off"]'); if (bo2) bo2.click(); } catch(e){}
+            setTimeout(finish, 1300);
+          }, 300);
         } else setTimeout(finish, hasAct ? 3200 : 2600);
       }, hasAct ? 3200 : 100);
     }, hasAct ? 250 : 100);

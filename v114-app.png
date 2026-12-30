@@ -13366,8 +13366,8 @@ function viewStats(pre){
   /* v101 — 통계 탭이 길어지지 않게 가민 동기화·설정과 백업은 기본 접힘 <details> 로 둔다(기능은 그대로) */
   /* v102 — 좁은 390px 요약 줄에서 부제가 잘리지 않게 짧게 */
   h += statsFoldHtml('garminFold', '⌚ 가민 동기화 · 설정', '러닝·수면·심박·HRV', garminCardHtml());
-  /* v114 — 🌫️ 미세먼지 실측 · 에어코리아 (data.go.kr 인증키 하나로 에어코리아 + 기상청). 부제에 연동 상태 */
-  h += statsFoldHtml('airFold', '🌫️ 미세먼지 실측 · 에어코리아', akSubText(), airKoreaCardHtml(), airFoldOpen);
+  /* v114 — 😷 미세먼지 실측 · 에어코리아 (data.go.kr 인증키 하나로 에어코리아 + 기상청). 부제에 연동 상태 */
+  h += statsFoldHtml('airFold', '😷 미세먼지 실측 · 에어코리아', akSubText(), airKoreaCardHtml(), airFoldOpen);
   /* v85 — 수동 파일 가져오기 카드는 걷어냈다. 러닝은 가민 커넥트 동기화로만 들어오고,
      기기를 바꿀 때는 아래 💾 백업/복원(JSON·드라이브)을 쓴다. */
   h += statsFoldHtml('backupFold', '💾 백업 · 복원', '드라이브 자동 백업 · 파일 백업', backupHtml());
@@ -21193,7 +21193,7 @@ function akRefreshDom(){
 function airKoreaCardHtml(){
   var key = akKey(), ov = akStation(), area = String(gsGet(AK_AREA) || '').replace(/\D/g, '').slice(0, 10);
   var h = '<div class="card" id="akCard">';
-  h += '<div class="listhead">🌫️ 에어코리아 · 기상청 실측 <em>미세먼지 · 현재 기온·바람 · 자외선</em></div>';
+  h += '<div class="listhead">😷 에어코리아 · 기상청 실측 <em>미세먼지 · 현재 기온·바람 · 자외선</em></div>';
   h += '<div class="note" style="padding:0 2px 8px">공공데이터포털(data.go.kr) <b>일반 인증키(Decoding)</b> 하나로 에어코리아 측정소 실측 미세먼지와 기상청 초단기 실황·자외선을 함께 받아요. 키는 이 기기 브라우저에만 저장되고, 앱을 다른 사람과 공유하면 키도 보일 수 있어요.</div>';
   h += '<label class="field solo" style="margin-top:2px"><span>data.go.kr 인증키<i class="fhint' + (key ? '' : ' off') + '">' + (key ? '저장됨' : '비어 있음') + '</i></span><b class="keyrow">' +
        '<input class="dinput" id="akKey" data-ak="key" type="password" autocomplete="off" spellcheck="false" placeholder="' + (key ? '저장됨 · 바꾸려면 새 키 붙여넣기' : '에어코리아·기상청 인증키 붙여넣기') + '" value="">' +

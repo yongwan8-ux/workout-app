@@ -152,7 +152,7 @@
       var d = fr.contentDocument, ww = fr.contentWindow;
       applyFs();
       var to = q.get('to') || '';
-      if (to){ var el = d.getElementById(to) || d.querySelector('.' + to); if (el) ww.scrollTo(0, el.getBoundingClientRect().top + ww.scrollY - 6); }
+      if (to){ var el = d.getElementById(to) || d.querySelector('.' + to); var pad = parseInt(q.get('pad') || '6', 10); if (el) ww.scrollTo(0, el.getBoundingClientRect().top + ww.scrollY - pad); }
       var sy = parseInt(q.get('sy') || '0', 10); if (sy) ww.scrollTo(0, sy);
       document.title = 'v114 ready';
     } catch(e){ document.title = 'err ' + e.message; }

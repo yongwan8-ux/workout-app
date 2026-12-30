@@ -205,7 +205,20 @@
               setTimeout(poll, 500);
             })();
           }, 300);
-        } else setTimeout(finish, hasAct ? 3200 : 2600);
+        } else {
+          /* 날씨(실측 또는 Open-Meteo)가 들어올 때까지(최대 20초) 기다렸다가 마무리. 통계 탭이면 wxBar 가 없어 바로 */
+          var tries0 = 0;
+          (function poll0(){
+            var done0 = false;
+            try {
+              var d0 = fr.contentDocument;
+              var b0 = d0.getElementById('wxBar');
+              done0 = !b0 || !!(b0.querySelector('.wxr2') || b0.style.display === 'none');
+            } catch(e){}
+            if (done0 || tries0++ > 40){ setTimeout(finish, 250); return; }
+            setTimeout(poll0, 500);
+          })();
+        }
       }, hasAct ? 3200 : 100);
     }, hasAct ? 250 : 100);
   }

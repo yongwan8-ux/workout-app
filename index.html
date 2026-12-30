@@ -3909,6 +3909,31 @@ html body #main .gymmode .gmm-b{padding:0 7px;font-size:11.5px;letter-spacing:-.
 @media (max-width:360px){
   html body #main .gymmode .gmm-b .gmm-2{display:none}
 }
+
+/* ═════════════════ v114 — 에어코리아 실측 미세먼지 · 기상청 초단기 실황·자외선 (2026-12-30) ═════════════════
+   홈 날씨 2줄 박스 — 에어코리아 측정소 실측이면 [운정 실측] 태그, 자외선은 보통(3) 이상일 때만 칩,
+   기상청 실황이면 기온의 title·aria-label 에 실황 시각·습도. data.go.kr 인증키가 없으면 아무것도 안 붙는다(v106 그대로). */
+
+/* ① 미세먼지 출처 태그 · 자외선 칩 — v106 두 줄 박스 안, 등급 칩과 같은 톤 */
+html body #main .st-wxwrap .wxsrc{flex:0 0 auto;padding:1px 6px;border-radius:6px;border:1px solid rgba(90,240,179,.32);background:rgba(90,240,179,.1);color:#5AF0B3;font-size:11px;font-weight:800;letter-spacing:-.2px;line-height:1.5;white-space:nowrap}
+html body #main .st-wxwrap .wxsrc i{font-style:normal}
+html body #main .st-wxwrap .wxuv{flex:0 0 auto;padding:1px 6px;border-radius:6px;font-size:11px;font-weight:800;letter-spacing:-.2px;line-height:1.5;white-space:nowrap}
+html body #main .st-wxwrap .wxuv b{font-weight:800}
+html body #main .st-wxwrap .wxuv.good{background:rgba(90,240,179,.12);color:#5AF0B3}
+html body #main .st-wxwrap .wxuv.normal{background:rgba(233,188,87,.15);color:#e9bc57}
+html body #main .st-wxwrap .wxuv.bad{background:rgba(255,130,90,.17);color:#ff9a72}
+html body #main .st-wxwrap .wxuv.vbad{background:rgba(255,80,80,.2);color:#ff7575}
+/* 350px + 115% 넓은 글꼴: [운정 실측] → [운정] 으로 줄여 두 줄 박스가 덜 부풀게 */
+@media (max-width:360px){
+  html body #main .st-wxwrap .wxsrc i{display:none}
+}
+
+/* ② 통계 탭 설정 카드 — data.go.kr 인증키 · 측정소 · 자외선 지역코드 · [저장][연결 테스트][키 삭제] */
+html body #main #akCard .akbtns{gap:6px;align-items:stretch}
+html body #main #akCard .akbtns .pill{flex:1 1 auto;min-width:0;height:44px;min-height:44px;font-size:13.5px;border-radius:11px;white-space:nowrap}
+html body #main #akCard .akbtns .btn-ghost2{flex:0 0 auto;height:44px;min-height:44px;padding:0 10px;border-radius:11px;white-space:nowrap}
+html body #main #akCard .field>span em{font-style:normal;font-weight:600;margin-left:4px;color:#85948B}
+html body #main #akCard .keyrow .dinput{letter-spacing:.5px}
 </style>
 </head>
 <body>
@@ -7457,6 +7482,66 @@ function handleAct(el){
     flashMsg = '저장한 가민 키를 지웠어요.';
     flashBad = false;
     save(); render(); return;
+  }
+  /* ── 🌫️ v114 — data.go.kr 인증키 (에어코리아 실측 미세먼지 · 기상청 초단기 실황·자외선) ── */
+  if (act === 'ak-eye'){
+    var akin = $('#akKey');
+    if (akin){
+      akin.type = (akin.type === 'password') ? 'text' : 'password';
+      el.textContent = (akin.type === 'password') ? '👁' : '🙈';
+    }
+    return;
+  }
+  if (act === 'ak-save'){
+    var akEl = $('#akKey'), akSt = $('#akStation'), akAr = $('#akArea');
+    var akV = akEl ? String(akEl.value || '').replace(/\s+/g, '') : '';
+    var akS = akSt ? String(akSt.value || '').trim().slice(0, 20) : '';
+    var akA = akAr ? String(akAr.value || '').replace(/\D/g, '').slice(0, 10) : '';
+    if (!akV){
+      akMsg = '인증키를 입력해 주세요 — data.go.kr 일반 인증키(Decoding)를 붙여넣어 주세요.';
+      akMsgBad = true; airFoldOpen = true; save(); render(); return;
+    }
+    gsSet(AK_KEY, akV);
+    if (akS) gsSet(AK_STATION, akS); else gsDel(AK_STATION);
+    if (akA.length === 10) gsSet(AK_AREA, akA); else gsDel(AK_AREA);
+    gsDel(AK_CACHE); gsDel(AK_STCACHE); gsDel(KMA_CACHE); gsDel(KMA_UV_CACHE);
+    akMsg = '연결 확인 중…'; akMsgBad = false; airFoldOpen = true;
+    save(); render();
+    akTestNow(akV, akS).then(function(r){
+      akMsg = r.msg; akMsgBad = !r.ok; airFoldOpen = true;
+      save(); render();
+      if (r.ok) wxSync(true);            /* 홈 날씨·미세먼지를 바로 실측으로 */
+    });
+    return;
+  }
+  if (act === 'ak-test'){
+    var akTE = $('#akKey'), akTS = $('#akStation');
+    var akTV = akTE ? String(akTE.value || '').replace(/\s+/g, '') : '';
+    var akTSv = akTS ? String(akTS.value || '').trim().slice(0, 20) : '';
+    var akUse = akTV || akKey();
+    if (!akUse){
+      akMsg = '인증키를 입력해 주세요 — data.go.kr 일반 인증키(Decoding)를 붙여넣어 주세요.';
+      akMsgBad = true; airFoldOpen = true; save(); render(); return;
+    }
+    var akNew = !!akTV && akTV !== akKey();
+    akMsg = '연결 확인 중…'; akMsgBad = false; airFoldOpen = true; render();
+    akTestNow(akUse, akTSv).then(function(r){
+      akMsg = r.msg + (r.ok && akNew ? ' — 💾 저장을 누르면 적용돼요.' : '');
+      akMsgBad = !r.ok; airFoldOpen = true; render();
+      if (r.ok && !akNew) wxSync(true);
+    });
+    return;
+  }
+  if (act === 'ak-clear'){
+    if (!armedTap(el)){ armTap(el); return; }
+    disarmTap(true);
+    gsDel(AK_KEY); gsDel(AK_STATION); gsDel(AK_AREA); gsDel(AK_CACHE); gsDel(AK_STCACHE); gsDel(KMA_CACHE); gsDel(KMA_UV_CACHE);
+    akMsg = ''; akMsgBad = false; airFoldOpen = true;
+    flashMsg = '저장한 data.go.kr 인증키를 지웠어요 — 다시 예측치로 표시해요.';
+    flashBad = false;
+    save(); render();
+    wxSync(true);
+    return;
   }
   if (act === 'stat-mode'){ state.stat.mode = (el.getAttribute('data-mode') === 'month') ? 'month' : 'week'; state.stat.sel = ''; save(); render(); return; }
   if (act === 'stat-prev' || act === 'stat-next'){
@@ -13283,18 +13368,21 @@ function viewStats(pre){
   /* v101 — 통계 탭이 길어지지 않게 가민 동기화·설정과 백업은 기본 접힘 <details> 로 둔다(기능은 그대로) */
   /* v102 — 좁은 390px 요약 줄에서 부제가 잘리지 않게 짧게 */
   h += statsFoldHtml('garminFold', '⌚ 가민 동기화 · 설정', '러닝·수면·심박·HRV', garminCardHtml());
+  /* v114 — 🌫️ 미세먼지 실측 · 에어코리아 (data.go.kr 인증키 하나로 에어코리아 + 기상청). 부제에 연동 상태 */
+  h += statsFoldHtml('airFold', '🌫️ 미세먼지 실측 · 에어코리아', akSubText(), airKoreaCardHtml(), airFoldOpen);
   /* v85 — 수동 파일 가져오기 카드는 걷어냈다. 러닝은 가민 커넥트 동기화로만 들어오고,
      기기를 바꿀 때는 아래 💾 백업/복원(JSON·드라이브)을 쓴다. */
   h += statsFoldHtml('backupFold', '💾 백업 · 복원', '드라이브 자동 백업 · 파일 백업', backupHtml());
-  h += '<div class="appver" id="appVer">운동 앱 v113</div>';
+  h += '<div class="appver" id="appVer">운동 앱 v114</div>';
   $('#main').innerHTML = h;
 }
 /* v101 — 통계 탭 접이식 섹션(요약 한 줄 + 펼치면 내용). 안의 기존 id·버튼·기능은 그대로.
-   v107 — 다른 접힘 카드와 같은 2줄 머리(제목/부제) + 박스형 [ 펼치기 ▾ ] 버튼으로 통일 */
-function statsFoldHtml(id, label, sub, body){
-  return '<details class="st-fold" id="' + esc(id) + '">' +
+   v107 — 다른 접힘 카드와 같은 2줄 머리(제목/부제) + 박스형 [ 펼치기 ▾ ] 버튼으로 통일
+   v114 — 부제에 id(foldId + 'Sub') · 다섯 번째 인자 open(기본 닫힘) */
+function statsFoldHtml(id, label, sub, body, open){
+  return '<details class="st-fold" id="' + esc(id) + '"' + (open ? ' open' : '') + '>' +
     '<summary class="st-fold-sum"><span class="listhead run-fold-head"><span class="st-fold-t">' + label + '</span>' +
-      (sub ? '<span class="st-fold-s">' + esc(sub) + '</span>' : '') + '</span>' +
+      (sub ? '<span class="st-fold-s" id="' + esc(id) + 'Sub">' + esc(sub) + '</span>' : '') + '</span>' +
       '<span class="run-fold-btn btn-ghost2 foldbtn"><b class="run-fold-lbl lbl-f">펼치기 ▾</b><b class="run-fold-lbl lbl-o">접기 ▴</b></span></summary>' +
     '<div class="st-fold-body">' + body + '</div></details>';
 }
@@ -20554,7 +20642,8 @@ function wxWrite(v){ try { localStorage.setItem(WX_KEY, JSON.stringify(v)); } ca
 /* 한국 환경부(에어코리아) 기준 */
 function wxGrade(kind, v){
   var n = num(v);
-  if (!(n >= 0) || v == null || v === '') return { cls:'', txt:'' };
+  /* v114 — '-'·빈 값·숫자가 아닌 문자열은 등급 없음 (에어코리아 점검값 '-' 을 0(좋음)으로 읽지 않는다) */
+  if (!(n >= 0) || v == null || v === '' || !isFinite(parseFloat(v))) return { cls:'', txt:'' };
   var lim = (kind === 'pm25') ? [15, 35, 75] : [30, 80, 150];
   if (n <= lim[0]) return { cls:'good', txt:'좋음' };
   if (n <= lim[1]) return { cls:'normal', txt:'보통' };
@@ -20617,7 +20706,8 @@ function wxWet(){
   var c = wxRead();
   if (!c || !(num(c.at) > 0)) return null;
   if (Date.now() - num(c.at) > 6 * 3600 * 1000) return null;
-  var k = wxPrecipKind(c.code);
+  /* v114 — 기상청 초단기 실황(PTY)이 있으면 지금 비·눈은 그 실황을 먼저 본다 */
+  var k = (c.obsSrc === 'kma' && c.pty != null && c.pty !== '') ? wxPtyKind(c.pty) : wxPrecipKind(c.code);
   if (k) return { kind: k, now: true };
   k = wxPrecipKind(c.dcode);
   if (k) return { kind: k, now: false };
@@ -20660,6 +20750,22 @@ function wxBarHtml(){
       (g10.txt ? '<i class="g ' + g10.cls + '">' + g10.txt + '</i>' : '') +
       '<span class="wxa">초미세 <b>' + (g25.txt ? Math.round(num(c.pm25)) : '—') + '</b></span>' +
       (g25.txt ? '<i class="g ' + g25.cls + '">' + g25.txt + '</i>' : '');
+    /* v114 — 에어코리아 측정소 실측이면 어느 측정소인지 한 태그(예: 운정 실측). 예측치일 때는 없다 */
+    if (c.pmSrc === 'airkorea' && c.pmStation)
+      air += '<span class="wxsrc" title="에어코리아 ' + esc(c.pmStation) + ' 측정소 실측' + (c.pmTime ? ' · ' + esc(c.pmTime) + ' 기준' : '') + '">' +
+        esc(c.pmStation) + '<i class="wxsr-2"> 실측</i></span>';
+  }
+  /* v114 — 자외선(기상청 생활기상지수)은 보통(3) 이상일 때만 한 칩. 낮음·밤은 기온 제목에만 */
+  var uvg = wxUvGrade(c.uv), uvChip = '';
+  if (uvg.txt && num(c.uv) >= 3)
+    uvChip = '<span class="wxuv ' + uvg.cls + '" title="자외선 지수 ' + Math.round(num(c.uv)) + ' · ' + uvg.txt + ' (기상청 생활기상지수)">☀ 자외선 <b>' + Math.round(num(c.uv)) + '</b></span>';
+  /* v114 — 기상청 초단기 실황이면 기온에 출처·시각·습도를 제목으로 달아 둔다(2줄 박스는 그대로) */
+  var tTitle = '';
+  if (c.obsSrc === 'kma'){
+    var tSrc = '기상청 초단기 실황' + (c.obsTime ? ' ' + c.obsTime + ' 기준' : '') +
+      (c.hum != null && c.hum !== '' && isFinite(num(c.hum)) ? ' · 습도 ' + Math.round(num(c.hum)) + '%' : '') +
+      (num(c.rain) > 0 ? ' · 강수 ' + wxNum1(c.rain) + 'mm' : '');
+    tTitle = ' title="' + esc(tSrc) + '" aria-label="' + esc(tSrc) + '"';
   }
   var feels = (c.feels != null && c.feels !== '' && isFinite(num(c.feels)))
     ? '<span class="wxf">체감 <b>' + wxNum1(c.feels) + '°C</b></span>' : '';
@@ -20680,14 +20786,14 @@ function wxBarHtml(){
     (sev.act ? ' <b class="wxact">' + esc(sev.act) + '</b>' : '') + '</span></div>' : '';
   return '<div class="wxbar" id="wxBar" data-region="' + esc(wxKey()) + '">' +
     '<div class="wxr1">' +
-      '<span class="wxw">' + wxSky(c.code) + ' ' + wxNum1(c.temp) + '°C</span>' +
+      '<span class="wxw"' + tTitle + '>' + wxSky(c.code) + ' ' + wxNum1(c.temp) + '°C</span>' +
       feels +
       '<span class="wxw">💨 ' + wxNum1(c.wind) + 'm/s</span>' +
       ((v.stale || c.stale) ? '<span class="wxa">저장값</span>' : '') + side +
     '</div>' +
     /* v69 — 미세·초미세는 따로 한 줄을 차지하지 않고 비 예보와 같은 줄에 붙는다.
        줄이 하나 줄어든 만큼 카드도 짧아져 아래 카드가 그대로 올라온다. */
-    '<div class="wxr2">' + sun + wetChip + air + '<span class="wxsp"></span>' +
+    '<div class="wxr2">' + sun + wetChip + air + uvChip + '<span class="wxsp"></span>' +
       (wxAt ? '<em class="wxt" title="' + wxAt + ' 기준" aria-label="' + wxAt + ' 기준">' + wxAt + '</em>' : '') + '</div>' +
     alert +
     '</div>';
@@ -20709,6 +20815,7 @@ function refreshWxViews(){
   try {
     if (typeof document === 'undefined' || !document.getElementById) return;
     renderWx();
+    akRefreshDom();               /* v114 — 통계 탭 설정 카드의 실황 상태 줄·부제도 같이 */
     if (state && state.view === 'home' && document.getElementById('planCard')) refreshPlanCard();
   } catch(e){}
 }
@@ -20731,7 +20838,385 @@ function wxHm(v){
   if (m) return m[1];
   return /^\d{2}:\d{2}$/.test(s) ? s : '';
 }
-/* 서버 없이 Open-Meteo 를 직접 부른다 — 좌표는 지금 위치 */
+/* ═══════════ 🌫️ v114 — 에어코리아(실측 미세먼지) · 기상청(초단기 실황 · 자외선) ═══════════
+   data.go.kr 일반 인증키(Decoding) 하나로 세 가지를 받는다. 키는 이 기기 브라우저(localStorage)에만
+   저장하고 HTML·저장소·백업(JSON·드라이브)에는 절대 넣지 않는다(가민 Personal API 키와 같은 방식).
+   1) 에어코리아 getNearbyMsrstnList — WGS84 → Korea TM(GRS80 · lat_0 38 · lon_0 127)으로 가까운 측정소
+      → getMsrstnAcctoRltmMesureDnsty(ver=1.3 · DAILY · numOfRows=5) 실측 PM10·PM2.5
+   2) 기상청 getUltraSrtNcst — WGS84 → KMA LCC 격자(nx·ny) 초단기 실황(기온 T1H · 습도 REH · 바람 WSD/VEC · 강수 PTY/RN1)
+   3) 기상청 LivingWthrIdxServiceV5/getUVIdxV5 — 자외선 지수(파주 기본 4148000000)
+   하나라도 실패하거나 값이 없으면 그 필드만 기존 Open-Meteo(예측)로 남긴다 — 예외를 밖으로 던지지 않는다. */
+var AK_KEY = 'airkoreaApiKey';                 /* data.go.kr 일반 인증키 — 이 기기 localStorage 에만 */
+var AK_STATION = 'airkoreaStation';            /* 측정소 이름(비우면 가까운 곳 자동) */
+var AK_AREA = 'kmaUvAreaNo';                   /* 자외선 지역코드(비우면 파주 4148000000) */
+var AK_CACHE = 'airkoreaPmCache';              /* 마지막 에어코리아 실측 — station · pm10 · pm25 · dataTime · time · at */
+var AK_STCACHE = 'airkoreaStationCache';       /* 가까운 측정소 조회 결과 — x · y · name · at */
+var KMA_CACHE = 'kmaNcstCache';                /* 마지막 기상청 초단기 실황 */
+var KMA_UV_CACHE = 'kmaUvCache';               /* 마지막 자외선 지수 */
+var AK_DEFAULT_AREA = '4148000000';            /* 파주시 법정동코드 10자리 */
+var AK_TTL = 20 * 60 * 1000;                   /* 에어코리아 실측 캐시 20분 */
+var AK_ST_TTL = 24 * 3600 * 1000;              /* 측정소 조회 결과 24시간 */
+var AK_TIMEOUT = 6000, KMA_TIMEOUT = 6000;     /* 6초 넘으면 포기 → Open-Meteo 대체 */
+var AK_BASE = 'https://apis.data.go.kr/B552584/';
+var KMA_BASE = 'https://apis.data.go.kr/1360000/VilageFcstInfoService_2.0/';
+var KMA_UV_BASE = 'https://apis.data.go.kr/1360000/LivingWthrIdxServiceV5/';
+var akMsg = '', akMsgBad = false;              /* 설정 카드의 연결 테스트 결과 한 줄(메모리) */
+var airFoldOpen = false;                       /* 통계 탭 🌫️ 실측 설정 접힘을 다시 그려도 유지 */
+
+function akKey(){ return String(gsGet(AK_KEY) || '').replace(/\s+/g, ''); }
+function akStation(){ return String(gsGet(AK_STATION) || '').trim().slice(0, 20); }
+function akArea(){
+  var a = String(gsGet(AK_AREA) || '').replace(/\D/g, '').slice(0, 10);
+  return a.length === 10 ? a : AK_DEFAULT_AREA;
+}
+function akReadCache(k){
+  try { var v = JSON.parse(gsGet(k) || 'null'); return (v && typeof v === 'object') ? v : null; } catch(e){ return null; }
+}
+function akCacheRead(){ return akReadCache(AK_CACHE); }
+function akStCacheRead(){ return akReadCache(AK_STCACHE); }
+function kmaCacheRead(){ return akReadCache(KMA_CACHE); }
+function kmaUvCacheRead(){ return akReadCache(KMA_UV_CACHE); }
+/* 6초 안에 응답이 없으면 그만 기다린다 — API 하나 때문에 날씨 동기화가 멈추지 않게 */
+function wxTimeoutJson(url, ms){
+  return new Promise(function(resolve, reject){
+    var done = false;
+    var tm = setTimeout(function(){ if (!done){ done = true; reject(new Error('timeout')); } }, ms || 6000);
+    wxJson(url).then(function(v){ if (done) return; done = true; clearTimeout(tm); resolve(v); },
+                     function(e){ if (done) return; done = true; clearTimeout(tm); reject(e); });
+  });
+}
+/* WGS84 → Korea TM (카카오·에어코리아 좌표계 — tmerc · lat_0=38 · lon_0=127 · x_0=200000 · y_0=500000 · GRS80) */
+function akTm(lat, lon){
+  var a = 6378137.0, f = 1 / 298.257222101, e2 = 2 * f - f * f, ep2 = e2 / (1 - e2);
+  var D = Math.PI / 180, phi = lat * D, lam = lon * D, lat0 = 38 * D, lon0 = 127 * D;
+  function MM(p){
+    return a * ((1 - e2 / 4 - 3 * e2 * e2 / 64 - 5 * e2 * e2 * e2 / 256) * p
+      - (3 * e2 / 8 + 3 * e2 * e2 / 32 + 45 * e2 * e2 * e2 / 1024) * Math.sin(2 * p)
+      + (15 * e2 * e2 / 256 + 45 * e2 * e2 * e2 / 1024) * Math.sin(4 * p)
+      - (35 * e2 * e2 * e2 / 3072) * Math.sin(6 * p));
+  }
+  var N = a / Math.sqrt(1 - e2 * Math.pow(Math.sin(phi), 2));
+  var T = Math.pow(Math.tan(phi), 2), C = ep2 * Math.pow(Math.cos(phi), 2);
+  var A = Math.cos(phi) * (lam - lon0), M = MM(phi) - MM(lat0);
+  var x = N * (A + (1 - T + C) * Math.pow(A, 3) / 6 + (5 - 18 * T + T * T + 72 * C - 58 * ep2) * Math.pow(A, 5) / 120) + 200000;
+  var y = M + N * Math.tan(phi) * (A * A / 2 + (5 - T + 9 * C + 4 * C * C) * Math.pow(A, 4) / 24
+      + (61 - 58 * T + T * T + 600 * C - 330 * ep2) * Math.pow(A, 6) / 720) + 500000;
+  return { x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10 };
+}
+/* WGS84 → 기상청 LCC 격자(nx·ny · 5km 격자) — 기상청 배포 공식 그대로.
+   기준 확인: 서울시청(37.5665, 126.9780) → 60, 127 · 파주 목동동(37.7253, 126.7343) → 56, 130 */
+function kmaGrid(lat, lon){
+  var RE = 6371.00877, GRID = 5.0, SLAT1 = 30.0, SLAT2 = 60.0, OLON = 126.0, OLAT = 38.0, XO = 43, YO = 136;
+  var D = Math.PI / 180, re = RE / GRID;
+  var slat1 = SLAT1 * D, slat2 = SLAT2 * D, olon = OLON * D, olat = OLAT * D;
+  var sn = Math.tan(Math.PI * 0.25 + slat2 * 0.5) / Math.tan(Math.PI * 0.25 + slat1 * 0.5);
+  sn = Math.log(Math.cos(slat1) / Math.cos(slat2)) / Math.log(sn);
+  var sf = Math.tan(Math.PI * 0.25 + slat1 * 0.5);
+  sf = Math.pow(sf, sn) * Math.cos(slat1) / sn;
+  var ro = Math.tan(Math.PI * 0.25 + olat * 0.5);
+  ro = re * sf / Math.pow(ro, sn);
+  var ra = Math.tan(Math.PI * 0.25 + lat * D * 0.5);
+  ra = re * sf / Math.pow(ra, sn);
+  var th = lon * D - olon;
+  if (th > Math.PI) th -= 2 * Math.PI;
+  if (th < -Math.PI) th += 2 * Math.PI;
+  th *= sn;
+  return { nx: Math.floor(ra * Math.sin(th) + XO + 0.5), ny: Math.floor(ro - ra * Math.cos(th) + YO + 0.5) };
+}
+/* 값 하나 — 없거나 '' 또는 '-' 이면 null. '' 을 0 으로 보지 않는다 */
+function akNumField(v, lo, hi){
+  if (v == null) return null;
+  var s = String(v).trim();
+  if (!s || s === '-') return null;
+  var n = parseFloat(s.replace(/[^0-9.\-]/g, ''));
+  if (!isFinite(n) || n < lo || n > hi) return null;
+  return n;
+}
+/* 에어코리아 측정소 값 — '-'·빈 값·장애 플래그(통신장애 등)는 버린다 */
+function akValidVal(v){ return akNumField(v, 0, 10000); }
+function akFlagOn(f){ return f != null && String(f).trim() !== ''; }
+/* 가까운 측정소 응답 → 첫 번째(가장 가까운) 측정소 이름 */
+function akParseNearby(j){
+  var r = j && j.response, h = r && r.header, b = r && r.body;
+  if (!h || String(h.resultCode) !== '00') return '';
+  var it = b && b.items;
+  if (it && !Array.isArray(it)) it = [it];
+  if (!it || !it.length) return '';
+  return String((it[0] && it[0].stationName) || '').trim().slice(0, 20);
+}
+/* 측정소 실측 응답 → 가장 최근 유효값. 최신 줄이 '-' 이거나 장애 플래그면 그 다음 최근 유효 줄을 고른다 */
+function akParseMeasure(j){
+  var r = j && j.response, h = r && r.header, b = r && r.body;
+  if (!h || String(h.resultCode) !== '00') return null;
+  var it = b && b.items;
+  if (it && !Array.isArray(it)) it = [it];
+  if (!it || !it.length) return null;
+  var rows = it.slice().sort(function(p, q){ return String((q || {}).dataTime || '').localeCompare(String((p || {}).dataTime || '')); });
+  var pm10 = null, pm25 = null, dt = '';
+  for (var i = 0; i < rows.length && (pm10 === null || pm25 === null); i++){
+    var row = rows[i] || {};
+    if (pm10 === null && !akFlagOn(row.pm10Flag)){
+      var a10 = akValidVal(row.pm10Value);
+      if (a10 !== null){ pm10 = a10; if (!dt) dt = String(row.dataTime || ''); }
+    }
+    if (pm25 === null && !akFlagOn(row.pm25Flag)){
+      var a25 = akValidVal(row.pm25Value);
+      if (a25 !== null) pm25 = a25;
+    }
+  }
+  if (pm10 === null && pm25 === null) return null;
+  var m = /(\d{2}:\d{2})/.exec(dt);
+  return { pm10: pm10, pm25: pm25, dataTime: dt, time: m ? m[1] : '' };
+}
+function akNearbyFetch(key, tm){
+  var url = AK_BASE + 'MsrstnInfoInqireSvc/getNearbyMsrstnList?serviceKey=' + encodeURIComponent(key) +
+    '&returnType=json&tmX=' + tm.x + '&tmY=' + tm.y + '&ver=1.1';
+  return wxTimeoutJson(url, AK_TIMEOUT).then(function(j){ return akParseNearby(j); }, function(){ return ''; });
+}
+function akMeasureFetch(key, station){
+  var url = AK_BASE + 'ArpltnInforInqireSvc/getMsrstnAcctoRltmMesureDnsty?serviceKey=' + encodeURIComponent(key) +
+    '&returnType=json&numOfRows=5&pageNo=1&stationName=' + encodeURIComponent(station) + '&dataTerm=DAILY&ver=1.3';
+  return wxTimeoutJson(url, AK_TIMEOUT).then(function(j){
+    var p = akParseMeasure(j);
+    if (!p) return null;
+    var c = { station: station, pm10: p.pm10, pm25: p.pm25, dataTime: p.dataTime, time: p.time, at: Date.now() };
+    gsSet(AK_CACHE, JSON.stringify(c));
+    return c;
+  }, function(){ return null; });
+}
+/* 파주 권역이면 측정소 조회가 실패해도 운정으로 한 번 더 시도한다 */
+function akPajuArea(here){
+  var la = num(here && here.lat), lo = num(here && here.lon);
+  if (here && String(here.label || '') === '파주') return true;
+  return la >= 37.66 && la <= 37.96 && lo >= 126.60 && lo <= 126.96;
+}
+function akAir(here){
+  var key = akKey();
+  if (!key) return Promise.resolve(null);
+  var c = akCacheRead();
+  if (c && (c.pm10 != null || c.pm25 != null) && (Date.now() - num(c.at)) < AK_TTL) return Promise.resolve(c);
+  var ov = akStation(), tm = akTm(num(here.lat), num(here.lon));
+  var sp;
+  if (ov) sp = Promise.resolve(ov);
+  else {
+    var sc = akStCacheRead();
+    if (sc && sc.name && Math.abs(num(sc.x) - tm.x) < 0.15 && Math.abs(num(sc.y) - tm.y) < 0.15 && (Date.now() - num(sc.at)) < AK_ST_TTL)
+      sp = Promise.resolve(String(sc.name));
+    else sp = akNearbyFetch(key, tm).then(function(name){
+      if (name){ gsSet(AK_STCACHE, JSON.stringify({ x: tm.x, y: tm.y, name: name, at: Date.now() })); return name; }
+      return akPajuArea(here) ? '운정' : '';
+    });
+  }
+  return sp.then(function(st){
+    if (!st) return null;
+    return akMeasureFetch(key, st);
+  }, function(){ return null; });
+}
+/* 기상청 초단기 실황 기준 시각 — 매시 정시 자료가 10분 뒤에 나온다(15분 전이면 이전 시각으로) */
+function kmaBase(now){
+  var t = num(now) || Date.now(), d = new Date(t), h = d.getHours(), m = d.getMinutes(), day = d;
+  if (m < 15){ h -= 1; if (h < 0){ h = 23; day = new Date(t - 24 * 3600 * 1000); } }
+  return { date: '' + day.getFullYear() + pad(day.getMonth() + 1) + pad(day.getDate()), time: pad(h) + '00', label: pad(h) + ':00' };
+}
+/* 초단기 실황 응답 → 지금 관측값(T1H 필수). 나머지는 없거나 범위 밖이면 null */
+function kmaParseNcst(j){
+  var r = j && j.response, h = r && r.header, b = r && r.body;
+  if (!h || String(h.resultCode) !== '00') return null;
+  var it = b && b.items && b.items.item;
+  if (it && !Array.isArray(it)) it = [it];
+  if (!it || !it.length) return null;
+  var v = {}, i;
+  for (i = 0; i < it.length; i++){ var row = it[i] || {}; if (row.category) v[String(row.category)] = row.obsrValue; }
+  var temp = akNumField(v.T1H, -100, 70);
+  if (temp === null) return null;
+  var bt = String((it[0] && it[0].baseTime) || ''), bd = String((it[0] && it[0].baseDate) || '');
+  return { temp: temp, hum: akNumField(v.REH, 0, 100), wind: akNumField(v.WSD, 0, 100),
+           windDeg: akNumField(v.VEC, 0, 360), pty: akNumField(v.PTY, 0, 10), rain: akNumField(v.RN1, 0, 500),
+           baseDate: bd, baseTime: bt, time: /^\d{4}$/.test(bt) ? bt.slice(0, 2) + ':' + bt.slice(2, 4) : '' };
+}
+function kmaFetch(key, base, g){
+  var url = KMA_BASE + 'getUltraSrtNcst?serviceKey=' + encodeURIComponent(key) +
+    '&pageNo=1&numOfRows=10&dataType=JSON&base_date=' + base.date + '&base_time=' + base.time + '&nx=' + g.nx + '&ny=' + g.ny;
+  return wxTimeoutJson(url, KMA_TIMEOUT).then(function(j){
+    var p = kmaParseNcst(j);
+    if (!p) return null;
+    p.nx = g.nx; p.ny = g.ny; p.at = Date.now();
+    gsSet(KMA_CACHE, JSON.stringify(p));
+    return p;
+  }, function(){ return null; });
+}
+function kmaNow(here){
+  if (!akKey()) return Promise.resolve(null);
+  var g = kmaGrid(num(here.lat), num(here.lon));
+  if (!(g.nx > 0) || !(g.ny > 0)) return Promise.resolve(null);
+  var base = kmaBase();
+  var c = kmaCacheRead();
+  if (c && num(c.nx) === g.nx && num(c.ny) === g.ny && String(c.baseDate || '') === base.date && String(c.baseTime || '') === base.time
+      && typeof c.temp === 'number' && isFinite(c.temp)) return Promise.resolve(c);
+  return kmaFetch(akKey(), base, g);
+}
+/* 자외선 — LivingWthrIdxServiceV5(4.0 서비스의 실제 주소). 응답의 date 가 기준 시각이고 h0 가 그 시각 값이다 */
+function kmaUvTime(now){
+  var d = new Date(num(now) || Date.now()), h = Math.floor(d.getHours() / 3) * 3;
+  return '' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + pad(h);
+}
+function kmaUvParse(j){
+  var r = j && j.response, h = r && r.header, b = r && r.body;
+  if (!h || String(h.resultCode) !== '00') return null;
+  var it = b && b.items && b.items.item;
+  if (it && !Array.isArray(it)) it = [it];
+  if (!it || !it.length) return null;
+  var row = it[0] || {};
+  var date = String(row.date || '');
+  if (!/^\d{10}$/.test(date)) return null;
+  var uv = akNumField(row.h0, 0, 20);
+  if (uv === null) return null;              /* '' 은 예보 범위 밖 — 0 으로 보지 않는다 */
+  return { date: date, uv: Math.round(uv), at: Date.now() };
+}
+function kmaUvFetch(key, area, time){
+  var url = KMA_UV_BASE + 'getUVIdxV5?serviceKey=' + encodeURIComponent(key) +
+    '&pageNo=1&numOfRows=5&dataType=JSON&areaNo=' + encodeURIComponent(area) + '&time=' + time;
+  return wxTimeoutJson(url, KMA_TIMEOUT).then(function(j){
+    var p = kmaUvParse(j);
+    if (!p) return null;
+    p.area = area;
+    gsSet(KMA_UV_CACHE, JSON.stringify(p));
+    return p;
+  }, function(){ return null; });
+}
+function kmaUvNow(){
+  if (!akKey()) return Promise.resolve(null);
+  var area = akArea(), time = kmaUvTime();
+  var c = kmaUvCacheRead();
+  if (c && String(c.area) === area && String(c.date) === time && isFinite(num(c.uv))) return Promise.resolve(c);
+  return kmaUvFetch(akKey(), area, time);
+}
+/* 체감온도 — 겨울(10℃ 이하)은 기상청 풍속냉각식, 여름(27℃ 이상)은 습구온도 기반 체감식. 그 사이는 null(Open-Meteo 체감 유지) */
+function wxFeels(t, windMs, hum){
+  var T = num(t);
+  if (!isFinite(T)) return null;
+  if (T <= 10){
+    var v = num(windMs) * 3.6;
+    if (!(v >= 4.8)) return Math.round(T * 10) / 10;
+    var vv = Math.pow(v, 0.16);
+    return Math.round((13.12 + 0.6215 * T - 11.37 * vv + 0.3965 * T * vv) * 10) / 10;
+  }
+  var h = num(hum);
+  if (T >= 27 && h >= 0 && h <= 100){
+    var Tw = T * Math.atan(0.151977 * Math.sqrt(h + 8.313659)) + Math.atan(T + h) - Math.atan(h - 1.676331)
+           + 0.00391838 * Math.pow(h, 1.5) * Math.atan(0.023101 * h) - 4.686035;
+    return Math.round((-0.2442 + 0.55399 * Tw + 0.45535 * T - 0.002962 * Tw * Tw + 0.00278 * Tw * T + 3.1464) * 10) / 10;
+  }
+  return null;
+}
+/* 기상청 강수형태 PTY — 1 비 · 2 비/눈 · 3 눈 · 5 빗방울 · 6 빗방울눈날림 · 7 눈날림 */
+function wxPtyKind(pty){
+  if (pty == null || pty === '') return '';
+  var p = num(pty);
+  if (p === 3 || p === 7) return '눈';
+  if (p === 1 || p === 2 || p === 5 || p === 6) return '비';
+  return '';
+}
+/* 자외선 지수 등급(기상청) — 0~2 낮음 · 3~5 보통 · 6~7 높음 · 8~10 매우높음 · 11+ 위험 */
+function wxUvGrade(uv){
+  var n = num(uv);
+  if (uv == null || uv === '' || !isFinite(n) || n < 0) return { cls: '', txt: '' };
+  if (n <= 2) return { cls: 'good', txt: '낮음' };
+  if (n <= 5) return { cls: 'normal', txt: '보통' };
+  if (n <= 7) return { cls: 'bad', txt: '높음' };
+  if (n <= 10) return { cls: 'vbad', txt: '매우높음' };
+  return { cls: 'vbad', txt: '위험' };
+}
+/* 설정 카드에 보여 줄 측정소 — 저장값 → 최근 조회 → 마지막 실측 → 운정 */
+function akStationShown(){
+  var ov = akStation();
+  if (ov) return ov;
+  var sc = akStCacheRead();
+  if (sc && sc.name) return String(sc.name);
+  var c = akCacheRead();
+  if (c && c.station) return String(c.station);
+  return '운정';
+}
+function akStatusText(){
+  if (akMsg) return akMsg;
+  if (!akKey()) return '미설정 · 예측치 사용 중 — 인증키를 저장하면 에어코리아·기상청 실측으로 바뀌어요.';
+  var c = akCacheRead(), k = kmaCacheRead(), u = kmaUvCacheRead(), parts = [];
+  if (c && (c.pm10 != null || c.pm25 != null)){
+    var g10 = wxGrade('pm10', c.pm10), g25 = wxGrade('pm25', c.pm25);
+    parts.push('미세 ' + (c.pm10 != null ? Math.round(num(c.pm10)) : '—') + (g10.txt ? ' ' + g10.txt : '') +
+      ' · 초미세 ' + (c.pm25 != null ? Math.round(num(c.pm25)) : '—') + (g25.txt ? ' ' + g25.txt : '') +
+      (c.time ? ' (' + c.time + ')' : ''));
+  }
+  if (k && typeof k.temp === 'number' && isFinite(k.temp))
+    parts.push('기상청 ' + wxNum1(k.temp) + '°C' + (k.hum != null ? ' · 습도 ' + Math.round(num(k.hum)) + '%' : ''));
+  if (u && isFinite(num(u.uv))) parts.push('자외선 ' + Math.round(num(u.uv)) + (wxUvGrade(u.uv).txt ? ' ' + wxUvGrade(u.uv).txt : ''));
+  if (!parts.length) return '연동됨 · ' + akStationShown() + ' 측정소 — 아직 실측을 받지 못했어요. 날씨 새로고침(↻)을 눌러 보세요.';
+  return '연동됨 · ' + akStationShown() + ' 측정소 · ' + parts.join(' · ');
+}
+function akSubText(){
+  if (!akKey()) return '미설정 · 예측치 사용 중';
+  if (akMsgBad) return '연결 실패 · 예측치 사용 중';
+  return '연동됨 · ' + akStationShown() + ' 측정소';
+}
+/* 연결 테스트 — 저장한 키(또는 입력 칸의 키)로 세 API 를 한 번씩 불러 결과를 한 줄로. 성공한 값은 캐시에 남는다 */
+function akTestNow(key, stOv){
+  key = String(key == null ? akKey() : key).replace(/\s+/g, '');
+  if (!key) return Promise.resolve({ ok: false, msg: '인증키가 비어 있어요.' });
+  var here = wxHere(), tm = akTm(num(here.lat), num(here.lon)), g = kmaGrid(num(here.lat), num(here.lon));
+  var stP = stOv ? Promise.resolve(stOv) : akNearbyFetch(key, tm).then(function(n){ return n || (akPajuArea(here) ? '운정' : ''); });
+  var kmP = kmaFetch(key, kmaBase(), g), uvP = kmaUvFetch(key, akArea(), kmaUvTime());
+  return stP.then(function(st){
+    if (!stOv && st) gsSet(AK_STCACHE, JSON.stringify({ x: tm.x, y: tm.y, name: st, at: Date.now() }));
+    var pmP = st ? akMeasureFetch(key, st) : Promise.resolve(null);
+    return Promise.all([pmP, kmP, uvP]).then(function(r){
+      var pm = r[0], km = r[1], uv = r[2], bits = [];
+      if (pm){
+        var g10 = wxGrade('pm10', pm.pm10), g25 = wxGrade('pm25', pm.pm25);
+        bits.push('미세 ' + (pm.pm10 != null ? Math.round(pm.pm10) : '—') + (g10.txt ? ' ' + g10.txt : '') +
+          ' · 초미세 ' + (pm.pm25 != null ? Math.round(pm.pm25) : '—') + (g25.txt ? ' ' + g25.txt : '') + (pm.time ? ' (' + pm.time + ')' : ''));
+      }
+      if (km) bits.push('기상청 ' + wxNum1(km.temp) + '°C' + (km.hum != null ? ' · 습도 ' + Math.round(km.hum) + '%' : ''));
+      if (uv) bits.push('자외선 ' + Math.round(uv.uv) + (wxUvGrade(uv.uv).txt ? ' ' + wxUvGrade(uv.uv).txt : ''));
+      if (!bits.length) return { ok: false, msg: '❌ 연결 실패 — 인증키를 확인해 주세요. (예측치 유지)' };
+      return { ok: true, msg: '✅ 연결됨' + (pm ? ' · ' + pm.station + ' 측정소' : '') + ' · ' + bits.join(' · ') };
+    });
+  });
+}
+/* 통계 탭 설정 카드 — 상태 줄과 접힘 부제만 갈아 끼운다(화면은 다시 그리지 않는다) */
+function akRefreshDom(){
+  if (typeof document === 'undefined' || !document.getElementById) return;
+  var s = document.getElementById('akStatus');
+  if (s){ s.textContent = akStatusText(); s.className = 'note gstat' + (akMsgBad ? ' bad' : ''); }
+  var f = document.getElementById('airFoldSub');
+  if (f) f.textContent = akSubText();
+}
+function airKoreaCardHtml(){
+  var key = akKey(), ov = akStation(), area = String(gsGet(AK_AREA) || '').replace(/\D/g, '').slice(0, 10);
+  var h = '<div class="card" id="akCard">';
+  h += '<div class="listhead">🌫️ 에어코리아 · 기상청 실측 <em>미세먼지 · 현재 기온·바람 · 자외선</em></div>';
+  h += '<div class="note" style="padding:0 2px 8px">공공데이터포털(data.go.kr) <b>일반 인증키(Decoding)</b> 하나로 에어코리아 측정소 실측 미세먼지와 기상청 초단기 실황·자외선을 함께 받아요. 키는 이 기기 브라우저에만 저장되고, 앱을 다른 사람과 공유하면 키도 보일 수 있어요.</div>';
+  h += '<label class="field solo" style="margin-top:2px"><span>data.go.kr 인증키<i class="fhint' + (key ? '' : ' off') + '">' + (key ? '저장됨' : '비어 있음') + '</i></span><b class="keyrow">' +
+       '<input class="dinput" id="akKey" data-ak="key" type="password" autocomplete="off" spellcheck="false" placeholder="' + (key ? '저장됨 · 바꾸려면 새 키 붙여넣기' : '에어코리아·기상청 인증키 붙여넣기') + '" value="">' +
+       '<button class="kbt" data-act="ak-eye" aria-label="키 보기">👁</button></b></label>';
+  h += '<label class="field solo" style="margin-top:7px"><span>측정소 <em>비우면 가까운 곳 자동</em></span><b><input class="dinput" id="akStation" data-ak="station" type="text" autocomplete="off" spellcheck="false" maxlength="20" placeholder="자동 (예: 운정)" value="' + esc(ov) + '" style="text-align:left"></b></label>';
+  h += '<label class="field solo" style="margin-top:7px"><span>자외선 지역코드 <em>비우면 파주 4148000000</em></span><b><input class="dinput" id="akArea" data-ak="area" inputmode="numeric" autocomplete="off" spellcheck="false" maxlength="10" placeholder="' + AK_DEFAULT_AREA + '" value="' + esc(area) + '" style="text-align:left"></b></label>';
+  h += '<div class="frow akbtns" style="margin-top:9px">' +
+       '<button class="pill" data-act="ak-save" style="flex:1 1 auto;min-width:0;height:44px;font-size:13.5px">💾 저장</button>' +
+       '<button class="btn-ghost2" data-act="ak-test" style="flex:0 0 auto;height:44px;padding:0 10px">🧪 연결 테스트</button>' +
+       (key ? '<button class="btn-ghost2" data-act="ak-clear" style="flex:0 0 auto;height:44px;padding:0 10px">키 삭제</button>' : '') +
+       '</div>';
+  h += '<div class="note gstat' + (akMsgBad ? ' bad' : '') + '" id="akStatus" style="padding:8px 2px 0">' + esc(akStatusText()) + '</div>';
+  h += '<details class="imphow"><summary>❓ 인증키 받는 법</summary><div class="howto">' +
+       '<div>1) <b>data.go.kr</b> 로그인 → 마이페이지 → 데이터 활용 → <b>개발계정</b> 에서 <b>일반 인증키(Decoding)</b> 를 확인해요.</div>' +
+       '<div>2) 키 하나를 복사해 위 칸에 붙여 넣고 <b>💾 저장</b> → <b>🧪 연결 테스트</b> 로 확인해요.</div>' +
+       '<div>3) 활용신청 API — <b>한국환경공단_에어코리아_대기오염정보</b> · <b>한국환경공단_에어코리아_측정소정보</b> · <b>기상청_단기예보 조회서비스</b> · <b>기상청_생활기상지수 조회서비스(4.0)</b>.</div>' +
+       '</div></details>';
+  h += '</div>';
+  return h;
+}
+/* 서버 없이 Open-Meteo 를 직접 부른다 — 좌표는 지금 위치.
+   v114 — data.go.kr 인증키가 저장돼 있으면 에어코리아 실측 미세먼지 · 기상청 초단기 실황 · 자외선을 덧입힌다.
+   실패하거나 값이 없으면 그 필드만 Open-Meteo 예측으로 남는다. */
 function wxFromDirect(l, key){
   var here = l || WX_FALLBACK[wxRegionId()] || WX_FALLBACK.paju;
   var lat = wxLat(here.lat), lon = wxLat(here.lon);
@@ -20741,14 +21226,35 @@ function wxFromDirect(l, key){
     '&wind_speed_unit=ms&timezone=Asia%2FSeoul&forecast_days=2';   /* v71 — 내일 미리보기의 비·눈 예보까지 */
   var aUrl = 'https://air-quality-api.open-meteo.com/v1/air-quality?latitude=' + lat + '&longitude=' + lon +
     '&current=pm10,pm2_5&timezone=Asia%2FSeoul';
-  return Promise.all([wxJson(wUrl), wxJson(aUrl)]).then(function(res){
-    var w = (res[0] && res[0].current) || {}, a = (res[1] && res[1].current) || {};
-    var dy = (res[0] && res[0].daily) || {}, dcode = (dy.weather_code || [])[0];
-    return { region: key, key: key, at: Date.now(), temp: w.temperature_2m, code: w.weather_code,
+  var wP = wxJson(wUrl).then(function(x){ return x; }, function(){ return null; });
+  var aP = wxJson(aUrl).then(function(x){ return x; }, function(){ return null; });
+  return Promise.all([wP, aP, akAir(here), kmaNow(here), kmaUvNow()]).then(function(res){
+    var wr = res[0], w = (wr && wr.current) || {};
+    var a0 = res[1], a = (a0 && a0.current) || {};
+    var dy = (wr && wr.daily) || {}, dcode = (dy.weather_code || [])[0];
+    var ak = res[2], km = res[3], uv = res[4];
+    var out = { region: key, key: key, at: Date.now(), temp: w.temperature_2m, code: w.weather_code,
              feels: w.apparent_temperature, dcode: dcode, dcode2: (dy.weather_code || [])[1],   /* v71 — 내일 */
              wind: w.wind_speed_10m, windDeg: w.wind_direction_10m, windDir: wxCompass(w.wind_direction_10m),
              pm10: a.pm10, pm25: a.pm2_5,
              sunrise: wxHm((dy.sunrise || [])[0]), sunset: wxHm((dy.sunset || [])[0]) };
+    if (ak && (ak.pm10 != null || ak.pm25 != null)){
+      if (ak.pm10 != null) out.pm10 = ak.pm10;
+      if (ak.pm25 != null) out.pm25 = ak.pm25;
+      out.pmSrc = 'airkorea'; out.pmStation = ak.station; out.pmTime = ak.time || ''; out.pmFull = ak.dataTime || '';
+    }
+    if (km && typeof km.temp === 'number' && isFinite(km.temp)){
+      out.temp = km.temp; out.obsSrc = 'kma'; out.obsTime = km.time || '';
+      if (km.wind != null) out.wind = km.wind;
+      if (km.windDeg != null){ out.windDeg = km.windDeg; out.windDir = wxCompass(km.windDeg); }
+      if (km.hum != null) out.hum = km.hum;
+      if (km.pty != null) out.pty = km.pty;
+      if (km.rain != null) out.rain = km.rain;
+      var fk = wxFeels(km.temp, km.wind != null ? km.wind : out.wind, km.hum);
+      if (fk != null) out.feels = fk;
+    }
+    if (uv && uv.uv != null) out.uv = uv.uv;
+    return out;
   });
 }
 function wxSync(force){
@@ -20770,6 +21276,7 @@ function wxSync(force){
       if (key !== wxKey()){ wxSync(true); return; }   /* 받는 사이 자리를 옮겼다 — 새 좌표로 다시 */
       wxFailed = false;
       wxWrite(v);
+      if (akMsg){ akMsg = ''; akMsgBad = false; }   /* v114 — 새 실측이 들어왔으면 연결 확인 문구 대신 상태 줄로 */
       refreshWxViews();
     })
     .catch(function(){
@@ -22364,6 +22871,7 @@ document.addEventListener('touchcancel', swipeCancel, { passive: true });
    (통계 가민·백업, 러닝 지난 대회 등. 30km+ 롱런 안내 #longOffNeed 는 자동 열림 박스라 제외) */
 document.addEventListener('toggle', function(ev){
   var el = ev.target;
+  if (el && el.id === 'airFold') airFoldOpen = !!el.open;   /* v114 — 실측 설정 접힘 유지 */
   if (!el || el.nodeName !== 'DETAILS' || !el.open) return;
   if (el.id === 'longOffNeed') return;
   var ms = document.querySelectorAll('#main details[open]');

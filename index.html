@@ -5281,16 +5281,19 @@ function normalize(raw){
         if (gz.length < 4) gz = [];
       }
       var gMax = Math.round(num(hr0.garmin.maxHr));
+      /* v115 — LTHR 은 100~220 bpm 밖·숫자 아님을 버린다. 최대심박·존이 없어도 LTHR 이 유효하면 보관한다 */
+      var gLthrRaw = Math.round(num(hr0.garmin.lthr));
+      var gLthr = (gLthrRaw >= 100 && gLthrRaw <= 220) ? gLthrRaw : 0;
       st.hr.garmin = {
         maxHr: (gMax >= 80 && gMax <= 230) ? gMax : 0,
-        lthr: Math.max(0, Math.min(230, Math.round(num(hr0.garmin.lthr)))),
+        lthr: gLthr,
         restHr: Math.max(0, Math.min(140, Math.round(num(hr0.garmin.restHr)))),
         method: String(hr0.garmin.method == null ? '' : hr0.garmin.method).slice(0, 24),
         sport: String(hr0.garmin.sport == null ? '' : hr0.garmin.sport).slice(0, 16),
         zones: gz,
         at: Math.max(0, num(hr0.garmin.at))
       };
-      if (!st.hr.garmin.maxHr && !gz.length) st.hr.garmin = null;
+      if (!st.hr.garmin.maxHr && !gz.length && !gLthr) st.hr.garmin = null;
     }
     st.hr.garminErr = null;
     if (hr0.garminErr && typeof hr0.garminErr === 'object' && hr0.garminErr.code){
@@ -7659,6 +7662,7 @@ function handleAct(el){
     garminProfilePull().then(function(r){
       if (r && r.ok){
         flashMsg = '가민 프로필 심박존을 받았어요' + (r.maxHr ? ' — 최대심박 ' + r.maxHr + ' bpm' : '') +
+          (r.lthr ? ' · LTHR ' + r.lthr + ' bpm' : '') +
           (r.zones && r.zones.length ? ' · 경계 ' + r.zones.join('·') + ' bpm' : '');
         flashBad = false;
       } else {
@@ -11485,6 +11489,43 @@ function garminNumOf(o, names){
   }
   return 0;
 }
+/* ── v115 방어 — HTTP 200 이어도 빈 본문 · 잘못된 JSON · null · [] · 필드 누락/이상값이 올 수 있다.
+   숫자는 유한한 숫자(또는 숫자 문자열)만 받고, 범위 밖이면 0(없음)으로 버린다.
+   LTHR 은 100~220 bpm 만 상식적인 값으로 본다. */
+function garminFiniteNum(v){
+  if (typeof v === 'number') return isFinite(v) ? v : NaN;
+  if (typeof v === 'string'){
+    var t = v.trim();
+    if (!t || !/^[+-]?\d+(\.\d+)?$/.test(t)) return NaN;
+    var n = Number(t);
+    return isFinite(n) ? n : NaN;
+  }
+  return NaN;
+}
+function garminBpmOf(o, names, lo, hi){
+  if (!o || typeof o !== 'object') return 0;
+  for (var i = 0; i < names.length; i++){
+    var v = o[names[i]];
+    if (v == null || (typeof v === 'string' && v.trim() === '')) continue;
+    var n = garminFiniteNum(v);
+    if (!isFinite(n)) return 0;                       /* 값이 있는데 숫자가 아니면 잘못된 값 — 다음 이름으로 넘어가지 않는다 */
+    var r = Math.round(n);
+    return (r >= lo && r <= hi) ? r : 0;
+  }
+  return 0;
+}
+/* 존 하한 다섯 개 — 60~230 bpm · 4~5개 · 엄격히 오름차순이어야 쓴다 */
+function garminZoneFloorsOk(floors){
+  if (!floors || typeof floors !== 'object' || typeof floors.length !== 'number') return false;
+  if (floors.length < 4 || floors.length > 5) return false;
+  for (var i = 0; i < floors.length; i++){
+    var v = floors[i];
+    if (typeof v !== 'number' || !isFinite(v)) return false;
+    if (v < 60 || v > 230) return false;
+    if (i > 0 && v <= floors[i - 1]) return false;
+  }
+  return true;
+}
 function garminZonePick(json){
   var arr = json;
   if (arr && typeof arr === 'object' && !(typeof arr.length === 'number')){
@@ -11508,45 +11549,82 @@ function garminZonePick(json){
       var zi = z[j];
       if (!zi || typeof zi !== 'object') continue;
       n = Math.round(garminNumOf(zi, ['zoneNumber', 'zone_number', 'number', 'zone']));
-      lo = Math.round(garminNumOf(zi, ['zoneLowBoundary', 'zone_low_boundary', 'lowBoundary', 'floor', 'zoneFloor']));
-      if (n >= 1 && n <= 5 && lo >= 60 && lo <= 230) floors[n - 1] = lo;
+      lo = garminBpmOf(zi, ['zoneLowBoundary', 'zone_low_boundary', 'lowBoundary', 'floor', 'zoneFloor'], 60, 230);
+      if (n >= 1 && n <= 5 && lo) floors[n - 1] = lo;
     }
     floors = floors.filter(function(x){ return x != null; });
   }
-  if (floors.length < 4){
+  if (!garminZoneFloorsOk(floors)){
     floors = [];
     for (j = 1; j <= 5; j++){
-      lo = Math.round(garminNumOf(p, ['zone' + j + 'Floor', 'zone' + j + '_floor', 'zone' + j + 'floor']));
-      if (lo >= 60 && lo <= 230) floors.push(lo);
+      lo = garminBpmOf(p, ['zone' + j + 'Floor', 'zone' + j + '_floor', 'zone' + j + 'floor'], 60, 230);
+      if (lo) floors.push(lo);
     }
+    if (!garminZoneFloorsOk(floors)) floors = [];
   }
-  var maxHr = Math.round(garminNumOf(p, ['maxHeartRate', 'maxHeartRateUsed', 'max_heart_rate_used', 'maxHr', 'max_hr']));
-  var lthr = Math.round(garminNumOf(p, ['lthr', 'lactateThresholdHeartRate', 'lactateThresholdHeartRateUsed', 'lactate_threshold_heart_rate_used']));
+  var maxHr = garminBpmOf(p, ['maxHeartRate', 'maxHeartRateUsed', 'max_heart_rate_used', 'maxHr', 'max_hr'], 80, 230);
+  /* LTHR — 100~220 bpm 밖이거나 숫자가 아니면 버린다 */
+  var lthr = garminBpmOf(p, ['lthr', 'lactateThresholdHeartRate', 'lactateThresholdHeartRateUsed', 'lactate_threshold_heart_rate_used'], 100, 220);
   /* 안정시 심박은 '프로필에 적힌 값'일 뿐이다 — 앱의 카르보넨은 일일 요약의 측정값을 쓴다 */
-  var restHr = Math.round(garminNumOf(p, ['restingHeartRate', 'restingHeartRateUsed', 'resting_heart_rate_used', 'restingHr']));
+  var restHr = garminBpmOf(p, ['restingHeartRate', 'restingHeartRateUsed', 'resting_heart_rate_used', 'restingHr'], 30, 140);
   var method = String(p.trainingMethod != null ? p.trainingMethod : (p.training_method != null ? p.training_method : (p.method != null ? p.method : ''))).toUpperCase();
   var sport = String(p.sport || '').toUpperCase();
   var out = {
-    maxHr: (maxHr >= 80 && maxHr <= 230) ? maxHr : 0,
-    lthr: (lthr >= 60 && lthr <= 230) ? lthr : 0,
-    restHr: (restHr >= 30 && restHr <= 140) ? restHr : 0,
+    maxHr: maxHr,
+    lthr: lthr,
+    restHr: restHr,
     method: method.slice(0, 24),
     sport: (sport || (pick ? 'RUNNING' : 'DEFAULT')).slice(0, 16),
-    zones: (floors.length >= 4) ? floors.slice(0, 5) : []
+    zones: garminZoneFloorsOk(floors) ? floors.slice(0, 5) : []
   };
-  if (!out.maxHr && !out.zones.length) return null;
+  /* 최대심박·존이 없어도 LTHR 만 유효하면 받는다 — 셋 다 없으면 형식 오류 */
+  if (!out.maxHr && !out.zones.length && !out.lthr) return null;
   return out;
 }
-/* 받아온 프로필을 저장 — 직접 입력값은 절대 덮어쓰지 않는다(가민도 자동 측정값이 아니므로) */
+/* 본문 문자열 → 프로필. 빈 본문 · 잘못된 JSON · null · 빈 배열 · 필드 누락은 { ok:false } */
+function garminProfileParse(text){
+  var raw = (text == null) ? '' : String(text);
+  if (!raw.trim()) return { ok: false, code: '형식' };
+  var j = null;
+  try { j = JSON.parse(raw); } catch(e){ return { ok: false, code: '형식' }; }
+  if (j == null || typeof j !== 'object') return { ok: false, code: '형식' };
+  var p = garminZonePick(j);
+  if (!p) return { ok: false, code: '형식' };
+  return { ok: true, code: '', p: p };
+}
+/* 받아온 프로필을 저장 — 직접 입력값은 절대 덮어쓰지 않는다(가민도 자동 측정값이 아니므로).
+   v115 — 새 응답에 없는(또는 범위 밖이라 버린) 필드는 예전의 유효한 값(존 경계·LTHR)을 지우지 않는다. */
 function garminProfileApply(p){
-  if (!p) return false;
+  if (!p || typeof p !== 'object') return false;
+  var prev = (state.hr && state.hr.garmin && typeof state.hr.garmin === 'object') ? state.hr.garmin : null;
+  var prevZones = [];
+  if (prev && prev.zones && typeof prev.zones === 'object' && typeof prev.zones.length === 'number'){
+    for (var zi = 0; zi < prev.zones.length && zi < 5; zi++) prevZones.push(Math.round(num(prev.zones[zi])));
+    if (!garminZoneFloorsOk(prevZones)) prevZones = [];
+  }
+  var prevMax = garminBpmOf(prev, ['maxHr'], 80, 230);
+  var prevLthr = garminBpmOf(prev, ['lthr'], 100, 220);
+  var prevRest = garminBpmOf(prev, ['restHr'], 30, 140);
+  var pMax = garminBpmOf(p, ['maxHr'], 80, 230);
+  var pLthr = garminBpmOf(p, ['lthr'], 100, 220);
+  var pRest = garminBpmOf(p, ['restHr'], 30, 140);
+  var pZones = [];
+  if (p.zones && typeof p.zones.length === 'number'){
+    for (var zj = 0; zj < p.zones.length && zj < 5; zj++) pZones.push(Math.round(num(p.zones[zj])));
+    if (!garminZoneFloorsOk(pZones)) pZones = [];
+  }
+  var nextMax = pMax || prevMax, nextLthr = pLthr || prevLthr, nextRest = pRest || prevRest;
+  var nextZones = pZones.length ? pZones : prevZones;
+  var nextMethod = String(p.method || (prev && prev.method) || '').slice(0, 24);
+  var nextSport = String(p.sport || (prev && prev.sport) || '').slice(0, 16);
+  if (!nextMax && !nextZones.length && !nextLthr) return false;
   var pick = hrMaxSrcPick();
   var holdManual = (pick === 'manual') || (!pick && hrMaxManual() > 0);
-  state.hr.garmin = { maxHr: p.maxHr || 0, lthr: p.lthr || 0, restHr: p.restHr || 0, method: p.method || '',
-                      sport: p.sport || '', zones: (p.zones || []).slice(0, 5), at: Date.now() };
+  state.hr.garmin = { maxHr: nextMax, lthr: nextLthr, restHr: nextRest, method: nextMethod,
+                      sport: nextSport, zones: nextZones.slice(0, 5), at: Date.now() };
   state.hr.garminErr = null;
-  if (!holdManual && p.maxHr){
-    state.hr.maxHr = String(p.maxHr);
+  if (!holdManual && nextMax){
+    state.hr.maxHr = String(nextMax);
     state.hr.maxSrc = 'garmin';
   }
   return true;
@@ -11554,14 +11632,15 @@ function garminProfileApply(p){
 function garminProfileFail(code, at){
   state.hr.garminErr = { code: String(code || ''), at: num(at) || Date.now() };
 }
-/* 실패해도 동기화 전체를 멈추지 않는다 — 앱은 앱 값으로 계속 도는 게 낫다 */
+/* 실패해도 동기화 전체를 멈추지 않는다 — 앱은 앱 값으로 계속 도는 게 낫다.
+   v115 — 200 이어도 빈 본문·null·형식 불일치는 여기서 걸러 기존에 받아 둔 존·LTHR 을 덮어쓰지 않는다. */
 function garminProfilePull(){
   return garminGet('/biometric-service/heartRateZones/v2').then(function(r){
-    var p = null;
-    try { p = garminZonePick(garminJson(r)); } catch(e){ p = null; }
-    if (!p){ garminProfileFail('형식'); return { ok: false, code: '형식' }; }
-    garminProfileApply(p);
-    return { ok: true, maxHr: p.maxHr, zones: p.zones, method: p.method, sport: p.sport };
+    var parsed = garminProfileParse(r && r.text);
+    if (!parsed.ok){ garminProfileFail(parsed.code); return { ok: false, code: parsed.code }; }
+    if (!garminProfileApply(parsed.p)){ garminProfileFail('형식'); return { ok: false, code: '형식' }; }
+    var g = hrGarminOf() || parsed.p;
+    return { ok: true, maxHr: g.maxHr || 0, lthr: g.lthr || 0, zones: g.zones || [], method: g.method || '', sport: g.sport || '' };
   }, function(e){
     var code = garminFailCode(e);
     garminProfileFail(code, Date.now());
@@ -12303,6 +12382,58 @@ function garminGearIsShoe(g){
   if (!t) return true;
   return /shoe|신발|running|run/i.test(t);
 }
+/* ── v115 방어 — HTTP 200 이어도 빈 본문 · 잘못된 JSON · null · {} · 이름/식별자 빠진 장비가 올 수 있다.
+   "장비 없음([])" 과 "형식이 깨진 응답" 을 구분한다. 깨진 응답은 신발을 만들거나 기존 선택을 바꾸지 않고 건너뛴다. */
+function garminGearParse(res){
+  var txt = (res && res.text != null) ? String(res.text) : '';
+  if (!txt.trim()) return { ok: false, code: '형식', gears: [] };
+  var j = null;
+  try { j = JSON.parse(txt); } catch(e){ return { ok: false, code: '형식', gears: [] }; }
+  if (j == null || (typeof j !== 'object')) return { ok: false, code: '형식', gears: [] };
+  var isArr = Object.prototype.toString.call(j) === '[object Array]';
+  if (!isArr){
+    var keys = ['gearList', 'gear', 'gears', 'data', 'items', 'result', 'results'], found = false, i;
+    for (i = 0; i < keys.length; i++)
+      if (Object.prototype.toString.call(j[keys[i]]) === '[object Array]'){ found = true; break; }
+    /* 배열도 아니고 장비처럼 보이는 필드도 없는 객체({})는 형식 오류 */
+    if (!found && !(j.displayName || j.gearName || j.name || j.gearModelName || j.uuid ||
+                    j.gearPk != null || j.gearId != null || j.gear_id != null || j.id != null)){
+      return { ok: false, code: '형식', gears: [] };
+    }
+  }
+  var list = garminGearList(j), out = [];
+  for (var k = 0; k < list.length; k++){
+    var g = list[k];
+    if (g != null && (typeof g === 'object' || typeof g === 'string')) out.push(g);
+  }
+  return { ok: true, code: '', gears: out };
+}
+/* 장비 식별자 — 유한한 숫자나 비어 있지 않은 짧은 문자열만. 객체·배열·불리언은 잘못된 값 */
+function garminGearIdOf(g){
+  if (!g || typeof g !== 'object') return '';
+  var keys = ['gearPk', 'gear_pk', 'gearId', 'gear_id', 'uuid', 'gearUuid', 'gear_uuid', 'id'], i, v;
+  for (i = 0; i < keys.length; i++){
+    v = g[keys[i]];
+    if (v == null) continue;
+    if (typeof v === 'number' && isFinite(v)) return String(v);
+    if (typeof v === 'string' && v.trim() && v.trim().length <= 64) return v.trim();
+    return '';
+  }
+  return '';
+}
+/* 신발로 쓸 수 있는 장비 — 신발 종류이고, 이름이 있으며, 식별자도 유효해야 한다 */
+function garminGearValid(g){
+  if (!g || typeof g !== 'object') return false;
+  if (!garminGearIsShoe(g)) return false;
+  if (!garminGearNameOf(g)) return false;
+  if (!garminGearIdOf(g)) return false;
+  return true;
+}
+function garminGearPick(gears){
+  if (!gears || typeof gears.length !== 'number') return null;
+  for (var i = 0; i < gears.length; i++) if (garminGearValid(gears[i])) return gears[i];
+  return null;
+}
 function garminShoeKey(s){ return String(s == null ? '' : s).trim().toLowerCase().replace(/\s+/g, ' '); }
 function garminGearShoeFor(name){
   var nm = String(name == null ? '' : name).trim().slice(0, 30);
@@ -12342,7 +12473,7 @@ function garminGearFetch(from, to, limit, force){
   if (typeof fetch !== 'function' || !garminKey()) return Promise.resolve(none);
   if (!force && garminGearSkip()) return Promise.resolve(none);
   var list = garminGearTargets(from, to, limit);
-  var out = { tried: list.length, linked: 0, added: 0, ok: false, code: '', blocked: false };
+  var out = { tried: list.length, linked: 0, added: 0, ok: false, code: '', blocked: false, invalid: 0 };
   var p = Promise.resolve();
   for (var i = 0; i < list.length; i++){
     (function(r){
@@ -12351,11 +12482,15 @@ function garminGearFetch(from, to, limit, force){
         return garminSleep(GARMIN_GEAR_GAP).then(function(){
           return garminGet('/gear-service/gear/filterGear?activityId=' + encodeURIComponent(r.garminId));
         }).then(function(res){
-          var gears = garminGearList(garminJson(res)), j, pick = null;
-          for (j = 0; j < gears.length; j++){
-            if (garminGearIsShoe(gears[j]) && garminGearNameOf(gears[j])){ pick = gears[j]; break; }
+          /* v115 — 200 이어도 형식이 깨진 응답(빈 본문·null·{}·잘못된 JSON)은 건너뛴다.
+             gearAt 을 남기지 않아 다음 동기화에 다시 확인하고, 장기 잠금(6·24시간)은 걸지 않는다. */
+          var parsed = garminGearParse(res), pick = null;
+          if (!parsed.ok){
+            out.code = parsed.code; out.invalid++; out.blocked = true;
+            return null;
           }
           garminGearOk(); out.ok = true;
+          pick = garminGearPick(parsed.gears);
           if (pick && !String(r.shoeId || '')){
             var had = (state.shoes || []).length;
             var sid = garminGearShoeFor(garminGearNameOf(pick));
@@ -13371,7 +13506,7 @@ function viewStats(pre){
   /* v85 — 수동 파일 가져오기 카드는 걷어냈다. 러닝은 가민 커넥트 동기화로만 들어오고,
      기기를 바꿀 때는 아래 💾 백업/복원(JSON·드라이브)을 쓴다. */
   h += statsFoldHtml('backupFold', '💾 백업 · 복원', '드라이브 자동 백업 · 파일 백업', backupHtml());
-  h += '<div class="appver" id="appVer">운동 앱 v114</div>';
+  h += '<div class="appver" id="appVer">운동 앱 v115</div>';
   $('#main').innerHTML = h;
 }
 /* v101 — 통계 탭 접이식 섹션(요약 한 줄 + 펼치면 내용). 안의 기존 id·버튼·기능은 그대로.
@@ -17759,9 +17894,10 @@ function hrZoneSrcPick(){
   return (s === 'manual' || s === 'garmin' || s === 'pct' || s === 'karvonen' || s === 'lthr') ? s : '';
 }
 function hrZoneManualEdges(){ return normZoneBounds(state.hr.zoneEdges); }
+/* v115 — LTHR 은 100~220 bpm 만 상식적인 값으로 본다(그 밖·숫자 아님은 없는 값) */
 function hrLthrVal(){
   var g = hrGarminOf(), v = Math.round(num(g && g.lthr));
-  return (v >= 80 && v <= 230) ? v : 0;
+  return (v >= 100 && v <= 220) ? v : 0;
 }
 function hrGarminIsLthr(){
   return String((hrGarminOf() || {}).method || '').toUpperCase() === 'LACTATE_THRESHOLD';
@@ -18114,7 +18250,7 @@ function hrZoneSrcLineHtml(){
 function hrGarminRefHtml(){
   var g = hrGarminOf();
   if (!g) return '';
-  var gl = Math.round(num(g.lthr)), gr = Math.round(num(g.restHr)), mr = hrRestVal(), bits = [];
+  var gl = hrLthrVal(), gr = Math.round(num(g.restHr)), mr = hrRestVal(), bits = [];
   if (gl > 0) bits.push('LTHR ' + gl + ' bpm');
   if (gr > 0) bits.push('안정시 ' + gr + ' bpm' + (mr > 0 ? ' — 앱은 측정값 ' + mr + ' bpm을 써요' : '(참고)'));
   if (!bits.length) return '';

@@ -3914,21 +3914,16 @@ html body #main .gymmode .gmm-b{padding:0 7px;font-size:11.5px;letter-spacing:-.
    홈 날씨 2줄 박스 — 에어코리아 측정소 실측이면 [운정 실측] 태그, 자외선은 보통(3) 이상일 때만 칩,
    기상청 실황이면 기온의 title·aria-label 에 실황 시각·습도. data.go.kr 인증키가 없으면 아무것도 안 붙는다(v106 그대로). */
 
-/* ① 미세먼지 출처 태그 · 자외선 칩 — v106 두 줄 박스 안, 등급 칩과 같은 톤 */
-html body #main .st-wxwrap .wxsrc{flex:0 0 auto;padding:1px 4px;border-radius:6px;border:1px solid rgba(90,240,179,.32);background:rgba(90,240,179,.1);color:#5AF0B3;font-size:11px;font-weight:800;letter-spacing:-.5px;line-height:1.5;white-space:nowrap}
-/* v114 — 390px 두 줄 유지: [운정 실측] 태그까지 2번째 줄에 들어가도록 간격을 3→2px */
+/* ① 실측 출처 시각(.wxt.wsrc — '운정 18:00' · 민트) · 자외선 칩 — v106 두 줄 박스 안, 등급 칩과 같은 톤 */
+html body #main .st-wxwrap .wxt.wsrc{color:#5AF0B3;letter-spacing:-.3px}
+/* v114 — 390px 두 줄 유지: '운정 18:00' 까지 2번째 줄에 들어가도록 간격을 3→2px */
 html body #main .st-wxwrap .wxr2{gap:2px 2px}
-html body #main .st-wxwrap .wxsrc i{font-style:normal}
 html body #main .st-wxwrap .wxuv{flex:0 0 auto;padding:1px 6px;border-radius:6px;font-size:11px;font-weight:800;letter-spacing:-.2px;line-height:1.5;white-space:nowrap}
 html body #main .st-wxwrap .wxuv b{font-weight:800}
 html body #main .st-wxwrap .wxuv.good{background:rgba(90,240,179,.12);color:#5AF0B3}
 html body #main .st-wxwrap .wxuv.normal{background:rgba(233,188,87,.15);color:#e9bc57}
 html body #main .st-wxwrap .wxuv.bad{background:rgba(255,130,90,.17);color:#ff9a72}
 html body #main .st-wxwrap .wxuv.vbad{background:rgba(255,80,80,.2);color:#ff7575}
-/* 350px + 115% 넓은 글꼴: [운정 실측] → [운정] 으로 줄여 두 줄 박스가 덜 부풀게 */
-@media (max-width:360px){
-  html body #main .st-wxwrap .wxsrc i{display:none}
-}
 
 /* ② 통계 탭 설정 카드 — data.go.kr 인증키 · 측정소 · 자외선 지역코드 · [저장][연결 테스트][키 삭제] */
 html body #main #akCard .akbtns{gap:6px;align-items:stretch}
@@ -20753,10 +20748,6 @@ function wxBarHtml(){
       (g10.txt ? '<i class="g ' + g10.cls + '">' + g10.txt + '</i>' : '') +
       '<span class="wxa">초미세 <b>' + (g25.txt ? Math.round(num(c.pm25)) : '—') + '</b></span>' +
       (g25.txt ? '<i class="g ' + g25.cls + '">' + g25.txt + '</i>' : '');
-    /* v114 — 에어코리아 측정소 실측이면 어느 측정소인지 한 태그(예: 운정 실측). 예측치일 때는 없다 */
-    if (c.pmSrc === 'airkorea' && c.pmStation)
-      air += '<span class="wxsrc" title="에어코리아 ' + esc(c.pmStation) + ' 측정소 실측' + (c.pmTime ? ' · ' + esc(c.pmTime) + ' 기준' : '') + '">' +
-        esc(c.pmStation) + '<i class="wxsr-2"> 실측</i></span>';
   }
   /* v114 — 자외선(기상청 생활기상지수)은 보통(3) 이상일 때만 한 칩. 낮음·밤은 기온 제목에만 */
   var uvg = wxUvGrade(c.uv), uvChip = '';
@@ -20780,8 +20771,14 @@ function wxBarHtml(){
     wetChip = '<span class="wxwet ' + (wet.kind === '눈' ? 'snow' : 'rain') + '">' +
       (wet.kind === '눈' ? '🌨️ 눈' : '☔ 비') + (wet.now ? '' : ' 예보') + '</span>';
   /* v106 — '21:30 기준' 이 390px 에서 3번째 줄 오른쪽으로 떨어지던 것 → '21:30' 만 2번째 줄 오른쪽 끝에.
-     '기준' 은 title·aria-label 로 남긴다. */
+     '기준' 은 title·aria-label 로 남긴다.
+     v114 — 에어코리아 실측이면 그 자리에 '운정 18:00' (측정소 · 실측 시각) 을 민트로. title 에 전체 설명 */
   var wxAt = c.at ? wxTime(c.at) : '';
+  var akSrc = (c.pmSrc === 'airkorea' && c.pmStation)
+    ? String(c.pmStation) + (c.pmTime ? ' ' + String(c.pmTime) : '') : '';
+  var wxtTxt = akSrc || wxAt;
+  var wxtTitle = akSrc ? ('에어코리아 ' + c.pmStation + ' 측정소 실측' + (c.pmTime ? ' · ' + c.pmTime + ' 기준' : ''))
+                       : (wxAt ? wxAt + ' 기준' : '');
   /* v111 — 한파·폭염·강풍 경고는 배지 아래 한 줄(경고 있는 날에만). 두 줄(일출·미세·시각)은 그대로 */
   var sev = wxSevere();
   var alert = sev ? '<div class="wxalr ' + sev.sev + '" id="wxAlert" role="note"><span class="wxal ' + sev.sev + '">' +
@@ -20797,7 +20794,7 @@ function wxBarHtml(){
     /* v69 — 미세·초미세는 따로 한 줄을 차지하지 않고 비 예보와 같은 줄에 붙는다.
        줄이 하나 줄어든 만큼 카드도 짧아져 아래 카드가 그대로 올라온다. */
     '<div class="wxr2">' + sun + wetChip + air + uvChip + '<span class="wxsp"></span>' +
-      (wxAt ? '<em class="wxt" title="' + wxAt + ' 기준" aria-label="' + wxAt + ' 기준">' + wxAt + '</em>' : '') + '</div>' +
+      (wxtTxt ? '<em class="wxt' + (akSrc ? ' wsrc' : '') + '" title="' + esc(wxtTitle) + '" aria-label="' + esc(wxtTitle) + '">' + esc(wxtTxt) + '</em>' : '') + '</div>' +
     alert +
     '</div>';
 }
